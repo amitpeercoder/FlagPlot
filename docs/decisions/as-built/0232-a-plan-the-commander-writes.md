@@ -323,7 +323,7 @@ Written by the architect on the designer's ruling of Nov 28, 2026 on stage 4's p
 
 **Class 2:** what the table gives, with the rules as they are. The files are `table/index.html`, `table/check_screen.py`, `table/README.md` where it names a size, "Built" under this section, and the third line of "Open from decision 0232's step 3" in `docs/open-work.md`, which this closes. Nothing under a crate, `data/` or `docs/rules/`.
 
-**Item 22a as amended.** `sizesOffered(dry)` gives the sizes the page draws, always in the order small, standard: the page knows those two sizes of a dry run and no other. An entry with no `dry_run`, or whose `dry_run.sizes` holds neither, offers the two and says no time. The 39 days' entry is unchanged. What stands of 22a: the limit is the table's; the tool `trial` answers any size, and an agent's seat is not held to it.
+**Item 22a as amended.** `sizesOffered(dry)` gives the sizes the page draws, always in the order small, standard: the page knows those two sizes of a dry run and no other. An entry with no `dry_run`, or whose `dry_run.sizes` holds neither, offers the two and says no time. The 39 days' entry is unchanged. What stands of 22a for now: the limit is the table's; the tool `trial` answers any size, and an agent's seat is not held to it. **That sentence is overturned once the designer's ruling 7 of Nov 28, 2026 is built** (`as-built/0161-the-trial.md`: "Yes, hold it too"): a model's seat is then held to the two sizes by a refusal in `sim-agent`, class 3, planned in a record of its own and not here. Until that build the sentence says what the code does.
 
 **The checks, restated by the architect. They fail on main's page until this is built.**
 
