@@ -36,3 +36,18 @@ By decision 0233. Neither of the two below is built by this entry.
 - *The times again.* By ruling 8 the table keeps its dry runs and its line until then. When the mend is merged the designer's machine times a standard trial with the key on, and the architect must be shown it no slower than the same trial without the key. The table's line "Standard takes about 45 seconds" on the 39 days (`table/scenarios.json`, from his timing of Nov 27, 2026) is close to the 44.2 s of the defect; that the two are one is a lead and is not checked. The line is set again from the new time in a class 2 change of its own, since it is a file under `table/` that is not on the list of class 1.
 
 **The estimate's lines and the second test (ruling 2): class 3,** decision 0243, which was read by an independent review and amended on Nov 28, 2026, and confirmed by the designer that day. Its lines are built and read by the architect (pull request 811, agent interface 60); the second test is run once, at the commit on main that holds them.
+
+## The second legibility test's result (the architect, Nov 28, 2026)
+
+Decision 0243's second test of condition 11 was run once, at cb17d36c on main (`docs/validation/stage-4-proof.md`, "Condition 11, the second legibility test"; the files are in `crates/sim-cli/tests/recorded_games/legibility_stage_4_second/`). **Five of six pass by the marker's count, against a mark of six: the condition is missed a second time.** The one answer marked down is estimate 2's on what the operation needs; the architect reads that mark as the marker's error (the point asks for one task by its kind and its base, and the reader gave six), which would make it six of six, and has changed no mark. Of the two estimates read beside and judged by nothing, the plan short of men was read whole and the plan that waits was read but for the morning it was tried from.
+
+**Where the stage stands.** Not closed. Condition 11's retest has not passed, so by the standing above it waits on the designer's ruling of this result; condition 10 waits on his times. Nothing is run again but on his word.
+
+## The designer's rulings on the second legibility test (Nov 28, 2026)
+
+He ruled the same day on the two matters the result put to him, choosing from options the manager put to him with the architect's reading of estimate 2's mark; the manager relayed his choices and the architect records them. The words in quotation marks are his chosen options as they read.
+
+1. **Condition 11: "Met in substance".** The option read: "Record condition 11 as met: 6 of 6 by the fixed points. The marker's 5 of 6 stays in the record, with the marker shown to have misread its point. A third test would test the marker, not the estimate."
+2. **Estimate 7: "Note it, no work now".** The option read: "It is recorded as an observation. Revisit it only if players actually miss the day the plan was tried from."
+
+**Where the stage stands.** Condition 11 is met by his ruling, with the marker's 5 of 6 and the first test's 2 of 6 kept in the record as run. No third test is run, and nothing is built for estimate 7. **Stage 4 stays open only on condition 10's times on the named machine;** what is said above of its waiting on his ruling of this result is as it stood before he ruled.
