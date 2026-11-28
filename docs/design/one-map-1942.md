@@ -163,7 +163,17 @@ A scenario of record comes before a scenario for play at each stage, as the Cora
 - **What an agent costs at this size.** No time or cost of an agent playing the 39 days is on record. It is measured before a longer game is offered to one.
 - **When.** Stage 4's proof, step 3 of decision 0232 and the first rungs of the levels come first by the standing order of work. The research can run beside them, since every stage needs it and none of it waits on a ruling. The map's plan is the first piece of building and is for the designer to place.
 
-## Open questions for the designer
+## The designer's answers (Nov 28, 2026)
+
+The five questions this note left open, each answered by the designer on Nov 28, 2026. They bind the first game on the map, stage 2: the Coral Sea and Midway as one game.
+
+1. **A reinforcement joins at once.** It reaches its rear base on its historical date and is the commander's from that morning. A release from above, with or without a window, is not in the first game; it is weighed again for the game that reaches Guadalcanal, where holding a force back matters more.
+2. **A directive's date holds.** The commander cannot ask for more time. A date missed is judged as late or failed, and the next directive comes on its own date. A date may still move earlier when he is quicker, as the section on directives says.
+3. **Intelligence is right but incomplete.** What the higher command tells him is true as far as it goes and leaves things out: a target and a rough date, not the enemy's strength or his exact day. It says what was true when it was written; the enemy's plan may move after.
+4. **The Allied seat is built first.** The game plays the Japanese, on a chain of directives with their dates.
+5. **The first morning is 1 May 1942.**
+
+## The questions as they were asked
 
 1. Is a release with a window wanted from stage 2 on, or does stage 2 use only the plain rule (a force waits at the rear) to see first how a date feels without it?
 2. Can a commander ask for more time, and what does it cost him?
