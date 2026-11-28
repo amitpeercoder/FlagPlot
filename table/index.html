@@ -4113,7 +4113,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       else if (from != null && from !== top.number) { var above = limFromState({ forces: up.forces, area: up.area, targets: up.targets, not_before: up.not_before, knowledge: up.knowledge, risk: up.risk }); said = limPart(top.kind, above, key); }
       // Decision 0228, rule 19: where the staff chose the source the supply is read from, the line says which base and that it is our choice.
       if (!said && key === 'source' && top.supplied_from && top.supplied_from.chosen_by === 'staff') said = LINE_NAME.source + ': ' + nm('base:' + top.supplied_from.base) + ', our choice';
-      var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + (up.risk || 'balanced') : name + ': ' + (limGroup(key) === 'forces' ? LEFT : NOT_SET)));
+      var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + (up.risk || 'balanced') : name + ': ' + (key === 'source' ? NONE_NAMED : limGroup(key) === 'forces' ? LEFT : NOT_SET)));
       row.appendChild(line);
       if (!set && from != null && from !== top.number && said) { line.appendChild(document.createTextNode(', from ')); line.appendChild(orderLink(from)); }
       if (can) {
@@ -5682,6 +5682,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // The words of a line not given a value (decision 0245): a forces line is left to the staff when the commander says so; a narrowing limit is
   // not set; a paper under an order above it reads from it. Nothing the table draws says "the staff's choice".
   var LEFT = 'Left to the staff', LEAVE = 'Leave to the staff', STAFF_ALL = 'Left to the staff in all.', NOT_SET = 'Not set', ABOVE = 'As the order above';
+  // A source that is not named, on a draft and on an order in force: what the staff then does is not the same in every game, and its reading says it (decision 0245, rule 6).
+  var NONE_NAMED = 'None named';
   // What is not named yet beside a forces line left unanswered, one sentence for each (decision 0245, rule 1).
   var NOT_NAMED = { ships: 'No ship named yet.', air_groups: 'No air group named yet.', land_units: 'No land unit named yet.', submarines: 'No boat named yet.', source: 'No source named yet.' };
   function offers(kind, key) { return (LIMITS_OFFERED[kind] || []).indexOf(key) >= 0; }
@@ -6242,7 +6244,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     row.className += ' needs';
     if (key === 'source') {
       var opts = sourceChoices(kind, M.bases, draft && draft.base ? num(draft.base.base.handle) : null);
-      head.appendChild(limSelect('source', name, [['', '']].concat(opts, supply ? [] : [['none', 'None named']]), lim.source != null ? String(lim.source) : !supply && lim.sourceMode === 'none' ? 'none' : '',
+      head.appendChild(limSelect('source', name, [['', '']].concat(opts, supply ? [] : [['none', NONE_NAMED]]), lim.source != null ? String(lim.source) : !supply && lim.sourceMode === 'none' ? 'none' : '',
         function (v) { limSet('source', function () { lim.source = v === '' || v === 'none' ? null : parseInt(v, 10); lim.sourceMode = v === '' ? 'open' : v === 'none' ? 'none' : 'named'; }, 'lim-source-sel'); }));
       // The same choice made on the chart: a touch on one of the list's bases names it.
       var on = picking === 'source', pk = el('button', '', on ? 'DONE ON THE CHART' : 'CHOOSE ON THE CHART'); pk.type = 'button'; pk.id = 'lim-source-pick';
@@ -6275,7 +6277,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (key === 'air_groups' && o('air_groups')) return kindLine('air_groups', lim.air_groups.mode, function (m) { lim.air_groups.mode = m; }, limAir(kind), function (h) { return lim.air_groups.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.air_groups.list, num(h), on); });
     if (key === 'land_units' && o('land_units')) return kindLine('land_units', lim.land_units.mode, function (m) { lim.land_units.mode = m; }, limUnits(), function (h) { return lim.land_units.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.land_units.list, num(h), on); });
     if (key === 'submarines' && o('submarines')) return kindLine('submarines', lim.submarines.mode, function (m) { lim.submarines.mode = m; }, limBoats(), function (h) { return lim.submarines.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.submarines.list, num(h), on); });
-    if (key === 'source' && o('source')) return chooseLine('source', sourceChoices(kind, M.bases, null), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }, function () { lim.source = null; lim.sourceMode = 'staff'; }, null, leftWords());
+    if (key === 'source' && o('source')) return chooseLine('source', sourceChoices(kind, M.bases, null), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }, function () { lim.source = null; lim.sourceMode = 'staff'; }, null, leftWords() === ABOVE ? ABOVE : NONE_NAMED);
     if (key === 'area' && o('area')) return areaLine();
     if (key === 'targets' && o('targets')) return targetsLine(kind);
     if (key === 'protected' && o('protected')) return protectedLine();

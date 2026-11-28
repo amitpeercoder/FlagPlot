@@ -810,7 +810,7 @@ let limKindName = null;
     sp = r["e7"]["supply"]
     check(all(o[0] != "none" for o in sp["options"]) and "None named" not in sp["text"], f"E7: a supply order's source still needs a base: None named is not offered ({sp['options']})")
     need_src = cut_function(text, "  function needLine(key, name, kind) {")
-    check("[['none', 'None named']]" in need_src and "Leave to the staff" not in need_src and "LEFT" not in need_src and "leftWords" not in need_src and "lim.sourceMode = v === '' ? 'open' : v === 'none' ? 'none' : 'named'" in need_src,
+    check("[['none', NONE_NAMED]]" in need_src and "var NONE_NAMED = 'None named';" in text and "Leave to the staff" not in need_src and "LEFT" not in need_src and "leftWords" not in need_src and "lim.sourceMode = v === '' ? 'open' : v === 'none' ? 'none' : 'named'" in need_src,
           "E7: the source's second answer is None named, never Leave to the staff")
     # E8
     e8 = r["e8"]
@@ -835,11 +835,11 @@ let limKindName = null;
           f"E10: the lists are ordered by hex distance from the order's place and then by name; a supply order's ships keep limSupplyShips ({r['e10ships']}, {r['e10air']}, {r['e10units']}, {r['e10boats']}, {r['e10moved']})")
     # E11
     b, bare = r["e11"]["bound"], r["e11"]["bare"]
-    check(b["ships"]["said"] == "Ships and forces: Task Force 17" and b["air_groups"]["said"] == "Air groups: None" and b["land_units"]["said"] == "Land units: Left to the staff" and b["source"]["said"] == "Supplied from: Left to the staff"
+    check(b["ships"]["said"] == "Ships and forces: Task Force 17" and b["air_groups"]["said"] == "Air groups: None" and b["land_units"]["said"] == "Land units: Left to the staff" and b["source"]["said"] == "Supplied from: None named"
           and b["targets"]["said"] == "Strike first: Not set" and b["risk"]["said"] == "Risk: balanced" and "LEAVE TO THE STAFF" in b["ships"]["buttons"] and "LEAVE TO THE STAFF" in b["air_groups"]["buttons"] and "LEAVE TO THE STAFF" not in b["land_units"]["buttons"],
           f"E11: an order in force shows what was sent: None for a kind in none_of, Left to the staff for an unbound kind, named units by name ({b})")
-    check(all(v["said"].endswith(": Left to the staff") for k, v in bare.items() if k in ("ships", "air_groups", "land_units", "source")) and all(v["said"].endswith(": Not set") for k, v in bare.items() if k in ("targets",)) and all("open" not in v["said"].lower() for v in bare.values()),
-          f"E11: an order from a scenario or an agent, with no limit, reads Left to the staff throughout and is never unanswered ({bare})")
+    check(all(v["said"].endswith(": Left to the staff") for k, v in bare.items() if k in ("ships", "air_groups", "land_units")) and bare["source"]["said"] == "Supplied from: None named" and all(v["said"].endswith(": Not set") for k, v in bare.items() if k in ("targets",)) and all("open" not in v["said"].lower() for v in bare.values()),
+          f"E11: an order from a scenario or an agent, with no limit, reads Left to the staff on every forces line and None named for its source, and is never unanswered ({bare})")
     check(r["e11ticked"] == [True, False] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
     # E12
     check(r["e12"] == "balanced", "E12: risk starts at balanced")

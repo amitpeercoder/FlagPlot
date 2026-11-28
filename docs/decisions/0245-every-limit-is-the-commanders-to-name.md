@@ -44,7 +44,7 @@ All of it is the table's (`table/index.html`). The tools, the engine and a scena
 
 ### An order already in force
 
-11. **The plan's paper shows what was sent.** A kind in `none_of` reads "None"; a kind not bound reads "Left to the staff"; units named read as ticked. Changing any is the command it is today (decision 0222, rule 9). An order from a scenario's commands or an agent, with no limit, reads "Left to the staff" throughout. The readers of an order in force (`limFromBodies`, `limFromState`, the plan's parts and the fold's line) never give "unanswered".
+11. **The plan's paper shows what was sent.** A kind in `none_of` reads "None"; a kind not bound reads "Left to the staff"; units named read as ticked. Changing any is the command it is today (decision 0222, rule 9). A source that was not named reads "None named", as it does on a draft, whoever gave the order (found on trying the page: it had read "Left to the staff", which rule 6 does not promise). An order from a scenario's commands or an agent, with no limit, reads "Left to the staff" on every forces line. The readers of an order in force (`limFromBodies`, `limFromState`, the plan's parts and the fold's line) never give "unanswered".
 
 ## What a side learns by it
 
