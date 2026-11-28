@@ -38,3 +38,42 @@ name = "wake"
 lat = "19.299"
 lon = "166.624"
 row = "5107"
+
+# Six atolls marked on Nov 28, 2026, when the second pass of the outside
+# research gave each a row of position. Nauru (row 5125) needs no mark: the
+# sampling already finds land in its hex, (-15,8).
+[[land_mark]]
+name = "eniwetok"
+lat = "11.33333"
+lon = "162.33333"
+row = "5117"
+
+[[land_mark]]
+name = "johnston-island"
+lat = "16.73333"
+lon = "-169.51667"
+row = "5118"
+
+[[land_mark]]
+name = "palmyra"
+lat = "5.87167"
+lon = "-162.09861"
+row = "5123"
+
+[[land_mark]]
+name = "canton"
+lat = "-2.81667"
+lon = "-171.71667"
+row = "5124"
+
+[[land_mark]]
+name = "wotje"
+lat = "9.46667"
+lon = "170.25000"
+row = "5131"
+
+[[land_mark]]
+name = "maloelap"
+lat = "8.71667"
+lon = "171.23333"
+row = "5141"
