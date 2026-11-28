@@ -1112,6 +1112,13 @@ impl<'a> SideView<'a> {
         self.map.sea_distances_to(target)
     }
 
+    /// [`SideView::sea_distances_to`] shared and kept, not copied (decision
+    /// 0244): [`crate::map::Map::sea_field`]. The map is common knowledge, so
+    /// this is not enemy truth.
+    pub fn sea_field(&self, target: Hex) -> std::sync::Arc<BTreeMap<Hex, u32>> {
+        self.map.sea_field(target)
+    }
+
     /// The miles a force is charged for steaming from `from` to `to` by the
     /// map's shortest sea path (decision 0058): [`Map::sea_charged_nm`]. The
     /// straight-line air distance where the way is clear, more where land

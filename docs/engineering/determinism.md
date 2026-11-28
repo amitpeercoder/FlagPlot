@@ -17,6 +17,10 @@ The same starting state, orders and seed must give the same state hash on any ma
 - **Overflow panics in every profile.** `overflow-checks` is on for release builds. Do not turn it off.
 - **No `unsafe`.** It is forbidden workspace-wide.
 
+## What may be kept for speed outside the state (decision 0244)
+
+A thing kept for speed that is a pure function of the map may be kept outside the state, as `Map` keeps the fields of distances by sea it has worked (`Map::sea_field`), on three conditions: it is never read to decide anything but through the function it stands for; it is let go when its input changes (every change to a map passes through `Map::changing`, so a method added later that changes a map must use it); and a test holds it equal to the function worked afresh (`Map::sea_distances_fresh`). It is not in the hash or a saved game and is ignored by `PartialEq` and `Debug`. It is behind a `Mutex` read through a poisoned lock, searched for with the lock let go and never held across a call out; its counts, and which fields it holds, may depend on thread timing in a test and are read by nothing that plays a game.
+
 ## The browser's build (decision 0229, stage 3)
 
 The same game is built for `wasm32-unknown-unknown`, where `usize` is 32 bits and a panic ends the module. `web/check.mjs` compares it with the native build, call for call and day for day. What is kept so that the two agree:

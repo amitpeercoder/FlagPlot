@@ -133,6 +133,32 @@ struct UnderWay {
     window: bool,
     intent: IntentId,
     context: Context,
+    /// The map the trial's worlds are copies of, which shares the store of
+    /// fields by sea (decision 0244), and the store's two counts when the
+    /// trial began, for [`UnderWay::say_store_counts`].
+    map: Map,
+    counts_at_begin: (u64, u64),
+}
+
+impl UnderWay {
+    /// Where the trial ends, if the environment variable
+    /// `FLAGPLOT_STORE_COUNTS` is set, one line on standard error with the
+    /// fields worked and the times the store was emptied (decision 0244,
+    /// rule 12): during the trial, and since the process began. Nothing that
+    /// plays the game reads them.
+    fn say_store_counts(&self) {
+        if std::env::var_os("FLAGPLOT_STORE_COUNTS").is_none() {
+            return;
+        }
+        let (worked, emptied) = (self.map.fields_worked(), self.map.store_emptied());
+        eprintln!(
+            "store: trial worked {} fields and emptied the store {} times; process {} and {}",
+            worked.saturating_sub(self.counts_at_begin.0),
+            emptied.saturating_sub(self.counts_at_begin.1),
+            worked,
+            emptied
+        );
+    }
 }
 
 impl SeatTrials {
@@ -267,6 +293,8 @@ impl TrialRunner for SeatTrials {
                 contacts,
                 believed,
             },
+            map: self.map.clone(),
+            counts_at_begin: (self.map.fields_worked(), self.map.store_emptied()),
         }))
     }
 
@@ -340,6 +368,7 @@ impl TrialUnderWay for UnderWay {
         }
         let with = self.with.played().expect("played out");
         if self.window {
+            self.say_store_counts();
             return TrialStep::Done(Box::new(Answered::Window(fill_window(&self.context, with))));
         }
         let first = &with.played[0].played;
@@ -388,6 +417,7 @@ impl TrialUnderWay for UnderWay {
                 matched: shown_went.then(|| matched(&world_for_world(&estimate, &beside))),
             }
         });
+        self.say_store_counts();
         TrialStep::Done(Box::new(Answered::Trial(Box::new(answer))))
     }
 }

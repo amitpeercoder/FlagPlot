@@ -472,7 +472,7 @@ def the_face_and_the_fold():
     "Saltmere" for base:1, "Thornwick" for base:2, "Lunga" for base:3).
     B3. `faceKeys(kind)`: for 'keep_supplied' it is ['ships', 'source']; for 'patrol' ['submarines']; for 'stand_at' ['risk']; for
         'hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'take_place', 'control_island' and 'destroy_force' it is [].
-        (Amended Nov 28, 2026, decision 0244, rules 4 and 6, E3: the forces lines the kind offers in the order ships, in_place, air groups, land
+        (Amended Nov 28, 2026, decision 0245, rules 4 and 6, E3: the forces lines the kind offers in the order ships, in_place, air groups, land
         units, boats, then the source, and the risk where the fold would otherwise hold it alone; the table is in the check's message.)
     B4. `hasFold(kind)`: false for 'patrol' and 'stand_at'; true for each of the other nine kinds of B3.
         (Amended, E3: false exactly where nothing but face keys remain: a patrol, a stand_at, a cover and a destroy_force.)
@@ -490,7 +490,7 @@ def the_face_and_the_fold():
         - 'keep_supplied' with ship 1 and source 1 named and nothing else: "Risk: balanced \u00b7 nothing else set"
           (what is on the face is not said in the fold's line).
         - 'hold' with task force 17 named (ships.mode 'only', task_forces [17]) and risk 'press': "Risk: press \u00b7 nothing else set"
-          (the ships are on the face now, decision 0244), and with a strike-first of carriers also set "Risk: press \u00b7 Strike first: carriers".
+          (the ships are on the face now, decision 0245), and with a strike-first of carriers also set "Risk: press \u00b7 Strike first: carriers".
         - 'hold', a new model: "Risk: balanced \u00b7 nothing else set".
         (Amended Nov 28, 2026, E9: "nothing else set" where the line said "the rest the staff\u2019s choice".)
         `limitsLine` itself answers as it did (the plan's paper and the change-of-limits paper use it).
@@ -644,7 +644,7 @@ function main() {
 
 
 def every_limit_is_the_commanders():
-    """Decision 0244, "Every limit is the commander's to name": no limit starts at "the staff's choice". By the page's text and the page's own
+    """Decision 0245, "Every limit is the commander's to name": no limit starts at "the staff's choice". By the page's text and the page's own
     functions run in node. The statements are E1 to E12; the words are the architect's, from the decision.
 
     E1. `newLim()` gives ships, air_groups, land_units and submarines a mode that is none of 'only', 'none', 'staff' ('open'), and the
@@ -866,7 +866,7 @@ def the_readings_mends():
     M3. `limitsNote(kind, sent)`, a new pure function inside the limits model, where `sent` is what `sentLimits` gives (a list of
         {body, key}): ('keep_supplied', [{key: 'ships'}]) is ""; ('keep_supplied', [{key: 'source'}]) is ""; ('keep_supplied',
         [{key: 'ships'}, {key: 'risk'}]) is "This reading is worked with the limits you set."; ('hold', [{key: 'ships'}]) is that
-        sentence; ('patrol', [{key: 'submarines'}]) is ""; ('hold', []) is "". (Amended Nov 28, 2026, decision 0244: a hold's ships
+        sentence; ('patrol', [{key: 'submarines'}]) is ""; ('hold', []) is "". (Amended Nov 28, 2026, decision 0245: a hold's ships
         stand on its face, so ('hold', [{key: 'ships'}]) is "" and the sentence is of ('hold', [{key: 'targets'}]).) `askPreview` says the note from `limitsNote(kind,
         sent)`, and the sentence is in the page's text once.
 

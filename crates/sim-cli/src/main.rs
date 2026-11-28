@@ -29,7 +29,7 @@ use sim_core::DaySummary;
 use sim_data::{LoadOptions, Scenario};
 
 const USAGE: &str = "\
-Usage: sim-cli run <scenario.toml> [--events] [--seed N] [--save <game.json>] [--reference DIR]
+Usage: sim-cli run <scenario.toml> [--events] [--seed N] [--save <game.json>] [--store-counts] [--reference DIR]
        sim-cli replay <game.json> [--check-staff] [--reference DIR]
        sim-cli hash <scenario.toml> [--seed N] [--reference DIR]
        sim-cli events <scenario.toml | game.json> --unit HANDLE [--day N] [--seed N] [--reference DIR]
@@ -176,6 +176,10 @@ Usage: sim-cli run <scenario.toml> [--events] [--seed N] [--save <game.json>] [-
   --save F  (run) Also writes a saved game: the scenario's file and its hash
             and those of its data files, the seed, the orders of each day with
             their origin, and the daily hashes. It holds no state.
+  --store-counts  (run) At the end prints one line on standard error with the
+            fields of distances by sea the map worked and the times its store
+            was emptied (decision 0244). A seat prints the same line when a
+            trial ends if FLAGPLOT_STORE_COUNTS is set in its environment.
   --out F   (export, batch) The file to write.
   --runs N  (batch) Number of runs, at least 1. Default 1000.
   --first-seed S  (batch) Seed of the first run. Default 1.
@@ -558,6 +562,7 @@ fn run(args: &[String], options: &LoadOptions) -> Result<(), String> {
     let mut show_events = false;
     let mut seed: Option<u64> = None;
     let mut save_path: Option<&str> = None;
+    let mut store_counts = false;
 
     let mut words = args.iter().map(String::as_str);
     match words.next() {
@@ -571,6 +576,7 @@ fn run(args: &[String], options: &LoadOptions) -> Result<(), String> {
     while let Some(word) = words.next() {
         match word {
             "--events" => show_events = true,
+            "--store-counts" => store_counts = true,
             "--seed" => seed = Some(parse_seed(words.next())?),
             "--save" => {
                 save_path = Some(
@@ -635,6 +641,13 @@ fn run(args: &[String], options: &LoadOptions) -> Result<(), String> {
     }
 
     let world = &scenario.world;
+    if store_counts {
+        eprintln!(
+            "store: {} fields worked, the store emptied {} times",
+            world.map().fields_worked(),
+            world.map().store_emptied()
+        );
+    }
     if show_events {
         println!();
         for event in world.events().iter() {

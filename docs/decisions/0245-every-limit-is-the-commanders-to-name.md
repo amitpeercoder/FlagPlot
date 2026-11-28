@@ -1,4 +1,4 @@
-# 0244: Every limit is the commander's to name
+# 0245: Every limit is the commander's to name
 
 Status: decided by the designer on Nov 28, 2026, and written by the architect. Reviewed before the build by a reader who had not seen the plan.
 
