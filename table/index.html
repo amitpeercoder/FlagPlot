@@ -3635,8 +3635,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // plans and staff_orders. The commander changes a plan by instruction:
   // leave, a limit, a cancel or a withdrawal; never line by line.
   // The one cleaning of a name or a line of words: a scenario's "Placeholder " is dropped, and
-  // "Placeholder strength: the garrison of X" as "The garrison of X"; a name begins with a capital.
-  function cleanName(s) { return String(s).replace(/Placeholder strength: (.)/g, function (m, c) { return c.toUpperCase(); }).replace(/^Placeholder (.)/, function (m, c) { return c.toUpperCase(); }).replace(/Placeholder /g, ''); }
+  // "Placeholder strength: the garrison of X" as "The garrison of X", "Placeholder: words" as "Words"; a name
+  // begins with a capital. A player never reads the word: what is invented is said once, on the new game screen.
+  function cleanName(s) { return String(s).replace(/Placeholder(?: strength)?: (.)/g, function (m, c) { return c.toUpperCase(); }).replace(/^Placeholder (.)/, function (m, c) { return c.toUpperCase(); }).replace(/Placeholder /g, ''); }
   function nameText(t) {
     return cleanName(String(t).replace(/base:\d+ \(([^)]+)\)/g, '$1').replace(/(task_force|base|ship|air_group|land_unit|submarine):\d+/g, function (h) { return M.names[h] || h; }).replace(/(intent|plan|contact):(\d+)/g, function (x, k, n) { return (k === 'intent' ? 'order' : k) + ' ' + n; }).replace(/island \d+ \(([^)]+)\)/g, '$1'));
   }
@@ -5469,7 +5470,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     paper = null; previewIntent = null; force = null; draft = null; endMarch(); arcDraft = null; previewSeq += 1; document.body.classList.remove('papered');
     clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); limMarked = null; $('p-limits').hidden = true; $('p-limits').open = false; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
     $('p-plan').hidden = true; $('p-plan').open = false; $('p-plan-body').textContent = ''; planReset();
-    if (picking === 'route' || picking === 'station' || picking === 'area') { picking = false; canvas.classList.remove('picking'); }
+    if (picking === 'route' || picking === 'station' || picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); }
     stationDraft = null; patrolStations = null; stationPicked = null;
     $('paper').hidden = true; $('p-says').textContent = ''; $('p-unit').textContent = '';
     if ($('card').hidden) airReach = null;
@@ -6070,6 +6071,28 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var items = M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle) }; }).sort(byName);
     return items.concat(limPortShips().sort(byName));
   }
+  // A supply order's ships (the designer, Nov 28, 2026): only what can do the job, a ship in port that carries cargo and a force
+  // with such a ship, and the likeliest first: the nearest to the place supplied or to the source once named, then the one that
+  // carries most, then by name. A force or a ship still being read is not listed until it is.
+  function limSupplyShips() {
+    var ends = [draftPlace()], src = lim && lim.source != null ? M.bases.filter(function (b) { return num(b.base.handle) === lim.source; })[0] : null, inForce = {}, out = [];
+    if (src && src.place) ends.push(src.place);
+    function far(p) { return p && p.q != null ? Math.min.apply(null, ends.map(function (e) { return hexDist(p, e); })) : 1e9; }
+    function tons(x) { var t = parseFloat(x && x.cargo_capacity_t); return t > 0 ? t : 0; }
+    M.forces.forEach(function (f) {
+      var a = limGet(f.task_force.handle), cap = 0; if (!a) return;
+      (a.ships || []).forEach(function (x) { inForce[x.ship.handle] = true; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); if (!x.sunk) cap += tons(x); });
+      if (cap > 0 && f.status !== 'away_at_yard') out.push({ h: f.task_force.handle, label: nm(f.task_force.handle), far: far(f.place), cap: cap });
+    });
+    M.bases.forEach(function (b) {
+      var a = limGet(b.base.handle); (a && a.ships_in_port || []).forEach(function (s) {
+        if (inForce[s.handle]) return; if (s.name) M.names[s.handle] = cleanName(s.name);
+        var e = limGet(s.handle), cap = tons(e); if (cap > 0) out.push({ h: s.handle, label: nm(s.handle) + ', at ' + nm(b.base.handle), far: far(b.place), cap: cap });
+      });
+    });
+    out.forEach(function (it) { it.label += ' \u00b7 carries ' + commas(String(Math.round(it.cap))) + ' t'; });
+    return out.sort(function (x, y) { return x.far - y.far || y.cap - x.cap || byName(x, y); });
+  }
   function limTransportShips() {
     var items = [];
     M.forces.filter(function (f) { return f.mission === 'transport'; }).forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { if (x.sunk) return; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); items.push({ h: x.ship.handle, label: nm(x.ship.handle) }); }); });
@@ -6104,6 +6127,17 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       row.appendChild(mv); row.appendChild(limBack('area', name, 'lim-area-staff', function () { lim.area = null; if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }));
     }
     return row;
+  }
+  // The touch of the chart that names the base a supply order draws from: the nearest of the bases its list offers, within a hex of the touch.
+  function stopSource() { if (picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }
+  function pickSource(p) {
+    if (!lim || !draft) return;
+    var hd = 1e9, hh = null; hexes.forEach(function (h) { var d = world(h[3], h[4]).distanceTo(p); if (d < hd) { hd = d; hh = h; } }); if (!hh) return;
+    var ok = sourceChoices(limKind(), M.bases, draft.base ? num(draft.base.base.handle) : null).map(function (c) { return parseInt(c[0], 10); }), best = null, bd = 1e9;
+    M.bases.forEach(function (b) { var n = num(b.base.handle); if (ok.indexOf(n) < 0 || !b.place) return; var dq = b.place.q - hh[0], dr = b.place.r - hh[1], d = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)); if (d < bd) { bd = d; best = n; } });
+    if (best == null || bd > 1) { say('picking', 'Touch one of the bases the list offers.'); return; }
+    picking = false; canvas.classList.remove('picking'); showPrompt('', '');
+    limSet('source', function () { lim.source = best; }, 'lim-source-pick');
   }
   // The touch of the chart that moves the area's middle.
   function pickArea(p) {
@@ -6162,12 +6196,16 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (key === 'source') {
       var opts = sourceChoices(kind, M.bases, draft && draft.base ? num(draft.base.base.handle) : null);
       head.appendChild(limSelect('source', name, [['', '']].concat(opts), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }));
+      // The same choice made on the chart: a touch on one of the list's bases names it.
+      var on = picking === 'source', pk = el('button', '', on ? 'DONE ON THE CHART' : 'CHOOSE ON THE CHART'); pk.type = 'button'; pk.id = 'lim-source-pick';
+      pk.addEventListener('click', function () { if (picking === 'source') stopSource(); else { picking = 'source'; canvas.classList.add('picking'); say('picking', 'Touch the base the supply comes from.'); } drawLimits('lim-source-pick'); });
+      head.appendChild(pk);
     }
     if (n) head.appendChild(n);
     row.appendChild(head);
     if (key === 'ships') {
       var box = el('div', 'limlist');
-      limShips().forEach(function (it, i) {
+      limSupplyShips().forEach(function (it, i) {
         box.appendChild(limCheck('lim-ships-' + i, it.label, (/^task_force/.test(it.h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(it.h)) >= 0, function (on) { limSet('ships', function () { toggled(/^task_force/.test(it.h) ? lim.ships.task_forces : lim.ships.ships, num(it.h), on); }, 'lim-ships-' + i); }));
       });
       row.appendChild(box);
@@ -6342,7 +6380,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // them where it makes one (and says so), and then the staff reads the order.
   function endChanged() {
     if (!draft) return; var e = draft.ends[draft.end], kind = e[1].intent_kind, mine = ++limSeq;
-    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
+    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
     $('p-limits').hidden = !hasFold(kind); drawLimits(); limSummary();
     previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
     var go = function () { if (mine === limSeq && draft) askPreview(); };
@@ -6580,7 +6618,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   });
   function up(e) {
     delete ptrs[e.pointerId]; if (!Object.keys(ptrs).length) canvas.classList.remove('dragging'); pinch0 = 0;
-    if (picking && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var p = onTable(e.clientX, e.clientY); if (p && Math.abs(p.x) <= TW / 2 && Math.abs(p.z) <= TD / 2) ({ route: pickRoute, station: pickStation, area: pickArea }[picking] || pickMarch)(p); }
+    if (picking && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var p = onTable(e.clientX, e.clientY); if (p && Math.abs(p.x) <= TW / 2 && Math.abs(p.z) <= TD / 2) ({ route: pickRoute, station: pickStation, area: pickArea, source: pickSource }[picking] || pickMarch)(p); }
     else if (!picking && !paper && !playing && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var q = onTable(e.clientX, e.clientY); var hit = tileAt(e.clientX, e.clientY), ord = hit ? null : orderAt(q); if (hit) touch(hit); else if (ord != null) readPlan(ord); else if (q && Math.abs(q.x) <= TW / 2 && Math.abs(q.z) <= TD / 2) look(q); }
     downAt = null;
   }
