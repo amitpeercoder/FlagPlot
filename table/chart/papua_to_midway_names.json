@@ -1,5 +1,5 @@
 {
-  "note": "Names lettered on the chart of the map from Papua to Midway, for the eye only. The game reads none of it. kind: sea, water (a strait or sound), land (a large island or mainland), island, group. Positions are degrees, west negative (the page brings them into the map's run). These are the 23 names of south_pacific_names.json and the 5 of midway_names.json, each at the position its file gives, and no other: nothing is named here that has no position in one of them or no row of data/oob/place_positions.csv.",
+  "note": "Names lettered on the chart of the map from Papua to Midway, for the eye only. The game reads none of it. kind: sea, water (a strait or sound), land (a large island or mainland), island, group. Positions are degrees, west negative (the page brings them into the map's run). These are the 23 names of south_pacific_names.json and the 5 of midway_names.json, each at the position its file gives, and seven atolls at the positions of their rows of data/oob/place_positions.csv (5117, 5118, 5123, 5124, 5125, 5131, 5141), and no other: nothing is named here that has no position in one of them or no row of data/oob/place_positions.csv.",
   "names": [
     {"name": "CORAL SEA", "kind": "sea", "lat": -16.2, "lon": 156.5},
     {"name": "SOLOMON SEA", "kind": "sea", "lat": -8.6, "lon": 152.6},
@@ -28,6 +28,13 @@
     {"name": "Kure", "kind": "island", "lat": 28.419, "lon": -178.325},
     {"name": "Lisianski", "kind": "island", "lat": 26.064, "lon": -173.966},
     {"name": "French Frigate Shoals", "kind": "group", "lat": 23.756, "lon": -166.211},
-    {"name": "Wake", "kind": "island", "lat": 19.299, "lon": 166.624}
+    {"name": "Wake", "kind": "island", "lat": 19.299, "lon": 166.624},
+    {"name": "Eniwetok", "kind": "island", "lat": 11.33333, "lon": 162.33333},
+    {"name": "Johnston", "kind": "island", "lat": 16.73333, "lon": -169.51667},
+    {"name": "Palmyra", "kind": "island", "lat": 5.87167, "lon": -162.09861},
+    {"name": "Canton", "kind": "island", "lat": -2.81667, "lon": -171.71667},
+    {"name": "Wotje", "kind": "island", "lat": 9.46667, "lon": 170.25},
+    {"name": "Maloelap", "kind": "island", "lat": 8.71667, "lon": 171.23333},
+    {"name": "Nauru", "kind": "island", "lat": -0.53333, "lon": 166.91667}
   ]
 }

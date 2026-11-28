@@ -514,3 +514,15 @@ Made on Nov 28, 2026 on reading the build. The plan's rule 22 said that nothing 
 9. **The two checks of the viewer that fail on an export of this game fail the same way on the source game.** They are not the map's and nothing was changed for them. They are noted for the manager.
 10. **Rule 23 is still to do.** The designer's own trial of the table on this map, on his machine and the server's, has not been made. The map can be opened at the table now; a dry run at the table will be slow until the record of point 5 is built.
 11. **Two tests gain one file in a list, on the architect's word.** `property_no_game_on_file_moves` in scenarios 119 and 123 holds that no game on file names the figures of hunger but those on its list. The copy is a game of `table-rear-bases/` laid elsewhere and names the same figures, so CI failed on it; the developer had not run the whole workspace. The list gains that one file by name, not its folder. The property's words stand.
+
+## After the five steps: six atolls marked (Nov 28, 2026)
+
+By the architect, under rule 7 of the plan ("a place with no row of position is not marked until research gives it one"). The second pass of the outside research gave rows of position for the seven places the map could not mark.
+
+- **Six land marks are added to the frame,** each at its row's position: Eniwetok (row 5117, hex (-11,-13)), Johnston Island (5118, (33,-22)), Palmyra (5123, (36,-4)), Canton (5124, (14,11)), Wotje (5131, (-2,-9)) and Maloelap (5141, (-1,-8)). Each hex is the one the architect worked for that row apart from the tool when the rows were keyed.
+- **Nauru needs no mark:** the sampling finds land in its hex, (-15,8), which was coast already.
+- **The map made again differs in those six hexes and two header lines and nothing else,** compared line by line: each of the six goes from deep sea to coast with land percentage 0. The counts are 344 land, 371 coast and 9,680 deep sea. The located file and the plane's fixture, made again, are byte for byte what they were.
+- **Where a source's position is of a station, not the island** (Eniwetok, Johnston, Wotje), the mark stands on the hex the station is in. A hex is 40 miles across and each of these positions is more than 5 miles inside its hex, Eniwetok's excepted at 0.8 miles from the next hex; the other position on file for Eniwetok, Engebi islet (row 5137), falls in the same hex.
+- **The chart's names file gains the seven atolls,** each at its row's position.
+- **The tests' figures are the architect's,** in `crates/map-tool/tests/papua_to_midway.rs`: the eight marks, the counts by kind, and 105 coast hexes of 0 percent. The rulebook's chapter 2 names the marks.
+- **Checked:** the map tool's tests, the passages check's, the two placeholder games' tests, and the laying script's `--check`. The 39 days laid on the map are untouched: no force or base of that game is near a marked hex.
