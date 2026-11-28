@@ -1,5 +1,5 @@
 use crate::error::DataError;
-use sim_core::ids::{AirGroupId, EntityRef, LandUnitId, ShipId, TaskForceId};
+use sim_core::ids::{AirGroupId, EntityRef, LandUnitId, TaskForceId};
 use sim_core::state::{AirGroupLocation, Ship, ShipLocation, TruthState};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -12,7 +12,6 @@ pub(super) fn hold_units_that_enter_later(
     path: &Path,
     truth: &mut TruthState,
     map: &sim_core::map::Map,
-    _aboard: &BTreeMap<ShipId, u32>,
 ) -> Result<(), DataError> {
     let fail = |message: String| DataError::in_file(path, message);
     // Units that enter later (decision 0195, 1, 16 to 19): checked here,
