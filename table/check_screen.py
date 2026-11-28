@@ -6067,6 +6067,125 @@ function main(x) {
     check(post(bridge.table + "/new") == {"ok": True}, "N8: the game is put away")
 
 
+# ---- Rung 2 on the table (decision 0237). The statements are the architect's, written before the code with
+# docs/decisions/as-built/0237-the-first-three-rungs.md, "Rung 2 on the table, as planned", which has the entry and the directive in
+# full. Neither of the two is called from main() until it is built. An expected value below that the build cannot meet goes back to
+# the architect: it is not changed to pass. The page needs no change for this rung: if a statement seems to ask for one, stop and ask.
+
+RUNG_TWO = "ladder-2-two-mouths"
+RUNG_TWO_MISSION = {"measure": "every_night_fed", "last_day": 8,
+                    "places": [{"q": 5, "r": 0, "name": "Thornwick"}, {"q": 0, "r": 14, "name": "Dunmarrow"}],
+                    "look": [{"q": 0, "r": 0}, {"q": 5, "r": 0}, {"q": 0, "r": 17}]}
+RUNG_TWO_MISSION_WORDS = ("Keep both garrisons fed. Every man at Thornwick and at Dunmarrow is to be fed every night to the end of day 8. Thornwick holds "
+                          "five days of food and Dunmarrow three. The freighter Halberry carries all that either place can need and is slow; the fast "
+                          "transport Merrowdale is quick and small, and carries fifteen days of Dunmarrow's food or six of Thornwick's. Saltmere has "
+                          "stock to spare and both ships have the fuel they need.")
+RUNG_TWO_LEAVE_WORDS = ("Give both orders this evening, before the clock runs: Dunmarrow has no day to spare, and the right ship ordered a day late is "
+                        "too late. Your staff has my leave to launch its plans as soon as they are ready, so sign the two orders and carry on.")
+RUNG_TWO_MET = ["Mission met.", "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow."]
+RUNG_TWO_FAR_UNFED = ["Mission not met.", "400 men at Dunmarrow went unfed on the night of day 4."]
+
+
+def rung_two_order(base, ships, floor=2, interval=5):
+    """A supply order of rung 2 as the paper sends it for a reading: base 2 (Thornwick) or base 3 (Dunmarrow), at a floor and an
+    interval, with the ships named and base 1 (Saltmere) as its forces. Ship 1 is Halberry, the freighter; ship 2 is Merrowdale."""
+    return {"command": "set_intent", "intent_kind": "keep_supplied", "base": base, "floor_days": floor, "interval_days": interval,
+            "limits": [{"limit": "forces", "ships": list(ships), "task_forces": [], "source": 1}]}
+
+
+def rung_two_on_the_list(bridge):
+    """Rung 2 on the list, its directive, where the game opens, and the game begun with leave to launch given by its file.
+
+    In the files:
+    T1. The second entry of `table/scenarios.json` has the id "ladder-2-two-mouths", the name "Rung 2: Two mouths, two ships", `dates`
+        "An invented sea", `days` 8, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty,
+        three `lines` of which the last is rung 1's last, letter for letter (it begins "A fictional scenario"), `sides` with the key
+        `allied` alone, whose words are "Keep both garrisons fed.", `directives` with the key `allied` alone,
+        "table/directives/ladder_2_allied.json", `mission` equal to RUNG_TWO_MISSION, and one pairing: {allied "person", japanese
+        "engine", engine "absent", file "data/scenarios/ladder/139_two_mouths.toml"}. It has the twelve keys rung 1's entry has and no
+        other. The whole entry is the one written in the as-built section.
+    T2. The first entry is rung 1's, the third rung 3's and the fourth the Eastern Solomons'. Rung 1's `mission` is RUNG_ONE_MISSION and
+        rung 3's RUNG_THREE_MISSION, each as it was. Every entry but the first three has no `mission` or `placeholder`, no pairing with
+        the engine absent, and a start (L2 and K2, restated for three rungs).
+    T3. `table/directives/ladder_2_allied.json` has one directive, number 1, `when` "start", from "Area Commander", to "Commander,
+        Saltmere", subject "Two garrisons, two ships", with three parts headed "1. Situation", "2. Mission" and "3. Guidance". Its
+        mission is one paragraph, RUNG_TWO_MISSION_WORDS, letter for letter, and begins with the entry's `sides.allied` and a space.
+        Its situation is one paragraph and names "200 miles", "560 miles", "10 knots" and "16". Its guidance has six paragraphs, of
+        which the fourth is RUNG_TWO_LEAVE_WORDS, letter for letter; the guidance names "Thornwick", "Dunmarrow", "Saltmere" and "two
+        numbers", holds "not the same ship to both", "A run ordered this evening is loaded tomorrow and sails the morning after." and
+        "a night's meal is eaten before anything is landed that day", holds "does not by itself mean the mission is lost", and names no
+        day but "day 8" (it does not give the landing days away: no "day 3" and no "day 4" anywhere in the directive). Nowhere does the
+        directive hold "WHEN READY", "YOUR ORDERS" or "the mission is safe": it does not send him to the switch. The whole file is the
+        one written in the as-built section.
+    T4. Decision 0241, and the mend of Nov 28, 2026: scenario 139 names, in the order of its file, its bases "Saltmere", "Thornwick" and
+        "Dunmarrow", its land units "Thornwick garrison" and "Dunmarrow garrison" and its ships "Halberry" and "Merrowdale"; it is
+        marked `placeholder = true`; neither of the words Dunmarrow and Halberry is in any file of `data/oob`, whatever its case; and
+        the file holds `[[command]]` once, followed by day 1, side "allied", kind "set_leave", leave "launch", given true.
+
+    In the page's text, and the bridge's and the browser's door's:
+    T5. `openOnMission`, cut from the page and run in node as K5 runs it (`placeOf` standing as {x: q, z: r}, `clampGoal` doing
+        nothing): RUNG_TWO_MISSION gives a goal of x 2.5, z 8.5 and zoom 0.3, the middle of its `look` and not of its `places`;
+        RUNG_THREE_MISSION gives x 1.5, z 1.5 and RUNG_ONE_MISSION x 2.5, z 0, as before.
+    T6. Nothing gives or withholds a leave when a game begins. `table/serve.py`, `web/door.js` and `web/worker.js` do not hold the
+        word "set_leave". `table/index.html` holds "act('set_leave'" once, in the click of the switch of L9, and "api('set_leave'"
+        nowhere.
+
+    Through the bridge:
+    T7. The screen's list has the rung second, with one pairing, and names no file and no `mission`. The game begins: `/config` has
+        `seat` "allied", `start` the empty string, `islands` empty, the one directive and `mission` equal to RUNG_TWO_MISSION. The
+        seat's `list_bases` has three bases, base 1 at (0,0), base 2 at (5,0) and base 3 at (0,14), and no enemy base; for each place
+        of the mission, the page's `cleanName` (in node) of the name of the base in that hex is the place's `name`. The chart the
+        bridge gives for the game holds the hex (0,17), the third hex of `look`.
+    T8. The seat's tools include neither `trial` nor `advance`. `get_briefing` gives `heading.last_day` 8. Before any day is fought and
+        with nothing asked of the seat but reads: `command_state` gives `leaves.prepare` true and `leaves.launch` true, and `queued`
+        has no entry (the leave is the file's own command, and nothing of it is the seat's to take back). `list_forces` has no task
+        force.
+    T9. The two rungs beside it keep their switch: a game of rung 1 begun after it has `mission` equal to RUNG_ONE_MISSION and
+        `leaves.launch` false before any day is fought, and a game of rung 3 has RUNG_THREE_MISSION and `leaves.launch` false.
+    Each game is put away after it."""
+    check(False, "rung 2 on the list: not built")
+
+
+def rung_two_played_six_ways(bridge):
+    """Rung 2 played through the bridge to its end six times, and the verdict of each: the page's own `missionLines` in node, as
+    `rung_one_played_three_ways` cuts it, on what the seat's `events` answered, with RUNG_TWO_MISSION. `missionLines` is not changed
+    for this rung: the measure is rung 1's, `every_night_fed`, read at two other places. The games are cases A, D, C, E1, G and I of
+    the hand calculation in `tests/scenario_139_two_mouths.rs` (its statements 2 to 4, 7, 6, 8, 11 and 13). In the test each case
+    gives leave to prepare and the file gives leave to launch; on the table leave to prepare is given when a game begins and the file
+    gives leave to launch, so here NO `set_leave` IS SENT in any game: that is the point of the mend of Nov 28, 2026.
+
+    Each game: begun from the list (rung 2, a person Allied against the engine); its orders, each previewed and the preview approved,
+    in the order given; then `run` {days 1} again and again until an answer says the game is over, as the page's Carry on asks it (a
+    stop is answered by `run` again, and nothing else is ordered); then `events` {day d} for d from 1 to 8, in order.
+
+    Z1. Case A, the right ships: `rung_two_order(2, [1])` then `rung_two_order(3, [2])`. The lines are RUNG_TWO_MET. Of the eight
+        runs one alone has anything in `fired`: the one that resolves day 6, with one entry, `standing` "cannot_meet", `plan` 2.
+    Z2. Case D, the ships exchanged: `rung_two_order(2, [2])` then `rung_two_order(3, [1])`. The lines are RUNG_TWO_FAR_UNFED. One run
+        alone has anything in `fired`: the one that resolves day 7, "cannot_meet", plan 2. So the notice comes in a lost game too,
+        three days after the night that lost it, and the directive does not call the mission safe on it (T3).
+    Z3. Case C, the right ships at 8 and 2: `rung_two_order(2, [1], 8, 2)` then `rung_two_order(3, [2], 8, 2)`. The lines are
+        RUNG_TWO_MET, and at least one run has a "cannot_meet" in `fired`.
+    Z4. Case E1, both ships named to both orders: `rung_two_order(2, [1, 2])` then `rung_two_order(3, [1, 2])`. The lines are
+        ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8.", "400 men at Dunmarrow went unfed
+        on the night of day 4."]: the measure's order of places, Thornwick first.
+    Z5. Case G, no order: nothing is previewed. The lines are ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of
+        days 6, 7 and 8.", "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8."], and no run has anything in
+        `fired`.
+    Z6. Case I, the right ships a day late: one `run` {days 1} first, which resolves day 1 with nothing in `fired`; then case A's two
+        orders, each approval answered `status` "queued" and `for_day` 2; then the runs to the end. The lines are RUNG_TWO_FAR_UNFED.
+    Z7. In every game: no entry of any `fired` has the `standing` "waits_for_leave"; the last `run` answers `game_over` true and
+        `result` null; every one of the eight `events` answers has `begun` true; `command_state` after the end gives `leaves.launch`
+        true; the check's own reading of the eight answers (an event of kind `men_fed` whose text does not end ", 0 unfed", by day and
+        hex) agrees with the lines; and the lines are the same when the eight answers are asked a second time, after the end.
+    Z8. In the game of Z1, after the two approvals and before any run: `queued` has four entries, a `set_intent` and a `set_limit` for
+        each order, and the page's `signedLine`, run in node as N6 of `a_ship_in_port_is_named` runs it (the ships' names learned
+        through `learnNamed` from the seat's `get_entity`), reads of the first order "Order: Keep Thornwick supplied · Ships and
+        forces: Halberry · Supplied from: Saltmere" and of the second "Order: Keep Dunmarrow supplied · Ships and forces: Merrowdale
+        · Supplied from: Saltmere".
+    Each game is put away after it."""
+    check(False, "rung 2 played six ways: not built")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sim-cli", default="target/release/sim-cli")
