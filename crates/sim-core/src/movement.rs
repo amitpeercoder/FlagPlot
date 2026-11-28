@@ -171,7 +171,7 @@ struct Mover {
     /// The distance field to the waypoint being steamed to, worked out once
     /// per waypoint (decision 0017, decision 12: the path itself is never
     /// stored).
-    field: Option<(usize, BTreeMap<Hex, u32>)>,
+    field: Option<(usize, std::sync::Arc<BTreeMap<Hex, u32>>)>,
     steamers: Vec<Steamer>,
     /// The slowest ship's speed, and its propulsion factor.
     speed_kn: Fixed,
@@ -241,7 +241,7 @@ impl Mover {
     /// The distance field to the waypoint at `index`.
     fn field_to(&mut self, map: &Map, index: usize) -> &BTreeMap<Hex, u32> {
         if self.field.as_ref().map(|(i, _)| *i) != Some(index) {
-            self.field = Some((index, map.sea_distances_to(self.waypoints[index])));
+            self.field = Some((index, map.sea_field(self.waypoints[index])));
         }
         &self
             .field

@@ -213,7 +213,7 @@ impl Rules<'_, '_> {
 
     /// The fewest steps by sea from `from` to `to`, if ships can go.
     fn sea_steps(&self, from: Hex, to: Hex) -> Option<u32> {
-        self.view.sea_distances_to(to).get(&from).copied()
+        self.view.sea_field(to).get(&from).copied()
     }
 
     /// A hex drawn evenly from those within `steps` by sea of `from`, in
