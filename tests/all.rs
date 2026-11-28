@@ -189,6 +189,8 @@ mod scenario_137_a_plan_the_commander_writes;
 mod scenario_137b_the_draft_as_one;
 #[path = "scenario_138_one_ship.rs"]
 mod scenario_138_one_ship;
+#[path = "scenario_139_two_mouths.rs"]
+mod scenario_139_two_mouths;
 #[path = "scenario_13a_target_priority.rs"]
 mod scenario_13a_target_priority;
 #[path = "scenario_13b_afternoon_base_strike.rs"]
@@ -373,6 +375,8 @@ mod scenario_97_a_seats_trial;
 mod scenario_98_the_type_claimed_on_the_ground;
 #[path = "scenario_99_a_groups_tally_of_claims.rs"]
 mod scenario_99_a_groups_tally_of_claims;
+#[path = "scenario_the_39_days_on_the_wide_sea.rs"]
+mod scenario_the_39_days_on_the_wide_sea;
 #[path = "scenario_the_wide_sea.rs"]
 mod scenario_the_wide_sea;
 #[path = "scenarios_built_on_another.rs"]
@@ -421,5 +425,151 @@ fn every_test_file_is_declared_as_a_module() {
     assert!(
         missing.is_empty(),
         "not declared as a module in all.rs, so never run: {missing:?}"
+    );
+}
+
+/// A scenario test takes the small helpers of `tests/common/values.rs` from
+/// there and does not define them again (decision 0233, item 5). It reads
+/// each `pub fn` of that file for its name, parameter types and return type,
+/// and fails naming any file of `tests/*.rs` that defines a `fn` of the same
+/// name and types. A helper of a common name with other types is not caught.
+/// It reads Rust files only.
+#[test]
+fn no_test_file_defines_a_common_helper_again() {
+    use std::collections::BTreeSet;
+
+    /// (name, parameter types, return type) of every `fn` in the text whose
+    /// line starts with `fn ` or `pub fn `, white space and paths aside.
+    fn signatures(text: &str) -> Vec<(String, bool, String)> {
+        let strip_paths = |s: &str| -> String {
+            let squeezed: String = s.split_whitespace().collect();
+            let mut out = String::new();
+            let mut word = String::new();
+            let chars: Vec<char> = squeezed.chars().collect();
+            let mut i = 0;
+            while i < chars.len() {
+                let c = chars[i];
+                if c.is_alphanumeric() || c == '_' {
+                    word.push(c);
+                } else if c == ':' && chars.get(i + 1) == Some(&':') && !word.is_empty() {
+                    word.clear();
+                    i += 1;
+                } else {
+                    out.push_str(&word);
+                    word.clear();
+                    out.push(c);
+                }
+                i += 1;
+            }
+            out.push_str(&word);
+            out
+        };
+        let lines: Vec<&str> = text.lines().collect();
+        let mut found = Vec::new();
+        for (at, line) in lines.iter().enumerate() {
+            let line = line.trim_start();
+            let (public, rest) = match line.strip_prefix("pub fn ") {
+                Some(rest) => (true, rest),
+                None => match line.strip_prefix("fn ") {
+                    Some(rest) => (false, rest),
+                    None => continue,
+                },
+            };
+            let mut sig = rest.to_string();
+            let mut next = at + 1;
+            while !sig.contains('{') && !sig.contains(';') && next < lines.len() {
+                sig.push(' ');
+                sig.push_str(lines[next].trim());
+                next += 1;
+            }
+            let sig = sig.split(['{', ';']).next().unwrap_or("").to_string();
+            let Some(open) = sig.find('(') else { continue };
+            let name = sig[..open].trim().to_string();
+            let (mut depth, mut close) = (0i32, None);
+            for (k, c) in sig.char_indices().skip_while(|(k, _)| *k < open) {
+                match c {
+                    '(' | '[' | '<' => depth += 1,
+                    ')' | ']' => depth -= 1,
+                    '>' if !sig[..k].ends_with('-') => depth -= 1,
+                    _ => {}
+                }
+                if depth == 0 {
+                    close = Some(k);
+                    break;
+                }
+            }
+            let Some(close) = close else { continue };
+            let (mut types, mut cur, mut d) = (Vec::new(), String::new(), 0i32);
+            for c in sig[open + 1..close].chars() {
+                match c {
+                    '(' | '[' | '<' => d += 1,
+                    ')' | ']' | '>' => d -= 1,
+                    _ => {}
+                }
+                if c == ',' && d == 0 {
+                    types.push(std::mem::take(&mut cur));
+                } else {
+                    cur.push(c);
+                }
+            }
+            types.push(cur);
+            let types: Vec<String> = types
+                .iter()
+                .filter(|p| !p.trim().is_empty())
+                .map(|p| strip_paths(p.split_once(':').map_or("", |(_, t)| t)))
+                .collect();
+            let ret = sig[close + 1..]
+                .trim()
+                .strip_prefix("->")
+                .map_or(String::new(), strip_paths);
+            found.push((name, public, format!("({}) -> {}", types.join(","), ret)));
+        }
+        found
+    }
+
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let values = std::fs::read_to_string(dir.join("common").join("values.rs"))
+        .expect("the common values are read");
+    let common: BTreeSet<(String, String)> = signatures(&values)
+        .into_iter()
+        .filter(|(_, public, _)| *public)
+        .map(|(name, _, types)| (name, types))
+        .collect();
+    assert!(
+        common.len() >= 10,
+        "the common helpers are found: {common:?}"
+    );
+    // Three definitions the migration left, each of a form the ruling does
+    // not let it touch: a body that differs (`text_of` with a fourth part,
+    // `assert_says` with another message) and a helper under an attribute
+    // (`within_four_sigma`). No other file is excused.
+    let kept = [
+        ("scenario_137_a_plan_the_commander_writes.rs", "text_of"),
+        ("scenario_15b_unready_torpedoes.rs", "within_four_sigma"),
+        ("scenario_83_a_force_moved_to_look.rs", "assert_says"),
+    ];
+    let mut again: BTreeSet<String> = BTreeSet::new();
+    for entry in std::fs::read_dir(dir).expect("the directory is read") {
+        let path = entry.expect("an entry is read").path();
+        let file = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        if path.extension().and_then(|e| e.to_str()) != Some("rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).expect("a test file is read");
+        for (name, _, types) in signatures(&text) {
+            if common.contains(&(name.clone(), types))
+                && !kept.contains(&(file.as_str(), name.as_str()))
+            {
+                again.insert(format!("{file}: fn {name}"));
+            }
+        }
+    }
+    assert!(
+        again.is_empty(),
+        "defined again; take it from common::values instead: {again:?}"
     );
 }
