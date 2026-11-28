@@ -2812,6 +2812,10 @@ def the_orders_paper(bridge):
           "an order in force is ranked with two labelled buttons or with Alt and the arrow keys, the focus staying where it was, and withdrawn; a change shows SIGN AND SEND and PUT BACK")
     check("'Not ranked'" in draw and "pend.length" in draw and "ro.before.slice().sort" in draw and "takeBackEntries(pend.slice().reverse())" in draw and "'Signed · ' + actsWords(pend[pend.length - 1])" in draw,
           "ranks signed and not in force show the list in the signed order with Signed at its head and one TAKE BACK, without arrows")
+    check("!soon[i.number]" in cut_function(text, "  function ordersOfCommander() {") and "!soon[i.number]" in cut_function(text, "  function showOrders() {")
+          and "signedOrders().forEach" in cut_function(text, "  function signedNumbers() {") and "'Signed · not yet in force'" in draw and "'Ranked'" in draw
+          and "'RANK HIGHER'" in draw and "'RANK LOWER'" in draw,
+          "an order signed and not yet acted on is listed once, under Signed, and not among those in force; the list is headed Ranked and Not ranked, and the rank buttons say what they do")
     send = cut_function(text, "  function sendRanks(go, back) {")
     check("api('set_limit', b)" in send and "rankSends(ro.before, ro.now, ro.rankOf)" in send and "'NOT SENT'" in draw and "preview" not in send and "propose" not in send and "staff" not in send.lower(),
           "SIGN AND SEND sends each rank as its own set_limit, says NOT SENT for one refused, and asks the staff for no reading of the whole")
