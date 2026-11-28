@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 28, 2026 on the measure of decis
 
 Summary: A game spends 98 parts in 100 of its time working out the same fields of distances by sea again and again, and on the map from Papua to Midway that makes a dry run at full size take 19 minutes. The map keeps each field once it is worked and hands the same one back when asked again. No rule, no state, no hash and no recorded game changes; the proof is that every pinned file is byte for byte what it was, and that a kept field is always the field a fresh search gives.
 
-Standing: A plan by the architect, Nov 28, 2026; amended on an independent review the same day; nothing built
+Standing: A plan by the architect, Nov 28, 2026; amended on an independent review the same day; built and read by the architect, step 2 not needed
 
 ## Why
 

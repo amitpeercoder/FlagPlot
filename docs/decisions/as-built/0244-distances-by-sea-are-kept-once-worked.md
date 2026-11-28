@@ -96,3 +96,18 @@ Not taken. `wasm-bindgen` is not installed here and was not installed, so the we
 - `sh scripts/regenerate.sh --check`: `regenerate: every generated file is what the engine gives`; `git status` afterwards showed only the files of this change, no generated file remade.
 - `node viewer/check.js` on an export of `04a_night_action.toml`: `222 points, worst difference 0.0005 nm  OK`, `All checks passed.`
 - `node web/check.mjs`: not run (no `wasm-bindgen`).
+
+## The architect's reading
+
+Made on Nov 28, 2026 on reading the build.
+
+1. **The store is as planned.** The architect read every changed line of `map.rs`. The search is the old one under its own name; a field goes in whole, after a second look under the lock; the search runs with the lock let go; the guard is never held across a call out; `Debug` and the comparison do not take it; a change to a map makes a new store only when the present one is shared or holds something, and never touches the shared one; a target ships cannot enter is never kept.
+2. **Nothing a game gives has changed.** The architect ran the 39 days on the wide map with this build and with the build before it and compared the whole output of `run`: byte for byte the same, 319 lines. The developer's `regenerate.sh --check` remade no file. The three tests that failed in the whole run are the save-game tests known to fail together and pass alone, on main as here.
+3. **The measure, confirmed in its main figure.** The architect's own run of the 39 days on the wide map: 0.16 seconds of processor time, against 73.6 before; 11 fields worked, the store never emptied. The developer's table stands as measured: a dry run at full size on the wide map in 2.4 seconds against 19 minutes, and on the present map in 2.3 against 96.
+4. **The ruling on the measure (rule 13).** A dry run at full size on the wide map is now well under the mark, the present map's minute and a half. Step 2 is not built and is not needed. The two maps now cost the same to play to within the noise of the machine, which was not quiet.
+5. **The bound was never reached:** 11 fields in a run and 12 in a process with a full trial, against 256. It stays as a guard.
+6. **What the time goes to now,** by the developer's profile of a full trial on the wide map: the supply staff's decision is half of it, and within that the telling of a side's events (`side_events::project`) is the largest single thing, larger than what is left of the forecast. That is the cost `docs/open-work.md` already names, a side's history read again each day. It is not this record's, and at 2.4 seconds for a full trial it does not press; it will with a game of seven months.
+7. **`World::keep_no_fields`, which the plan did not name, is accepted.** Rule 17's test needed a world whose map keeps nothing and the world's map cannot be reached from outside the core. It is hidden from the documentation, changes no state and nothing that plays a game can reach a world.
+8. **Not done, and still owed:** the browser's check (`node web/check.mjs`) and the browser's memory at the end of the 39 days, for want of `wasm-bindgen` on this machine. CI builds the browser's module and runs its check on this pull request; the memory reading is owed and is noted in `docs/open-work.md`.
+9. **The rulebook's chapter 2 and row 87 of `differences.md`** are the architect's, in this pull request.
+
