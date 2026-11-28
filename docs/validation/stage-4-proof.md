@@ -217,3 +217,32 @@ Added by the architect after the report was merged (pull request 799). The desig
 8. **Dry runs meanwhile: "Keep, with the 45 s line".** The table goes on offering dry runs, with its line that the standard size takes about 45 seconds on the 39 days, until the mend of the slowness lands. This narrows ruling 3's "before a player sees trials": the mend comes next and sets that line again; dry runs are not held back meanwhile.
 
 **Where that leaves the proof.** Eight conditions met; conditions 3 and 13 on the Japanese side named misses; condition 10 open until its times are read; condition 11 missed here and to be read a second time. **Stage 4 is not closed until condition 10's times are read and condition 11's retest passes or is ruled on.** The times and the second test's result are added below this section when they are made, each under its own heading and date.
+
+## Condition 11, the second legibility test (Nov 28, 2026)
+
+Added by the architect. This is a new test and not the proof's: it is of a later commit than b9e488a, main at cb17d36c, which holds the build of decision 0243 (pull request 811, agent interface 60), and it reads the estimate's words alone. Nothing else of the proof was run again. The first test stands as run, at 2 of 6.
+
+**What was run.** As decision 0243 lays it down, once. The harness's `legibility_second_test` at cb17d36c, with `FLAGPILOT_STAGE4_SEED=1`, wrote the eight estimates, `key.md`, `points.md` and `points_beside.md`; they were copied to `crates/sim-cli/tests/recorded_games/legibility_stage_4_second/` before any reader ran. The six estimates are of the first test's six cases; they differ from the first test's in their `text` and their version and in no other field, the two of the 39 days included. Eight Haiku readers (`claude-haiku-5-5`), each given one estimate and the first test's prompt and nothing else; a Sonnet marker (`claude-sonnet-5-5`) given the points, the answers and the words fixed in decision 0243, and not the key, in two calls, the six and the two beside. Both models were had, and each was asked through the Claude Code command line with no tools, no settings and an empty folder, as in the first test. No reader and no marker was asked twice. That folder holds the prompt, the estimates, the points, the key, the answers, the marker's words and marks, and the architect's reading.
+
+| Estimate | Needs | When | Worlds | Cost | Assumed | Passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. (a), the Allied side | agrees | agrees | agrees | agrees | agrees | yes |
+| 2. (a), the Japanese side | **disagrees** | agrees | agrees | agrees | agrees | no |
+| 3. S1 | agrees | agrees | agrees | agrees | agrees | yes |
+| 4. W1 | agrees | agrees | agrees | agrees | agrees | yes |
+| 5. A window | agrees | agrees | agrees | agrees | agrees | yes |
+| 6. A trial beside another | agrees | agrees | agrees | agrees | agrees | yes |
+
+**Five of six pass by the marker's count, against a mark of six: condition 11 is missed by the second test.** Of 30 answers 29 agree.
+
+- **What the new lines did.** The three things the first test's readers left out were all read: every reader of estimates 3 to 6 said that a count of the enemy is asked for and not met, and every reader of the six gave the morning the trial was made from, for the window of each date. No reader of the six failed on a line decision 0243 made.
+- **The one mark that fails, and the architect thinks it wrong.** Estimate 2, what it needs. The one point is "Its tasks, of which one is enough, by its kind and its place or base". The reader gave all six tasks by kind and base ("hold and keep supplied Lunga, deny the waters near Lunga, strike and search from Rabaul, neutralise Espiritu Santo") and the marker failed it for leaving out "5 days of supply" and "within 3 hexes of (2,-4)", which no point asks for and nothing in the answer contradicts. By the points as fixed the answer agrees and the count would be six of six. The mark is not changed: by the record the count judged is the marker's, the architect says which mark he thinks wrong and changes none, and nothing is asked again.
+
+**The two beside, judged by nothing.** Both answers hold the lines expected of them, so both were read.
+
+- **Estimate 7, a plan that waits:** four of five agree. The reader gave all three things lacking (the day it may not go before, intent 2, and the count asked for and not held) and, under "when", the two waits, and left out the morning the trial was made from. That is the miss the record named as the likeliest, met where the line of when is longest.
+- **Estimate 8, a plan short of men:** all five agree. The men were read whole, 800 wanted, 600 to hand and 200 short, with the two other waits and the morning tried from.
+
+**For the designer.** A miss goes to him as it is, and there is no third test but on his word. What he is asked: whether condition 11 is taken as met in substance, on the architect's reading that the one failing mark is the marker's misreading of a point; or named a miss at 5 of 6; or tested a third time. The architect's recommendation is the first or the second and not the third: the estimates are now read whole, and a third run would test the marker and not the estimate. Beside it, and not judged: estimate 7's reader shows that the morning tried from can still be passed over on a plan that waits, where the line of when is long; whether that line is to be changed is his to ask, and nothing is planned.
+
+**Where that leaves the proof.** Eight conditions met; conditions 3 and 13 on the Japanese side named misses; condition 10 open until its times are read; condition 11 missed at 2 of 6 at b9e488a and at 5 of 6 by the second test at cb17d36c, its result before the designer. Stage 4 is not closed until condition 10's times are read and he rules on this result.

@@ -153,3 +153,13 @@ Pull request 811, read at 8f0fe3ea and then with main at 3c9de01d merged in (pul
 - **G. The real trial of L11 shows no section,** and that is as ruled: the order lacks nothing and waits for nothing, and what is had never makes the section show (L2; "His further answers", 1). Its line of twelve tasks is then not on a trial's sheet, as the one line was not before this record for an order that waited for nothing; whether a player should see it there is the designer's to ask.
 
 Mended by the architect in the reading, beside C: the comment of scenario 134's assert, which said "version 59 (decision 0243 raised it from 59", says 60. The standing of the record, `as-built/0161-the-trial.md`, `docs/open-work.md` and `CLAUDE.md` say the lines are built and the second test is next.
+
+## The second legibility test, run (Nov 28, 2026)
+
+Run once by the architect at cb17d36c, the commit on main that holds the build, as the record's section lays it down. `docs/validation/stage-4-proof.md`, "Condition 11, the second legibility test", has the result; `crates/sim-cli/tests/recorded_games/legibility_stage_4_second/` has everything kept, with the architect's reading in `marks.md`.
+
+- **How it was run.** `legibility_second_test` with `FLAGPILOT_STAGE4_SEED=1` and an output folder outside the repository; the eleven files copied to the record's folder before any reader ran. Eight Haiku readers (`claude-haiku-5-5`) and a Sonnet marker (`claude-sonnet-5-5`), each through the Claude Code command line (2.1.332) with no tools, no settings and an empty folder, as the first test's were; both models were had, so no nearest was named. The marker had the record's words unchanged, the points and the answers, in two calls, and not the key. No reader and no marker was asked twice.
+- **The six:** 5 of 6 pass by the marker's count; 29 of 30 answers agree. Estimates 1, 3, 4, 5 and 6 pass. Estimate 2 fails on what it needs. **Condition 11 is missed by the second test.**
+- **The architect's reading of the failing mark:** wrong. The point asks for one task by its kind and its base; the reader gave all six so; the marker asked for two figures that no point holds. By the points as fixed it is six of six. No mark is changed, as the record has it.
+- **The two beside, judged by nothing:** both hold their lines and were read. Estimate 7, four of five: the morning tried from left out under "when", the things lacking all given. Estimate 8, five of five: the men short read whole.
+- **What follows.** The miss goes to the designer as it is; no third test but on his word. Stage 4 stays open on condition 10's times and on his ruling of this result (`as-built/0161-the-trial.md`).
