@@ -132,6 +132,11 @@ Each line is what a built record still owes, as read by the architect on Nov 28,
 - **Decision 0202:** not verified (rulings, 5): that the dry run's report names the force and its station, and that the station is drawn on the chart once the plan is released; and the test that a direct order to a free force does not hold it, which decision 0203's build did not add. And the look owed at `stage_2b_seat_sonnet`, which does not replay (rulings, 3).
 - **Decision 0203:** stage 2, the same choice for every route the staff gives, is not planned until the search and the making of a route are measured apart and brought down (rulings, 3); it moves closed proofs.
 
+- **From decision 0242, step 5 (Nov 28, 2026).** Three things the timing on the wide map found:
+  - **A store of distances by sea, a record of its own, before a scenario is planned on the map from Papua to Midway.** The 39 days cost 10 to 15 times as much there, and 98 parts in 100 of a game with staffs is `Map::sea_distances_to`, most of it through the staff's asking a base's days of supply (the as-built notes of 0242, "The architect's reading of step 5").
+  - **A saved game of `table-rear-bases/07b_slice_submarines.toml` does not replay:** the hash differs on day 1, on the present map as on the wide one. `07_full_slice` and `table-hunger/07b_slice` replay. Not looked into.
+  - **Two of the viewer's checks fail on an export of that same game** ("older replay (version 5 (no pictures))", each side's page shows a command view) and pass on the export CI checks. Not looked into.
+
 ## Planned and not built
 
 From the Standing lines of the records on Nov 27, 2026; the index has each in full. A Standing line that says "for the architect to read" of a build since merged is itself owed a correction.

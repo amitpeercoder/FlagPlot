@@ -1509,7 +1509,11 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-boats/")
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0239).
-            || rel.starts_with("ladder/");
+            || rel.starts_with("ladder/")
+            // The table's 39 days laid on the wide map for timing alone
+            // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
+            // a copy of a game of `table-rear-bases/`, and that one file only.
+            || rel == "wide-map/placeholder_the_39_days_on_the_wide_sea.toml";
         let text = std::fs::read_to_string(file).expect("the scenario reads");
         let Some(ground) = ground_line(&text) else {
             continue;

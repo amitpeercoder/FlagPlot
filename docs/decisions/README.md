@@ -256,7 +256,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0239 | A base formed by a march is a command | Ruled by the architect on Nov 27, 2026, on Amit's word; class 3; amended on an independent reading the same day; built in pull request 773 (`docs/decisions/as-built/0239-a-base-formed-by-a-march-is-a-command.md`); renumbered from 0237 on Nov 27, 2026, because the record of the ladder's first three rungs had taken that number first |
 | 0240 | The order paper reads as the order | Approved by the designer on Nov 27, 2026; amends decision 0221, rule 8 and amended rule 12, decision 0222, rule 1, its as-built bullet "The order paper" and the paper's lines in `table/README.md`, decision 0232's as-built order of the parts (check P1), and decision 0237's as-built note on the floor's starting value; nothing built |
 | 0241 | An invented game names its own things | Decided by the designer; amends the data rule "anything made up is named Placeholder" (`docs/engineering/data-rules.md`, `CLAUDE.md`); built for rung 1 |
-| 0242 | A map from Papua to Midway | Planned by the architect and amended on review; approved by the designer on Nov 28, 2026; steps 1 to 4 of five are built |
+| 0242 | A map from Papua to Midway | Planned by the architect and amended on review; approved by the designer on Nov 28, 2026; all five steps are built; the timing asks for a record of its own to store distances before a scenario is planned on the map, and the designer's trial of the table (rule 23) is still to make |
 
 <!-- End of the generated table. -->
 
