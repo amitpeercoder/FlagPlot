@@ -1045,7 +1045,11 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-boats/")
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0237).
-            || rel.starts_with("ladder/");
+            || rel.starts_with("ladder/")
+            // The table's 39 days laid on the wide map for timing alone
+            // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
+            // a copy of a game of `table-rear-bases/`, and that one file only.
+            || rel == "wide-map/placeholder_the_39_days_on_the_wide_sea.toml";
         // The scenario resolved (decision 0234): its ground key is the file's
         // own or that of the file it is built on.
         let text = common::resolved_text(file);
