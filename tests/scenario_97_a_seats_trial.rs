@@ -260,8 +260,8 @@
 //! the third line where it would hold no men, no count that is met and
 //! no task and a world's plan order does differ, which is not empty and
 //! is kept, as "What it needs and has, as your staff worked it in world
-//! W at the end of day E: it differs in ...." (the architect's ruling
-//! of Nov 28, 2026, on a case the designer's answer does not reach).
+//! W at the end of day E: it differs in ...." (the designer's answer
+//! of Nov 28, 2026, "Keep it", on the architect's ruling put to him).
 //!
 //! ## Nothing is changed
 //!

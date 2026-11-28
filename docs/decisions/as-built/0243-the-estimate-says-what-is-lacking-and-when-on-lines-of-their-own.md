@@ -62,16 +62,28 @@ The designer read the two rulings put to him and overturned both, the same day. 
 On answer 1:
 
 - **When the line is empty.** Where it would hold no men (none given, or the men to hand fewer than the men wanted), no count that is met and no task, and no world's plan order differs. An answer with `needs` then has two lines, of when and of what is lacking; it always has those two.
-- **Where nothing is had and a world's plan order does differ,** the line is not empty and is kept: "What it needs and has, as your staff worked it in world W at the end of day E: it differs in ....". Dropping it would take out of the words a thing the one line said. No case is known, and no statement on a played game holds it; **it is put to the designer, who may read "empty" otherwise.**
+- **Where nothing is had and a world's plan order does differ,** the line is not empty and is kept: "What it needs and has, as your staff worked it in world W at the end of day E: it differs in ....". Dropping it would take out of the words a thing the one line said. No case is known, and no statement on a played game holds it. It was put to the designer, and **it now stands on his word** ("His further answers", 2).
 - **What changed:** scenario 97's statements (the paragraph before T1, and T3, which has two lines), estimate 8 in the harness's statements (two lines, and `the_two_beside_hold_their_lines` asserts it has no third), and the fixture `LINES_WAITS` of `table/check_screen.py`. The words of `points.md` do not change: its points are made from fields, and estimate 8 had no point from the third line. Under its points the estimate's own words are two of the lines.
 - T3 and estimate 8 were played again in the old words on this branch at 6ec919d3, and `needs.differs_in` read: empty in both.
 
-On answer 2 (`table/check_screen.py`, `the_dry_run_says_what_is_lacking`, holds it):
+On answer 2 (`table/check_screen.py`, `the_dry_run_says_what_is_lacking`, holds it, as restated on his further answer below):
 
-- **The section,** the two headings together, shows where the order lacks something or waits for something: where the line of what is lacking is not exactly "What it needs and lacks: nothing the plan order asks for.", or the line of when does not hold "it waits for nothing". Otherwise neither heading shows, as WHAT IT WAITS FOR did not show for an order that waited for nothing.
+- **The section,** the headings together, shows where the order lacks something or waits for something: where the line of what is lacking is not exactly "What it needs and lacks: nothing the plan order asks for.", or the line of when does not hold "it waits for nothing". Otherwise no heading shows, as WHAT IT WAITS FOR did not show for an order that waited for nothing.
 - **WHEN IT COULD GO** shows wherever the section shows, and holds the line of when alone, though it say "it waits for nothing".
 - **WHAT IT LACKS** shows where the section shows and the line of what is lacking does not say that nothing is. So a count asked and not met is always shown, whatever the order waits for: the fault the record mends stays mended (L1, L5).
-- **"What it needs and has" sits under WHAT IT LACKS,** after the line of what is lacking, where the answer has it and that heading shows; it has no heading of its own and stands nowhere else. The two lines are the two halves of what the plan needs, and the second says what it is by its own opening. Under WHEN IT COULD GO it would be out of place, and a third heading was not asked for. Where nothing is lacking it is not shown, as the one line was not shown for an order that waited for nothing. **This too is put to the designer:** a heading that says "lacks" stands over a line of what is had.
-- **The order:** WHEN IT COULD GO, then WHAT IT LACKS, where the one heading stood, before WHAT WE TOOK THE ENEMY TO HAVE.
-- `needsLines(j, tried)` gives the two lists, `when` and `lacks`. L6a is new: an answer that waits and whose line of what is lacking says nothing is shows WHEN IT COULD GO alone. No trial is known to answer so, since each thing waited for is among what is lacking.
-- Neither heading is in the rulebook or the glossary: nothing there names the sheet's headings, and the build adds none.
+- ~~**"What it needs and has" sits under WHAT IT LACKS,** after the line of what is lacking, with no heading of its own.~~ Put to the designer, and overturned by him: it has a heading of its own ("His further answers", 1).
+- **The order:** where the one heading stood, before WHAT WE TOOK THE ENEMY TO HAVE.
+- Neither the rulebook nor the glossary names the sheet's headings, and the build adds none.
+
+### His further answers (Nov 28, 2026)
+
+The two things put to him above, answered the same day. Both are his.
+
+1. **A third heading: "Third heading: WHAT IT HAS".** The sheet has three headings, each over its own line, in this order: WHEN IT COULD GO, WHAT IT LACKS, WHAT IT HAS. WHAT IT HAS shows only where the answer has a line "What it needs and has", and only while the section shows. He left to the architect whether WHAT IT LACKS shows when its line says nothing is lacking and WHAT IT HAS has something.
+2. **The line kept where only a world differs: "Keep it".** Empty means no men, no count met, no task and no world's plan order differing. Where nothing is had and a world differs the line is kept, in the words above.
+
+Settled on answer 1 by the architect:
+
+- **WHAT IT LACKS does not show where its line says nothing is lacking, though WHAT IT HAS shows.** A heading shows only where its line has something to give, which was his first instruction; a heading WHAT IT LACKS over "nothing the plan order asks for" beside WHEN IT COULD GO and WHAT IT HAS would say nothing. The case is an order that waits and lacks nothing, which no trial is known to answer (L6a): it shows WHEN IT COULD GO and WHAT IT HAS.
+- **What is had never makes the section show.** An order that lacks nothing and waits for nothing shows none of the three, as before (L2).
+- Each heading holds its one line and no other. `needsLines(j, tried)` gives three lists, `when`, `lacks` and `has`; L1 to L11 with L6a are restated on it, with the fixtures as they were. A count asked and not met is still always shown under WHAT IT LACKS (L1, L5).
