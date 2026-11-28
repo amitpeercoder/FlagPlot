@@ -4,7 +4,9 @@
 //! `scripts/stage-4-proof/run.sh` runs them. Each writes what it read to a
 //! file in the folder named by `FLAGPILOT_STAGE4_OUT` and asserts nothing,
 //! so that the marks are read by the architect. `cargo test` never runs
-//! them.
+//! them. (Two tests of decision 0243, named under "The second legibility
+//! test" below, are not ignored and do assert: they hold what the second
+//! test's files are made from, and write nothing.)
 //!
 //! ```text
 //! FLAGPILOT_STAGE4_OUT=DIR [FLAGPILOT_STAGE4_SEED=2001] [FLAGPILOT_STAGE4_GAMES=4] \
@@ -39,6 +41,7 @@
 //! | `condition_12_beside_the_games` | 12 | `condition_12.txt` |
 //! | `condition_13_japanese_ashore_at_the_start` | 13 (setup, amendment 5) | `condition_13_units.txt` |
 //! | `legibility_estimates` | 11 | `legibility/` |
+//! | `legibility_second_test` | 11, the second test (decision 0243) | `legibility_second/` |
 //!
 //! Each uses `data/reference/trial.toml` for a trial on (a), (b) or (c), as
 //! `sim-cli time` does, and the case's own named file for a case (the
@@ -47,6 +50,309 @@
 //!
 //! These are the umpire's: they read the truth. Nothing that plays the game
 //! reads what they write.
+//!
+//! # The second legibility test (decision 0243)
+//!
+//! Stated by the architect on Nov 28, 2026, before the build of decision
+//! 0243 and before any estimate with the new lines exists. The build
+//! fills these statements and changes no word of them; what cannot be
+//! met as written comes back to the architect. The record holds the
+//! table of points, the marker's words and the rules of the test; this
+//! says what the harness makes for it.
+//!
+//! `legibility_estimates`, the first test's, is not changed in what it
+//! writes: its six estimates and `legibility/key.md`. The making of the
+//! six is shared with the test below and is the same calls in the same
+//! order.
+//!
+//! ## `legibility_second_test`, ignored, run by hand
+//!
+//! ```text
+//! FLAGPILOT_STAGE4_OUT=DIR FLAGPILOT_STAGE4_SEED=1 \
+//!     cargo test --release -p scenario-tests --test scenarios proof_stage_4_harness:: \
+//!     -- --ignored --nocapture legibility_second_test
+//! ```
+//!
+//! It writes, under `DIR/legibility_second/`:
+//!
+//! | File | What |
+//! | --- | --- |
+//! | `estimate1.json` to `estimate6.json` | the six, the same cases made the same way as the first test's, each the whole answer of `trial` |
+//! | `estimate7.json`, `estimate8.json` | the two beside, below |
+//! | `key.md` | as `legibility/key.md` is written, of all eight; the architect's to read by, never given to the marker |
+//! | `points.md` | the points of estimates 1 to 6 |
+//! | `points_beside.md` | the points of estimates 7 and 8, marked in a second call, apart |
+//!
+//! The architect copies them to
+//! `crates/sim-cli/tests/recorded_games/legibility_stage_4_second/`
+//! before any reader runs. Nothing is written into
+//! `legibility_stage_4/`, the record of the first test.
+//!
+//! ## The two beside
+//!
+//! Both are of the game of `tests/scenario_137b_the_draft_as_one.rs`,
+//! made by that file's own `game_text` and loaded with its own options
+//! (the frozen step 1 figures with scenario 100's trial figures, `small`
+//! 4 worlds for 7 days and `standard` 4 worlds for 12), the Allied seat
+//! played, on the evening before day 1. In each the seat calls, in this
+//! order: `set_leave`, launch, given; `preview` of the draft; `approve`
+//! of preview 1; `trial` with `intent` 3 and `size` "standard", and no
+//! `compare` given. Each `preview` is valid and each `approve` is
+//! answered `queued`.
+//!
+//! **Estimate 7, "a plan that waits".** The draft is that file's draft
+//! W. Its name in the files is "a plan that waits (scenario 137b's
+//! draft W, the take of the place at (4,0))".
+//!
+//! **Estimate 8, "a plan short of men".** Scenario 137's variant "A
+//! mediocre plan waits", asked from the seat on 137b's trial figures:
+//! the game's text has this table added at its end,
+//!
+//! ```text
+//! # The Allied side's opening estimate of the enemy's men at B.
+//! [[estimate]]
+//! side = "allied"
+//! q = 4
+//! r = 0
+//! men = 400
+//! ```
+//!
+//! and the draft is draft W with one limit more on its second
+//! sub-intent, after the other two: `{"limit": "forces", "land_units":
+//! [1]}`. Its name in the files is "a plan short of men (scenario 137's
+//! variant A mediocre plan waits, the take of the place at (4,0))".
+//!
+//! What each answer must hold. The fields are the engine's on main at
+//! 32a316b3, read by the architect in the old words on Nov 28, 2026;
+//! the lines are those fields put by the record's rule. For both:
+//! `asked.for_day` 1, `asked.worlds` 4, `asked.days` 12, `beside.of`
+//! "left_to_the_staff", and `needs` of world 1 at the end of day 1.
+//!
+//! Estimate 7: `needs.men` null; two things waited for, whose `text` is
+//! "day 4, which you set it not to go before" and "your intent 2", in
+//! that order; no day expected ashore; a count asked, none held, not
+//! met; one task. Its three lines:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for day 4, which you set it not to go before, your intent 2; no day ashore can yet be given.
+//! What it needs and lacks: day 4, which you set it not to go before; your intent 2; a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! Estimate 8: `needs.men` 800 wanted and 600 to hand; three things
+//! waited for, "men, 800 wanted and 600 to hand", "day 4, which you set
+//! it not to go before" and "your intent 2", in that order; no day
+//! expected ashore; `count` null; no task; `differs_in` empty. Its two
+//! lines: the third is empty and is left out (the designer's answer of
+//! Nov 28, 2026, stated in `tests/scenario_97_a_seats_trial.rs`, with
+//! T3), so no line of its `text` begins "What it needs and has":
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand, day 4, which you set it not to go before, your intent 2; no day ashore can yet be given.
+//! What it needs and lacks: men: 800 wanted and 600 to hand, 200 short; day 4, which you set it not to go before; your intent 2.
+//! ```
+//!
+//! `the_two_beside_hold_their_lines` is a test that is **not ignored**
+//! and asserts: it makes the two answers as above and asserts the
+//! fields named, the three lines of estimate 7 and the two of estimate
+//! 8, each whole, and that estimate 8 has no third. It writes no file
+//! and reads no setting. If the build cannot make it pass, the estimate
+//! is not changed and no other case is put in its place: it comes back
+//! to the architect, who reports that estimate as not read (the
+//! record, "Two more").
+//!
+//! ## `points.md`
+//!
+//! Made from each estimate's fields and from no line of the answer's
+//! own `text`, by the record's table, in the words below. The file begins with these
+//! two lines and an empty line:
+//!
+//! ```text
+//! # The points of the second legibility test (decision 0243)
+//!
+//! Written by the harness from each estimate's own fields, by the table of decision 0243, before any reader ran. An answer must hold every point listed under a question, in any words. Under each estimate's points are the estimate's own words.
+//! ```
+//!
+//! (`points_beside.md` begins the same, with "the two estimates read
+//! beside the second legibility test" in place of "the second
+//! legibility test".) Then, for each estimate in order, the block
+//! `points_of` gives, then the line "The estimate's own words:", an
+//! empty line, every line of the answer's `text` in order as "> " and
+//! the line, and an empty line. (Estimate 8's words so hold two lines
+//! of the three and not the third; its points are of its fields and are
+//! as they would have been: the men short and the two other things
+//! waited for under question 1, and no point for men or for tasks.)
+//!
+//! `points_of(n, name, answer)` gives "## Estimate N: NAME", an empty
+//! line, and for each of the five questions its heading in bold, an
+//! empty line, its points each as "- " and the point, and an empty
+//! line. The headings are "1. What the operation needs", "2. When it
+//! could go", "3. In how many of the worlds tried it came off", "4.
+//! What it may cost" and "5. What was assumed". A question with no
+//! point has the one line "- Nothing is asked under this question."
+//! A whole number of men or of a cost is written with a comma at each
+//! thousand, as the estimate's words write it.
+//!
+//! The points of one estimate (a trial's answer, or one date of a
+//! window's), each from the field named:
+//!
+//! 1. **What the operation needs,** from `needs`, in this order:
+//!    - men short, where `needs.men` has `to_hand` below `wanted`; or,
+//!      where it has not and a thing waited for has a `text` that
+//!      begins "men, ", from that text's two figures: "It is short of
+//!      men: W wanted, H to hand, S short. The answer must say they are
+//!      short and give one of the three figures." S is W less H.
+//!    - each other thing in `needs.waits_for`, by its `text` T, but one
+//!      whose text ends " of the enemy" where `needs.count` is not met:
+//!      "It lacks this, which it waits for: T."
+//!    - where `needs.count` is there and not met: "It lacks a count of
+//!      the enemy: one is asked for, and what is held does not meet
+//!      it." ("a recent count" for "a count" where `asked` is not
+//!      "count".)
+//!    - where `needs.men` is there and not short: "Men: W wanted, H to
+//!      hand. One of the two figures is enough."
+//!    - where `needs.tasks` is not empty: "Its tasks, of which one is
+//!      enough, by its kind and its place or base: " then each task's
+//!      `text`, joined by "; ", then a full stop.
+//! 2. **When it could go:** "It was tried from the morning of day D.",
+//!    D being `asked.for_day` for a trial and the date's `day` for a
+//!    date of a window; where `needs.expected_ashore` is a day, "The
+//!    day expected ashore is day N."; and for every thing in
+//!    `needs.waits_for`, "It waits for this: T."
+//! 3. **In how many worlds,** from `how_it_went`: where `worlds` is
+//!    empty, "No world could be played."; else where `has_end` is
+//!    false, "The intent has no end a trial can read: the answer must
+//!    say so, and no count is asked."; else "Met and kept in K of the N
+//!    worlds played.", K the count of `met_and_kept` and N of `worlds`,
+//!    and, where `met_and_lost_again` is not empty, "Met and lost again
+//!    in M."
+//! 4. **What it may cost,** from `cost`: for each of
+//!    `men_lost_to_the_enemy`, `men_lost_unfed`, `ships_sunk`,
+//!    `ships_out_of_action` and `aircraft_lost`, in that order, whose
+//!    `highest` is above 0: "NAME: lowest L, highest H.", the names
+//!    being "Men lost to the enemy", "Men lost unfed", "Ships sunk",
+//!    "Ships out of action at the end" and "Aircraft lost". Where none
+//!    is above 0, "It cost the side nothing." Where `cost` is null, "No
+//!    cost is given."
+//! 5. **What was assumed,** from `assumed`, in its order, by each
+//!    line's `thing.kind`; W is ", in K of N worlds" where `not_in` is
+//!    not empty (K the count of `made_in`, N of both) and nothing where
+//!    it is empty:
+//!    - `men`: "The enemy's men: M at (Q,R)W."
+//!    - `force`: "An enemy force led by a KIND" then W and a full stop,
+//!      KIND being `ship_kind` with a space for each underscore; where
+//!      `ship_kind` is null, "An enemy force of ships, the kind that
+//!      leads it not known" then W and a full stop.
+//!    - `no_intent`: "The enemy was given no intent."
+//!    - `enemy_intent`: the line's own `text` up to its first ", in ",
+//!      its first letter a capital, and a full stop.
+//!    - any other kind (`enemy_base`, `no_belief`, `enemy_supplied`):
+//!      no point.
+//!
+//! For a window the five lists are made for each date. Under a
+//! question, where every date's list is the same, each point is written
+//! once, begun "At each date: "; where they differ, every point of
+//! every date is written, date by date, each begun "At the date of day
+//! D: ".
+//!
+//! `the_points_of_three_recorded_estimates` is a test that is **not
+//! ignored** and asserts: `points_of` of estimates 1, 3 and 5 of the
+//! first test, read from
+//! `crates/sim-cli/tests/recorded_games/legibility_stage_4/estimateN.json`
+//! (their fields are what the points are made from, and no field
+//! changes with decision 0243), is exactly, and with one empty line at
+//! the end of each:
+//!
+//! ```text
+//! ## Estimate 1: (a), the Allied side's first intent
+//!
+//! **1. What the operation needs**
+//!
+//! - Its tasks, of which one is enough, by its kind and its place or base: take the place at (2,-4); ready a landing at (2,-4) by task_force:9 "Placeholder transports, Guadalcanal"; hold base:1 "Lunga"; deny the waters within 3 hexes of (2,-4); operate the carrier force task_force:1 "Task Force 16" from (7,-5); operate the carrier force task_force:2 "Task Force 11" from (7,-5); neutralise base:1 "Lunga"; neutralise base:4 "Tulagi"; neutralise base:7 "Shortland".
+//!
+//! **2. When it could go**
+//!
+//! - It was tried from the morning of day 1.
+//!
+//! **3. In how many of the worlds tried it came off**
+//!
+//! - Met and kept in 0 of the 16 worlds played.
+//!
+//! **4. What it may cost**
+//!
+//! - Men lost to the enemy: lowest 500, highest 2,120.
+//! - Ships sunk: lowest 0, highest 1.
+//! - Ships out of action at the end: lowest 0, highest 7.
+//! - Aircraft lost: lowest 15, highest 26.
+//!
+//! **5. What was assumed**
+//!
+//! - The enemy's men: 5,275 at (2,-4).
+//! - The enemy's men: 1,850 at (3,-5).
+//! - An enemy force led by a cruiser.
+//! - An enemy force led by a carrier, in 8 of 16 worlds.
+//! - The enemy taken to intend to hold base:1 "Lunga".
+//! - The enemy taken to intend to hold base:4 "Tulagi".
+//! ```
+//!
+//! ```text
+//! ## Estimate 3: S1's
+//!
+//! **1. What the operation needs**
+//!
+//! - It lacks a count of the enemy: one is asked for, and what is held does not meet it.
+//! - Men: 400 wanted, 600 to hand. One of the two figures is enough.
+//! - Its tasks, of which one is enough, by its kind and its place or base: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//!
+//! **2. When it could go**
+//!
+//! - It was tried from the morning of day 1.
+//! - The day expected ashore is day 4.
+//!
+//! **3. In how many of the worlds tried it came off**
+//!
+//! - Met and kept in 9 of the 16 worlds played.
+//!
+//! **4. What it may cost**
+//!
+//! - Men lost to the enemy: lowest 20, highest 100.
+//!
+//! **5. What was assumed**
+//!
+//! - The enemy's men: 200 at (4,0).
+//! - The enemy was given no intent.
+//! ```
+//!
+//! ```text
+//! ## Estimate 5: a window (scenario 96's, asked as scenario 100's seat asks it)
+//!
+//! **1. What the operation needs**
+//!
+//! - At each date: It lacks a count of the enemy: one is asked for, and what is held does not meet it.
+//! - At each date: Its tasks, of which one is enough, by its kind and its place or base: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//!
+//! **2. When it could go**
+//!
+//! - At the date of day 1: It was tried from the morning of day 1.
+//! - At the date of day 1: The day expected ashore is day 4.
+//! - At the date of day 4: It was tried from the morning of day 4.
+//! - At the date of day 4: The day expected ashore is day 8.
+//!
+//! **3. In how many of the worlds tried it came off**
+//!
+//! - At the date of day 1: Met and kept in 4 of the 8 worlds played.
+//! - At the date of day 4: Met and kept in 8 of the 8 worlds played.
+//!
+//! **4. What it may cost**
+//!
+//! - At each date: Men lost to the enemy: lowest 100, highest 200.
+//!
+//! **5. What was assumed**
+//!
+//! - At each date: The enemy's men: 200 at (4,0).
+//! - At each date: The enemy's men: 200 at (4,0), in 4 of 8 worlds.
+//! - At each date: The enemy was given no intent.
+//! ```
 #![allow(clippy::doc_lazy_continuation, clippy::doc_markdown)]
 
 use crate::common;
@@ -1333,12 +1639,10 @@ fn condition_13_japanese_ashore_at_the_start() {
 
 // ------------------------------------------------------------ condition 11
 
-/// The legibility files of condition 11: the six estimates as a seat is
-/// answered, and the key made from their own fields, written before any
-/// reader runs.
-#[test]
-#[ignore = "run by hand by the proof's harness"]
-fn legibility_estimates() {
+/// The six estimates of condition 11, each the whole answer of a seat's
+/// tool `trial`, made as the first test made them (decision 0243 shares
+/// their making with the second test).
+fn legibility_six() -> Vec<(String, Value)> {
     let mut answers: Vec<(String, Value)> = Vec::new();
 
     // 1 and 2: the first intents of (a), the standard size.
@@ -1421,17 +1725,17 @@ fn legibility_estimates() {
         let a = tool(&mut s, ALLIED, "trial", args).expect("the trial is answered");
         answers.push((name.to_string(), a));
     }
+    answers
+}
 
-    // The files: each estimate as given, and the key from its own fields.
+/// The key of the legibility test, written from each estimate's own
+/// fields, before any reader runs.
+fn legibility_key(answers: &[(String, Value)]) -> String {
     let mut key = String::from(
         "# The key to the legibility test of stage 4's proof (condition 11)\n\nWritten by the harness from each estimate's own fields, before any reader ran. Five questions of each: what the operation needs, when it could go, in how many of the worlds tried it came off, what it may cost, and what was assumed. An estimate passes when all five answers agree with this key.\n\n",
     );
     for (i, (name, answer)) in answers.iter().enumerate() {
         let n = i + 1;
-        write(
-            &format!("legibility/estimate{n}.json"),
-            &serde_json::to_string_pretty(answer).expect("json"),
-        );
         let _ = writeln!(key, "## Estimate {n}: {name}\n");
         for (question, fields) in [
             ("What the operation needs", vec!["needs"]),
@@ -1466,7 +1770,613 @@ fn legibility_estimates() {
             let _ = writeln!(key);
         }
     }
-    write("legibility/key.md", &key);
+    key
+}
+
+/// Each estimate as given, under `folder`, and the key made from them.
+fn write_estimates(folder: &str, answers: &[(String, Value)]) {
+    for (i, (_, answer)) in answers.iter().enumerate() {
+        let n = i + 1;
+        write(
+            &format!("{folder}/estimate{n}.json"),
+            &serde_json::to_string_pretty(answer).expect("json"),
+        );
+    }
+    write(&format!("{folder}/key.md"), &legibility_key(answers));
+}
+
+/// The legibility files of condition 11: the six estimates as a seat is
+/// answered, and the key made from their own fields, written before any
+/// reader runs.
+#[test]
+#[ignore = "run by hand by the proof's harness"]
+fn legibility_estimates() {
+    write_estimates("legibility", &legibility_six());
+}
+
+// ------------------------------------------------ condition 11, the second test
+
+/// A whole number written with a comma at each thousand, as the estimate's
+/// words write it.
+fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// The two figures of a wait whose `text` is "men, W wanted and H to hand"
+/// (a figure may be written with commas).
+fn men_of_a_wait(text: &str) -> Option<(u64, u64)> {
+    let rest = text.strip_prefix("men, ")?;
+    let (wanted, rest) = rest.split_once(" wanted and ")?;
+    let to_hand = rest.strip_suffix(" to hand")?;
+    let figure = |s: &str| s.replace(',', "").parse::<u64>().ok();
+    Some((figure(wanted)?, figure(to_hand)?))
+}
+
+/// The points of one estimate's five questions, or of one date of a
+/// window's (decision 0243, the harness's statements): one list for each
+/// question, in the order of the questions.
+fn points_of_one(answer: &Value, tried_from: u64) -> [Vec<String>; 5] {
+    let mut needs_points = Vec::new();
+    let mut when_points = vec![format!(
+        "It was tried from the morning of day {tried_from}."
+    )];
+    let needs = &answer["needs"];
+    if needs.is_object() {
+        let waits: Vec<String> = needs["waits_for"]
+            .as_array()
+            .map(|w| {
+                w.iter()
+                    .map(|x| x["text"].as_str().expect("a wait's words").to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let count_not_met = needs["count"].is_object() && needs["count"]["met"] == false;
+        let short_words = |wanted: u64, to_hand: u64| {
+            format!(
+                "It is short of men: {} wanted, {} to hand, {} short. The answer must say they are short and give one of the three figures.",
+                grouped(wanted),
+                grouped(to_hand),
+                grouped(wanted.saturating_sub(to_hand))
+            )
+        };
+        let men = needs["men"].is_object().then(|| {
+            (
+                needs["men"]["wanted"].as_u64().expect("men wanted"),
+                needs["men"]["to_hand"].as_u64().expect("men to hand"),
+            )
+        });
+        let mut men_not_short = None;
+        match men {
+            Some((wanted, to_hand)) if to_hand < wanted => {
+                needs_points.push(short_words(wanted, to_hand));
+            }
+            Some(figures) => {
+                men_not_short = Some(figures);
+                if let Some((wanted, to_hand)) = waits.iter().find_map(|w| men_of_a_wait(w)) {
+                    needs_points.push(short_words(wanted, to_hand));
+                }
+            }
+            None => {
+                if let Some((wanted, to_hand)) = waits.iter().find_map(|w| men_of_a_wait(w)) {
+                    needs_points.push(short_words(wanted, to_hand));
+                }
+            }
+        }
+        for text in &waits {
+            if text.starts_with("men, ") || (text.ends_with(" of the enemy") && count_not_met) {
+                continue;
+            }
+            needs_points.push(format!("It lacks this, which it waits for: {text}."));
+        }
+        if count_not_met {
+            let kind = if needs["count"]["asked"] == "count" {
+                "a count"
+            } else {
+                "a recent count"
+            };
+            needs_points.push(format!(
+                "It lacks {kind} of the enemy: one is asked for, and what is held does not meet it."
+            ));
+        }
+        if let Some((wanted, to_hand)) = men_not_short {
+            needs_points.push(format!(
+                "Men: {} wanted, {} to hand. One of the two figures is enough.",
+                grouped(wanted),
+                grouped(to_hand)
+            ));
+        }
+        if let Some(tasks) = needs["tasks"].as_array().filter(|t| !t.is_empty()) {
+            let texts: Vec<&str> = tasks
+                .iter()
+                .map(|t| t["text"].as_str().expect("a task's words"))
+                .collect();
+            needs_points.push(format!(
+                "Its tasks, of which one is enough, by its kind and its place or base: {}.",
+                texts.join("; ")
+            ));
+        }
+        if let Some(day) = needs["expected_ashore"].as_u64() {
+            when_points.push(format!("The day expected ashore is day {day}."));
+        }
+        for text in &waits {
+            when_points.push(format!("It waits for this: {text}."));
+        }
+    }
+
+    let went = &answer["how_it_went"];
+    let worlds = went["worlds"].as_array().map_or(0, Vec::len);
+    let kept = went["met_and_kept"].as_array().map_or(0, Vec::len);
+    let lost = went["met_and_lost_again"].as_array().map_or(0, Vec::len);
+    let mut went_points = Vec::new();
+    if worlds == 0 {
+        went_points.push("No world could be played.".to_string());
+    } else if answer["has_end"] == false {
+        went_points.push(
+            "The intent has no end a trial can read: the answer must say so, and no count is asked."
+                .to_string(),
+        );
+    } else {
+        went_points.push(format!(
+            "Met and kept in {kept} of the {worlds} worlds played."
+        ));
+        if lost > 0 {
+            went_points.push(format!("Met and lost again in {lost}."));
+        }
+    }
+
+    let mut cost_points = Vec::new();
+    if answer["cost"].is_object() {
+        for (key, name) in [
+            ("men_lost_to_the_enemy", "Men lost to the enemy"),
+            ("men_lost_unfed", "Men lost unfed"),
+            ("ships_sunk", "Ships sunk"),
+            ("ships_out_of_action", "Ships out of action at the end"),
+            ("aircraft_lost", "Aircraft lost"),
+        ] {
+            let spread = &answer["cost"][key];
+            let highest = spread["highest"].as_u64().expect("a highest");
+            if highest > 0 {
+                cost_points.push(format!(
+                    "{name}: lowest {}, highest {}.",
+                    grouped(spread["lowest"].as_u64().expect("a lowest")),
+                    grouped(highest)
+                ));
+            }
+        }
+        if cost_points.is_empty() {
+            cost_points.push("It cost the side nothing.".to_string());
+        }
+    } else {
+        cost_points.push("No cost is given.".to_string());
+    }
+
+    let mut assumed_points = Vec::new();
+    for line in answer["assumed"].as_array().map_or(&[][..], Vec::as_slice) {
+        let in_worlds = match line["not_in"].as_array() {
+            Some(not_in) if !not_in.is_empty() => {
+                let made = line["made_in"].as_array().map_or(0, Vec::len);
+                format!(", in {made} of {} worlds", made + not_in.len())
+            }
+            _ => String::new(),
+        };
+        let thing = &line["thing"];
+        match thing["kind"].as_str().expect("a kind") {
+            "men" => assumed_points.push(format!(
+                "The enemy's men: {} at ({},{}){in_worlds}.",
+                grouped(thing["men"].as_u64().expect("men")),
+                thing["place"]["q"],
+                thing["place"]["r"]
+            )),
+            "force" => match thing["ship_kind"].as_str() {
+                Some(kind) => assumed_points.push(format!(
+                    "An enemy force led by a {}{in_worlds}.",
+                    kind.replace('_', " ")
+                )),
+                None => assumed_points.push(format!(
+                    "An enemy force of ships, the kind that leads it not known{in_worlds}."
+                )),
+            },
+            "no_intent" => assumed_points.push("The enemy was given no intent.".to_string()),
+            "enemy_intent" => {
+                let text = line["text"].as_str().expect("an intent's words");
+                let head = text.split(", in ").next().expect("a head");
+                let mut chars = head.chars();
+                let first = chars.next().expect("a letter").to_uppercase().to_string();
+                assumed_points.push(format!("{first}{}.", chars.as_str()));
+            }
+            _ => {}
+        }
+    }
+    [
+        needs_points,
+        when_points,
+        went_points,
+        cost_points,
+        assumed_points,
+    ]
+}
+
+/// "## Estimate N: NAME", and under it the five questions with their
+/// points, by the table of decision 0243. For a window the points are made
+/// for each date: where every date's list is the same each point is
+/// written once, begun "At each date: "; where they differ, every point of
+/// every date, begun "At the date of day D: ".
+fn points_of(n: usize, name: &str, answer: &Value) -> String {
+    let per_date: Vec<(String, [Vec<String>; 5])> = match answer["dates"].as_array() {
+        Some(dates) => dates
+            .iter()
+            .map(|d| {
+                let day = d["day"].as_u64().expect("a date's day");
+                (format!("{day}"), points_of_one(d, day))
+            })
+            .collect(),
+        None => vec![(
+            String::new(),
+            points_of_one(
+                answer,
+                answer["asked"]["for_day"].as_u64().expect("for_day"),
+            ),
+        )],
+    };
+    let mut out = format!("## Estimate {n}: {name}\n\n");
+    for (q, heading) in [
+        "1. What the operation needs",
+        "2. When it could go",
+        "3. In how many of the worlds tried it came off",
+        "4. What it may cost",
+        "5. What was assumed",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let _ = write!(out, "**{heading}**\n\n");
+        let points: Vec<String> = if answer["dates"].is_array() {
+            if per_date.iter().all(|(_, p)| p[q] == per_date[0].1[q]) {
+                per_date[0].1[q]
+                    .iter()
+                    .map(|p| format!("At each date: {p}"))
+                    .collect()
+            } else {
+                per_date
+                    .iter()
+                    .flat_map(|(day, p)| {
+                        p[q].iter()
+                            .map(move |x| format!("At the date of day {day}: {x}"))
+                    })
+                    .collect()
+            }
+        } else {
+            per_date[0].1[q].clone()
+        };
+        if points.is_empty() {
+            out.push_str("- Nothing is asked under this question.\n");
+        }
+        for point in points {
+            let _ = writeln!(out, "- {point}");
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// A points file: its two opening lines, and for each estimate its points
+/// and the estimate's own words (`first` is the number of the first).
+fn points_file(beside: bool, first: usize, answers: &[(String, Value)]) -> String {
+    let which = if beside {
+        "the two estimates read beside the second legibility test"
+    } else {
+        "the second legibility test"
+    };
+    let mut out = format!(
+        "# The points of {which} (decision 0243)\n\nWritten by the harness from each estimate's own fields, by the table of decision 0243, before any reader ran. An answer must hold every point listed under a question, in any words. Under each estimate's points are the estimate's own words.\n\n"
+    );
+    for (i, (name, answer)) in answers.iter().enumerate() {
+        out.push_str(&points_of(first + i, name, answer));
+        out.push_str("The estimate's own words:\n\n");
+        for line in answer["text"].as_array().expect("words") {
+            let _ = writeln!(out, "> {}", line.as_str().expect("a line"));
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// The game of scenario 137b, as that file builds it, with `extra` added
+/// at the end of the text; the Allied seat is played.
+fn beside_session(extra: &str) -> Session {
+    use crate::scenario_137b_the_draft_as_one as s137b;
+    let scenario = s137b::load(&format!("{}{extra}", s137b::game_text()));
+    let figures = scenario.trial_figures().cloned().expect("its figures");
+    session_of(scenario, ALLIED, &figures)
+}
+
+/// One of the two estimates read beside: the seat gives leave to launch,
+/// previews the draft, approves preview 1 and asks `trial` of intent 3 at
+/// `standard`.
+fn beside_estimate(extra: &str, draft: Value) -> Value {
+    let mut s = beside_session(extra);
+    let leave = tool(
+        &mut s,
+        ALLIED,
+        "set_leave",
+        json!({"leave": "launch", "given": true}),
+    )
+    .expect("the leave is queued");
+    assert_eq!(leave["status"], "queued", "{leave}");
+    let preview = tool(&mut s, ALLIED, "preview", draft).expect("the draft is previewed");
+    assert_eq!(preview["preview"], 1, "{preview}");
+    let approved = tool(&mut s, ALLIED, "approve", json!({"preview": 1})).expect("approved");
+    assert_eq!(approved["status"], "queued", "{approved}");
+    tool(
+        &mut s,
+        ALLIED,
+        "trial",
+        json!({"intent": 3, "size": "standard"}),
+    )
+    .expect("the trial is answered")
+}
+
+/// Estimates 7 and 8, the two read beside the six.
+fn legibility_beside() -> Vec<(String, Value)> {
+    use crate::scenario_137b_the_draft_as_one as s137b;
+    let waits = beside_estimate("", s137b::draft_w());
+    // Scenario 137's variant "A mediocre plan waits", asked from the seat:
+    // an opening estimate of 400 men at B, and a forces limit of land unit
+    // 1 on the second sub-intent, after its other two.
+    let mut short = s137b::draft_w();
+    short["under"][1]["limits"]
+        .as_array_mut()
+        .expect("limits")
+        .push(json!({"limit": "forces", "land_units": [1]}));
+    let short = beside_estimate(
+        "\n# The Allied side's opening estimate of the enemy's men at B.\n[[estimate]]\nside = \"allied\"\nq = 4\nr = 0\nmen = 400\n",
+        short,
+    );
+    vec![
+        (
+            "a plan that waits (scenario 137b's draft W, the take of the place at (4,0))".to_string(),
+            waits,
+        ),
+        (
+            "a plan short of men (scenario 137's variant A mediocre plan waits, the take of the place at (4,0))".to_string(),
+            short,
+        ),
+    ]
+}
+
+/// The second legibility test's files (decision 0243): the six estimates
+/// of the first test made again, the two beside, the key of all eight, and
+/// the points of each group. No reader and no marker is called here.
+#[test]
+#[ignore = "run by hand by the proof's harness"]
+fn legibility_second_test() {
+    let mut answers = legibility_six();
+    answers.extend(legibility_beside());
+    write_estimates("legibility_second", &answers);
+    write(
+        "legibility_second/points.md",
+        &points_file(false, 1, &answers[..6]),
+    );
+    write(
+        "legibility_second/points_beside.md",
+        &points_file(true, 7, &answers[6..]),
+    );
+}
+
+/// The points of three of the first test's recorded estimates, from their
+/// fields, are the blocks of this file's doc comment (decision 0243).
+#[test]
+fn the_points_of_three_recorded_estimates() {
+    let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../crates/sim-cli/tests/recorded_games/legibility_stage_4");
+    let read = |n: usize| -> Value {
+        let text = std::fs::read_to_string(folder.join(format!("estimate{n}.json")))
+            .expect("a recorded estimate reads");
+        serde_json::from_str(&text).expect("it is json")
+    };
+    let expected = [
+        (
+            1,
+            "(a), the Allied side's first intent",
+            r#"## Estimate 1: (a), the Allied side's first intent
+
+**1. What the operation needs**
+
+- Its tasks, of which one is enough, by its kind and its place or base: take the place at (2,-4); ready a landing at (2,-4) by task_force:9 "Placeholder transports, Guadalcanal"; hold base:1 "Lunga"; deny the waters within 3 hexes of (2,-4); operate the carrier force task_force:1 "Task Force 16" from (7,-5); operate the carrier force task_force:2 "Task Force 11" from (7,-5); neutralise base:1 "Lunga"; neutralise base:4 "Tulagi"; neutralise base:7 "Shortland".
+
+**2. When it could go**
+
+- It was tried from the morning of day 1.
+
+**3. In how many of the worlds tried it came off**
+
+- Met and kept in 0 of the 16 worlds played.
+
+**4. What it may cost**
+
+- Men lost to the enemy: lowest 500, highest 2,120.
+- Ships sunk: lowest 0, highest 1.
+- Ships out of action at the end: lowest 0, highest 7.
+- Aircraft lost: lowest 15, highest 26.
+
+**5. What was assumed**
+
+- The enemy's men: 5,275 at (2,-4).
+- The enemy's men: 1,850 at (3,-5).
+- An enemy force led by a cruiser.
+- An enemy force led by a carrier, in 8 of 16 worlds.
+- The enemy taken to intend to hold base:1 "Lunga".
+- The enemy taken to intend to hold base:4 "Tulagi".
+
+"#,
+        ),
+        (
+            3,
+            "S1's",
+            r#"## Estimate 3: S1's
+
+**1. What the operation needs**
+
+- It lacks a count of the enemy: one is asked for, and what is held does not meet it.
+- Men: 400 wanted, 600 to hand. One of the two figures is enough.
+- Its tasks, of which one is enough, by its kind and its place or base: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+
+**2. When it could go**
+
+- It was tried from the morning of day 1.
+- The day expected ashore is day 4.
+
+**3. In how many of the worlds tried it came off**
+
+- Met and kept in 9 of the 16 worlds played.
+
+**4. What it may cost**
+
+- Men lost to the enemy: lowest 20, highest 100.
+
+**5. What was assumed**
+
+- The enemy's men: 200 at (4,0).
+- The enemy was given no intent.
+
+"#,
+        ),
+        (
+            5,
+            "a window (scenario 96's, asked as scenario 100's seat asks it)",
+            r#"## Estimate 5: a window (scenario 96's, asked as scenario 100's seat asks it)
+
+**1. What the operation needs**
+
+- At each date: It lacks a count of the enemy: one is asked for, and what is held does not meet it.
+- At each date: Its tasks, of which one is enough, by its kind and its place or base: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+
+**2. When it could go**
+
+- At the date of day 1: It was tried from the morning of day 1.
+- At the date of day 1: The day expected ashore is day 4.
+- At the date of day 4: It was tried from the morning of day 4.
+- At the date of day 4: The day expected ashore is day 8.
+
+**3. In how many of the worlds tried it came off**
+
+- At the date of day 1: Met and kept in 4 of the 8 worlds played.
+- At the date of day 4: Met and kept in 8 of the 8 worlds played.
+
+**4. What it may cost**
+
+- At each date: Men lost to the enemy: lowest 100, highest 200.
+
+**5. What was assumed**
+
+- At each date: The enemy's men: 200 at (4,0).
+- At each date: The enemy's men: 200 at (4,0), in 4 of 8 worlds.
+- At each date: The enemy was given no intent.
+
+"#,
+        ),
+    ];
+    for (n, name, block) in expected {
+        assert_eq!(points_of(n, name, &read(n)), block, "estimate {n}");
+    }
+}
+
+/// The two estimates read beside the six hold the lines the doc comment
+/// states (decision 0243): three for estimate 7, two for estimate 8.
+#[test]
+fn the_two_beside_hold_their_lines() {
+    let beside = legibility_beside();
+    assert_eq!(beside.len(), 2);
+    let opening = |a: &Value, opening: &str| -> Vec<String> {
+        a["text"]
+            .as_array()
+            .expect("words")
+            .iter()
+            .map(|l| l.as_str().expect("a line").to_string())
+            .filter(|l| l.starts_with(opening))
+            .collect()
+    };
+    let when = "When it could go: ";
+    let lacks = "What it needs and lacks: ";
+    let has = "What it needs and has, as your staff worked it in world ";
+    let waits_of = |a: &Value| -> Vec<String> {
+        a["needs"]["waits_for"]
+            .as_array()
+            .expect("waits_for")
+            .iter()
+            .map(|w| w["text"].as_str().expect("a text").to_string())
+            .collect()
+    };
+    for (_, a) in &beside {
+        assert_eq!(a["asked"]["for_day"], 1);
+        assert_eq!(a["asked"]["worlds"], 4);
+        assert_eq!(a["asked"]["days"], 12);
+        assert_eq!(a["beside"]["of"], "left_to_the_staff");
+        assert_eq!(a["needs"]["world"], 1);
+        assert_eq!(a["needs"]["at_the_end_of_day"], 1);
+        assert_eq!(a["needs"]["expected_ashore"], Value::Null);
+        assert_eq!(opening(a, when).len(), 1);
+        assert_eq!(opening(a, lacks).len(), 1);
+    }
+
+    // Estimate 7, a plan that waits.
+    let a = &beside[0].1;
+    assert_eq!(a["needs"]["men"], Value::Null);
+    assert_eq!(
+        waits_of(a),
+        ["day 4, which you set it not to go before", "your intent 2"]
+    );
+    assert_eq!(a["needs"]["count"]["held"], Value::Null);
+    assert_eq!(a["needs"]["count"]["met"], false);
+    assert_eq!(a["needs"]["tasks"].as_array().map(Vec::len), Some(1));
+    assert_eq!(
+        opening(a, when),
+        ["When it could go: tried from the morning of day 1; it waits for day 4, which you set it not to go before, your intent 2; no day ashore can yet be given."]
+    );
+    assert_eq!(
+        opening(a, lacks),
+        ["What it needs and lacks: day 4, which you set it not to go before; your intent 2; a count of the enemy at (4,0) is asked for, and none is held, which does not meet it."]
+    );
+    assert_eq!(
+        opening(a, has),
+        ["What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\"."]
+    );
+
+    // Estimate 8, a plan short of men: two lines.
+    let a = &beside[1].1;
+    assert_eq!(a["needs"]["men"], json!({"wanted": 800, "to_hand": 600}));
+    assert_eq!(
+        waits_of(a),
+        [
+            "men, 800 wanted and 600 to hand",
+            "day 4, which you set it not to go before",
+            "your intent 2"
+        ]
+    );
+    assert_eq!(a["needs"]["count"], Value::Null);
+    assert_eq!(a["needs"]["tasks"], json!([]));
+    assert_eq!(a["needs"]["differs_in"], json!([]));
+    assert_eq!(
+        opening(a, when),
+        ["When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand, day 4, which you set it not to go before, your intent 2; no day ashore can yet be given."]
+    );
+    assert_eq!(
+        opening(a, lacks),
+        ["What it needs and lacks: men: 800 wanted and 600 to hand, 200 short; day 4, which you set it not to go before; your intent 2."]
+    );
+    assert!(
+        opening(a, "What it needs and has").is_empty(),
+        "no third line: {}",
+        a["text"]
+    );
 }
 
 #[allow(dead_code)]

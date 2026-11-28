@@ -192,7 +192,10 @@ pub const FORMAT: &str = "flagplot-agent";
 /// 59 adds `cargo_capacity_t` to a ship of `get_entity` and to each ship of a
 /// task force: the tons of cargo her class carries, left out where it carries
 /// none, so that a seat can tell which ships can carry supply.
-pub const VERSION: u32 = 59;
+/// 60 puts a trial's "what it needs and has" on three lines of its words, when
+/// it could go, what it lacks and what it has (decision 0243); no field
+/// changes.
+pub const VERSION: u32 = 60;
 
 /// The answer to a question about something the side does not know of: a
 /// unit of the enemy, a number that does not exist, an event the side may not
