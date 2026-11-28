@@ -176,6 +176,7 @@ use sim_data::{LoadOptions, Scenario};
 
 use crate::common;
 use crate::common::replace_once as changed;
+use crate::common::values::fx;
 use crate::common::values::{at, base, n, unit};
 
 const P: Hex = Hex::new(8, 0);
@@ -189,10 +190,6 @@ fn path() -> PathBuf {
 
 fn text() -> String {
     std::fs::read_to_string(path()).expect("the scenario file reads")
-}
-
-fn fx(text: &str) -> Fixed {
-    text.parse::<Fixed>().expect("a decimal figure")
 }
 
 // ---------------------------------------------------------------- Variants

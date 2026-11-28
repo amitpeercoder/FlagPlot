@@ -88,6 +88,7 @@ use sim_staff::{as_staffs, staffs, SupplyStaff};
 
 use crate::common;
 use crate::common::replace_once as changed;
+use crate::common::values::fx;
 use crate::common::values::{at, n};
 
 const A: Side = Side::Allied;
@@ -114,11 +115,6 @@ fn load_error(text: &str) -> String {
         Ok(_) => panic!("the scenario is refused"),
         Err(error) => error.message,
     }
-}
-
-/// A decimal figure such as "12.5".
-fn fx(text: &str) -> Fixed {
-    text.parse::<Fixed>().expect("a decimal figure")
 }
 
 /// A game played to its end: the events, the daily hashes, and the truth at

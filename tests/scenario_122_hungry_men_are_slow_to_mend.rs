@@ -171,6 +171,7 @@ use sim_staff::{as_staffs, staffs};
 
 use crate::common;
 use crate::common::replace_once as changed;
+use crate::common::values::fx;
 use crate::common::values::{at, n, unit};
 
 const Q: Hex = Hex::new(10, 0);
@@ -182,10 +183,6 @@ fn path() -> PathBuf {
 
 fn text() -> String {
     std::fs::read_to_string(path()).expect("the scenario file reads")
-}
-
-fn fx(text: &str) -> Fixed {
-    text.parse::<Fixed>().expect("a decimal figure")
 }
 
 const V: u32 = 1;
