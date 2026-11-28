@@ -43,11 +43,11 @@
 //! order of the rows' ids: `row,place,lat,lon,q,r`, with `lat` and `lon` as
 //! the row gives them and (q, r) the hex whose centre is nearest by part 1 of
 //! `tests/about_a_centre.rs`. A row outside the extent has no line. On
-//! Nov 28, 2026 the file of positions has 113 rows and every one is inside.
+//! Nov 28, 2026 the file of positions has 170 rows and every one is inside.
 //!
 //! Worked by the architect apart from the tool, each row's hex:
 //!
-//! 113 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
+//! 170 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
 //! 1 rabaul (-39,14); 2 rabaul (-39,14); 3 rabaul (-39,13)
 //! 4 tulagi (-32,22); 5 tulagi (-32,22); 6 lunga-point (-32,22)
 //! 7 lunga-point (-32,22); 8 henderson-field (-32,22); 9 henderson-field (-32,22)
@@ -87,6 +87,30 @@
 //! 5109 guam (-33,-18); 5110 french-frigate-shoals (43,-34); 5111 laysan (37,-37)
 //! 5112 lisianski (34,-37); 5113 point-luck (39,-47)
 //!
+//! Rows 5114 to 5170 were added on Nov 28, 2026 from the second pass of the
+//! outside research, and the architect worked each one's hex in the same way
+//! before the file was made again:
+//!
+//! 5114 midway (31,-41); 5115 guam (-33,-18); 5116 wake (2,-26)
+//! 5117 eniwetok (-11,-13); 5118 johnston-island (33,-22); 5119 truk (-29,-7)
+//! 5120 kwajalein (-6,-8); 5121 majuro (-2,-5); 5122 canton (14,11)
+//! 5123 palmyra (36,-4); 5124 canton (14,11); 5125 nauru (-15,8)
+//! 5126 makin (-3,1); 5127 french-frigate-shoals (43,-34); 5128 pearl-harbor (52,-31)
+//! 5129 french-frigate-shoals (43,-34); 5130 pearl-harbor (53,-31); 5131 wotje (-2,-9)
+//! 5132 jaluit (-5,-3); 5133 mili (-2,-4); 5134 tarawa (-4,4)
+//! 5135 maloelap (-1,-8); 5136 ocean-island (-11,8); 5137 eniwetok (-11,-13)
+//! 5138 pearl-harbor (53,-31); 5139 kahului (55,-30); 5140 kaneohe-bay (53,-31)
+//! 5141 maloelap (-1,-8); 5142 maloelap (-1,-8); 5143 kwajalein (-6,-8)
+//! 5144 majuro (-2,-5); 5145 guam (-34,-17); 5146 kwajalein (-6,-8)
+//! 5147 majuro (-2,-5); 5148 truk (-29,-7); 5149 bikini (-6,-13)
+//! 5150 enderbury (15,12); 5151 tarawa (-4,4); 5152 apia (5,30)
+//! 5153 pago-pago (6,31); 5154 suva (-13,37); 5155 tongatabu (-7,42)
+//! 5156 noumea (-33,44); 5157 funafuti (-4,21); 5158 efate (-27,36)
+//! 5159 espiritu-santo (-27,33); 5160 wallis (-1,29); 5161 apia (5,30)
+//! 5162 suva (-13,37); 5163 suva (-13,37); 5164 funafuti (-4,21)
+//! 5165 pago-pago (6,31); 5166 tongatabu (-7,42); 5167 noumea (-33,44)
+//! 5168 efate (-27,36); 5169 espiritu-santo (-27,33); 5170 wallis (-1,29)
+//!
 //! Two of these are land hexes on the map (row 44, Lae town; row 98,
 //! Townsville city). That is decision 0242's rule 9 and is not mended here:
 //! the file says where a position falls, not where a port is.
@@ -105,7 +129,7 @@ const FRAME_FILE: &str = "data/map/frames/papua_to_midway.toml";
 
 /// Each row of the located file as the hand calculation gives it: the row's id,
 /// its place, and its hex (q, r).
-const HAND: [(u32, &str, i32, i32); 113] = [
+const HAND: [(u32, &str, i32, i32); 170] = [
     (1, "rabaul", -39, 14),
     (2, "rabaul", -39, 14),
     (3, "rabaul", -39, 13),
@@ -219,6 +243,63 @@ const HAND: [(u32, &str, i32, i32); 113] = [
     (5111, "laysan", 37, -37),
     (5112, "lisianski", 34, -37),
     (5113, "point-luck", 39, -47),
+    (5114, "midway", 31, -41),
+    (5115, "guam", -33, -18),
+    (5116, "wake", 2, -26),
+    (5117, "eniwetok", -11, -13),
+    (5118, "johnston-island", 33, -22),
+    (5119, "truk", -29, -7),
+    (5120, "kwajalein", -6, -8),
+    (5121, "majuro", -2, -5),
+    (5122, "canton", 14, 11),
+    (5123, "palmyra", 36, -4),
+    (5124, "canton", 14, 11),
+    (5125, "nauru", -15, 8),
+    (5126, "makin", -3, 1),
+    (5127, "french-frigate-shoals", 43, -34),
+    (5128, "pearl-harbor", 52, -31),
+    (5129, "french-frigate-shoals", 43, -34),
+    (5130, "pearl-harbor", 53, -31),
+    (5131, "wotje", -2, -9),
+    (5132, "jaluit", -5, -3),
+    (5133, "mili", -2, -4),
+    (5134, "tarawa", -4, 4),
+    (5135, "maloelap", -1, -8),
+    (5136, "ocean-island", -11, 8),
+    (5137, "eniwetok", -11, -13),
+    (5138, "pearl-harbor", 53, -31),
+    (5139, "kahului", 55, -30),
+    (5140, "kaneohe-bay", 53, -31),
+    (5141, "maloelap", -1, -8),
+    (5142, "maloelap", -1, -8),
+    (5143, "kwajalein", -6, -8),
+    (5144, "majuro", -2, -5),
+    (5145, "guam", -34, -17),
+    (5146, "kwajalein", -6, -8),
+    (5147, "majuro", -2, -5),
+    (5148, "truk", -29, -7),
+    (5149, "bikini", -6, -13),
+    (5150, "enderbury", 15, 12),
+    (5151, "tarawa", -4, 4),
+    (5152, "apia", 5, 30),
+    (5153, "pago-pago", 6, 31),
+    (5154, "suva", -13, 37),
+    (5155, "tongatabu", -7, 42),
+    (5156, "noumea", -33, 44),
+    (5157, "funafuti", -4, 21),
+    (5158, "efate", -27, 36),
+    (5159, "espiritu-santo", -27, 33),
+    (5160, "wallis", -1, 29),
+    (5161, "apia", 5, 30),
+    (5162, "suva", -13, 37),
+    (5163, "suva", -13, 37),
+    (5164, "funafuti", -4, 21),
+    (5165, "pago-pago", 6, 31),
+    (5166, "tongatabu", -7, 42),
+    (5167, "noumea", -33, 44),
+    (5168, "efate", -27, 36),
+    (5169, "espiritu-santo", -27, 33),
+    (5170, "wallis", -1, 29),
 ];
 
 fn root() -> PathBuf {
@@ -417,7 +498,7 @@ fn the_anchors_file_is_the_present_maps_rows_and_the_header_has_a_line_each() {
     assert!(header[at + anchors.len()].starts_with("closed_sides:"));
 }
 
-/// Every one of the 113 rows of the located file is at the hex the hand
+/// Every one of the 170 rows of the located file is at the hex the hand
 /// calculation gives, with the row's own place, latitude and longitude text,
 /// and nothing else is in the file.
 #[test]
@@ -426,8 +507,8 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
     let mut lines = located.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(LOCATED_HEADER));
     let lines: Vec<&str> = lines.collect();
-    assert_eq!(lines.len(), 113);
-    assert_eq!(HAND.len(), 113);
+    assert_eq!(lines.len(), 170);
+    assert_eq!(HAND.len(), 170);
     // The positions file, by id.
     let positions = read(POSITIONS);
     let mut reader = csv::ReaderBuilder::new()
@@ -445,7 +526,7 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
             )
         })
         .collect();
-    assert_eq!(given.len(), 113);
+    assert_eq!(given.len(), 170);
     for ((line, hand), row) in lines.iter().zip(HAND.iter()).zip(given.iter()) {
         let (id, place, q, r) = *hand;
         assert_eq!(
