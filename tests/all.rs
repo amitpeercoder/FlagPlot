@@ -381,6 +381,8 @@ mod scenario_the_39_days_on_the_wide_sea;
 mod scenario_the_wide_sea;
 #[path = "scenarios_built_on_another.rs"]
 mod scenarios_built_on_another;
+#[path = "store_of_distances.rs"]
+mod store_of_distances;
 #[path = "table_rear_bases_files.rs"]
 mod table_rear_bases_files;
 

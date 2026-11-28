@@ -38,6 +38,7 @@ Each of these fails with no error and no failing test if it is missed. The page 
 - Never renumber a stable code (`Subsystem::code`, `Pulse::code`, `EntityRef::kind_code`, `Side::code`, `Draw`). Add new values at the end.
 - A new field of the state goes into `hash::hash_world` in its place and is named in `hash::name_every_field` in the same change; the hash version is raised and the golden files remade (decision 0057).
 - Do not change the pinned numbers in `rng.rs` without a decision record. No `unsafe`. Overflow checks stay on.
+- Every change to a `Map` goes through `Map::changing`, which lets go of the store of kept fields of distances (decision 0244); a new method that changes a map must use it.
 
 **Traceability** (`docs/engineering/traceability.md`)
 
