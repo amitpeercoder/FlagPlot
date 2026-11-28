@@ -108,6 +108,147 @@
 //! names: "TaskForceId", "LandUnitId", "PlanId", "Hex {", "Some(",
 //! "None", "ReadyLanding", "TakePlace", "ready_landing", "take_place".
 //!
+//! ## When, what is lacking and what is had (decision 0243)
+//!
+//! Stated by the architect on Nov 28, 2026, before the build of decision
+//! 0243, from that record's "The rule as planned", 1 to 5. The build
+//! adds the tests of T1 to T8 and changes no word here; until then these
+//! statements have no test. Every line below is asserted whole, byte
+//! for byte. No field of the answer changes: the bullet "What it needs
+//! and has" under "The answer" still says what `needs` holds.
+//!
+//! In the words of an answer the one line that began "What it needs and
+//! has" is three lines, one after the other, where the one stood: after
+//! the line of what the trial's enemy lost, and before any line that
+//! begins "Beside it" and the line of the other plans. In every answer
+//! of `trial` that has `needs`, exactly one line begins "When it could
+//! go: ", one "What it needs and lacks: " and one "What it needs and
+//! has, as your staff worked it in world "; for a window, one of each
+//! for each date, in the date's own `text` and in the answer's. None of
+//! the three holds a per cent sign, "chance" or "points"; and in each
+//! case stated here the third holds neither "it waits for" nor
+//! "ashore".
+//!
+//! The fields of T2 to T5 are the engine's on main at 32a316b3, read by
+//! the architect in the old words on Nov 28, 2026; the lines are those
+//! fields put by the rule. Where a field is not as stated, or a line
+//! cannot be met as written, it comes back to the architect.
+//!
+//! **T1. The main case,** the answer of "The answer" above:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T2. An intent in force,** the case of that property below: the
+//! trial asked on the evening of day 1. `asked.for_day` and `first_day`
+//! are 2; `needs` is of world 1 at the end of day 2, men 400 wanted and
+//! 600 to hand, nothing waited for, expected ashore on day 4, no count
+//! (`count` is null), the one task.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 2; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: nothing the plan order asks for.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 2: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T3. Short of men.** The same scenario with the Allied side's
+//! opening estimate of B at 400 men in place of 200, and the same three
+//! commands and call. `needs`: men 800 wanted and 600 to hand; one thing
+//! waited for, whose `text` is "men, 800 wanted and 600 to hand"; no day
+//! expected ashore; `count` null; no task. The men are named once among
+//! what is lacking, from `needs`, with the shortfall, 800 - 600 = 200.
+//! The third line has nothing to give and says so: where the line holds
+//! no men, no count and no task it ends ": nothing the plan order
+//! gives." (the architect's ruling of Nov 28, 2026, on a case the
+//! record's rule 1 does not state; a line "It differs in ..." follows it
+//! as it follows any other).
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand; no day ashore can yet be given.
+//! What it needs and lacks: men: 800 wanted and 600 to hand, 200 short.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: nothing the plan order gives.
+//! ```
+//!
+//! **T4. No count asked.** On a fresh evening: steps 1 and 2 of "What
+//! the commander does", then `set_limit`, `knowledge`, on intent 1:
+//! `none`; no leave is queued; then `trial` of intent 1 at `small`.
+//! `needs` is the main case's but for `count`: asked `none`, held 200
+//! men told on day 0, met. A count that is met stands with what is had,
+//! in the words it has today.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: nothing the plan order asks for.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600; no count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which meets it. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T5. A day waited for.** On a fresh evening: the three commands,
+//! then `set_limit`, `not_before`, on intent 1: `from_day` 3; then
+//! `trial` of intent 1 at `small`. `needs` is the main case's but for
+//! one thing waited for, whose `text` is "day 3, which you set it not
+//! to go before", and the day expected ashore, 5. The thing waited for
+//! is said twice, under when and among what is lacking, and the count
+//! not met comes last.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for day 3, which you set it not to go before; the day expected ashore is day 5.
+//! What it needs and lacks: day 3, which you set it not to go before; a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T6. Each date of a window is tried from its own morning.** Not
+//! this scenario's game: scenario 100's
+//! (`data/scenarios/100_what_ifs_from_a_seat.toml`), as the harness of
+//! stage 4's proof asks its estimate 5: on the evening before day 1,
+//! `set_intent`, take the place at (4,0); `set_limit`, forces, on
+//! intent 1: task force 1, land units 1 and 2, base 1 as the source;
+//! `set_leave`, launch, given; then `trial` of intent 1 with `dates`
+//! "chosen" at `standard`. Its dates are day 1 and day 4, and a date's
+//! own field `first_day` is 1 for both: the day in "tried from" is the
+//! date's `day`. Neither date gives men; the count asked is held by
+//! none. Its test goes in `tests/scenario_100_what_ifs_from_a_seat.rs`,
+//! which names this statement. The date of day 1, in its own `text` and
+//! in the answer's:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! and the date of day 4:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 4; it waits for nothing; the day expected ashore is day 8.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 4, its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! (Its fields are those the proof recorded at b9e488a,
+//! `crates/sim-cli/tests/recorded_games/legibility_stage_4/estimate5.json`;
+//! the architect has not played it on main.)
+//!
+//! **T7. The order of the words** of the main case, each opening before
+//! the next: "Tried:", "How it went", "What it cost your side", "What
+//! the trial's enemy lost", "When it could go", "What it needs and
+//! lacks", "What it needs and has", "no other plan", "What was
+//! assumed", "Where the worlds part".
+//!
+//! **T8. The interface is version 59.** `sim_agent::VERSION` is 59 and
+//! the main case's answer says `version` 59. The answer passes its
+//! schema, and no schema changes but in that number.
+//!
+//! Not stated on a played case, and read in the code by the architect:
+//! men that are waited for where `needs` gives none or gives them as
+//! not short (named among what is lacking from the wait's own figures,
+//! "men: W wanted and H to hand, S short"); a count of the enemy that
+//! is waited for where `needs` holds the same count as asked and not
+//! met (named once, by the count's own entry); and the line "It differs
+//! in ...", which follows the third line as it followed the one.
+//!
 //! ## Nothing is changed
 //!
 //! - The session's hash of the game is the same before the call and

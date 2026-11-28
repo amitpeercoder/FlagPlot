@@ -1,10 +1,10 @@
 # 0243: The estimate says what is lacking, and when, on lines of their own; and the second legibility test
 
-Status: a plan by the architect, written on Nov 28, 2026 on the designer's ruling of that day on condition 11 of stage 4's proof ("Fix and retest"). Class 3 (decision 0233): it changes what a seat is told. Read by an independent review on Nov 28, 2026 and amended from its findings (`as-built/0243-the-estimate-says-what-is-lacking-and-when-on-lines-of-their-own.md`). **Needs review:** it waits for the designer's confirmation, with the two things under "Questions for the designer" put to him. Nothing is built.
+Status: confirmed by the designer on Nov 28, 2026, to be built, with his answers to both questions under "Questions for the designer": the loosening on a standing accepted, and the day tried from kept as a required point on all six. A plan by the architect, written that day on the designer's ruling on condition 11 of stage 4's proof ("Fix and retest"). Class 3 (decision 0233): it changes what a seat is told. Read by an independent review the same day and amended from its findings (`as-built/0243-the-estimate-says-what-is-lacking-and-when-on-lines-of-their-own.md`). The statements the build must meet are written (that file says where); nothing is built.
 
 Summary: A trial's answer gave what a plan needs, what it lacks and when it could go in one sentence of a dozen, and three of six readers took the head of the sentence and left the rest. That sentence becomes three lines: when it could go, with the morning it was tried from; what it needs and lacks; what it needs and has. No field of the answer changes and nothing of the game does; the agent interface is raised by one. Condition 11 of decision 0161 is then read by a second test, said to be a new one: the same six estimates and the same reader's prompt, with the points each answer must hold and the marker's words fixed in this record before any estimate is written.
 
-Standing: A plan by the architect, Nov 28, 2026, on the designer's ruling of that day; amended on an independent review the same day; needs the designer's confirmation; nothing built
+Standing: Confirmed by the designer on Nov 28, 2026, with his two answers (the loosening accepted; the day tried from kept required); planned by the architect that day and amended on an independent review; class 3; the statements written, nothing built
 
 ## Why
 
@@ -150,7 +150,9 @@ The two estimates beside are marked by the same words in a second call, apart fr
 
 ## Questions for the designer
 
-Two, put to him with the amended plan, for his confirmation.
+Two, put to him with the amended plan. He answered both on Nov 28, 2026, and confirmed the record to be built.
 
 1. **A loosening to confirm knowingly.** The fourth failure of the first test, a wrong standing for men the estimate calls "believed, standing unknown", is passed by the second test's marking and is not mended by the estimate ("What has been seen"). If he wants a standing read rightly, the words for it are changed by this record too and a point for it is added, before anything is built.
+   **His answer: "Accept".** Estimate 5's failure is passed by the marking, as "What has been seen" says. The words for a standing do not change and no point asks for one.
 2. **A known risk.** Question 2 now requires, on all six estimates, the day the trial was made from. Of the first test's readers one failed on it, and the marker then passed four who gave no last day; none was asked for the first. It is the likeliest place for the second test to miss. It is kept because it tests the line he ruled for: if a reader asked "when could it go" does not give the morning the line opens with, the line has not done its work.
+   **His answer: "Keep it required".** The day tried from stays a point of question 2 on all six.

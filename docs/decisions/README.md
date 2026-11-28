@@ -257,7 +257,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0240 | The order paper reads as the order | Approved by the designer on Nov 27, 2026; amends decision 0221, rule 8 and amended rule 12, decision 0222, rule 1, its as-built bullet "The order paper" and the paper's lines in `table/README.md`, decision 0232's as-built order of the parts (check P1), and decision 0237's as-built note on the floor's starting value; nothing built |
 | 0241 | An invented game names its own things | Decided by the designer; amends the data rule "anything made up is named Placeholder" (`docs/engineering/data-rules.md`, `CLAUDE.md`); built for rung 1 |
 | 0242 | A map from Papua to Midway | Planned by the architect and amended on review; approved by the designer on Nov 28, 2026; all five steps are built; the timing asks for a record of its own to store distances before a scenario is planned on the map, and the designer's trial of the table (rule 23) is still to make |
-| 0243 | The estimate says what is lacking, and when, on lines of their own; and the second legibility test | A plan by the architect, Nov 28, 2026, on the designer's ruling of that day; amended on an independent review the same day; needs the designer's confirmation; nothing built |
+| 0243 | The estimate says what is lacking, and when, on lines of their own; and the second legibility test | Confirmed by the designer on Nov 28, 2026, with his two answers (the loosening accepted; the day tried from kept required); planned by the architect that day and amended on an independent review; class 3; the statements written, nothing built |
 
 <!-- End of the generated table. -->
 
