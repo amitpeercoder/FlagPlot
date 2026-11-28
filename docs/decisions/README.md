@@ -258,6 +258,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0241 | An invented game names its own things | Decided by the designer; amends the data rule "anything made up is named Placeholder" (`docs/engineering/data-rules.md`, `CLAUDE.md`); built for rung 1 |
 | 0242 | A map from Papua to Midway | Planned by the architect and amended on review; approved by the designer on Nov 28, 2026; all five steps are built; the timing asks for a record of its own to store distances before a scenario is planned on the map, and the designer's trial of the table (rule 23) is still to make |
 | 0243 | The estimate says what is lacking, and when, on lines of their own; and the second legibility test | A plan by the architect, Nov 28, 2026, on the designer's ruling of that day; amended on an independent review the same day; needs the designer's confirmation; nothing built |
+| 0244 | Distances by sea are kept once worked | A plan by the architect, Nov 28, 2026; amended on an independent review the same day; nothing built |
 
 <!-- End of the generated table. -->
 
