@@ -676,7 +676,7 @@
 //!
 //! - The answers of statements 19 to 23 are checked against their
 //!   schemas (`preview`, `command`), and each carries the version of the
-//!   agent's interface, 59 (58 until a ship's `cargo_capacity_t` was added). `sim_agent::VERSION` is 59 (60 since decision 0243).
+//!   agent's interface, 60 (58 until a ship's `cargo_capacity_t` was added, 59 until decision 0243). `sim_agent::VERSION` is 60.
 //! - The arguments `sim-cli` lists for the tool `preview` give
 //!   `command` as one of `set_intent`, `set_limit` and
 //!   `withdraw_intent`. (It is tested in `sim-cli`, beside the tests of
