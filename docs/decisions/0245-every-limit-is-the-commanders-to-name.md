@@ -4,7 +4,7 @@ Status: decided by the designer on Nov 28, 2026, and written by the architect. R
 
 Summary: On an order's paper no limit starts at "the staff's choice". The forces lines (ships and forces, air groups, land units, boats) and the source start empty on the face of every order that can carry them, and the commander names what the order is given. Every such line is answered before the order is sent: units named, none, or left to the staff, which is a choice he makes on that line and not what he gets by saying nothing. A list offers only what can do the job, the likeliest first. No rule of the game changes: the engine reads a limit as it did.
 
-Standing: Decided by the designer; amended on review (rules 1 to 3, 5, 6, 6a, 7 and 11); amends decision 0222, rule 1 ("each at the staff's choice until set") and its ruling on the fold, decision 0228 as the table presents the staff's choice of a source, decision 0232 as a landing's lines start, and decision 0240, rules F and N (the face of the paper); rule 9 built for a supply order, the rest planned
+Standing: Decided by the designer; amended on review (rules 1 to 3, 5, 6, 6a, 7 and 11); amends decision 0222, rule 1 ("each at the staff's choice until set") and its ruling on the fold, decision 0228 as the table presents the staff's choice of a source, decision 0232 as a landing's lines start, and decision 0240, rules F and N (the face of the paper); built for the table (rule 10's "can do the job" for kinds other than a supply order is still to settle)
 
 ## Why
 
@@ -18,7 +18,7 @@ All of it is the table's (`table/index.html`). The tools, the engine and a scena
 
 ### The forces lines
 
-1. **Each forces line starts unanswered.** Ships and forces, air groups, land units, boats: on a new paper nothing is ticked and nothing is chosen for him. Beside an unanswered line the paper says that nothing is named yet, as a supply order's lines do today. Unanswered is a state of a draft only: it is never sent, and a paper that reads an order in force never shows it (rule 11).
+1. **Each forces line starts unanswered.** Ships and forces, air groups, land units, boats: on a new paper nothing is ticked and nothing is chosen for him. Beside an unanswered line the paper says that nothing is named yet, as a supply order's lines do today. Unanswered is a state of a draft only: it is never sent, and a paper that reads an order in force never shows it (rule 11). A kind of which the side has nothing at all (no air group, no land unit or no boat in the game) has no line and asks for no answer: found on trying the page, where a game with no aircraft asked for its air groups.
 2. **A line is answered in one of three ways:** units ticked, which are sent as named; "None", which sends that kind in the forces limit's `none_of`, so that the staff uses nothing of it (decision 0222, ruling A); or "Leave to the staff", which leaves that kind unbound, as an unset limit is today. Each may be taken back. None of the three is the starting state.
 3. **Every forces line is answered before the order is sent.** While one is unanswered SIGN AND SEND waits and the line says what is not named yet. An empty line is not read as "None": as first written this plan had it so, and the review showed that an order with one line named and the rest empty would then go out with whole arms cut off and nothing said (a hold with its men and source named and no ship would form a supply with no ship to carry it).
 4. **The forces lines stand on the face of the paper,** under the heading, for every kind of order that offers them, in the order ships and forces, air groups, land units, boats, with "From where they lie" under the ships line where the kind offers it. They are what the order is given with (decision 0240's test for the face). Where that leaves a kind's fold holding the risk alone, the risk stands on the face and the kind has no fold (decision 0240, rule F).
@@ -44,7 +44,7 @@ All of it is the table's (`table/index.html`). The tools, the engine and a scena
 
 ### An order already in force
 
-11. **The plan's paper shows what was sent.** A kind in `none_of` reads "None"; a kind not bound reads "Left to the staff"; units named read as ticked. Changing any is the command it is today (decision 0222, rule 9). An order from a scenario's commands or an agent, with no limit, reads "Left to the staff" throughout. The readers of an order in force (`limFromBodies`, `limFromState`, the plan's parts and the fold's line) never give "unanswered".
+11. **The plan's paper shows what was sent.** A kind in `none_of` reads "None"; a kind not bound reads "Left to the staff"; units named read as ticked. Changing any is the command it is today (decision 0222, rule 9). A source that was not named reads "None named", as it does on a draft, whoever gave the order (found on trying the page: it had read "Left to the staff", which rule 6 does not promise). An order from a scenario's commands or an agent, with no limit, reads "Left to the staff" on every forces line. The readers of an order in force (`limFromBodies`, `limFromState`, the plan's parts and the fold's line) never give "unanswered".
 
 ## What a side learns by it
 

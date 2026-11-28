@@ -472,22 +472,27 @@ def the_face_and_the_fold():
     "Saltmere" for base:1, "Thornwick" for base:2, "Lunga" for base:3).
     B3. `faceKeys(kind)`: for 'keep_supplied' it is ['ships', 'source']; for 'patrol' ['submarines']; for 'stand_at' ['risk']; for
         'hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'take_place', 'control_island' and 'destroy_force' it is [].
+        (Amended Nov 28, 2026, decision 0245, rules 4 and 6, E3: the forces lines the kind offers in the order ships, in_place, air groups, land
+        units, boats, then the source, and the risk where the fold would otherwise hold it alone; the table is in the check's message.)
     B4. `hasFold(kind)`: false for 'patrol' and 'stand_at'; true for each of the other nine kinds of B3.
+        (Amended, E3: false exactly where nothing but face keys remain: a patrol, a stand_at, a cover and a destroy_force.)
     B5. `missing(kind, lim, 30)` (stage C's floor, given as 30 here), what the order still needs, in the order of the face: for 'keep_supplied' with a new model (`newLim()`)
         it is ['ships', 'source']; with ship 1 named (ships.mode 'only', ships [1]) and no source, ['source']; with source 1 and no
         ship, ['ships']; with a task force named and source 1, []; with ship 1 and source 1, []. With ships.mode 'only' and nothing
         named it still holds 'ships'. For every other kind of B3 with a new model it is [].
+        (Amended, E4: for every other kind with a new model it is the forces lines it offers and its source, in the order of the face.)
     B6. `sourceChoices(kind, bases, place)`, the bases a source may be chosen from, as [number as a string, name]: with bases 1
         "Saltmere", 2 "Thornwick" and 3 "Lunga", for 'keep_supplied' at place 2 it is [['1', 'Saltmere'], ['3', 'Lunga']] (the place
         itself is not offered); for 'hold' at place 2 it is all three, in that order.
     B7. `foldLine(kind, lim)`, the fold's closed line without its label:
-        - 'keep_supplied', a new model: "Risk: balanced \u00b7 the rest the staff\u2019s choice".
-        - the same with lim.risk 'press': "Risk: press \u00b7 the rest the staff\u2019s choice".
-        - 'keep_supplied' with ship 1 and source 1 named and nothing else: "Risk: balanced \u00b7 the rest the staff\u2019s choice"
+        - 'keep_supplied', a new model: "Risk: balanced \u00b7 nothing else set".
+        - the same with lim.risk 'press': "Risk: press \u00b7 nothing else set".
+        - 'keep_supplied' with ship 1 and source 1 named and nothing else: "Risk: balanced \u00b7 nothing else set"
           (what is on the face is not said in the fold's line).
-        - 'hold' with task force 17 named (ships.mode 'only', task_forces [17]) and risk 'press': "Risk: press \u00b7 Ships and
-          forces: Task Force 17".
-        - 'hold', a new model: "Risk: balanced \u00b7 the rest the staff\u2019s choice".
+        - 'hold' with task force 17 named (ships.mode 'only', task_forces [17]) and risk 'press': "Risk: press \u00b7 nothing else set"
+          (the ships are on the face now, decision 0245), and with a strike-first of carriers also set "Risk: press \u00b7 Strike first: carriers".
+        - 'hold', a new model: "Risk: balanced \u00b7 nothing else set".
+        (Amended Nov 28, 2026, E9: "nothing else set" where the line said "the rest the staff\u2019s choice".)
         `limitsLine` itself answers as it did (the plan's paper and the change-of-limits paper use it).
 
     The page.
@@ -495,8 +500,8 @@ def the_face_and_the_fold():
         (`$('p-limits').hidden = !hasFold(kind)`), and `limSummary` says `'LIMITS \u00b7 ' + foldLine(kind, lim)` for a draft.
     B9. `drawLimits` draws each key of `faceKeys(kind)` into `p-face` and every other line into `p-limits-body`, the risk first there
         where the kind offers it and it is not on the face. A line is drawn once.
-    B10. On a supply order's face the ships line is headed "Ships" and the source "From"; neither offers "The staff\u2019s choice",
-        "None" or BACK TO THE STAFF\u2019S CHOICE. Beside an empty one the paper says "No ship named yet." or "No source named yet."
+    B10. On a supply order's face the ships line is headed "Ships" and the source "From"; neither offers "Leave to the staff",
+        "None" or a way back (CLEAR IT). Beside an empty one the paper says "No ship named yet." or "No source named yet."
         (`id="need-ships"`, `id="need-source"`), in the paper's plain ink (not the class `bad` or `notsent`). The page's text holds
         both sentences once.
     B11. `askPreview` asks nothing while the order needs something: before `api('preview'` it tests `missing(kind, lim, 30).length` (stage C: `supplyFloor()` for the 30), and
@@ -534,34 +539,44 @@ def the_face_and_the_fold():
 function dateOf() { return ''; } const hexes = [];
 function main() {
   M.names['task_force:17'] = 'Task Force 17'; M.names['ship:1'] = 'Merrowdale'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
-  const out = {}, kinds = ['hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'take_place', 'control_island', 'destroy_force'];
+  const out = {}, kinds = ['hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'take_place', 'control_island', 'destroy_force', 'written_landing'];
+  out.offered = Object.keys(LIMITS_OFFERED);
   out.face = {}; ['keep_supplied', 'patrol', 'stand_at'].concat(kinds).forEach(k => out.face[k] = faceKeys(k));
   out.fold = {}; ['patrol', 'stand_at', 'keep_supplied'].concat(kinds).forEach(k => out.fold[k] = hasFold(k));
+  out.nothingElse = {}; out.offered.forEach(k => out.nothingElse[k] = LIMITS_OFFERED[k].every(x => x === 'waters_first' || faceKeys(k).indexOf(x) >= 0));
   const mk = (ships, tfs, src, mode) => { const l = newLim(); l.ships = { mode: mode || 'only', task_forces: tfs || [], ships: ships || [] }; l.source = src == null ? null : src; return l; };
   out.missing = [missing('keep_supplied', newLim(), 30), missing('keep_supplied', mk([1], [], null), 30), missing('keep_supplied', mk([], [], 1), 30), missing('keep_supplied', mk([], [17], 1), 30),
                  missing('keep_supplied', mk([1], [], 1), 30), missing('keep_supplied', mk([], [], 1, 'only'), 30)];
   out.others = {}; ['patrol', 'stand_at'].concat(kinds).forEach(k => out.others[k] = missing(k, newLim(), 30));
+  const keptHold = newLim(); keptHold.targets = { kinds: ['carrier'], waters_first: false }; keptHold.risk = 'press'; keptHold.ships = { mode: 'only', task_forces: [17], ships: [] };
   const bases = [1, 2, 3].map(n => ({ base: { handle: 'base:' + n } }));
   out.sources = [sourceChoices('keep_supplied', bases, 2), sourceChoices('hold', bases, 2)];
   const press = newLim(); press.risk = 'press'; const fixed = newLim(); fixed.ships = { mode: 'only', task_forces: [], ships: [1] }; fixed.source = 1;
   const hp = newLim(); hp.ships = { mode: 'only', task_forces: [17], ships: [] }; hp.risk = 'press';
-  out.lines = [foldLine('keep_supplied', newLim()), foldLine('keep_supplied', press), foldLine('keep_supplied', fixed), foldLine('hold', hp), foldLine('hold', newLim())];
+  out.lines = [foldLine('keep_supplied', newLim()), foldLine('keep_supplied', press), foldLine('keep_supplied', fixed), foldLine('hold', hp), foldLine('hold', newLim()), foldLine('hold', keptHold)];
   out.limitsLine = limitsLine('hold', newLim());
   out.bodies = [limitBodies('keep_supplied', mk([1], [], 1)), limitBodies('keep_supplied', mk([], [17], 1))];
   return out;
 }
 """
     said = run_in_node(code, None)
-    check(said["face"]["keep_supplied"] == ["ships", "source"] and said["face"]["patrol"] == ["submarines"] and said["face"]["stand_at"] == ["risk"]
-          and all(v == [] for k, v in said["face"].items() if k not in ("keep_supplied", "patrol", "stand_at")), f"B3: faceKeys of each kind ({said['face']})")
-    check(said["fold"]["patrol"] is False and said["fold"]["stand_at"] is False and all(v is True for k, v in said["fold"].items() if k not in ("patrol", "stand_at")), f"B4: hasFold is false for a patrol and a stand_at and true for the other nine kinds ({said['fold']})")
-    check(said["missing"] == [["ships", "source"], ["source"], ["ships"], [], [], ["ships"]] and all(v == [] for v in said["others"].values()),
-          f"B5: what a supply order still needs, in the order of its face, and nothing for any other kind ({said['missing']})")
+    faces = {"keep_supplied": ["ships", "source"], "patrol": ["submarines"], "stand_at": ["risk"], "hold": ["ships", "air_groups", "land_units", "source"], "cover": ["air_groups", "risk"],
+             "deny": ["ships", "in_place", "air_groups"], "neutralise": ["ships", "in_place", "air_groups"], "operate_carriers": [], "take_place": ["ships", "air_groups", "land_units", "source"],
+             "control_island": ["ships", "air_groups", "land_units", "source"], "destroy_force": ["ships", "air_groups", "risk"], "written_landing": ["ships", "land_units", "source"]}
+    table = "; ".join(f"{k}: {v}" for k, v in said["face"].items())
+    check(sorted(said["offered"]) == sorted(faces) and said["face"] == faces, f"B3: faceKeys of every kind in LIMITS_OFFERED, the forces lines in the order ships, in_place, air_groups, land_units, submarines, then source, and risk where the fold would hold it alone ({table})")
+    check({k for k, v in said["fold"].items() if v is False} == {"patrol", "stand_at", "cover", "destroy_force"} and all(v is True for k, v in said["fold"].items() if k not in ("patrol", "stand_at", "cover", "destroy_force"))
+          and all(said["nothingElse"][k] == (said["fold"][k] is False) for k in said["fold"]),
+          f"B4: hasFold is false exactly where nothing but face keys remain: a patrol, a stand_at, a cover and a destroy_force, and true for the rest ({said['fold']})")
+    lines_of = {"patrol": ["submarines"], "stand_at": [], "cover": ["air_groups"], "deny": ["ships", "air_groups"], "neutralise": ["ships", "air_groups"], "operate_carriers": [], "destroy_force": ["ships", "air_groups"],
+                "hold": ["ships", "air_groups", "land_units", "source"], "take_place": ["ships", "air_groups", "land_units", "source"], "control_island": ["ships", "air_groups", "land_units", "source"], "written_landing": ["ships", "land_units", "source"]}
+    check(said["missing"] == [["ships", "source"], ["source"], ["ships"], [], [], ["ships"]] and said["others"] == lines_of,
+          f"B5: what a supply order still needs, in the order of its face, and for every other kind the forces lines it offers and its source, all unanswered in a new model ({said['missing']}, {said['others']})")
     check(said["sources"] == [[["1", "Saltmere"], ["3", "Lunga"]], [["1", "Saltmere"], ["2", "Thornwick"], ["3", "Lunga"]]], f"B6: a supply order's source is not offered its own place ({said['sources']})")
-    rest = "the rest the staff’s choice"
-    check(said["lines"] == ["Risk: balanced · " + rest, "Risk: press · " + rest, "Risk: balanced · " + rest, "Risk: press · Ships and forces: Task Force 17", "Risk: balanced · " + rest],
-          f"B7: the fold's closed line says the risk first and what is set in the fold, and not what is on the face ({said['lines']})")
-    check(said["limitsLine"] == "The staff’s choice in all.", "B7: limitsLine answers as it did")
+    rest = "nothing else set"
+    check(said["lines"] == ["Risk: balanced · " + rest, "Risk: press · " + rest, "Risk: balanced · " + rest, "Risk: press · " + rest, "Risk: balanced · " + rest, "Risk: press · Strike first: carriers"],
+          f"B7: the fold's closed line says the risk first and what is set in the fold (or that nothing else is), and not what is on the face ({said['lines']})")
+    check(said["limitsLine"] == "Left to the staff in all.", "B7: limitsLine answers as it did, in the new words")
     check(said["bodies"] == [[{"limit": "forces", "task_forces": [], "ships": [1], "source": 1}], [{"limit": "forces", "task_forces": [17], "ships": [], "source": 1}]],
           f"what a supply order sends is the forces limit it was: ships, task forces and source ({said['bodies']})")
     # B8
@@ -571,12 +586,12 @@ function main() {
           "B8: a supply order's ships are 'use only these' from the start, the fold is hidden where the kind has none, and the fold's closed line is LIMITS and foldLine")
     # B9
     draw = cut_function(text, "  function drawLimits(focusId) {")
-    check("faceKeys(kind)" in draw and "$('p-face')" in draw and "$('p-limits-body')" in draw and "(offers(kind, 'risk') ? ['risk'] : []).concat(LINES)" in draw and draw.count("appendChild(row)") == 1
+    check("faceKeys(kind)" in draw and "$('p-face')" in draw and "$('p-limits-body')" in draw and "onFace.concat(offers(kind, 'risk') && onFace.indexOf('risk') < 0 ? ['risk'] : [], LINES.filter(" in draw and draw.count("appendChild(row)") == 1
           and "'risk'" not in re.search(r"var LINES = \[[^\]]*\]", text).group(0),
           "B9: drawLimits draws the kind's face keys into p-face and every other line into the fold, the risk first, each line once")
     # B10, by rendering the two lines with the page's own functions
     need = cut_function(text, "  function needLine(key, name, kind) {")
-    check("The staff’s choice" not in need and "STAFFS" not in need and "'None'" not in need and "limBack" not in need and "BACK TO" not in need and "'bad'" not in need and "notsent" not in need
+    check("Leave to the staff" not in need and "LEFT" not in need and "'None'" not in need and "limBack" not in need and "BACK TO" not in need and "'bad'" not in need and "notsent" not in need
           and "!limCtx && kind === 'keep_supplied' && (key === 'ships' || key === 'source')) return needLine(key, key === 'ships' ? 'Ships' : 'From', kind)" in text,
           "B10: a supply order's ships line is headed Ships and its source From, with no choice of the staff's, no None and no way back to it")
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in need, "B10: the page holds each sentence once, with the ids need-ships and need-source")
@@ -600,13 +615,13 @@ function main() {
     r = run_in_node(render, None)
     se, so = r["shipsEmpty"], r["sourceEmpty"]
     check("Ships" in se["text"] and "No ship named yet." in se["text"] and "need-ships" in se["ids"] and "Task Force 17" in se["text"] and "Merrowdale, at Saltmere" in se["text"]
-          and not any(w in se["text"] for w in ("The staff’s choice", "None", "BACK TO")) and not any("bad" in c.split() or "notsent" in c.split() for c in se["cls"]),
+          and not any(w in se["text"] for w in ("Left to the staff", "None", "CLEAR")) and not any("bad" in c.split() or "notsent" in c.split() for c in se["cls"]),
           f"B10: an empty ships line says Ships, ticks for each ship and force, and \"No ship named yet.\" in plain ink ({se['text']})")
     check("lim-source-pick" in so["ids"] and "CHOOSE ON THE CHART" in so["text"] and "lim-source-pick" in r["sourceGiven"]["ids"] and "lim-source-pick" not in se["ids"]
           and "source: pickSource" in text and "function pickSource(p)" in text and "Touch the base the supply comes from." in text,
           "B10: the source line, and not the ships line, offers the same choice on the chart, and a touch of the chart is handed to pickSource")
     check("From" in so["text"] and "No source named yet." in so["text"] and "need-source" in so["ids"] and so["sel"] == ["", "Saltmere", "Lunga"]
-          and not any(w in so["text"] for w in ("The staff’s choice", "None", "BACK TO", "Thornwick")),
+          and not any(w in so["text"] for w in ("Left to the staff", "None", "CLEAR", "Thornwick")),
           f"B10: an empty source line says From, an empty first choice and the other bases, and \"No source named yet.\" ({so['sel']})")
     check("No ship named yet." not in r["shipsGiven"]["text"] and "need-ships" not in r["shipsGiven"]["ids"] and "No source named yet." not in r["sourceGiven"]["text"] and "need-source" not in r["sourceGiven"]["ids"],
           "B10: once a ship and a source are given, the sentences beside them are gone")
@@ -628,6 +643,211 @@ function main() {
           "B13: a limit refused is marked at its line on the face or in the fold, the fold opened only where the line is in it, and a risk refused at the fold's risk line")
 
 
+def every_limit_is_the_commanders():
+    """Decision 0245, "Every limit is the commander's to name": no limit starts at "the staff's choice". By the page's text and the page's own
+    functions run in node. The statements are E1 to E12; the words are the architect's, from the decision.
+
+    E1. `newLim()` gives ships, air_groups, land_units and submarines a mode that is none of 'only', 'none', 'staff' ('open'), and the
+        source is unanswered. The readers of an order in force (`limFromBodies`, `limFromState`, `limPart`, `foldLine` on their output) never
+        yield 'open': a kind not bound reads 'staff', a kind in `none_of` reads 'none', units named read 'only'.
+    E2. `limitPlan` sends nothing for a line that is 'open' or 'staff', the units for 'only' with units ticked, and the kind in `none_of` for
+        'none'; never a kind both named and in `none_of`.
+    E3, E4. In B3, B4 and B5 (the table of faceKeys is in the message of B3); here, `missing` for a hold and a deny in each state, and the
+        supply order's floor first with "None named" no answer for it.
+    E5. A forces line draws its ticks (shown while open), a "None" choice and a "Leave to the staff" choice; chosen, the line says "None" or
+        "Left to the staff" with a way back to the ticks (CHOOSE UNITS). Beside an open line the paper says what is not named yet, each
+        sentence once in the page.
+    E6. On `take_place` with no island above it the air groups line offers no "Leave to the staff"; with an order above it, it does.
+    E7. The source of a hold, a take and an island starts unanswered, offers the bases and "None named", says "No source named yet." while
+        unanswered; "None named" sends no source; CHOOSE ON THE CHART stays.
+    E8. A landing (`landingLim`) and a paper opened under an order above it: every line starts "As the order above", nothing is missing,
+        nothing is sent for a line left so, and `landingLim` never sends `none_of`.
+    E9. In the fold an unset narrowing limit says "Not set"; "The staff’s choice" is drawn nowhere; STAFF_ALL is "Left to the staff in all.";
+        the plan paper's way back is LEAVE TO THE STAFF and sends `cleared` for the forces limit whole.
+    E10. Lists for kinds other than a supply order are ordered by hex distance from the order's place, then by name.
+    E11. An order in force on the plan's paper shows 'none' as "None", unbound as "Left to the staff", named units ticked.
+    E12. Risk starts at 'balanced'."""
+    import re
+    print("-- every limit is the commander's to name: the forces lines and the source start unanswered, a narrowing limit is not set", flush=True)
+    text = page_text()
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
+    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limSelect", "limCheck", "limRadio", "toggled", "needLine", "kindLine", "staffOffered", "leftWords", "byName", "byNear", "farFrom", "limPortShips",
+             "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "limGroup", "lineOffered", "landingLim"]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + r"""
+function dateOf() { return ''; } const hexes = [];
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
+document.createElement = tag => new Node(tag);
+let lim = null, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [];
+function limKind() { return limCtx ? limCtx.kind : 'hold'; } function supplyFloor() { return 30; } function limSet(key, change) { sets.push(key); change(); }
+function draftPlace() { return here; } function limGet(h) { return limEnts[h] || null; } let limEnts = {};
+function canSign() { return true; } function orderLink() { return el('a', '', 'order'); } function openLimitPaper() {}
+function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
+const all = (row, test) => { const out = []; walk(row, n => { if (test(n)) out.push(n); }); return out; };
+const draw = (key, kind, setup) => { lim = newLim(); if (setup) setup(); const mode = lim[key].mode, setMode = m => { lim[key].mode = m; }, items = [{ h: key + ':1', label: 'First' }, { h: key + ':2', label: 'Second' }];
+  const row = kindLine(key, mode, setMode, items, h => false, () => {}); return { text: row.textContent, ids: all(row, n => !!n.id).map(n => n.id), radios: all(row, n => n.tag === 'input' && n.type === 'radio').length }; };
+function main() {
+  M.names['task_force:1'] = 'Task Force 17'; M.names['task_force:2'] = 'Task Force 11'; M.names['ship:7'] = 'USS Hornet'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
+  M.names['air_group:3'] = 'VB-6'; M.names['land_unit:4'] = 'the 1st Marines'; M.names['submarine:1'] = 'USS Tambor';
+  const out = {}, kinds = Object.keys(LIMITS_OFFERED), KEYS = ['ships', 'air_groups', 'land_units', 'submarines'];
+  // E1
+  const nl = newLim(); out.e1new = KEYS.map(k => nl[k].mode); out.e1source = [nl.source, nl.sourceMode];
+  const rd = [limFromBodies([]), limFromBodies([{ limit: 'forces', task_forces: [1], none_of: ['air_groups', 'submarines'], source: 2 }]), limFromState({}), limFromState({ forces: { task_forces: [1], none_of: ['air_groups', 'land_units'], ships: [], air_groups: [], land_units: [], submarines: [] } })];
+  out.e1read = rd.map(l => KEYS.map(k => l[k].mode)); out.e1src = rd.map(l => l.sourceMode);
+  out.e1line = kinds.map(k => rd.map(l => foldLine(k, l)).join('|')).join('|'); out.e1part = rd.map(l => KEYS.map(k => limPart('hold', l, k)));
+  // E2
+  const plan = (k, f) => { const l = newLim(); f(l); return limitBodies(k, l); };
+  out.e2 = [plan('hold', l => {}), plan('hold', l => { KEYS.forEach(k => l[k].mode = 'staff'); }), plan('hold', l => { l.ships = { mode: 'only', task_forces: [1], ships: [7] }; l.air_groups = { mode: 'only', list: [3] }; l.land_units.mode = 'none'; l.land_units.list = [4]; }),
+            plan('deny', l => { l.ships = { mode: 'none', task_forces: [1], ships: [7] }; l.air_groups = { mode: 'none', list: [3] }; }), plan('hold', l => { l.ships = { mode: 'only', task_forces: [], ships: [] }; l.air_groups.mode = 'open'; l.air_groups.list = [3]; l.sourceMode = 'none'; }),
+            plan('hold', l => { l.source = 2; l.sourceMode = 'named'; })];
+  // E4
+  const st = (k, f) => { const l = newLim(); f(l); return missing(k, l, 30); };
+  const answered = l => { l.ships = { mode: 'only', task_forces: [1], ships: [] }; l.air_groups.mode = 'none'; l.land_units.mode = 'staff'; l.submarines.mode = 'staff'; l.sourceMode = 'none'; };
+  out.e4 = [st('hold', () => {}), st('hold', answered), st('hold', l => { answered(l); l.ships.task_forces = []; l.ships.ships = []; }), st('hold', l => { answered(l); l.sourceMode = 'open'; }), st('hold', l => { answered(l); l.source = 2; l.sourceMode = 'named'; }),
+            st('deny', l => { l.ships = { mode: 'only', task_forces: [1], ships: [] }; l.in_place = true; l.air_groups.mode = 'staff'; }), st('patrol', () => {}), st('patrol', l => { l.submarines = { mode: 'only', list: [1] }; }),
+            st('take_place', answered), st('cover', l => { l.air_groups.mode = 'staff'; }), st('keep_supplied', l => { l.sourceMode = 'none'; }), missing('keep_supplied', newLim(), null)];
+  // E5, E6, E7 (kindLine and needLine as the page draws them)
+  M.bases = [1, 2, 3].map(n => ({ base: { handle: 'base:' + n }, place: { q: n, r: 0 } }));
+  out.e5 = {}; KEYS.forEach(k => { out.e5[k] = {}; ['open', 'only', 'none', 'staff'].forEach(m => { out.e5[k][m] = draw(k, k === 'submarines' ? 'patrol' : 'hold', () => { lim[k].mode = m; }); }); });
+  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
+  return out;
+}
+let limKindName = null;
+"""
+    # E6 needs the kind: the page's kindLine asks limKind(), so the node code gives each its own kind.
+    code = code.replace("function limKind() { return limCtx ? limCtx.kind : 'hold'; }", "function limKind() { return limCtx ? limCtx.kind : (limKindName || 'hold'); }")
+    code = code.replace("""const row = kindLine(key, mode""", """limKindName = kind; const row = kindLine(key, mode""")
+    code = code.replace("""  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
+  return out;""", r"""  out.e6 = {}; ['take_place', 'control_island', 'hold', 'deny'].forEach(k => { out.e6[k] = draw('air_groups', k).text; });
+  limCtx = { kind: 'take_place', top: { parent: 3 }, group: 'forces', keys: [] }; out.e6above = draw('air_groups', 'take_place').text; limCtx = { kind: 'take_place', top: { parent: null }, group: 'forces', keys: [] }; out.e6root = draw('air_groups', 'take_place').text; limCtx = null;
+  const src = (kind, f) => { lim = newLim(); if (f) f(); const row = needLine('source', LINE_NAME.source, kind); const sel = all(row, n => n.tag === 'select')[0];
+    return { text: row.textContent, ids: all(row, n => !!n.id).map(n => n.id), options: sel.kids.map(o => [o.value, o.own]), chosen: sel.kids.filter(o => o.selected).map(o => o.value), cls: all(row, () => true).map(n => n.className) }; };
+  out.e7 = { hold: src('hold'), take: src('take_place'), island: src('control_island'), none: src('hold', () => { lim.sourceMode = 'none'; }), named: src('hold', () => { lim.source = 2; lim.sourceMode = 'named'; }), supply: src('keep_supplied') };
+  const noneNamed = newLim(); noneNamed.sourceMode = 'none'; out.e7sent = [limitBodies('hold', noneNamed), (() => { const l = newLim(); l.source = 3; l.sourceMode = 'named'; return limitBodies('hold', l); })()];
+  // E8
+  const land = newLanding([1, 1]); land.lim.ships.mode = 'none'; land.lim.land_units.mode = 'none'; land.lim.land_units.list = [4];
+  out.e8 = { fresh: [KEYS.map(k => newLanding([1, 1]).lim[k].mode), newLanding([1, 1]).lim.sourceMode], missing: missing('written_landing', landingLim(newLanding([1, 1])), null), sent: landingsSent(1, [newLanding([1, 1])]).map(s => s.plan.length),
+             odd: JSON.stringify(landingsSent(1, [land]).map(s => s.plan.map(p => p.body))), oddMissing: missing('written_landing', landingLim(land), null) };
+  // E9
+  out.e9 = { all: STAFF_ALL, notSet: NOT_SET, above: ABOVE, left: LEFT, cleared: limGroupBody('hold', newLim(), 'forces'), clearedRead: limGroupBody('hold', limFromState({}), 'forces'), none: limGroupBody('hold', (() => { const l = limFromState({}); l.ships.mode = 'none'; return l; })(), 'forces') };
+  // E10
+  M.forces = [['task_force:1', 'Zulu', 1], ['task_force:2', 'Beta', 3], ['task_force:3', 'Alpha', 3], ['task_force:4', 'Away', 0, 'away_at_yard']].map(a => ({ task_force: { handle: a[0] }, place: { q: a[2], r: 0 }, status: a[3] || 'ok' }));
+  ['Zulu', 'Beta', 'Alpha', 'Away'].forEach((n, i) => M.names['task_force:' + (i + 1)] = n);
+  limEnts = { 'base:1': { ships_in_port: [{ handle: 'ship:20', name: 'Port Near' }] }, 'base:2': { ships_in_port: [{ handle: 'ship:21', name: 'Port Far' }] }, 'base:3': { ships_in_port: [] } };
+  M.forces.forEach(f => limEnts[f.task_force.handle] = { ships: [] });
+  out.e10ships = limShips().map(x => x.label);
+  M.air = [['air_group:1', 'VF-9', 'base:3'], ['air_group:2', 'VB-2', 'base:1'], ['air_group:3', 'VB-1', 'base:1'], ['air_group:4', 'VT-8', 'base:9']].map(a => ({ air_group: { handle: a[0] }, location: { handle: a[2] } }));
+  ['VF-9', 'VB-2', 'VB-1', 'VT-8'].forEach((n, i) => M.names['air_group:' + (i + 1)] = n);
+  out.e10air = limAir('hold').map(x => x.label);
+  M.units = [['land_unit:1', 'Third', 4], ['land_unit:2', 'Second', 1], ['land_unit:3', 'First', 1]].map(a => ({ land_unit: { handle: a[0] }, place: { q: a[2], r: 0 } }));
+  ['Third', 'Second', 'First'].forEach((n, i) => M.names['land_unit:' + (i + 1)] = n);
+  out.e10units = limUnits().map(x => x.label);
+  M.boats = [['submarine:1', 'Far boat', 5, 'on_station'], ['submarine:2', 'Near boat', 2, 'on_station'], ['submarine:3', 'Sunk', 0, 'sunk']].map(a => ({ submarine: { handle: a[0] }, place: { q: a[2], r: 0 }, state: a[3] }));
+  ['Far boat', 'Near boat', 'Sunk'].forEach((n, i) => M.names['submarine:' + (i + 1)] = n);
+  out.e10boats = limBoats().map(x => x.label);
+  here = { q: 2, r: 0 }; out.e10moved = limShips().map(x => x.label);
+  // E11, on the plan's paper
+  M.names['task_force:1'] = 'Task Force 17'; M.names['task_force:2'] = 'Task Force 11';
+  const plans = {};
+  const read = (name, top) => { const d = planLimits(top); const rows = {}; all(d, n => n.className === 'limrow').forEach(r => { rows[r.dataset.key] = { said: all(r, n => n.className === 'limsaid')[0].textContent, buttons: all(r, n => n.tag === 'button').map(b => b.textContent) }; }); plans[name] = rows; };
+  read('bound', { number: 1, kind: 'hold', in_force: true, limits: { forces: { task_forces: [1], ships: [], air_groups: [], land_units: [], submarines: [], none_of: ['air_groups'] } }, limits_read_up: {} });
+  read('bare', { number: 2, kind: 'hold', in_force: true, limits: {}, limits_read_up: {} });
+  out.e11 = plans;
+  limCtx = { kind: 'hold', top: { parent: null }, group: 'forces', keys: [] };
+  const inForce = limFromState({ forces: { task_forces: [1], ships: [], air_groups: [], land_units: [], submarines: [], none_of: ['land_units'] } });
+  lim = inForce; out.e11ticked = (() => { const row = kindLine('ships', lim.ships.mode, () => {}, [{ h: 'task_force:1', label: 'Task Force 17' }, { h: 'task_force:2', label: 'Task Force 11' }], h => lim.ships.task_forces.indexOf(num(h)) >= 0, () => {});
+    return all(row, n => n.tag === 'input' && n.type === 'checkbox').map(n => n.checked); })();
+  out.e11none = kindLine('land_units', lim.land_units.mode, () => {}, [], () => false, () => {}).textContent; out.e11bare = kindLine('air_groups', lim.air_groups.mode, () => {}, [], () => false, () => {}).textContent; limCtx = null;
+  // E12
+  out.e12 = newLim().risk;
+  return out;""")
+    r = run_in_node(code, None)
+    # E1
+    check(r["e1new"] == ["open"] * 4 and all(m not in ("only", "none", "staff") for m in r["e1new"]) and r["e1source"] == [None, "open"], f"E1: a new draft's forces lines and source are unanswered ({r['e1new']}, {r['e1source']})")
+    check(all(m != "open" for row in r["e1read"] for m in row) and r["e1read"][0] == ["staff"] * 4 and r["e1read"][1] == ["only", "none", "staff", "none"] and r["e1read"][2] == ["staff"] * 4 and r["e1read"][3] == ["only", "none", "none", "staff"]
+          and set(r["e1src"]) == {"staff"} and "open" not in r["e1line"].lower().replace("nothing else set", ""),
+          f"E1: the readers of an order in force never yield 'open': a kind not bound reads 'staff', one in none_of 'none', units named 'only' ({r['e1read']})")
+    check(r["e1part"][1] == ["Ships and forces: Task Force 17", "Air groups: None", None, None] and r["e1part"][0] == [None] * 4, f"E1: limPart says a line in none_of as None and an unbound one not at all ({r['e1part']})")
+    # E2
+    e2 = r["e2"]
+    check(e2[0] == [] and e2[1] == [] and e2[2] == [{"limit": "forces", "task_forces": [1], "ships": [7], "air_groups": [3], "none_of": ["land_units"]}]
+          and e2[3] == [{"limit": "forces", "none_of": ["ships", "air_groups"]}] and e2[4] == [] and e2[5] == [{"limit": "forces", "source": 2}] and not any("none_of" in b and k in b for body in e2 for b in body for k in b.get("none_of", [])),
+          f"E2: nothing is sent for a line open or left to the staff, units for 'only', the kind in none_of for 'none', never both, no source for None named ({e2})")
+    # E4
+    e4 = r["e4"]
+    check(e4[0] == ["ships", "air_groups", "land_units", "source"] and e4[1] == [] and e4[2] == ["ships"] and e4[3] == ["source"] and e4[4] == [] and e4[5] == [] and e4[6] == ["submarines"] and e4[7] == []
+          and e4[8] == [] and e4[9] == [] and e4[10] == ["ships", "source"] and e4[11] == ["floor", "ships", "source"],
+          f"E4: missing lists, in face order, each open line, a line of 'only' with nothing ticked and an unanswered source; a supply order keeps its floor first and None named is no answer for it ({e4})")
+    ask = cut_function(text, "  function askPreview() {"); pre = ask[:ask.index("api('preview'")]
+    check("missing(kind, lim, supplyFloor()).length" in pre and "$('p-sign').disabled = true" in pre and "if (previewNo == null) return;" in cut_function(text, "  function signStaff() {")
+          and "missing(limKind(), lim, supplyFloor()).length" in cut_function(text, "  function limAsk() {") and "paper.kind === 'staff' && draft" in cut_function(text, "  function limAsk() {"),
+          "E4: SIGN AND SEND waits while `missing` is not empty, for every kind of order and not for a supply order alone")
+    # E5
+    sentences = {"ships": "No ship named yet.", "air_groups": "No air group named yet.", "land_units": "No land unit named yet.", "submarines": "No boat named yet."}
+    ok = True
+    for k, sentence in sentences.items():
+        o, n, d, f = (r["e5"][k][m] for m in ("open", "only", "none", "staff"))
+        ok = ok and "None" in o["text"] and "Leave to the staff" in o["text"] and "First" in o["text"] and "Second" in o["text"] and sentence in o["text"] and o["radios"] == 2
+        ok = ok and "First" in n["text"] and sentence in n["text"]
+        ok = ok and d["text"].startswith(LINE_WORD[k] + "None") and "First" not in d["text"] and f"lim-{k}-back" in d["ids"] and "CHOOSE UNITS" in d["text"] and sentence not in d["text"]
+        ok = ok and f["text"].startswith(LINE_WORD[k] + "Left to the staff") and "First" not in f["text"] and f"lim-{k}-back" in f["ids"] and sentence not in f["text"]
+    check(ok, f"E5: a forces line draws ticks, None and Leave to the staff while open; answered, it says None or Left to the staff with the way back to the ticks ({r['e5']['ships']['open']['text']} | {r['e5']['ships']['none']['text']} | {r['e5']['ships']['staff']['text']})")
+    check("function nothingToName(l)" in text and "lim.ships.mode = 'only'; nothingToName(lim);" in text and "if (lim && lim[key] && lim[key].absent) return null;" in cut_function(text, "  function kindLine(")
+          and "[['air_groups', M.air], ['land_units', M.units], ['submarines', M.boats]]" in text,
+          "E13: a draft's line for a kind of which the side has nothing (air groups, land units, boats; never ships) is not unanswered, is not drawn and sends nothing")
+    check(all(text.count(sentence) == 1 for sentence in list(sentences.values()) + ["No source named yet."]) and all(f"NOT_NAMED[key]" in cut_function(text, h) for h in ("  function kindLine(", "  function needLine(")),
+          "E5: each sentence of what is not named yet is in the page once")
+    # E6
+    check("Leave to the staff" not in r["e6"]["take_place"] and "None" in r["e6"]["take_place"] and "Leave to the staff" in r["e6"]["control_island"] and "Leave to the staff" in r["e6"]["hold"] and "Leave to the staff" in r["e6"]["deny"]
+          and "As the order above" in r["e6above"] and "Leave to the staff" not in r["e6root"] and "As the order above" not in r["e6root"],
+          f"E6: an order to take a place under no island offers its air groups units and None and no Leave to the staff; under an island (there the line reads As the order above), and for any other kind, it does ({r['e6']}, {r['e6above']})")
+    # E7
+    h = r["e7"]["hold"]
+    check(h["options"] == [["", ""], ["1", "Saltmere"], ["2", "Thornwick"], ["3", "Lunga"], ["none", "None named"]] and h["chosen"] == [""] and "No source named yet." in h["text"] and "need-source" in h["ids"] and "lim-source-pick" in h["ids"] and "CHOOSE ON THE CHART" in h["text"]
+          and h["text"].startswith("Supplied from") and "Left to the staff" not in h["text"] and all(r["e7"][k]["options"] == h["options"] for k in ("take", "island")),
+          f"E7: the source of a hold, a take and an island starts unanswered, offers the bases and None named, says No source named yet. and keeps CHOOSE ON THE CHART ({h})")
+    check(r["e7"]["none"]["chosen"] == ["none"] and "No source named yet." not in r["e7"]["none"]["text"] and r["e7"]["named"]["chosen"] == ["2"] and "No source named yet." not in r["e7"]["named"]["text"] and r["e7sent"] == [[], [{"limit": "forces", "source": 3}]],
+          f"E7: None named answers the line and sends no source; a base sends it ({r['e7']['none']['chosen']}, {r['e7sent']})")
+    sp = r["e7"]["supply"]
+    check(all(o[0] != "none" for o in sp["options"]) and "None named" not in sp["text"], f"E7: a supply order's source still needs a base: None named is not offered ({sp['options']})")
+    need_src = cut_function(text, "  function needLine(key, name, kind) {")
+    check("[['none', NONE_NAMED]]" in need_src and "var NONE_NAMED = 'None named';" in text and "Leave to the staff" not in need_src and "LEFT" not in need_src and "leftWords" not in need_src and "lim.sourceMode = v === '' ? 'open' : v === 'none' ? 'none' : 'named'" in need_src,
+          "E7: the source's second answer is None named, never Leave to the staff")
+    # E8
+    e8 = r["e8"]
+    check(e8["fresh"] == [["staff"] * 4, "staff"] and e8["missing"] == [] and e8["sent"] == [0] and e8["oddMissing"] == [] and "none_of" not in e8["odd"],
+          f"E8: a landing's lines start as the order above, nothing is missing, nothing is sent for a line left so, and landingLim never sends none_of ({e8})")
+    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planKind(l, key, items) {") + cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {")
+    check("[['staff', ABOVE], ['only', 'Use only these']]" in rows and "blank || ABOVE" in rows and "leftWords()" in cut_function(text, "  function kindLine(") and "ABOVE" in cut_function(text, "  function hisLineRows(") and "ABOVE" in cut_function(text, "  function landingHead("),
+          "E8: every line of a paper under an order above it starts As the order above (the landing's lines, his landing's, and the change paper of an order with a parent)")
+    # E9
+    e9 = r["e9"]
+    check(e9["all"] == "Left to the staff in all." and e9["notSet"] == "Not set" and e9["above"] == "As the order above" and "The staff’s choice" not in text and "STAFFS" not in text and "the rest the staff" not in text,
+          f"E9: The staff’s choice is drawn nowhere; an order in force with nothing bound is Left to the staff in all. ({e9['all']})")
+    check(text.count("NOT_SET") >= 5 and "NOT_SET, !a," in cut_function(text, "  function areaLine() {") and "NOT_SET, !on," in cut_function(text, "  function targetsLine(kind) {") and "NOT_SET, !on," in cut_function(text, "  function protectedLine() {")
+          and "blank || NOT_SET" in cut_function(text, "  function chooseLine(key, options, value, change, reset, more, blank) {"),
+          "E9: an unset narrowing limit (area, targets, protected, not before, wait for, after, knowledge) says Not set")
+    check(e9["cleared"] == {"limit": "forces", "cleared": True} and e9["clearedRead"] == e9["cleared"] and e9["none"] == {"limit": "forces", "none_of": ["ships"]} and "'LEAVE TO THE STAFF'" in cut_function(text, "  function planLimits(top) {")
+          and "openLimitPaper(top.number, key, true)" in cut_function(text, "  function planLimits(top) {"),
+          f"E9: the plan paper's way back reads LEAVE TO THE STAFF and sends cleared for the forces limit whole ({e9['cleared']}, {e9['none']})")
+    # E10
+    check(r["e10ships"] == ["Port Near, at Saltmere", "Zulu", "Port Far, at Thornwick", "Alpha", "Beta"] and r["e10air"] == ["VB-1", "VB-2", "VF-9", "VT-8"] and r["e10units"] == ["First", "Second", "Third"] and r["e10boats"] == ["Near boat", "Far boat"]
+          and r["e10moved"] == ["Port Far, at Thornwick", "Alpha", "Beta", "Port Near, at Saltmere", "Zulu"] and "limSupplyShips()" in cut_function(text, "  function needLine(key, name, kind) {") and "limShips()" not in cut_function(text, "  function needLine(key, name, kind) {"),
+          f"E10: the lists are ordered by hex distance from the order's place and then by name; a supply order's ships keep limSupplyShips ({r['e10ships']}, {r['e10air']}, {r['e10units']}, {r['e10boats']}, {r['e10moved']})")
+    # E11
+    b, bare = r["e11"]["bound"], r["e11"]["bare"]
+    check(b["ships"]["said"] == "Ships and forces: Task Force 17" and b["air_groups"]["said"] == "Air groups: None" and b["land_units"]["said"] == "Land units: Left to the staff" and b["source"]["said"] == "Supplied from: None named"
+          and b["targets"]["said"] == "Strike first: Not set" and b["risk"]["said"] == "Risk: balanced" and "LEAVE TO THE STAFF" in b["ships"]["buttons"] and "LEAVE TO THE STAFF" in b["air_groups"]["buttons"] and "LEAVE TO THE STAFF" not in b["land_units"]["buttons"],
+          f"E11: an order in force shows what was sent: None for a kind in none_of, Left to the staff for an unbound kind, named units by name ({b})")
+    check(all(v["said"].endswith(": Left to the staff") for k, v in bare.items() if k in ("ships", "air_groups", "land_units")) and bare["source"]["said"] == "Supplied from: None named" and all(v["said"].endswith(": Not set") for k, v in bare.items() if k in ("targets",)) and all("open" not in v["said"].lower() for v in bare.values()),
+          f"E11: an order from a scenario or an agent, with no limit, reads Left to the staff on every forces line and None named for its source, and is never unanswered ({bare})")
+    check(r["e11ticked"] == [True, False] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
+    # E12
+    check(r["e12"] == "balanced", "E12: risk starts at balanced")
+
+
+LINE_WORD = {"ships": "Ships and forces", "air_groups": "Air groups", "land_units": "Land units", "submarines": "Boats"}
+
+
 def the_readings_mends():
     """Four mends to the order paper's reading, found when stages A and B of decision 0240 were tried by hand and asked for by the
     designer on Nov 28, 2026 ("Fix the flaws then start stage C"). By the page's text and its own functions run in node. Written by
@@ -646,7 +866,8 @@ def the_readings_mends():
     M3. `limitsNote(kind, sent)`, a new pure function inside the limits model, where `sent` is what `sentLimits` gives (a list of
         {body, key}): ('keep_supplied', [{key: 'ships'}]) is ""; ('keep_supplied', [{key: 'source'}]) is ""; ('keep_supplied',
         [{key: 'ships'}, {key: 'risk'}]) is "This reading is worked with the limits you set."; ('hold', [{key: 'ships'}]) is that
-        sentence; ('patrol', [{key: 'submarines'}]) is ""; ('hold', []) is "". `askPreview` says the note from `limitsNote(kind,
+        sentence; ('patrol', [{key: 'submarines'}]) is ""; ('hold', []) is "". (Amended Nov 28, 2026, decision 0245: a hold's ships
+        stand on its face, so ('hold', [{key: 'ships'}]) is "" and the sentence is of ('hold', [{key: 'targets'}]).) `askPreview` says the note from `limitsNote(kind,
         sent)`, and the sentence is in the page's text once.
 
     A change of limits that brings no new order is not said as an order nothing can serve.
@@ -683,7 +904,7 @@ function main() {
   out.unit = ['base:1', 'task_force:17', 'task_force:1', 'ship:9', 'air_group:4'].map(readingUnit);
   out.form = [planOrderLine({ kind: 'form_task_force', ships: [1] }), planOrderLine({ kind: 'form_task_force', ships: [1, 2, 3] })];
   out.note = [limitsNote('keep_supplied', [{ key: 'ships' }]), limitsNote('keep_supplied', [{ key: 'source' }]), limitsNote('keep_supplied', [{ key: 'ships' }, { key: 'risk' }]),
-              limitsNote('hold', [{ key: 'ships' }]), limitsNote('patrol', [{ key: 'submarines' }]), limitsNote('hold', [])];
+              limitsNote('hold', [{ key: 'targets' }]), limitsNote('patrol', [{ key: 'submarines' }]), limitsNote('hold', []), limitsNote('hold', [{ key: 'ships' }])];
   const bare = () => ({ kids: [], units: [] }), one = { kids: [], units: [{}] };
   out.top = [readingTop(bare(), 'hold', false), readingTop(bare(), 'hold'), readingTop(bare(), 'hold', true), readingTop(one, 'hold', true), readingTop(one, 'hold', false), readingTop(one, 'hold')];
   const dw = n => 'day ' + n, nr = load_t => ({ next_run: { days: { load: 3, sail: 4, arrive: 4, free: 7 }, load_t: load_t, ships: [1] } });
@@ -697,7 +918,7 @@ function main() {
     check("paperLine('punit', readingUnit(u) + ' \u00b7 ' + ph)" in units.replace("' · '", "' \u00b7 '"), "M1: unitsView builds each line from readingUnit(u) and the phrase")
     check(r["form"] == ["Form a force of 1 ship", "Form a force of 3 ships"], f"M2: a force the order forms is said as \"Form a force of N ships\" ({r['form']})")
     sentence = "This reading is worked with the limits you set."
-    check(r["note"] == ["", "", sentence, sentence, "", ""], f"M3: the note under a reading speaks only where a limit outside the face is set ({r['note']})")
+    check(r["note"] == ["", "", sentence, sentence, "", "", ""], f"M3: the note under a reading speaks only where a limit outside the face is set ({r['note']})")
     ask = cut_function(text, "  function askPreview() {")
     check(text.count(sentence) == 1 and "limitsNote(kind, sent)" in ask and "function limitsNote(" in model, "M3: askPreview says the note from limitsNote(kind, sent) and the sentence is in the page's text once")
     nothing = "Nothing can serve this order yet."
@@ -783,8 +1004,11 @@ function main() {
 }
 """
     r = run_in_node(code, None)
-    check(r["new"] == [["floor", "ships", "source"], ["ships", "source"]] and r["named"] == [["floor"], []] and all(v == [[], []] for v in r["others"].values()),
-          f"C4: a supply order needs its floor, then its ships and source; no other kind needs anything ({r['new']}, {r['named']})")
+    LINES_OF = {"patrol": ["submarines"], "stand_at": [], "cover": ["air_groups"], "deny": ["ships", "air_groups"], "neutralise": ["ships", "air_groups"], "operate_carriers": [], "destroy_force": ["ships", "air_groups"],
+                "hold": ["ships", "air_groups", "land_units", "source"], "take_place": ["ships", "air_groups", "land_units", "source"], "control_island": ["ships", "air_groups", "land_units", "source"]}
+    check(r["new"] == [["floor", "ships", "source"], ["ships", "source"]] and r["named"] == [["floor"], []] and 
+          all(v == [LINES_OF[k], LINES_OF[k]] for k, v in r["others"].items()),
+          f"C4: a supply order needs its floor, then its ships and source; no other kind needs a floor, only its own unanswered forces lines and source, whatever the floor ({r['new']}, {r['named']}, {r['others']})")
     # C5
     ask = cut_function(text, "  function askPreview() {")
     need = re.search(r'<[^>]*id="need-floor"[^>]*>', text).group(0)
@@ -885,7 +1109,7 @@ def run_in_node(code, data):
         with open(data_path, "w", encoding="utf-8") as out:
             json.dump(data, out)
         done = subprocess.run([node, path, data_path], capture_output=True, text=True)
-        check(done.returncode == 0, "the page's own wording runs in node" + ("" if done.returncode == 0 else ": " + done.stderr.strip()[-300:]))
+        check(done.returncode == 0, "the page's own wording runs in node" + ("" if done.returncode == 0 else ": " + done.stderr.strip()[-1500:]))
         return json.loads(done.stdout)
 
 
@@ -2405,7 +2629,7 @@ def the_limits_on_the_paper(bridge):
           "the plan's paper says of the base the staff chose that it is our choice, with the CHANGE the line has (decision 0228, rule 19)")
     check("area: pickArea" in text and "picking === 'route' || picking === 'station' || picking === 'area'" in text and "MOVE ON THE CHART" in text,
           "the chart's touch moves the area's middle, and tearing the paper up ends it")
-    check("BACK TO THE STAFF\u2019S CHOICE" in text and "'Strike ' + word + ' ' + m[2]" in text and "These waters first" in text, "each set line has its way back, and the strike order has its up and down")
+    check("LEAVE TO THE STAFF" in text and "CLEAR IT" in text and "CHOOSE UNITS" in text and "'Strike ' + word + ' ' + m[2]" in text and "These waters first" in text, "each set line has its way back (LEAVE TO THE STAFF on the plan's paper, CLEAR IT on a narrowing line, CHOOSE UNITS on a forces line), and the strike order has its up and down")
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "hexDist", "hexWords"]) + model + LIMITS_IN_NODE
     said = run_in_node(code, None)
@@ -2416,10 +2640,10 @@ def the_limits_on_the_paper(bridge):
     check(said["coverShips"] == [] and "ships" not in said["coverOffers"] and "air_groups" in said["coverOffers"], "a cover offers no ships control, and a ships limit set on it is not sent")
     check("risk" not in said["patrolOffers"] and said["patrolOffers"] == ["submarines"], "a patrol offers the boats and no risk")
     line = said["denyLine"]
-    check("Task Force 17" in line and "from where they lie" in line and "Air groups: none" in line and "carriers, then cruisers" in line and not re.search(r"\b(task_force|ship|base|air_group|land_unit|submarine)[: ]?\d|\b\d{2,}\b", line.replace("17", "")) and not re.search(r"\b[a-z_]+:\d+", line),
+    check("Task Force 17" in line and "from where they lie" in line and "Air groups: None" in line and "carriers, then cruisers" in line and not re.search(r"\b(task_force|ship|base|air_group|land_unit|submarine)[: ]?\d|\b\d{2,}\b", line.replace("17", "")) and not re.search(r"\b[a-z_]+:\d+", line),
           f"the deny's limits are said by name and in the table's words, with no handle or number of the engine's ({line})")
     check(said["back"] and said["backBodies"] == deny, "what a draft sends reads back, from the limits queued, as the same draft")
-    check(said["none"] == [] and said["noneLine"] == "The staff’s choice in all.", "a draft with every line at the staff's choice sends no limit and says so")
+    check(said["none"] == [] and said["noneLine"] == "Left to the staff in all.", "a draft with every line unanswered or left to the staff sends no limit and says so")
     check(said["source"] == [{"limit": "forces", "source": 2}] and said["sourceLine"] == "Supplied from: Lunga", "a source alone is a forces limit naming it, said by the base's name")
     check(said["single"] == [{"limit": "forces", "task_forces": [], "ships": [7]}] and "USS Hornet" in said["singleLine"], "a single ship is named by its name and sent in ships")
     check(said["emptyOnly"] == [], "\"use only these\" with nothing ticked sends nothing, not a limit that uses nothing")
@@ -2430,7 +2654,7 @@ def the_limits_on_the_paper(bridge):
           "a landing's four are sent as their own limits and only on a take or an island")
     check(said["landLine"] == "Not before: 12 May · Wait for: Task Force 11 · After: Capture Lunga · Knowledge: a count no older than 3 days · Risk: press", f"the landing's four are said as a date, names and a count's age, with the risk ({said['landLine']})")
     check(said["landBack"] == said["land"] and said["riskLine"] == "Risk: press", "the landing's four read back from the queue; a risk read back is said")
-    check("Task Force 17" in said["state"] and "Air groups: none" in said["state"] and "Supplied from: Lunga" in said["state"] and "Keep within: within 40 miles of Lunga" in said["state"] and "Wait for: the 1st Marines" in said["state"]
+    check("Task Force 17" in said["state"] and "Air groups: None" in said["state"] and "Supplied from: Lunga" in said["state"] and "Keep within: within 40 miles of Lunga" in said["state"] and "Wait for: the 1st Marines" in said["state"]
           and "Knowledge: a count" in said["state"] and "Risk: preserve" in said["state"] and said["stateArea"] == {"q": 0, "r": 0, "dist": 1},
           f"the limits an order in force shows are said as a draft's are, an area as its middle and its reach ({said['state']})")
     # The engine takes what the model sends, as one order with its limits.
@@ -2507,12 +2731,12 @@ def limits_in_force(bridge):
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "hexDist", "hexWords"]) + model + LIMITS_FORCE_IN_NODE
     said = run_in_node(code, None)
-    check(said["cleared"] == "Forces: back to the staff’s choice" and said["area"] == "Keep within: back to the staff’s choice" and said["targets"] == "Strike first: back to the staff’s choice",
-          f"a limit cleared is said as back to the staff's choice ({said['cleared']}; {said['area']}; {said['targets']})")
-    check(said["forces"] == "Ships and forces: Task Force 17, from where they lie · Air groups: none" and said["risk"] == "Risk: press" and said["rank"] == ["ranked first", "ranked third", "not ranked"],
+    check(said["cleared"] == "Forces: left to the staff" and said["area"] == "Keep within: not set" and said["targets"] == "Strike first: not set",
+          f"a limit cleared is said as left to the staff (the forces) or not set (any other) ({said['cleared']}; {said['area']}; {said['targets']})")
+    check(said["forces"] == "Ships and forces: Task Force 17, from where they lie · Air groups: None" and said["risk"] == "Risk: press" and said["rank"] == ["ranked first", "ranked third", "not ranked"],
           f"a limit set is said in the table's words, a rank as first, second and so on ({said['forces']}; {said['rank']})")
     check(said["bodies"] == [{"limit": "forces", "cleared": True}, {"limit": "area", "cleared": True}, {"limit": "protected", "ships": []}, {"limit": "targets"}, {"limit": "risk", "risk": "balanced"}],
-          f"a limit wholly at the staff's choice sends the body that clears it ({said['bodies']})")
+          f"a limit wholly left to the staff or not set sends the body that clears it ({said['bodies']})")
     check(said["partsBefore"] == ["Ships and forces: Task Force 17, from where they lie", "Supplied from: Port Moresby", None] and said["afterReset"] == {"limit": "forces", "source": 1} and said["afterBoth"] == {"limit": "forces", "cleared": True},
           f"one forces line put back leaves the others, and all of them put back clears the limit ({said['afterReset']}; {said['afterBoth']})")
     check(said["groups"] == ["forces", "forces", "area", "risk"], "the forces lines are one limit, and every other line is its own")
@@ -2536,7 +2760,7 @@ def limits_in_force(bridge):
     check(given.get("status") == "queued", f"and is signed ({given.get('status')})")
     check(person.call("end_day")["ok"].get("resolved"), "the day ends")
     after = [i for i in person.call("command_state")["ok"]["intents"] if i["number"] == 1][0]
-    check(after["limits"]["forces"] is None, f"the order's forces limit is back to the staff's choice ({after['limits']['forces']})")
+    check(after["limits"]["forces"] is None, f"the order's forces limit is left to the staff ({after['limits']['forces']})")
     targets = person.call("preview", {"command": "set_limit", "limit": "targets", "intent": 1, "kinds": ["carrier"], "waters_first": True})["ok"]
     check(targets.get("status") != "refused", f"strike first, with these waters first, is read on an order in force ({targets.get('status')})")
     queued = person.call("set_limit", {"limit": "reserve", "base": 1, "supply_t": "100", "fuel_t": "0"})["ok"]
@@ -3147,11 +3371,11 @@ def your_plan_on_the_order_paper(bridge):
         `worked_under(1, (2, -4), (3, -5))`. With the "After" of Lunga taken off, the entries stand in the lines' order: Lunga numbered 2,
         Tulagi numbered 3. A landing with nothing set is sent with `limits` empty and no `by_day`. Risk (item 14): a landing whose risk
         was never set sends no risk; with Tulagi's risk set to balanced its limits end with {"limit": "risk", "risk": "balanced"}; put
-        back to the staff's choice, it sends none again.
+        back to the order above (as the order above), it sends none again.
     P6. What a written landing offers is, in this order, and nothing else: Ships and forces, Land units, Supplied from, Not before,
         Wait for, After, Knowledge, Risk, By the end of. It offers no single ship, no air group, no area, no targets, no protected ships
         and no "none of" for its ships or its land units, and a draft that has any of those set on a landing sends none of them (no
-        `none_of` among them). Risk offers four choices: the staff's choice, preserve, balanced, press.
+        `none_of` among them). Risk offers four choices: as the order above, preserve, balanced, press.
     P7. With Lunga after Tulagi, the "After" of Tulagi does not offer the landing at Lunga; it offers it again once Lunga's is put back.
     P8. No words the model gives hold a handle or a number of the engine's (no "intent", no "task_force:", no number of an intent).
 
@@ -3256,7 +3480,7 @@ function main(x) {
     check(said["noAfter"] == [[[2, -4], 2], [[3, -5], 3]], f"P5: with Lunga's After taken off the entries stand in the lines' order, Lunga numbered 2 and Tulagi 3 ({said['noAfter']})")
     check(said["bare"] == [{"intent_kind": "take_place", "hex": [2, -4], "intent": 2, "limits": []}], f"P5: a landing with nothing set is sent with limits empty and no by_day ({said['bare']})")
     check(not any(l["limit"] == "risk" for l in said["balancedBack"]) and said["balanced"][-1] == {"limit": "risk", "risk": "balanced"} and said["balanced"][:-1] == said["balancedBack"],
-          f"P5: a risk never set sends none; set to balanced it ends the landing's limits; put back to the staff's choice it sends none again ({said['balanced']})")
+          f"P5: a risk never set sends none; set to balanced it ends the landing's limits; put back to the order above it sends none again ({said['balanced']})")
     # P6
     check(said["offered"] == ["Ships and forces", "Land units", "Supplied from", "Not before", "Wait for", "After", "Knowledge", "Risk", "By the end of"],
           f"P6: a written landing offers these lines in this order ({said['offered']})")
@@ -3268,9 +3492,9 @@ function main(x) {
           f"P6: a forces limit of a landing carries task forces, land units and a base, and no single ship ({said['odd2']})")
     rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planKind(l, key, items) {")
     check(not any(k in rows for k in ("'air_groups'", "'submarines'", "'area'", "'targets'", "'protected'", "'in_place'", "'None'", "none_of", "limShips", "limAir", "M.air")) and "['only', 'Use only these']" in rows and "LANDING_RISKS.map" in rows,
-          "P6: the lines drawn offer no single ship, no air group, no area, no targets, no protected ships and no \"none of\": a list is the staff's choice or use only these")
-    check(said["risks"] == ["preserve", "balanced", "press"] and "[['', STAFFS]].concat(options)" in cut_function(text, "  function planChoose(l, key, options, value, change, reset, more) {"),
-          "P6: Risk offers four choices: the staff's choice, preserve, balanced and press")
+          "P6: the lines drawn offer no single ship, no air group, no area, no targets, no protected ships and no \"none of\": a list is as the order above or use only these")
+    check(said["risks"] == ["preserve", "balanced", "press"] and "[['', blank || ABOVE]].concat(options)" in cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {"),
+          "P6: Risk offers four choices: as the order above, preserve, balanced and press")
     check(said["offers"] == ["ships", "land_units", "source", "landing", "risk"], f"P6: the limits model's kind for a written landing offers these ({said['offers']})")
     # P7
     check(said["afterTulagi"] == [] and said["afterLunga"] == ["The landing at Tulagi"] and said["afterTulagiBack"] == ["The landing at Lunga"] and said["afterThree"] == [],
@@ -3410,7 +3634,7 @@ function main(x) {
     check(all(sum(1 for e in entries if e["command"]["kind"] == "set_limit" and e["command"]["intent"] == i) >= 1 for i in (n + 1, n + 2)),
           "S3: the landings' limits are on their own numbers, and none of them is said as the order's")
     # S6, on this queue
-    check(first["signed0"] == [top[0]["place"]["number"]] and first["own0"] == "The staff’s choice in all.",
+    check(first["signed0"] == [top[0]["place"]["number"]] and first["own0"] == "Left to the staff in all.",
           f"S6: THE ORDERS' Signed list, in node on this queue, holds the order alone, and its row says no limit of the order's, none of a landing's ({first['signed0']}, {first['own0']})")
     # S4
     taken = person.call("take_back", {"queue": top[0]["place"]["queue"], "number": top[0]["place"]["number"], "as_of": held["as_of"]})["ok"]
@@ -3651,9 +3875,9 @@ def the_plan_paper_marks_whose_line(bridge):
     W5. In `command_state` the intents under the order are intents N + 1 and N + 2 with `maker` "commander" and the rest with `maker`
         "staff"; the page marks N + 1 and N + 2 YOURS, every other task under the order THE STAFF’S, the `ready_landing` beneath a
         landing of his among them, and the order's own line not at all. The tool `order` for N gives each task the same `maker`.
-    W6. His landing at Lunga shows its limits: After and Not before, each with CHANGE and BACK TO THE STAFF’S CHOICE; Risk with CHANGE
+    W6. His landing at Lunga shows its limits: After and Not before, each with CHANGE and LEAVE TO THE STAFF; Risk with CHANGE
         alone (no tool unsets a risk: item 24); and its day ("By the end of") with neither. What CHANGE sends for "Not before: day 5"
-        (`preview` of a `set_limit` `not_before` on N + 2) is not refused and is approved; what BACK TO THE STAFF’S CHOICE sends for
+        (`preview` of a `set_limit` `not_before` on N + 2) is not refused and is approved; what LEAVE TO THE STAFF sends for
         its "Not before" is not refused; what CHANGE sends for "Risk: balanced" (`preview` of a `set_limit` `risk` on N + 2) is not
         refused.
     W7. Before W8, nothing being queued: `trial` with `intent` N + 2 at the size small (a size the table offers there: D11) is answered with `beside.of`
@@ -3671,7 +3895,7 @@ def the_plan_paper_marks_whose_line(bridge):
         still offered none, and the check reads `hisBlock`, `hisLine` and `hisLineRows`, no longer `paperNode`.)
     W10. (New, Nov 27, 2026.) Between W8's `approve` and its `take_back`, the give-back of N + 2 being queued: the line of his
         landing at Lunga, drawn by the page's own functions in node from `command_state` and `queued` as they then stand, is still
-        marked YOURS and offers no GIVE IT BACK TO THE STAFF, no CHANGE and no BACK TO THE STAFF’S CHOICE; the line of his landing at
+        marked YOURS and offers no GIVE IT BACK TO THE STAFF, no CHANGE and no LEAVE TO THE STAFF; the line of his landing at
         Tulagi offers them as W6 has it. After the `take_back` Lunga's line offers them again. The page learns that a give-back is
         queued from `queued` alone: an entry whose command is a `withdraw_intent` of that landing's number.
     The game is put away."""
@@ -3725,7 +3949,7 @@ function main(x) {
   out.lunga = rows(x.lunga); out.tulagi = rows(x.tulagi); out.staff = x.staff.map(n => hisLine(by[n], x.queue, true));
   out.cantSign = hisLine(by[x.lunga], x.queue, false);
   out.signed = x.queue.map(e => signedLine(e).textContent);
-  // What CHANGE and BACK TO THE STAFF’S CHOICE send for the landing's lines
+  // What CHANGE and LEAVE TO THE STAFF send for the landing's lines
   const top = by[x.lunga], bodyOf = (key, change, back) => { const l = limFromState(top.limits); if (back) limReset(l, key); if (change) change(l); return limGroupBody(top.kind, l, limGroup(key)); };
   out.sends = { not_before: bodyOf('not_before', l => { l.not_before = 5; }, false), not_before_back: bodyOf('not_before', null, true), after_back: bodyOf('after', null, true), risk: bodyOf('risk', l => { l.risk = 'balanced'; }, false) };
   if (x.trial) { M.queue = { entries: [] }; const land = landingTried(x.trial); out.landing = land; out.two = twoPlans(x.trial, land); }
@@ -3776,13 +4000,13 @@ function main(x) {
           f"W6: his landing at Lunga shows After and Not before with CHANGE and BACK, Risk with CHANGE alone and its day with neither ({got})")
     check([r[0] for r in full["lunga"]["rows"]] == ["ships", "land_units", "source", "not_before", "wait_for", "after", "knowledge", "risk", "by_day"]
           and all(r[2] for r in full["lunga"]["rows"] if r[0] != "by_day") and all(not r[3] for r in full["lunga"]["rows"] if r[1] is False),
-          "W6: every line of item 14 is shown with CHANGE (the day apart), and BACK TO THE STAFF’S CHOICE only where the line is set")
+          "W6: every line of item 14 is shown with CHANGE (the day apart), and LEAVE TO THE STAFF only where the line is set")
     tg = {r[0]: r[1:4] for r in full["tulagi"]["rows"]}
     check(tg["ships"] == [True, True, True] and tg["risk"] == [False, True, False] and tg["not_before"] == [False, True, False] and "by_day" not in tg, f"W6: the landing at Tulagi offers its set forces with both and the lines unset with CHANGE ({tg})")
     sends = full["sends"]
     check(sends["not_before"] == {"limit": "not_before", "from_day": 5} and sends["risk"] == {"limit": "risk", "risk": "balanced"} and sends["not_before_back"] == {"limit": "not_before"},
           f"W6: what CHANGE sends for Not before: day 5, for Risk: balanced, and BACK for Not before ({sends['not_before']}, {sends['risk']}, {sends['not_before_back']})")
-    for words, body in (("CHANGE of Not before: day 5", sends["not_before"]), ("BACK TO THE STAFF’S CHOICE of Not before", sends["not_before_back"]), ("CHANGE of Risk: balanced", sends["risk"])):
+    for words, body in (("CHANGE of Not before: day 5", sends["not_before"]), ("LEAVE TO THE STAFF of Not before", sends["not_before_back"]), ("CHANGE of Risk: balanced", sends["risk"])):
         seen = person.call("preview", dict(body, command="set_limit", intent=lunga))["ok"]
         check(seen.get("status") != "refused" and seen.get("valid") is True, f"W6: what {words} sends is not refused ({seen.get('status')}, {str(seen.get('reason'))[:80]})")
     seen = person.call("preview", dict(sends["not_before"], command="set_limit", intent=lunga))["ok"]
@@ -3818,7 +4042,7 @@ function main(x) {
     check(queued["signed"] == ["The landing at Lunga: given back to the staff"], f"W8: it is one line under SIGNED in the words of W2 ({queued['signed']})")
     lq = queued["lunga"]
     check(lq["mark"] == "YOURS" and lq["held"] is True and lq["giveBack"] is False and not any(r[2] or r[3] for r in lq["rows"]),
-          f"W10: with the give-back queued the line of his landing at Lunga is still YOURS and offers no GIVE IT BACK, no CHANGE and no BACK TO THE STAFF’S CHOICE ({lq['mark']}, {lq['giveBack']})")
+          f"W10: with the give-back queued the line of his landing at Lunga is still YOURS and offers no GIVE IT BACK, no CHANGE and no LEAVE TO THE STAFF ({lq['mark']}, {lq['giveBack']})")
     tq = queued["tulagi"]
     check(tq["giveBack"] is True and {r[0]: r[1:4] for r in tq["rows"]} == tg, "W10: the line of his landing at Tulagi offers them as W6 has it")
     check(text.count("giveBackQueued(") >= 2 and "e.command.kind === 'withdraw_intent' && e.command.intent === n" in cut_function(text, "  function giveBackQueued("),
@@ -4133,7 +4357,7 @@ def a_landing_written_under_an_order_in_force(bridge):
     U18. Previewed and approved again, and a day resolved: intent K is in force under N with `maker` "commander", its plan a draft
         or preparing while the order's plan still waits; `hisLine` of it, from `command_state` with nothing queued and the seat
         able to sign, is marked YOURS, offers GIVE IT BACK TO THE STAFF, and shows "Ships and forces" and "Not before" each with
-        CHANGE and BACK TO THE STAFF’S CHOICE and every other line but the day with CHANGE (item C5). `hisOtherLandings` for N and
+        CHANGE and LEAVE TO THE STAFF and every other line but the day with CHANGE (item C5). `hisOtherLandings` for N and
         H1 gives K at H4 alone. `preview` of `worked_lunga_alone(N, K, H1)` is valid, with `parent` N and a number above K;
         nothing is approved. `preview` of {"command": "withdraw_intent", "intent": K} is valid with `intent` N.
     U19. Leave to launch given and a day resolved: a `take_place` at H1 with `maker` "staff" is in force under N and the order's plan
@@ -4438,7 +4662,7 @@ function main(x) { return x.views.map(v => view(x.state, x.hexNames, v.own, v.re
     rows = {r[0]: r[1:] for r in line["his"]["rows"]}
     check(line["his"]["mark"] == "YOURS" and line["his"]["giveBack"] is True and rows["ships"] == [True, True, True] and rows["not_before"] == [True, True, True]
           and all(v[1] for key, v in rows.items() if key != "by_day") and all(not v[2] for key, v in rows.items() if v[0] is False) and "by_day" not in rows,
-          f"U18: hisLine of it is YOURS, offers GIVE IT BACK TO THE STAFF, and shows Ships and forces and Not before with CHANGE and BACK TO THE STAFF’S CHOICE and every other line with CHANGE ({rows})")
+          f"U18: hisLine of it is YOURS, offers GIVE IT BACK TO THE STAFF, and shows Ships and forces and Not before with CHANGE and LEAVE TO THE STAFF and every other line with CHANGE ({rows})")
     check("t.his = hisLine(byNum[t.n]" in waits, "U18 (C5): the plan's paper of a plan that waits gives a landing of his the lines of one in force")
     check(line["others"] == [{"number": k, "hex": h4}], f"U18: hisOtherLandings for the order and the hex of Lunga gives {k} at the hex of Tulagi alone ({line['others']})")
     lu = person.call("preview", worked_lunga_alone(n, k, h1))["ok"]
@@ -5650,6 +5874,7 @@ def main():
     one_order_paper()
     the_paper_reads_as_the_order()
     the_face_and_the_fold()
+    every_limit_is_the_commanders()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()

@@ -3878,7 +3878,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var name = landingLineName(key);
       if (key === 'by_day') { if (i.by_day != null) out.push({ key: key, name: name, said: name + ': ' + (dateOf(i.by_day - 1) || 'day ' + i.by_day), set: true, change: false, back: false }); return; }
       var set = key === 'risk' ? !!(i.limits && i.limits.risk != null) : limPart('take_place', own, key) != null;
-      out.push({ key: key, name: name, set: set, said: set ? limPart('take_place', own, key) : name + ': ' + STAFFS + (key === 'risk' ? ' (' + (up.risk || 'balanced') + ')' : ''), change: free, back: free && set && key !== 'risk' });
+      out.push({ key: key, name: name, set: set, said: set ? limPart('take_place', own, key) : name + ': ' + ABOVE + (key === 'risk' ? ' (' + (up.risk || 'balanced') + ')' : ''), change: free, back: free && set && key !== 'risk' });
     });
     return out;
   }
@@ -4098,7 +4098,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }).catch(function (e) { say('failed', 'The plan could not be read: ' + e.message); });
   }
   // The LIMITS part of an order's paper: a line for each control its kind offers, with its value in the table's words, and CHANGE; and
-  // where it is set on the order itself, BACK TO THE STAFF’S CHOICE. A limit read from an order above says so, linked to that order.
+  // where it is set on the order itself, LEAVE TO THE STAFF. A forces line unbound reads "Left to the staff", a kind in `none_of` reads "None",
+  // any other limit unset reads "Not set" (decision 0245, rules 7 and 11). A limit read from an order above says so, linked to that order.
   var FROM_ABOVE = { ships: 'forces_from', air_groups: 'forces_from', land_units: 'forces_from', submarines: 'forces_from', source: 'forces_from', area: 'area_from', targets: 'targets_from', risk: 'risk_from', not_before: 'not_before_from', knowledge: 'knowledge_from' };
   function planLimits(top) {
     var d = document.createElement('details'), sm = document.createElement('summary'), own = limFromState(top.limits), up = top.limits_read_up || {}, can = canSign() && top.in_force !== false, any = false;
@@ -4112,28 +4113,28 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       else if (from != null && from !== top.number) { var above = limFromState({ forces: up.forces, area: up.area, targets: up.targets, not_before: up.not_before, knowledge: up.knowledge, risk: up.risk }); said = limPart(top.kind, above, key); }
       // Decision 0228, rule 19: where the staff chose the source the supply is read from, the line says which base and that it is our choice.
       if (!said && key === 'source' && top.supplied_from && top.supplied_from.chosen_by === 'staff') said = LINE_NAME.source + ': ' + nm('base:' + top.supplied_from.base) + ', our choice';
-      var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + STAFFS + ' (' + (up.risk || 'balanced') + ')' : name + ': ' + STAFFS));
+      var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + (up.risk || 'balanced') : name + ': ' + (key === 'source' ? NONE_NAMED : limGroup(key) === 'forces' ? LEFT : NOT_SET)));
       row.appendChild(line);
       if (!set && from != null && from !== top.number && said) { line.appendChild(document.createTextNode(', from ')); line.appendChild(orderLink(from)); }
       if (can) {
         var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = 'plim-' + key + '-change'; ch.setAttribute('aria-label', 'Change: ' + name); ch.addEventListener('click', function () { openLimitPaper(top.number, key, false); }); row.appendChild(ch);
-        if (set && key !== 'risk') { var bk = el('button', 'quiet', 'BACK TO THE STAFF’S CHOICE'); bk.type = 'button'; bk.id = 'plim-' + key + '-back'; bk.setAttribute('aria-label', 'Back to the staff’s choice: ' + name); bk.addEventListener('click', function () { openLimitPaper(top.number, key, true); }); row.appendChild(bk); }
+        if (set && key !== 'risk') { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = 'plim-' + key + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + name); bk.addEventListener('click', function () { openLimitPaper(top.number, key, true); }); row.appendChild(bk); }
       }
       d.appendChild(row);
     });
     if (!any) d.appendChild(el('div', 'work', 'Nothing to set.'));
     return d;
   }
-  // The lines of a landing of his on the plan's paper: his limits, each with CHANGE and, but a risk and the day, BACK TO THE STAFF’S CHOICE,
+  // The lines of a landing of his on the plan's paper: his limits, each with CHANGE and, but a risk and the day, LEAVE TO THE STAFF,
   // and GIVE IT BACK TO THE STAFF. While a give-back is queued the line says so and offers none of them (decision 0232, rule 30).
   function hisBlock(t) {
     var h = t.his, i = t.intent, box = el('div', 'his'), d = document.createElement('details'), sm = document.createElement('summary'), set = h.rows.filter(function (r) { return r.set; }).map(function (r) { return r.said; });
-    sm.textContent = 'LIMITS · ' + (set.length ? set.join(' · ') : STAFFS); d.className = 'fold hisl'; d.appendChild(sm);
+    sm.textContent = 'LIMITS · ' + (set.length ? set.join(' · ') : ABOVE); d.className = 'fold hisl'; d.appendChild(sm);
     h.rows.forEach(function (r) {
       var row = el('div', 'limrow'), nm_ = r.name + ', ' + landingWords(i.hex); row.dataset.key = r.key; row.dataset.his = String(i.number); row.id = 'hl-' + i.number + '-' + r.key; row.setAttribute('role', 'group'); row.setAttribute('aria-label', nm_);
       row.appendChild(el('span', 'limsaid', r.said));
       if (r.change) { var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = row.id + '-change'; ch.setAttribute('aria-label', 'Change: ' + nm_); ch.addEventListener('click', function () { openLimitPaper(i.number, r.key, false); }); row.appendChild(ch); }
-      if (r.back) { var bk = el('button', 'quiet', 'BACK TO THE STAFF’S CHOICE'); bk.type = 'button'; bk.id = row.id + '-back'; bk.setAttribute('aria-label', 'Back to the staff’s choice: ' + nm_); bk.addEventListener('click', function () { openLimitPaper(i.number, r.key, true); }); row.appendChild(bk); }
+      if (r.back) { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = row.id + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + nm_); bk.addEventListener('click', function () { openLimitPaper(i.number, r.key, true); }); row.appendChild(bk); }
       d.appendChild(row);
     });
     box.appendChild(d);
@@ -4206,7 +4207,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function landingHead() {
     var c = paper && paper.landing; if (!c) return;
     var said = limitsLine('written_landing', limFromBodies(landingBodies(c.l, function () { return null; }).map(function (x) { return x.body; })));
-    $('p-plan-sum').textContent = 'THE LANDING · ' + (said === STAFF_ALL ? STAFFS : said) + (c.l.by_day != null ? ' · ' + landingLineName('by_day') + ': ' + (dateOf(c.l.by_day - 1) || 'day ' + c.l.by_day) : '');
+    $('p-plan-sum').textContent = 'THE LANDING · ' + (said === STAFF_ALL ? ABOVE : said) + (c.l.by_day != null ? ' · ' + landingLineName('by_day') + ': ' + (dateOf(c.l.by_day - 1) || 'day ' + c.l.by_day) : '');
   }
   function drawLandingPaper(focusId) {
     var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return;
@@ -5678,15 +5679,27 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   };
   var TARGET_KINDS = ['carrier', 'battleship', 'cruiser', 'destroyer', 'transport', 'auxiliary'];
   var LINE_NAME = { ships: 'Ships and forces', air_groups: 'Air groups', land_units: 'Land units', submarines: 'Boats', in_place: 'From where they lie', source: 'Supplied from', area: 'Keep within', targets: 'Strike first', protected: 'Protected ships', not_before: 'Not before', wait_for: 'Wait for', after: 'After', knowledge: 'Knowledge', risk: 'Risk' };
-  var STAFFS = 'The staff’s choice', STAFF_ALL = 'The staff’s choice in all.';
+  // The words of a line not given a value (decision 0245): a forces line is left to the staff when the commander says so; a narrowing limit is
+  // not set; a paper under an order above it reads from it. Nothing the table draws says "the staff's choice".
+  var LEFT = 'Left to the staff', LEAVE = 'Leave to the staff', STAFF_ALL = 'Left to the staff in all.', NOT_SET = 'Not set', ABOVE = 'As the order above';
+  // A source that is not named, on a draft and on an order in force: what the staff then does is not the same in every game, and its reading says it (decision 0245, rule 6).
+  var NONE_NAMED = 'None named';
+  // What is not named yet beside a forces line left unanswered, one sentence for each (decision 0245, rule 1).
+  var NOT_NAMED = { ships: 'No ship named yet.', air_groups: 'No air group named yet.', land_units: 'No land unit named yet.', submarines: 'No boat named yet.', source: 'No source named yet.' };
   function offers(kind, key) { return (LIMITS_OFFERED[kind] || []).indexOf(key) >= 0; }
   // A unit by its name; never by its number.
   function nm(h) { var n = M.names[h]; return n ? cleanName(n) : String(h).split(':')[0].replace(/_/g, ' '); }
   function unitNo(x) { return x == null ? null : typeof x === 'object' ? (x.handle ? num(x.handle) : x.number) : typeof x === 'string' && x.indexOf(':') >= 0 ? num(x) : Number(x); }
-  function newLim() {
-    return { ships: { mode: 'staff', task_forces: [], ships: [] }, air_groups: { mode: 'staff', list: [] }, land_units: { mode: 'staff', list: [] }, submarines: { mode: 'staff', list: [] }, in_place: false, source: null,
+  // The limits of an order with every forces line and the source in one mode (decision 0245): 'open' is a draft's, not yet answered; 'staff' is what
+  // an order in force or a paper under an order above it reads where nothing is bound. `source` is a base or null, and `sourceMode` says which null:
+  // 'open' (not answered), 'none' (None named) or 'staff'.
+  function blankLim(mode) {
+    return { ships: { mode: mode, task_forces: [], ships: [] }, air_groups: { mode: mode, list: [] }, land_units: { mode: mode, list: [] }, submarines: { mode: mode, list: [] }, in_place: false, source: null, sourceMode: mode,
       area: null, targets: null, protected: null, not_before: null, wait_for: null, after: null, knowledge: null, risk: 'balanced' };
   }
+  // A new draft: every forces line and the source start unanswered (decision 0245, rules 1 and 6). The readers of an order in force start from readLim.
+  function newLim() { return blankLim('open'); }
+  function readLim() { return blankLim('staff'); }
   // The set_limit bodies of a draft, without `intent`, each with the line it belongs to: only what is set, and only what the kind offers.
   function limitPlan(kind, lim) {
     var out = [], f = { limit: 'forces' }, none = [], first = null, o = function (k) { return offers(kind, k); }, mark = function (k) { if (!first) first = k; };
@@ -5717,8 +5730,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // What is set, in a line, in the table's words.
   function limitsLine(kind, lim) {
     var parts = [], o = function (k) { return offers(kind, k); }, names = function (list, h) { return list.map(function (n) { return nm(h + ':' + n); }); };
-    if (o('ships')) { var s = lim.ships; if (s.mode === 'only' && (s.task_forces.length || s.ships.length)) parts.push(LINE_NAME.ships + ': ' + names(s.task_forces, 'task_force').concat(names(s.ships, 'ship')).join(', ') + (o('in_place') && lim.in_place && s.task_forces.length ? ', from where they lie' : '')); else if (s.mode === 'none') parts.push(LINE_NAME.ships + ': none'); }
-    [['air_groups', 'air_group'], ['land_units', 'land_unit'], ['submarines', 'submarine']].forEach(function (k) { if (!o(k[0])) return; var x = lim[k[0]]; if (x.mode === 'only' && x.list.length) parts.push(LINE_NAME[k[0]] + ': ' + names(x.list, k[1]).join(', ')); else if (x.mode === 'none') parts.push(LINE_NAME[k[0]] + ': none'); });
+    if (o('ships')) { var s = lim.ships; if (s.mode === 'only' && (s.task_forces.length || s.ships.length)) parts.push(LINE_NAME.ships + ': ' + names(s.task_forces, 'task_force').concat(names(s.ships, 'ship')).join(', ') + (o('in_place') && lim.in_place && s.task_forces.length ? ', from where they lie' : '')); else if (s.mode === 'none') parts.push(LINE_NAME.ships + ': None'); }
+    [['air_groups', 'air_group'], ['land_units', 'land_unit'], ['submarines', 'submarine']].forEach(function (k) { if (!o(k[0])) return; var x = lim[k[0]]; if (x.mode === 'only' && x.list.length) parts.push(LINE_NAME[k[0]] + ': ' + names(x.list, k[1]).join(', ')); else if (x.mode === 'none') parts.push(LINE_NAME[k[0]] + ': None'); });
     if (o('source') && lim.source != null) parts.push(LINE_NAME.source + ': ' + nm('base:' + lim.source));
     if (o('area') && lim.area) parts.push(LINE_NAME.area + ': ' + areaWords(lim.area));
     if (o('targets') && lim.targets && lim.targets.kinds.length) parts.push(LINE_NAME.targets + ': ' + lim.targets.kinds.map(function (k) { return k === 'auxiliary' ? 'auxiliaries' : k + 's'; }).join(', then ') + (o('waters_first') && lim.targets.waters_first ? '; these waters first' : ''));
@@ -5742,7 +5755,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   // The inverse: a draft from the set_limit commands the queue holds (each with its intent).
   function limFromBodies(list) {
-    var lim = newLim(), nn = function (a) { return (a || []).map(unitNo); };
+    var lim = readLim(), nn = function (a) { return (a || []).map(unitNo); };
     (list || []).forEach(function (c) {
       var k = c.limit;
       if (k === 'forces') {
@@ -5766,7 +5779,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // And from the limits an order in force shows in the command state.
   function limFromState(limits) {
     limits = limits || {};
-    var lim = newLim(), f = limits.forces, nn = function (a) { return (a || []).map(unitNo); };
+    var lim = readLim(), f = limits.forces, nn = function (a) { return (a || []).map(unitNo); };
     if (f) {
       var none = f.none_of || [];
       if ((f.task_forces || []).length || (f.ships || []).length) lim.ships = { mode: 'only', task_forces: nn(f.task_forces), ships: nn(f.ships) }; else if (none.indexOf('ships') >= 0) lim.ships.mode = 'none';
@@ -5790,26 +5803,27 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var FORCES_LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];
   function limGroup(key) { return FORCES_LINES.indexOf(key) >= 0 ? 'forces' : key; }
   function lineOffered(kind, key) { return ['not_before', 'wait_for', 'after', 'knowledge'].indexOf(key) >= 0 ? offers(kind, 'landing') : offers(kind, key); }
-  // What one line of a draft says, or null where it is at the staff's choice.
+  // What one line of a draft says, or null where it says nothing (not answered, left to the staff, or not set).
   function limPart(kind, l, key) {
     if (key === 'risk') return l.risk ? LINE_NAME.risk + ': ' + l.risk : null;
-    var m = newLim(); if (key === 'ships') { m.ships = l.ships; m.in_place = l.in_place; } else m[key] = l[key];
+    var m = readLim(); if (key === 'ships') { m.ships = l.ships; m.in_place = l.in_place; } else m[key] = l[key];
     var w = limitsLine(kind, m); return w === STAFF_ALL ? null : w;
   }
-  // One line put back to the staff's choice, in a draft.
+  // One line put back to the staff, in a draft: a forces line is left to the staff, any other is not set.
   function limReset(l, key) {
     if (key === 'ships') { l.ships = { mode: 'staff', task_forces: [], ships: [] }; l.in_place = false; }
     else if (key === 'air_groups' || key === 'land_units' || key === 'submarines') l[key] = { mode: 'staff', list: [] };
+    else if (key === 'source') { l.source = null; l.sourceMode = 'staff'; }
     else if (key !== 'risk') l[key] = null;
   }
-  // The one set_limit body of a limit, as a draft has it; a limit wholly at the staff's choice sends the body that clears it.
+  // The one set_limit body of a limit, as a draft has it; a limit wholly left to the staff (or not set) sends the body that clears it.
   function limGroupBody(kind, l, group) {
     var b = null; limitPlan(kind, l).forEach(function (p) { if (p.body.limit === group) b = p.body; });
     if (b) return b;
     if (group === 'risk') return { limit: 'risk', risk: l.risk };
     return group === 'forces' || group === 'area' ? { limit: group, cleared: true } : group === 'protected' ? { limit: 'protected', ships: [] } : { limit: group };
   }
-  // A limit signed, said for SIGNED: the part it sets, or that it is back to the staff's choice.
+  // A limit signed, said for SIGNED: the part it sets, or that it is left to the staff (the forces) or not set.
   var ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
   function limitSignedPart(kind, c) {
     var k = c.limit, name = k === 'forces' ? 'Forces' : LINE_NAME[k];
@@ -5817,7 +5831,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (k === 'risk') return LINE_NAME.risk + ': ' + c.risk;
     var clearing = k === 'forces' || k === 'area' ? !!c.cleared : k === 'targets' ? !(c.kinds || []).length : k === 'protected' ? !(c.ships || []).length : k === 'not_before' ? c.from_day == null
       : k === 'wait_for' ? c.task_force == null && c.land_unit == null : k === 'after' ? c.other_intent == null : k === 'knowledge' ? !c.knowledge : false;
-    if (clearing) return name + ': back to the staff’s choice';
+    if (clearing) return name + (k === 'forces' ? ': left to the staff' : ': not set');
     var w = limitsLine(kind, limFromBodies([c])); return w === STAFF_ALL ? name + ': none' : w;
   }
   // A reason's limit said as a link: the table's words for it, as it is set on its order or left to the staff. A reserve is of a base.
@@ -5838,40 +5852,52 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (kind === 'targets') return v != null && !(v.kinds && !v.kinds.length);
     return v != null;
   }
-  // ---- the face and the fold of an order's paper (decision 0240, stage B) ----
-  // The lines of a kind that stand on the face of its paper, under the heading: what an order of that kind needs, and the one line of a kind
-  // whose fold would hold only it. The rest are in the fold, the risk first.
-  function faceKeys(kind) {
-    return kind === 'keep_supplied' ? ['ships', 'source'] : kind === 'patrol' ? ['submarines'] : kind === 'stand_at' ? ['risk'] : [];
-  }
+  // ---- the face and the fold of an order's paper (decisions 0240, stage B, and 0245, rules 1 to 6) ----
+  // The lines of a kind that stand on the face of its paper, under the heading: what the order is given with, its forces lines (ships and forces,
+  // from where they lie, air groups, land units, boats) and the source, each where the kind offers it, and the risk where the fold would hold it
+  // alone. The rest are in the fold, the risk first.
+  var FACE_ORDER = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];
+  var FORCES_KINDS = ['ships', 'air_groups', 'land_units', 'submarines'];
   function hasFold(kind) {
-    return kind !== 'patrol' && kind !== 'stand_at';
+    return ['area', 'targets', 'protected', 'landing'].some(function (k) { return offers(kind, k); });
   }
-  // What the order of that kind still needs before the staff can be asked, in the order of the face: for a supply order the days of supply it is never to fall below, a ship and a source.
+  function faceKeys(kind) {
+    var out = FACE_ORDER.filter(function (k) { return offers(kind, k); });
+    if (!hasFold(kind) && offers(kind, 'risk')) out.push('risk');
+    return out;
+  }
+  // Whether a forces line has a unit ticked.
+  function ticked(lim, key) { var x = lim[key]; return key === 'ships' ? !!(x.task_forces.length || x.ships.length) : !!x.list.length; }
+  // What the order still needs before the staff can be asked, in the order of the face: for a supply order the days of supply it is never to
+  // fall below, then a ship and a source; for any other kind every forces line it offers that is not answered (open, or "use only these" with
+  // nothing ticked), and its source where it is not answered (decision 0245, rules 3 and 6).
   function missing(kind, lim, floor) {
     var out = [];
     if (kind === 'keep_supplied') {
       if (floor == null) out.push('floor');
-      if (!(lim.ships.mode === 'only' && (lim.ships.task_forces.length || lim.ships.ships.length))) out.push('ships');
+      if (!(lim.ships.mode === 'only' && ticked(lim, 'ships'))) out.push('ships');
       if (lim.source == null) out.push('source');
+      return out;
     }
+    FORCES_KINDS.forEach(function (k) { if (offers(kind, k) && (lim[k].mode === 'open' || (lim[k].mode === 'only' && !ticked(lim, k)))) out.push(k); });
+    if (offers(kind, 'source') && lim.source == null && lim.sourceMode === 'open') out.push('source');
     return out;
   }
   // The bases a source may be chosen from: the side's own, each as [number as a string, name]; a supply order is not supplied from its own place.
   function sourceChoices(kind, bases, place) {
     return (bases || []).map(function (b) { return [String(num(b.base.handle)), nm(b.base.handle)]; }).filter(function (c) { return !(kind === 'keep_supplied' && place != null && parseInt(c[0], 10) === place); });
   }
-  // The fold's closed line, without its label: the risk, then what is set in the fold; what is on the face is not said again.
+  // The fold's closed line, without its label: the risk, then what is set in the fold (or that nothing else is); what is on the face is not said again.
   function foldLine(kind, lim) {
-    var rest = {}, k, on = faceKeys(kind), m = newLim();
+    var rest = {}, k, on = faceKeys(kind), m = readLim();
     for (k in lim) rest[k] = lim[k];
     if (on.indexOf('ships') >= 0) { rest.ships = m.ships; rest.in_place = false; }
     if (on.indexOf('source') >= 0) rest.source = null;
-    if (on.indexOf('submarines') >= 0) rest.submarines = m.submarines;
+    FORCES_KINDS.forEach(function (x) { if (on.indexOf(x) >= 0) rest[x] = m[x]; });
     rest.risk = 'balanced';
     var w = limitsLine(kind, rest), parts = [];
     if (offers(kind, 'risk')) parts.push(LINE_NAME.risk + ': ' + (lim.risk || 'balanced'));
-    parts.push(w === STAFF_ALL ? 'the rest the staff’s choice' : w);
+    parts.push(w === STAFF_ALL ? 'nothing else set' : w);
     return parts.join(' · ');
   }
   // The note under a reading speaks of limits only where a limit of the fold is set: a supply order's ships and source stand on its face.
@@ -5893,7 +5919,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function hexSame(a, b) { return !!a && !!b && a[0] === b[0] && a[1] === b[1]; }
   function hexId(h) { return String(h[0]).replace('-', 'm') + '_' + String(h[1]).replace('-', 'm'); }
   function landingAt(written, hex) { for (var k = 0; k < written.length; k++) if (hexSame(written[k].hex, hex)) return written[k]; return null; }
-  function newLanding(hex) { var l = newLim(); l.risk = null; return { hex: [hex[0], hex[1]], lim: l, by_day: null }; }
+  function newLanding(hex) { var l = readLim(); l.risk = null; return { hex: [hex[0], hex[1]], lim: l, by_day: null }; }
   // A landing by its place, as the page says any place.
   function landingWords(hex) { return 'the landing at ' + hexWords({ q: hex[0], r: hex[1] }); }
   function landingCap(hex) { return landingWords(hex).replace(/^./, function (c) { return c.toUpperCase(); }); }
@@ -6014,7 +6040,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // ---- end of the written plan model ----
 
   // ---- the LIMITS part of the order paper ----
-  // A line for each control the kind of order offers, each at the staff's choice until it is set. A control changed redraws the part,
+  // A line for each control the kind of order offers: a forces line and the source start unanswered, any other limit not set (decision 0245). A control changed redraws the part,
   // and the focus goes back to the control by its id. Every change asks the staff to read the order again, a moment after the last.
   var lim = null, limCtx = null, limTimer = 0, limDraw = 0, limSeq = 0, limEnt = {}, limMarked = null, previewLimits = { count: 0, keys: [] };
   var LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source', 'area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge'];
@@ -6027,7 +6053,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return limEnt[h];
   }
   function limSummary() {
-    if (limCtx && lim) { var ps = limCtx.keys.map(function (k) { return limPart(limCtx.kind, lim, k); }).filter(Boolean); $('p-limits-sum').textContent = 'LIMITS · ' + (ps.length ? ps.join(' · ') : STAFFS); return; }
+    if (limCtx && lim) { var ps = limCtx.keys.map(function (k) { return limPart(limCtx.kind, lim, k); }).filter(Boolean); $('p-limits-sum').textContent = 'LIMITS · ' + (ps.length ? ps.join(' · ') : limCtx.group === 'forces' ? leftWords() : limCtx.top.parent != null ? ABOVE : NOT_SET); return; }
     var kind = limKind(); if (!lim || !kind) return; $('p-limits-sum').textContent = 'LIMITS · ' + foldLine(kind, lim); }
   // The staff reads the order again, a moment after the last change; the old reading may not be signed meanwhile.
   function limAsk() {
@@ -6050,7 +6076,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     l.appendChild(c); l.appendChild(document.createTextNode(' ' + words)); return l;
   }
   function limBack(key, name, first, reset) {
-    var b = el('button', 'quiet', 'BACK TO THE STAFF’S CHOICE'); b.type = 'button'; b.id = 'lim-' + key + '-back'; b.setAttribute('aria-label', 'Back to the staff’s choice: ' + name);
+    var b = el('button', 'quiet', 'CLEAR IT'); b.type = 'button'; b.id = 'lim-' + key + '-back'; b.setAttribute('aria-label', 'Clear: ' + name);
     b.addEventListener('click', function () { limSet(key, reset, first); }); return b;
   }
   function limSelect(key, name, options, value, change) {
@@ -6059,17 +6085,19 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     s.addEventListener('change', function () { change(s.value); }); return s;
   }
   function byName(a, b) { return a.label < b.label ? -1 : a.label > b.label ? 1 : 0; }
+  // A list is ordered by nearness to the order's place, then by name (decision 0245, rule 10): `far` is the hex distance from `draftPlace()`.
+  function farFrom(place) { return place && place.q != null ? hexDist(place, draftPlace()) : 1e9; }
+  function byNear(a, b) { return a.far - b.far || byName(a, b); }
   function toggled(list, n, on) { var at = list.indexOf(n); if (on && at < 0) list.push(n); else if (!on && at >= 0) list.splice(at, 1); list.sort(function (a, b) { return a - b; }); }
   // The single ships in port in no force, at each base of the side: the ships in port less the ships of every force.
   function limPortShips() {
     var inForce = {}, out = [];
     M.forces.forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { inForce[x.ship.handle] = true; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); }); });
-    M.bases.forEach(function (b) { var a = limGet(b.base.handle); (a && a.ships_in_port || []).forEach(function (s) { if (inForce[s.handle]) return; if (s.name) M.names[s.handle] = cleanName(s.name); out.push({ h: s.handle, label: nm(s.handle) + ', at ' + nm(b.base.handle) }); }); });
+    M.bases.forEach(function (b) { var a = limGet(b.base.handle); (a && a.ships_in_port || []).forEach(function (s) { if (inForce[s.handle]) return; if (s.name) M.names[s.handle] = cleanName(s.name); out.push({ h: s.handle, label: nm(s.handle) + ', at ' + nm(b.base.handle), far: farFrom(b.place) }); }); });
     return out;
   }
   function limShips() {
-    var items = M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle) }; }).sort(byName);
-    return items.concat(limPortShips().sort(byName));
+    return M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle), far: farFrom(f.place) }; }).concat(limPortShips()).sort(byNear);
   }
   // A supply order's ships (the designer, Nov 28, 2026): only what can do the job, a ship in port that carries cargo and a force
   // with such a ship, and the likeliest first: the nearest to the place supplied or to the source once named, then the one that
@@ -6098,21 +6126,42 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     M.forces.filter(function (f) { return f.mission === 'transport'; }).forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { if (x.sunk) return; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); items.push({ h: x.ship.handle, label: nm(x.ship.handle) }); }); });
     return items.concat(limPortShips()).sort(byName);
   }
+  // An air group lies where its base is; one aboard a ship has no place of its own here and is listed after those with one.
+  function airPlace(x) { var b = x.location && M.bases.filter(function (y) { return y.base.handle === x.location.handle; })[0]; return x.place || (b && b.place) || null; }
   function limAir(kind) {
-    return M.air.filter(function (x) { return !x.lost_with_base; }).map(function (x) { return { h: x.air_group.handle, label: nm(x.air_group.handle) }; }).sort(byName);
+    return M.air.filter(function (x) { return !x.lost_with_base; }).map(function (x) { return { h: x.air_group.handle, label: nm(x.air_group.handle), far: farFrom(airPlace(x)) }; }).sort(byNear);
   }
-  // A kind of forces: the staff's choice, use only these (and a list to tick), or none.
+  function limUnits() { return M.units.map(function (u) { return { h: u.land_unit.handle, label: nm(u.land_unit.handle), far: farFrom(u.place) }; }).sort(byNear); }
+  function limBoats() { return (M.boats || []).filter(function (b) { return b.state !== 'sunk' && b.state !== 'home'; }).map(function (b) { return { h: b.submarine.handle, label: nm(b.submarine.handle), far: farFrom(b.place) }; }).sort(byNear); }
+  // Whether a forces line may be left to the staff. On an order to take a place that stands under no island every forces limit on its chain binds the
+  // air groups whether it names one or not, so air groups left unnamed are none and "Leave to the staff" is not offered there (decision 0245, rule 5).
+  // What an answer "left to the staff" is called: on a paper under an order above it, a line left so reads from that order (decision 0245, rule 6a).
+  function leftWords() { return limCtx && limCtx.top && limCtx.top.parent != null ? ABOVE : LEFT; }
+  function staffOffered(kind, key) { return !(kind === 'take_place' && key === 'air_groups' && !(limCtx && limCtx.top && limCtx.top.parent != null)); }
+  // A kind of which the side has nothing is not asked for (decision 0245, rule 1, the architect's addition on trying the page): its line
+  // is not unanswered, is not drawn and sends nothing. Air groups, land units and boats; a side always has ships.
+  function nothingToName(l) { [['air_groups', M.air], ['land_units', M.units], ['submarines', M.boats]].forEach(function (k) { if (!(k[1] || []).length && l[k[0]].mode === 'open') { l[k[0]].mode = 'staff'; l[k[0]].absent = true; } }); return l; }
+  // A kind of forces (decision 0245, rules 1 to 3 and 5): the ticks (always shown while the line is unanswered), "None" and "Leave to the staff";
+  // answered, the line says "None" or "Left to the staff", with the way back to the ticks. While it needs an answer it says what is not named yet.
   function kindLine(key, mode, setMode, items, has, toggle) {
-    var name = LINE_NAME[key], row = limRow(key, name), head = limHead(name), seg = el('span', 'limkind');
-    [['staff', STAFFS], ['only', 'Use only these'], ['none', 'None']].forEach(function (m) { seg.appendChild(limRadio('lim-' + key, 'lim-' + key + '-' + m[0], m[0], m[1], mode === m[0], function (v) { limSet(key, function () { setMode(v); }); })); });
-    head.appendChild(seg); row.appendChild(head);
-    if (mode === 'only') { var box = el('div', 'limlist'); items.forEach(function (it, i) { box.appendChild(limCheck('lim-' + key + '-' + i, it.label, has(it.h), function (on) { limSet(key, function () { toggle(it.h, on); }, 'lim-' + key + '-' + i); })); }); row.appendChild(box); }
-    if (mode !== 'staff') row.appendChild(limBack(key, name, 'lim-' + key + '-staff', function () { setMode('staff'); }));
+    if (lim && lim[key] && lim[key].absent) return null;
+    var name = LINE_NAME[key], row = limRow(key, name), head = limHead(name), seg = el('span', 'limkind'), kind = limKind(), staffOk = staffOffered(kind, key), shown = !staffOk && mode === 'staff' ? 'none' : mode;
+    if (shown === 'none' || shown === 'staff') {
+      head.appendChild(el('span', 'limsaid', shown === 'none' ? 'None' : leftWords()));
+      var bk = el('button', 'quiet', 'CHOOSE UNITS'); bk.type = 'button'; bk.id = 'lim-' + key + '-back'; bk.setAttribute('aria-label', 'Choose units: ' + name);
+      bk.addEventListener('click', function () { limSet(key, function () { setMode('only'); }, 'lim-' + key + '-back'); }); head.appendChild(bk); row.appendChild(head);
+      return row;
+    }
+    [['none', 'None']].concat(staffOk ? [['staff', leftWords() === ABOVE ? ABOVE : LEAVE]] : []).forEach(function (m) { seg.appendChild(limRadio('lim-' + key, 'lim-' + key + '-' + m[0], m[0], m[1], false, function (v) { limSet(key, function () { setMode(v); }, 'lim-' + key + '-' + v); })); });
+    head.appendChild(seg);
+    if (!limCtx && missing(kind, lim, supplyFloor()).indexOf(key) >= 0) { var n = el('span', '', NOT_NAMED[key]); n.id = 'need-' + key; head.appendChild(n); }
+    row.appendChild(head);
+    var box = el('div', 'limlist'); items.forEach(function (it, i) { box.appendChild(limCheck('lim-' + key + '-' + i, it.label, has(it.h), function (on) { limSet(key, function () { if (mode === 'open') setMode('only'); toggle(it.h, on); }, 'lim-' + key + '-' + i); })); }); row.appendChild(box);
     return row;
   }
   function areaLine() {
     var name = LINE_NAME.area, row = limRow('area', name), head = limHead(name), a = lim.area, seg = el('span', 'limkind');
-    seg.appendChild(limRadio('lim-area', 'lim-area-staff', 'staff', STAFFS, !a, function () { limSet(null, function () { lim.area = null; if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }); }));
+    seg.appendChild(limRadio('lim-area', 'lim-area-staff', 'staff', NOT_SET, !a, function () { limSet(null, function () { lim.area = null; if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }); }));
     seg.appendChild(limRadio('lim-area', 'lim-area-within', 'within', 'Within', !!a, function () { limSet(null, function () { lim.area = { q: draftPlace().q, r: draftPlace().r, dist: lim.areaDist || 3 }; }); }));
     head.appendChild(seg); row.appendChild(head);
     if (a) {
@@ -6137,7 +6186,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     M.bases.forEach(function (b) { var n = num(b.base.handle); if (ok.indexOf(n) < 0 || !b.place) return; var dq = b.place.q - hh[0], dr = b.place.r - hh[1], d = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)); if (d < bd) { bd = d; best = n; } });
     if (best == null || bd > 1) { say('picking', 'Touch one of the bases the list offers.'); return; }
     picking = false; canvas.classList.remove('picking'); showPrompt('', '');
-    limSet('source', function () { lim.source = best; }, 'lim-source-pick');
+    limSet('source', function () { lim.source = best; lim.sourceMode = 'named'; }, 'lim-source-pick');
   }
   // The touch of the chart that moves the area's middle.
   function pickArea(p) {
@@ -6148,7 +6197,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   function targetsLine(kind) {
     var name = LINE_NAME.targets, row = limRow('targets', name), head = limHead(name), seg = el('span', 'limkind'), on = !!lim.targets;
-    seg.appendChild(limRadio('lim-targets', 'lim-targets-staff', 'staff', STAFFS, !on, function () { limSet(null, function () { lim.targets = null; }); }));
+    seg.appendChild(limRadio('lim-targets', 'lim-targets-staff', 'staff', NOT_SET, !on, function () { limSet(null, function () { lim.targets = null; }); }));
     seg.appendChild(limRadio('lim-targets', 'lim-targets-these', 'these', 'These first', on, function () { limSet(null, function () { lim.targets = { kinds: [], waters_first: false }; }); }));
     head.appendChild(seg); row.appendChild(head);
     if (on) {
@@ -6170,7 +6219,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   function protectedLine() {
     var name = LINE_NAME.protected, row = limRow('protected', name), head = limHead(name), seg = el('span', 'limkind'), on = !!lim.protected;
-    seg.appendChild(limRadio('lim-protected', 'lim-protected-staff', 'none', 'None', !on, function () { limSet(null, function () { lim.protected = null; }); }));
+    seg.appendChild(limRadio('lim-protected', 'lim-protected-staff', 'none', NOT_SET, !on, function () { limSet(null, function () { lim.protected = null; }); }));
     seg.appendChild(limRadio('lim-protected', 'lim-protected-these', 'these', 'These ships', on, function () { limSet(null, function () { lim.protected = []; }); }));
     head.appendChild(seg); row.appendChild(head);
     if (on) {
@@ -6179,23 +6228,24 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     return row;
   }
-  // A line that is one choice from a list: the staff's, or one of the options.
-  function chooseLine(key, options, value, change, reset, more) {
+  // A line that is one choice from a list: not set (or `blank`), or one of the options.
+  function chooseLine(key, options, value, change, reset, more, blank) {
     var name = LINE_NAME[key], row = limRow(key, name), head = limHead(name);
-    head.appendChild(limSelect(key, name, [['', STAFFS]].concat(options), value, change)); row.appendChild(head);
+    head.appendChild(limSelect(key, name, [['', blank || NOT_SET]].concat(options), value, change)); row.appendChild(head);
     if (more) row.appendChild(more);
     if (value !== '') row.appendChild(limBack(key, name, 'lim-' + key + '-sel', reset));
     return row;
   }
-  // A supply order's two blanks on its face (decision 0240, rule N): the ships to tick and the base it is supplied from, each starting empty
-  // and with no choice of the staff's, and beside an empty one that it is not named yet.
+  // A blank on the face of an order (decision 0240, rule N, and 0245, rule 6): a supply order's ships to tick, and the base an order is supplied from,
+  // each starting empty and beside an empty one that it is not named yet. A supply order's source is a base; any other order's is a base or "None named".
   function needLine(key, name, kind) {
-    var row = limRow(key, name), head = limHead(name), empty = missing(kind, lim, supplyFloor()).indexOf(key) >= 0, n = empty ? el('span', '', key === 'ships' ? 'No ship named yet.' : 'No source named yet.') : null;
+    var row = limRow(key, name), head = limHead(name), empty = missing(kind, lim, supplyFloor()).indexOf(key) >= 0, n = empty ? el('span', '', NOT_NAMED[key]) : null, supply = kind === 'keep_supplied';
     if (n) n.id = key === 'ships' ? 'need-ships' : 'need-source';
     row.className += ' needs';
     if (key === 'source') {
       var opts = sourceChoices(kind, M.bases, draft && draft.base ? num(draft.base.base.handle) : null);
-      head.appendChild(limSelect('source', name, [['', '']].concat(opts), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }));
+      head.appendChild(limSelect('source', name, [['', '']].concat(opts, supply ? [] : [['none', NONE_NAMED]]), lim.source != null ? String(lim.source) : !supply && lim.sourceMode === 'none' ? 'none' : '',
+        function (v) { limSet('source', function () { lim.source = v === '' || v === 'none' ? null : parseInt(v, 10); lim.sourceMode = v === '' ? 'open' : v === 'none' ? 'none' : 'named'; }, 'lim-source-sel'); }));
       // The same choice made on the chart: a touch on one of the list's bases names it.
       var on = picking === 'source', pk = el('button', '', on ? 'DONE ON THE CHART' : 'CHOOSE ON THE CHART'); pk.type = 'button'; pk.id = 'lim-source-pick';
       pk.addEventListener('click', function () { if (picking === 'source') stopSource(); else { picking = 'source'; canvas.classList.add('picking'); say('picking', 'Touch the base the supply comes from.'); } drawLimits('lim-source-pick'); });
@@ -6215,6 +6265,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function limLine(key, kind) {
     var o = function (k) { return offers(kind, k); };
     if (!limCtx && kind === 'keep_supplied' && (key === 'ships' || key === 'source')) return needLine(key, key === 'ships' ? 'Ships' : 'From', kind);
+    if (!limCtx && key === 'source' && o('source')) return needLine('source', LINE_NAME.source, kind);
     if (key === 'ships' && o('ships')) return kindLine('ships', lim.ships.mode, function (m) { lim.ships.mode = m; }, limShips(),
       function (h) { return (/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(h)) >= 0; }, function (h, on) { toggled(/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships, num(h), on); });
     if (key === 'in_place' && o('in_place') && lim.ships.mode === 'only' && lim.ships.task_forces.length) {
@@ -6224,9 +6275,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       head.appendChild(seg); row.appendChild(head); if (lim.in_place) row.appendChild(limBack('in_place', name, 'lim-in_place-staff', function () { lim.in_place = false; })); return row;
     }
     if (key === 'air_groups' && o('air_groups')) return kindLine('air_groups', lim.air_groups.mode, function (m) { lim.air_groups.mode = m; }, limAir(kind), function (h) { return lim.air_groups.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.air_groups.list, num(h), on); });
-    if (key === 'land_units' && o('land_units')) return kindLine('land_units', lim.land_units.mode, function (m) { lim.land_units.mode = m; }, M.units.map(function (u) { return { h: u.land_unit.handle, label: nm(u.land_unit.handle) }; }).sort(byName), function (h) { return lim.land_units.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.land_units.list, num(h), on); });
-    if (key === 'submarines' && o('submarines')) return kindLine('submarines', lim.submarines.mode, function (m) { lim.submarines.mode = m; }, (M.boats || []).filter(function (b) { return b.state !== 'sunk' && b.state !== 'home'; }).map(function (b) { return { h: b.submarine.handle, label: nm(b.submarine.handle) }; }).sort(byName), function (h) { return lim.submarines.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.submarines.list, num(h), on); });
-    if (key === 'source' && o('source')) return chooseLine('source', sourceChoices(kind, M.bases, null), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }, function () { lim.source = null; });
+    if (key === 'land_units' && o('land_units')) return kindLine('land_units', lim.land_units.mode, function (m) { lim.land_units.mode = m; }, limUnits(), function (h) { return lim.land_units.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.land_units.list, num(h), on); });
+    if (key === 'submarines' && o('submarines')) return kindLine('submarines', lim.submarines.mode, function (m) { lim.submarines.mode = m; }, limBoats(), function (h) { return lim.submarines.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.submarines.list, num(h), on); });
+    if (key === 'source' && o('source')) return chooseLine('source', sourceChoices(kind, M.bases, null), lim.source == null ? '' : String(lim.source), function (v) { limSet('source', function () { lim.source = v === '' ? null : parseInt(v, 10); }, 'lim-source-sel'); }, function () { lim.source = null; lim.sourceMode = 'staff'; }, null, leftWords() === ABOVE ? ABOVE : NONE_NAMED);
     if (key === 'area' && o('area')) return areaLine();
     if (key === 'targets' && o('targets')) return targetsLine(kind);
     if (key === 'protected' && o('protected')) return protectedLine();
@@ -6265,7 +6316,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!paper || !lim || !(paper.kind === 'limit' ? limCtx : paper.kind === 'staff' && draft)) return;
     var kind = limKind(), fold = $('p-limits-body'), face = $('p-face'), at = document.activeElement, keep = focusId || ((fold.contains(at) || face.contains(at)) ? at.id : null), shown = 0, onFace = limCtx ? null : faceKeys(kind);
     fold.textContent = ''; face.textContent = '';
-    (limCtx ? limCtx.keys : (offers(kind, 'risk') ? ['risk'] : []).concat(LINES)).forEach(function (key) {
+    // The face in its own order (the forces lines, the source, and the risk where the fold would hold it alone), then the fold, the risk first.
+    (limCtx ? limCtx.keys : onFace.concat(offers(kind, 'risk') && onFace.indexOf('risk') < 0 ? ['risk'] : [], LINES.filter(function (k) { return onFace.indexOf(k) < 0; }))).forEach(function (key) {
       var row = key === 'risk' ? riskLine() : limLine(key, kind); if (!row) return; if (limMarked === key) row.classList.add('notsent');
       (!onFace || onFace.indexOf(key) >= 0 ? face : fold).appendChild(row); shown += 1;
     });
@@ -6293,27 +6345,27 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return { row: r, head: limHead(name), id: id, name: name };
   }
   function planBack(l, key, name, focusId, reset) {
-    var b = el('button', 'quiet', 'BACK TO THE STAFF’S CHOICE'); b.type = 'button'; b.id = 'pl-' + hexId(l.hex) + '-' + key + '-back'; b.setAttribute('aria-label', 'Back to the staff’s choice: ' + name + ', ' + landingWords(l.hex));
+    var b = el('button', 'quiet', 'AS THE ORDER ABOVE'); b.type = 'button'; b.id = 'pl-' + hexId(l.hex) + '-' + key + '-back'; b.setAttribute('aria-label', 'As the order above: ' + name + ', ' + landingWords(l.hex));
     b.addEventListener('click', function () { planSet(reset, focusId); }); return b;
   }
-  function planChoose(l, key, options, value, change, reset, more) {
+  function planChoose(l, key, options, value, change, reset, more, blank) {
     var p = planRow(l, key), s = el('select'); s.id = p.id + '-sel'; s.setAttribute('aria-label', p.name + ', ' + landingWords(l.hex));
-    [['', STAFFS]].concat(options).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; op.selected = o[0] === value; s.appendChild(op); });
+    [['', blank || ABOVE]].concat(options).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; op.selected = o[0] === value; s.appendChild(op); });
     s.addEventListener('change', function () { planSet(function () { change(s.value); }, s.id); });
     p.head.appendChild(s); p.row.appendChild(p.head); if (more) p.row.appendChild(more);
     if (value !== '') p.row.appendChild(planBack(l, key, p.name, s.id, reset));
     return p.row;
   }
-  // Task forces and land units: the staff's choice, or use only these, from the side's own list. "None of" is not offered on a landing.
+  // Task forces and land units: as the order above, or use only these, from the side's own list. "None of" is not offered on a landing.
   function planKind(l, key, items) {
     var p = planRow(l, key), x = key === 'ships' ? l.lim.ships : l.lim.land_units, list = key === 'ships' ? x.task_forces : x.list, seg = el('span', 'limkind');
-    [['staff', STAFFS], ['only', 'Use only these']].forEach(function (m) { seg.appendChild(limRadio(p.id, p.id + '-' + m[0], m[0], m[1], x.mode === m[0], function (v) { planSet(function () { x.mode = v; }, p.id + '-' + v); })); });
+    [['staff', ABOVE], ['only', 'Use only these']].forEach(function (m) { seg.appendChild(limRadio(p.id, p.id + '-' + m[0], m[0], m[1], x.mode === m[0], function (v) { planSet(function () { x.mode = v; }, p.id + '-' + v); })); });
     p.head.appendChild(seg); p.row.appendChild(p.head);
     if (x.mode === 'only') { var box = el('div', 'limlist'); items.forEach(function (it, i) { box.appendChild(limCheck(p.id + '-' + i, it.label, list.indexOf(num(it.h)) >= 0, function (on) { planSet(function () { toggled(list, num(it.h), on); }, p.id + '-' + i); })); }); p.row.appendChild(box); }
     if (x.mode !== 'staff') p.row.appendChild(planBack(l, key, p.name, p.id + '-staff', function () { x.mode = 'staff'; list.length = 0; }));
     return p.row;
   }
-  // The lines of one written landing, in the order the model gives them, each at the staff's choice until it is set.
+  // The lines of one written landing, in the order the model gives them, each as the order above until it is set (decision 0245, rule 6a).
   function landingRows(l) {
     var o = l.lim, rows = [], dates = planDates();
     rows.push(planKind(l, 'ships', M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle) }; }).sort(byName)));
@@ -6336,7 +6388,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     rows.push(planChoose(l, 'knowledge', [['none', 'Nothing need be known'], ['count', 'A count of the enemy'], ['recent_count', 'A count no older than']], kn ? kn.knowledge : '', function (v) { o.knowledge = v === '' ? null : { knowledge: v, within_days: v === 'recent_count' ? (kn && kn.within_days) || 3 : null }; }, function () { o.knowledge = null; }, more));
     rows.push(planChoose(l, 'risk', LANDING_RISKS.map(function (r) { return [r, r.charAt(0).toUpperCase() + r.slice(1)]; }), o.risk || '', function (v) { o.risk = v === '' ? null : v; }, function () { o.risk = null; }));
-    rows.push(planChoose(l, 'by_day', dates, l.by_day == null ? '' : String(l.by_day), function (v) { l.by_day = v === '' ? null : parseInt(v, 10); }, function () { l.by_day = null; }));
+    rows.push(planChoose(l, 'by_day', dates, l.by_day == null ? '' : String(l.by_day), function (v) { l.by_day = v === '' ? null : parseInt(v, 10); }, function () { l.by_day = null; }, null, NOT_SET));
     return rows;
   }
   function planPlace(hex) {
@@ -6380,7 +6432,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // them where it makes one (and says so), and then the staff reads the order.
   function endChanged() {
     if (!draft) return; var e = draft.ends[draft.end], kind = e[1].intent_kind, mine = ++limSeq;
-    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
+    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; nothingToName(lim); limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
     $('p-limits').hidden = !hasFold(kind); drawLimits(); limSummary();
     previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
     var go = function () { if (mine === limSeq && draft) askPreview(); };
@@ -6542,7 +6594,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     playDry({ preview: previewNo, size: drySize }, says, [$('p-dry'), $('p-sign')], function (j) { readEstimate(j, null, { preview: previewNo }); });
   });
   // A limit of an order in force, changed on its own paper: the one line (or, for the forces, their lines), the staff's reading of the
-  // order with that limit changed, and a signature. BACK TO THE STAFF’S CHOICE opens it with the line already put back.
+  // order with that limit changed, and a signature. LEAVE TO THE STAFF opens it with the line already put back.
   function openLimitPaper(root, key, back) {
     var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === root; })[0]; if (!top || !canSign()) return;
     var group = limGroup(key), keys = group === 'forces' ? FORCES_LINES.filter(function (k) { return offers(top.kind, k); }) : [key];
