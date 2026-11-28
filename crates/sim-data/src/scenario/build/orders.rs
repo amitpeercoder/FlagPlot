@@ -7,7 +7,6 @@ use sim_core::orders::{
     Activity, AirGroupOrder, AirMission, BaseOrder, Cargo, Job, LandUnitOrder, OrderKind,
     OrderRequest, Origin, SpeedSetting, SubmarineOrder, TaskForceOrder,
 };
-use sim_core::refdata::RefData;
 use sim_core::state::{Side, TruthState};
 use sim_core::time::Pulse;
 use std::collections::BTreeMap;
@@ -28,8 +27,6 @@ pub(super) fn build_orders(
     file: &ScenarioFile,
     path: &Path,
     truth: &TruthState,
-    _ref_data: &RefData,
-    _map: &sim_core::map::Map,
 ) -> Result<OrderScript, DataError> {
     let fail = |message: String| DataError::in_file(path, message);
     let orders_inside_a_day = file.orders_inside_a_day == Some(true);
