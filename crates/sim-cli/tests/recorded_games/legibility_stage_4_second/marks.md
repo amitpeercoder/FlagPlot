@@ -138,3 +138,12 @@ Of the 30 answers 29 agree. Each mark was read against the estimate and its poin
 - The marker's last paragraph on the two beside says it was shown two estimates where its words speak of six. That is the record's doing: the two are marked "by the same words in a second call".
 
 **What the result is.** Condition 11 is missed a second time, at 5 of 6 by the marker's count against 2 of 6 in the first test; the one mark that fails is, as the architect reads it, the marker's misreading of a point and not a thing the reader left out, and no reader of the six failed on a line decision 0243 made. By the record a miss goes to the designer as it is, and there is no third test but on his word.
+
+## The designer's ruling (Nov 28, 2026)
+
+Added by the architect after the reading above; the manager relayed the designer's choices, and the words in quotation marks are his chosen options as they read. No mark is changed.
+
+1. **Condition 11: "Met in substance".** The option read: "Record condition 11 as met: 6 of 6 by the fixed points. The marker's 5 of 6 stays in the record, with the marker shown to have misread its point. A third test would test the marker, not the estimate."
+2. **Estimate 7: "Note it, no work now".** The option read: "It is recorded as an observation. Revisit it only if players actually miss the day the plan was tried from."
+
+Condition 11 is met by his ruling. The marker's count stays 5 of 6 as given.

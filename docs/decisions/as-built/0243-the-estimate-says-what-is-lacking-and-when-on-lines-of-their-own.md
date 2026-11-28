@@ -163,3 +163,12 @@ Run once by the architect at cb17d36c, the commit on main that holds the build, 
 - **The architect's reading of the failing mark:** wrong. The point asks for one task by its kind and its base; the reader gave all six so; the marker asked for two figures that no point holds. By the points as fixed it is six of six. No mark is changed, as the record has it.
 - **The two beside, judged by nothing:** both hold their lines and were read. Estimate 7, four of five: the morning tried from left out under "when", the things lacking all given. Estimate 8, five of five: the men short read whole.
 - **What follows.** The miss goes to the designer as it is; no third test but on his word. Stage 4 stays open on condition 10's times and on his ruling of this result (`as-built/0161-the-trial.md`).
+
+## The second legibility test, ruled by the designer (Nov 28, 2026)
+
+He ruled the same day on the two matters the result put to him, choosing from options the manager put to him with the architect's reading of estimate 2's mark; the manager relayed his choices and the architect records them. The words in quotation marks are his chosen options as they read.
+
+1. **Condition 11: "Met in substance".** The option read: "Record condition 11 as met: 6 of 6 by the fixed points. The marker's 5 of 6 stays in the record, with the marker shown to have misread its point. A third test would test the marker, not the estimate."
+2. **Estimate 7: "Note it, no work now".** The option read: "It is recorded as an observation. Revisit it only if players actually miss the day the plan was tried from."
+
+**Where the stage stands.** Condition 11 is met by his ruling, with the marker's 5 of 6 and the first test's 2 of 6 kept in the record as run. No third test is run, and nothing is built for estimate 7. **Stage 4 stays open only on condition 10's times on the named machine;** what is said above of its waiting on his ruling of this result is as it stood before he ruled.

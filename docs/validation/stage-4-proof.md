@@ -246,3 +246,12 @@ Added by the architect. This is a new test and not the proof's: it is of a later
 **For the designer.** A miss goes to him as it is, and there is no third test but on his word. What he is asked: whether condition 11 is taken as met in substance, on the architect's reading that the one failing mark is the marker's misreading of a point; or named a miss at 5 of 6; or tested a third time. The architect's recommendation is the first or the second and not the third: the estimates are now read whole, and a third run would test the marker and not the estimate. Beside it, and not judged: estimate 7's reader shows that the morning tried from can still be passed over on a plan that waits, where the line of when is long; whether that line is to be changed is his to ask, and nothing is planned.
 
 **Where that leaves the proof.** Eight conditions met; conditions 3 and 13 on the Japanese side named misses; condition 10 open until its times are read; condition 11 missed at 2 of 6 at b9e488a and at 5 of 6 by the second test at cb17d36c, its result before the designer. Stage 4 is not closed until condition 10's times are read and he rules on this result.
+
+### Ruled by the designer, Nov 28, 2026
+
+Added by the architect. The designer ruled on both matters above the same day, choosing from options the manager put to him, which gave the architect's reading of estimate 2's mark; the manager relayed his choices, and the words in quotation marks are his chosen options as they read. No mark, count or reading above is changed.
+
+1. **Condition 11: "Met in substance".** The option read: "Record condition 11 as met: 6 of 6 by the fixed points. The marker's 5 of 6 stays in the record, with the marker shown to have misread its point. A third test would test the marker, not the estimate."
+2. **Estimate 7: "Note it, no work now".** The option read: "It is recorded as an observation. Revisit it only if players actually miss the day the plan was tried from."
+
+**Where that leaves the proof.** Condition 11 is met by his ruling: 6 of 6 by the fixed points, with the marker's 5 of 6 and the first test's 2 of 6 kept as run. Estimate 7's reading is an observation with nothing to build. Eight conditions were met; conditions 3 and 13 on the Japanese side are named misses; condition 11 is met in substance. **Stage 4 stays open only on condition 10's times on the named machine.** The paragraph before this heading, which has the stage waiting on his ruling too, is as it stood before he ruled.
