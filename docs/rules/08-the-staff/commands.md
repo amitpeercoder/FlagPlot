@@ -78,7 +78,7 @@ The reasons for one command are tried in the order written. The first that appli
 | `set_limit` knowledge | Recent count of no days | The limit asks for a recent count of 0 days (decision 0159, 12). Tried after "No knowledge limit on" |
 | `set_limit` targets | Bad target kinds | The limit names no kind, or a kind twice (the tool also refuses a `waters_first` of true with no kinds): "the targets limit on intent:N must name one to six kinds of ship, each once" (decision 0190). Tried after "Not yours" |
 | `set_limit` targets | No waters first on | `waters_first` is true and the intent is not a "deny an area" and does not stand beneath one: "intent:N is not a deny and does not stand beneath one: only there may the waters come first" (decision 0190, 27). Tried after "Bad target kinds" |
-| `set_limit` forces | No source | The intent is a supply intent or a take-a-place intent and the limit names no source (decision 0142, 2) |
+| `set_limit` forces | No source | The intent is a supply intent and the limit names no source (decision 0142, 2). A take-a-place intent needs none: the staff chooses what the commander leaves out (decision 0149, 1) |
 | `set_limit` forces | Named and none of | The limit names a unit of a kind and lists that kind in `none_of`: "the forces limit names air_groups and lists them in none_of: a kind is named or listed, not both" (decision 0222, ruling A). Tried before "Not your ship" |
 | `set_limit` forces | In place with no task force | `in_place` is true and the limit names no task force: "the forces limit says its task forces work from where they lie and names no task force" (decision 0222, ruling I). Tried after "Named and none of" |
 | `set_limit` forces | Not your ship | A listed ship is not the side's, in ship order |

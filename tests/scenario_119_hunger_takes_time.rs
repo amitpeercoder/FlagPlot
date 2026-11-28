@@ -133,7 +133,7 @@ use std::path::{Path, PathBuf};
 use sim_core::events::{Cause, Event, EventKind};
 use sim_core::fixed::Fixed;
 use sim_core::hex::Hex;
-use sim_core::ids::{BaseId, EventId, LandUnitId};
+use sim_core::ids::{BaseId, EventId};
 use sim_core::side_events::SideEventKind;
 use sim_core::state::{Side, TruthState};
 use sim_core::time::Pulse;
@@ -141,6 +141,9 @@ use sim_core::Staffs;
 use sim_data::{LoadOptions, Scenario};
 
 use crate::common;
+use crate::common::replace_once as changed;
+use crate::common::values::fx;
+use crate::common::values::{at, base, n, unit};
 
 /// P, the empty shore, and Q, the base at the start.
 const P: Hex = Hex::new(8, 0);
@@ -152,32 +155,6 @@ fn path() -> PathBuf {
 
 fn text() -> String {
     std::fs::read_to_string(path()).expect("the scenario file reads")
-}
-
-fn changed(text: &str, original: &str, replacement: &str) -> String {
-    common::replace_once(text, original, replacement)
-}
-
-/// Adds `what` at the mark `# MARK: name`; the mark stays.
-fn at(text: &str, name: &str, what: &str) -> String {
-    let mark = format!("# MARK: {name}\n");
-    changed(text, &mark, &format!("{what}{mark}"))
-}
-
-fn fx(text: &str) -> Fixed {
-    text.parse::<Fixed>().expect("a decimal figure")
-}
-
-fn n(whole: i64) -> Fixed {
-    Fixed::from_int(whole)
-}
-
-fn unit(raw: u32) -> LandUnitId {
-    LandUnitId::new(raw)
-}
-
-fn base(raw: u32) -> BaseId {
-    BaseId::new(raw)
 }
 
 // ---------------------------------------------------------------- Variants
@@ -1045,7 +1022,11 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-boats/")
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0237).
-            || rel.starts_with("ladder/");
+            || rel.starts_with("ladder/")
+            // The table's 39 days laid on the wide map for timing alone
+            // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
+            // a copy of a game of `table-rear-bases/`, and that one file only.
+            || rel == "wide-map/placeholder_the_39_days_on_the_wide_sea.toml";
         // The scenario resolved (decision 0234): its ground key is the file's
         // own or that of the file it is built on.
         let text = common::resolved_text(file);

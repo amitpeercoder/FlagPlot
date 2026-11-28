@@ -357,3 +357,172 @@ Made on Nov 28, 2026 on reading the build.
 6. **CI now exports one game on the map about a centre** and the viewer's check reads it. That step of the workflow has not run until this pull request's own CI runs it.
 7. **The rulebook's chapter 2** says how the check of passages finds a hex on such a map, by the architect, in the same pull request.
 
+
+## Step 5: what a game costs on the wide map (Nov 28, 2026)
+
+What step 5 makes. The table's 39 days laid on the map from Papua to Midway, for timing alone, and the measures of rules 22 and 23 taken on it and on the source. No rule, no state and nothing under `crates/` changes. Nothing is cached, changed or instrumented for speed. No golden file, pin, recorded game or expected number moves, and no file of the source game is changed. This section gives figures as measured and draws no conclusion from them.
+
+### The game, and how it was laid
+
+- **The source** is `data/scenarios/table-rear-bases/07b_slice_submarines.toml`: the table's 39 days with 133 ships, 30 task forces, 34 air groups, 25 land units, 13 submarines, 7 bases, 2 estimates of men ashore and 4 commands. It is built on three files (`table-boats`, `table-hunger`, `stage-3-proof`), so the script reads it whole through `sim-cli resolve` (decision 0234).
+- **The copy** is `data/scenarios/wide-map/placeholder_the_39_days_on_the_wide_sea.toml`, named "Placeholder: the 39 days laid on the wide sea, for timing" and marked `placeholder`, with its land links in `placeholder_the_39_days_on_the_wide_sea_land_links.csv` beside it and the checksums of both in `placeholder_the_39_days_on_the_wide_sea.fnv64`. It is a whole file, not an overlay: an overlay cannot move the two `[[estimate]]` rows, which have no `id` (rules 5 and 6 of "A scenario built on another"). It holds no comment of the source, since the resolved text has none; its header says what it is. It is in a folder of its own (decision 0072).
+- **The script** is `scripts/wide-map/lay_on_the_wide_sea.py`, plain Python 3.9 standard library (the system's `python3`, 3.9.6; no newer one was needed). It needs `target/release/sim-cli` and `target/release/map-tool` built. `--check` says whether the committed files are what it gives, and `--report` lists every hex it moved.
+- **Every hex** of the resolved text is turned into the latitude and longitude of its centre as `data/map/south_pacific.csv` gives it, and then into a hex of the wide map by `map-tool locate --map data/map/papua_to_midway.csv`. The script holds no projection. Forty rows hold a hex: 7 bases, 2 estimates, 5 land units, 13 submarines and 13 task forces. Nothing else in the game names a hex: no order, no route, no march, no waypoint, and none of the reference files the game names holds one. The staffs are the doctrine's, in code (`sim_staff::staffs()`), so there is no staff file to name.
+- **The one rule** where the hex found cannot hold what the source put there: the nearest hex of the wide map of the kind it needs, by plane distance between hex centres, ties to the smaller q and then the smaller r. A base needs a coast hex (all seven of the source's are coast hexes; the brief did not say what a base needs, so this is the script's choice). A land unit or an estimate needs land or coast (the loader's own check). A task force or a submarine needs a hex ships can enter: coast, shallow sea or deep sea.
+- **The cases the rule applied to: one.** Base 7, Shortland, the source's (-2,-8), a coast hex: the map tool gives (-36,19), a deep-sea hex; the rule gives (-37,19), a coast hex, one hex away. Every other row was left at the hex the map tool gave. Kinds changed without the rule applying, because the kind needed allowed both: task force 21 (coast to deep sea at (-34,22)), task force 11 (deep sea to coast at (-34,40)) and submarine 5 (coast to deep sea at (-36,19)).
+- **The land links.** The two links of `south_pacific_land_links.csv` lay: (2,-4)-(3,-4) as (-32,23)-(-31,23) and (2,-4)-(2,-5) as (-32,23)-(-32,22), each of two neighbouring hexes. None was left out. The reasons are the source's, about the source's hexes.
+- **It loads and runs its 39 days** with `sim-cli run` and ends, with the Japanese side a decisive victor. It does not play as the source does and nothing was tuned.
+- **The checksum** is the 64-bit FNV-1a of each file, which the script prints and writes to the `.fnv64` file. The tests crate runs no script, so the test computes the checksum of the committed files and compares it with that file; it does not run the script. `--check` of the script is the check against the source as it stands.
+
+### The machine
+
+Apple M3 Pro (Mac15,6), 11 cores, 36 GiB, macOS 27.2, a release build (`cargo build --release -p sim-cli`, overflow checks on). Other sessions worked on it at the same time: it was not quiet. `uptime`'s three loads (one, five and fifteen minutes) before each group are in the tables. Between 15:35 and 15:50 the load went to 43 to 45 for other sessions' work; the groups of `written-standard` were taken in it, and the first of the wide `trial-full` ran just after it (load 6, 12 and 19 at its start). The trial runs on one thread (a sample of it shows one busy thread), so a load above the cores' count matters less to it than to a group of several threads, but it is not nothing. Each reading is a process of its own, timed from outside by `scripts/wide-map/time_the_game.py` (new; it changes no file and reads the clock, outside the simulation); five readings each unless the table says otherwise; the figures are the lowest, the middle and the highest. "S" is the source on the south-west Pacific map (1,600 hexes), "W" the copy on the wide map (10,395).
+
+### Measurement 1: a plain run with no staffs at work. Not taken
+
+`sim-cli run` always gives both sides their staffs (`execute_watching` takes `sim_staff::staffs()`), and so do `serve`, `mcp`, `play` and every workload of `time`. The one path that asks no staff is `replay` of a saved game, which hands in what the staffs handed in. A saved game of the source (`run --save`) does not replay: day 1 differs (saved hash c9c15beb522e404f, replayed 8d51831c8b8064a1), and so does the copy's. The same does replay for `07_full_slice.toml` and `table-hunger/07b_slice.toml`, which have no submarines or no rear bases. Nothing was changed to find why. Without a change to the code this measurement cannot be taken on this game, so it was stopped.
+
+### Measurement 2: the 39 days with both staffs, as `run` does it
+
+| | Load before | Lowest | Middle | Highest |
+| --- | --- | --- | --- | --- |
+| S, whole | 6.3, 11.7, 10.8 | 7.131 s | 7.134 s | 7.276 s |
+| W, whole | 5.2, 10.8, 10.5 | 73.478 s | 74.730 s | 92.189 s |
+| Ratio W to S | | 10.3 | 10.5 | 12.7 |
+| S, a day (whole over 39) | | 0.183 s | 0.183 s | 0.187 s |
+| W, a day (whole over 39) | | 1.884 s | 1.916 s | 2.364 s |
+
+A day here is the whole time over 39 and so holds the opening of the game (measurement 3) in it; `run` gives no time for a day.
+
+### Measurement 3: the opening of a seat, by `mcp --seat allied`
+
+The time to the first answer is from starting the program to the answer to `initialize`. The briefing is the first `get_briefing` call, on day 1. Load before both groups: 6.3, 11.7 and 10.8.
+
+| | Lowest | Middle | Highest |
+| --- | --- | --- | --- |
+| S, first answer | 0.017 s | 0.018 s | 0.018 s |
+| W, first answer | 0.073 s | 0.073 s | 0.075 s |
+| Ratio | 4.3 | 4.1 | 4.2 |
+| S, `get_briefing` on day 1 | 0.001 s | 0.001 s | 0.001 s |
+| W, `get_briefing` on day 1 | 0.005 s | 0.005 s | 0.005 s |
+| Ratio | 5 | 5 | 5 |
+
+The briefing is read to the millisecond only, so its ratio is to that.
+
+### Measurement 4: a dry run, by `trial` through a seat
+
+The call is the one the table makes: `preview` of `set_intent` of kind `control_island` for island 3 ("Guadalcanal and Tulagi") with nothing under it, then the tool `trial` of that preview at the size named. The time is of the `trial` call alone. The game's own file names the trial's figures (`data/reference/trial.toml`): small 8 worlds of 7 days, standard 16 of 14 and full 64 of 21. Each size is a process of its own.
+
+| Size | Map | Load before | Lowest | Middle | Highest | Ratio W to S (lowest, middle, highest) |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | S | 4.7, 7.8, 9.4 | 1.085 s | 1.096 s | 1.112 s | |
+| small | W | 4.7, 7.7, 9.4 | 9.737 s | 9.808 s | 9.811 s | 9.0, 8.9, 8.8 |
+| standard | S | 3.3, 6.0, 8.4 | 19.956 s | 20.892 s | 21.088 s | |
+| standard | W | 4.1, 5.5, 7.9 | 289.499 s | 313.233 s | 382.549 s | 14.5, 15.0, 18.1 |
+| full | S | 23.5, 30.5, 27.3 | 94.263 s | 96.451 s | 120.112 s | |
+| full | W | 6.0, 11.9, 18.8 | one run: 1,129.0 s | | | 12.0 (to the S lowest), 11.7 (to the S middle), 9.4 (to the S highest) |
+
+- **The full size on the wide map** ran once and finished in 1,129 s, 18.8 minutes, under the 20 minutes the brief set, so it was not stopped for length. It was stopped after one run, for the hours that four more would take. Its range is one figure.
+- **The same trial with the plan written under the intent** (the dry run of `scripts/time-table-dry-run.py`: Tulagi with its transports, Lunga after it and not before day 4), the middle of five: small S 2.129 s (lowest 2.115, highest 2.172), small W 18.813 s (18.800, 19.179), ratio 8.8; standard S 56.204 s (55.553, 70.714, taken in a load of 6.8, 16.4 and 20.8), standard W one run, 908.7 s (load 7.1, 10.9, 16.9 and rising to 45 in the run), ratio 16.2 to the S middle. The standard W was stopped after its first run and the full size of this plan was not run on either map, for time.
+- **Another standard reading on the wide map**, taken beside the profile below (load 8.8, 5.9 and 7.8 at its start, with a sampler attached): 261.8 s.
+- Every trial answered with the worlds and days its size gives and played the staff's plan beside the draft.
+
+### Measurement 5: `sim-cli time`, as it stands
+
+Run once, with its defaults and `--machine "Mac15,6 Apple M3 Pro, 11 cores, 36 GiB, macOS 27.2"`, in a load of 4.0, 4.9 and 6.9. It measures `data/scenarios/07_full_slice.toml` (no submarines, no rear bases), `08_soak.toml` and, for its trials, `stage-3-proof/07a_slice.toml`, on their own maps; it was not pointed at the copy. Its medians:
+
+| What | Figure |
+| --- | --- |
+| One day of the slice, early (day 2) and late (day 13) | 127 us and 4.18 ms |
+| A day's staff decisions for one side | 3 us (Allied), 2 us (Japanese) |
+| A quiet week from day 1 and from day 12 | 7.65 ms and 18.7 ms |
+| 100 games of 30 days from the soak | 3,364.9 ms in all |
+| A trial from the evening before day 1: small, standard, full | 1,030.6 ms, 3,379.2 ms and 18,617.7 ms |
+| A trial from the evening of day 20: small, standard, full | 541.5 ms, 1,912.4 ms and 11,664.8 ms |
+| A window of three dates: standard and full | 11,102.4 ms and 61,816.0 ms |
+| A seat's trial, without the second trial: small, standard, full | 996.9 ms, 3,320.2 ms and 24,337.6 ms |
+| The same compared, with a second trial: small, standard, full | 1,655.9 ms, 5,239.6 ms and 27,108.6 ms |
+
+Set beside measurement 4 on the source: the standing measure's seat trial is 0.997 s at small, 3.32 s at standard and 24.3 s at full; the source game's trial of one order is 1.096 s, 20.9 s and 96.5 s. The two games differ: the 39 days of `table-rear-bases` hold submarines, rear bases and the staffs' work on them, and the standing measure's slice does not. The two trials also differ in the order tried.
+
+### Measurement 6: where the time goes
+
+`/usr/bin/sample` (1 ms) on the release binary, which keeps its symbols. No file, flag or instrumentation was added. Shares are of all samples of the process, counting a function once where it is called inside itself. Functions that are called from each other are counted in each: the shares overlap. The inlining of the release build can hide a caller. The profiles were taken at load 10.3 (run) and 4.7 (trial).
+
+| Function | `run`, W (33,179 samples, 45 s of a 74 s run) | Trial, standard, W (44,355 samples, 60 s of a 262 s trial) | `run`, S (3,692 samples, 5 s of 7 s) |
+| --- | --- | --- | --- |
+| `Map::sea_distances_to` (inclusive) | 98.9% | 99.0% | 97.9% |
+| of it, `sea_distances_to`'s own time | 92.8% | not read | not read |
+| `Map::sea_charged_nm` | 0.8% | 4.3% | 1.5% |
+| `Map::sea_path` | 1.0% | 4.4% | 1.7% |
+| `Map::sea_distance` | not seen | 0.1% | not read |
+| `SideView::men_due_by_day` | 95.1% | 88.7% | 91.2% |
+| `staff::route::route_between` | 1.7% | 8.5% | not read |
+| `Mover::steam` | 48.7% | 42.1% | not read |
+| `TaskForce::check_route` | 32.7% | 34.1% | not read |
+| `TaskForce::reroute_centre` | 31.6% | 28.2% | not read |
+
+- **The caller that holds nearly all of it**, in the run and in the trial alike: the staff's `doctrine::serve`, through `Planner::evaluate`, `Planner::source_available` and `source::base_spare`, to `SideView::days_of_supply`, then `SideView::men_due_by_day`, `SideView::forecast_passage` and `movement::forecast_route`, which reach `sea_distances_to` through `Mover::steam`, `TaskForce::check_route` and `TaskForce::reroute_centre`. That chain is 31,469 of the 33,179 samples of the run. It is the staff's choice of a source of supply, reading a base's days of supply, which forecasts the passage of men due.
+- **The other callers** of `sea_distances_to` are small in the run: the staff's `route_between` (through `sea_path` and `sea_charged_nm`, from `Planner::new`, `take::air::Day::route_for`, `move_step` and `hold_check`), `Mover::distance_to_next_change` from `World::move_forces` (0.6%), and `validate_order` (0.2%). In the trial `route_between` is 8.5%, mostly from `take::air::Day::hold_check`.
+- **No sample was in a briefing** (`get_briefing`, `briefing`) in the trial. The trial's samples are all under `sim_trial`.
+- **Station, way and fuelling** do not appear by those names among the callers of `sea_distances_to` in either profile. The staff's `route_between` is the route call it makes; its share is above.
+
+### What was not measured, and why
+
+- **Measurement 1**, as above: no way to a run with no staff without a change to the code.
+- **Five readings** of the wide full-size trial, of the plan written under the intent at the standard size on the wide map, and of its full size on either map: for time.
+- **A trial on the wide map at a quiet load throughout.** The load was above the cores' count for part of the day and is given for each group. The wide `trial-standard` and `trial-full` groups were taken at loads of 4 to 18 at their start.
+- **`sim-cli time` on the copy.** `--slice` and `--trial-slice` take a file; it was run once as it stands, as the brief asked, and not on the copy.
+- **The profile of a briefing,** which no sample reached; and of a trial on the source map.
+- **The table or a browser:** rule 23's trial on the designer's machine and the server's is not this step: only the native `sim-cli` was timed. The module for a browser was not built or timed.
+- **A count of the calls** of `sea_distances_to` in a game: it needs a counter in the code, which was not added.
+
+### Settled here, not in the brief
+
+- The script reads the source through `sim-cli resolve` and writes a whole file, not an overlay; and keeps a land links file of its own beside it, since the key cannot name a file of `data/map` that holds the wide map's links.
+- A base is said to need a coast hex, a unit of men land or coast, a force a hex ships can enter, and the rule moves a row only where its kind fails.
+- The checksum is FNV-1a 64 and not a SHA, so the test needs no new dependency, and it sits in a file beside the game.
+- The call timed as "a dry run of a simple order" is `control_island` of island 3 with nothing under it; the written plan of `scripts/time-table-dry-run.py` is given beside it where it was taken.
+- A run of more than 20 minutes was to be stopped. The full-size trial on the wide map ran 18.8 minutes. The timer in `time_the_game.py` is 20 minutes from the opening of the seat.
+- The whole of what was timed is in `scripts/wide-map/time_the_game.py`; the loads are `uptime`'s at the start of each group.
+
+### Tests added
+
+`tests/scenario_the_39_days_on_the_wide_sea.rs`, declared in `tests/all.rs`: the copy loads, is a placeholder, is on a map of 10,395 hexes and says in its header what it is; it holds as many ships, task forces, air groups, land units and bases as the source and as many rows of ten tables in the resolved text, and differs from the source line for line only in `q`, `r`, `map`, `land_links` and `name`; every base is on a coast hex and every force and unit on a hex it can hold; and the committed files have the checksums the script wrote.
+
+### Checks run
+
+- `cargo fmt --all -- --check`: clean. `cargo clippy --workspace --all-targets -- -D warnings`: clean.
+- The new tests (`scenario_the_39_days_on_the_wide_sea`, four): pass.
+- `cargo test -p sim-cli -p sim-data`: all pass (174 tests of `sim-cli`'s integration program, 309 of `sim-data`, the rest small). A whole-workspace run was not made: nothing outside the new files was changed but one line pair in `tests/all.rs`.
+- `python3 scripts/wide-map/lay_on_the_wide_sea.py --check`: every file is what the script gives.
+- `sh scripts/regenerate.sh --check`: every generated file is what the engine gives.
+- The viewer's check on an export of the copy (`sim-cli export` then `node viewer/check.js`): the file reads (10,395 hexes, 62,370 edges, none one-sided) and the plane check of 222 points passes, but two checks fail: "older replay (version 5 (no pictures)) allied page shows a command view" and the same for the Japanese page. They fail the same way on an export of the source game, `07b_slice_submarines.toml`, and pass on `04a_night_action.toml`, the export CI checks. So they are not the map's; nothing was changed for them.
+
+## The architect's reading of step 5
+
+Made on Nov 28, 2026 on reading the build. The plan's rule 22 said that nothing is cached or changed for speed in this record, and that if the measure asks for it, that is a record of its own. This reading says what the measure asks.
+
+1. **The copy is the same game on another map.** The test holds its resolved text to the source's but for the hexes, the map, the land links and the name, and its counts to the source's. One base, Shortland, was moved one hex to the nearest coast, as the brief allowed. It is a placeholder for timing, named as one, outside the loops that walk `data/scenarios/*.toml`, and no scenario for play is made from it.
+2. **The main figure is confirmed by the architect.** He ran the 39 days on the wide map himself: 73.6 seconds, against the developer's 73.5 to 92.2 and about 7.1 on the source. A day with both staffs costs about 1.9 seconds on the wide map and 0.18 on the present one.
+3. **The cost is about ten times, not six and a half.** The plan expected the field of distances to cost six and a half times for each call, the ratio of the hexes. The game as a whole costs 10 to 15 times: a run 10.5, a small trial 9, a standard trial 15, a full trial about 12. The search is over a sorted map of hexes, so each call grows a little faster than the hexes do.
+4. **Nearly all of it is one function called through one chain.** `Map::sea_distances_to` holds 98 to 99 parts in 100 of the samples on both maps, and about nine in ten of those come through the staff's asking a base's days of supply: `source::base_spare`, `SideView::days_of_supply`, `men_due_by_day`, and from there the forecast of a passage, which makes a new field for each step it forecasts. The plan named the staff's choice of a station and of a way, a briefing, and a trial. The measure names another caller, and the same one on the present map, where it was never felt.
+5. **What the measure asks: a record of its own, before a scenario is planned on this map.** A full trial takes 19 minutes on the wide map against a minute and a half, and a standard one five minutes against twenty seconds. A player cannot wait that long at the table, and the 39 days here are a fifth of the first game's length. Decision 0017 names a cache of path distances as deferred, and the map never changes during a game, so a field of distances to a target can be made once and read many times with no change to any result. That record is planned next. It changes no rule, and it must show that every hash and every recorded game is the same with it as without.
+6. **Opening a seat and reading a briefing are not the problem.** A seat opens in 0.07 seconds and a briefing reads in 0.005 on the wide map.
+7. **Measurement 1, a plain run with no staffs, was not taken, and that is accepted.** No command runs a game without staffs but `replay` of a saved game, and a saved game of the source fails to replay on day 1 (the saved hash and the replayed one differ). The same happens on the copy, so it is not the map's. It is a fault of its own and is to be looked into apart from this record; `docs/open-work.md` is the place for it. With a staff's share at 99 parts in 100, a run without staffs would have told little.
+8. **Not taken for time, and accepted:** five runs of the full trial on the wide map (one was made), and the written plan's trial at full size. The machine was not quiet for the last groups, and their figures are read as rough.
+9. **The two checks of the viewer that fail on an export of this game fail the same way on the source game.** They are not the map's and nothing was changed for them. They are noted for the manager.
+10. **Rule 23 is still to do.** The designer's own trial of the table on this map, on his machine and the server's, has not been made. The map can be opened at the table now; a dry run at the table will be slow until the record of point 5 is built.
+11. **Two tests gain one file in a list, on the architect's word.** `property_no_game_on_file_moves` in scenarios 119 and 123 holds that no game on file names the figures of hunger but those on its list. The copy is a game of `table-rear-bases/` laid elsewhere and names the same figures, so CI failed on it; the developer had not run the whole workspace. The list gains that one file by name, not its folder. The property's words stand.
+
+## After the five steps: six atolls marked (Nov 28, 2026)
+
+By the architect, under rule 7 of the plan ("a place with no row of position is not marked until research gives it one"). The second pass of the outside research gave rows of position for the seven places the map could not mark.
+
+- **Six land marks are added to the frame,** each at its row's position: Eniwetok (row 5117, hex (-11,-13)), Johnston Island (5118, (33,-22)), Palmyra (5123, (36,-4)), Canton (5124, (14,11)), Wotje (5131, (-2,-9)) and Maloelap (5141, (-1,-8)). Each hex is the one the architect worked for that row apart from the tool when the rows were keyed.
+- **Nauru needs no mark:** the sampling finds land in its hex, (-15,8), which was coast already.
+- **The map made again differs in those six hexes and two header lines and nothing else,** compared line by line: each of the six goes from deep sea to coast with land percentage 0. The counts are 344 land, 371 coast and 9,680 deep sea. The located file and the plane's fixture, made again, are byte for byte what they were.
+- **Where a source's position is of a station, not the island** (Eniwetok, Johnston, Wotje), the mark stands on the hex the station is in. How much nearer each position is to its own hex's centre than to the next nearest centre, from the architect's working: Johnston 13.8 miles, Maloelap 13.7, Palmyra 11.8, Wotje 5.5, Canton 3.3, Eniwetok 0.8. Eniwetok and Canton are close to a hex's edge; the other position on file for each (Engebi islet, row 5137; Canton's row 5122) falls in the same hex, so neither mark turns on one source.
+- **The chart's names file gains the seven atolls,** each at its row's position.
+- **The tests' figures are the architect's,** in `crates/map-tool/tests/papua_to_midway.rs`: the eight marks, the counts by kind, and 105 coast hexes of 0 percent. The rulebook's chapter 2 names the marks.
+- **Checked:** the map tool's tests, the passages check's, the two placeholder games' tests, and the laying script's `--check`. The 39 days laid on the map are untouched: no force or base of that game is near a marked hex.

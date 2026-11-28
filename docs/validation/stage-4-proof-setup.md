@@ -294,3 +294,11 @@ Written by the architect on Nov 28, 2026. When this was written, of the run only
 **What is not changed.** Condition 7 is judged at the full size, 64 worlds for 21 days, as written, with the small and standard sizes reported beside it. Condition 12 gives its estimates at the full size, as written. The trial's figures are not touched: `data/reference/trial.toml` and the cases' files name small, standard and full at b9e488a, and the proof reads them as they are. What sizes the table offers a player is the table's matter and no condition reads it.
 
 **Why this is no mark moved to fit a result.** No time of the proof has been measured, on this machine or the named one. The mark struck was the hardest of the row to meet only in the sense that it was the longest; it is struck on the designer's word, given for the length of a full dry run in a game, and not because of any reading.
+
+## After the run: the designer's word on condition 10, Nov 28, 2026
+
+Added by the architect after the report was merged. It changes no mark that was read: condition 10 has not been read.
+
+The third amendment struck the times of the full size on the designer's word, and read the mark of no process above 900 MB at its peak on the processes of the small and standard sizes as the architect's consequence, leaving to the designer whether it is read at the full size too. He has answered (`docs/decisions/as-built/0161-the-trial.md`, rulings 3 and 5): **the mark of 900 MB is struck at the full size on his word,** for the reason its times were, and is read at the small and standard sizes only. Condition 10 is therefore the six times of the columns "Small" and "Standard" at the two evenings, and the peak memory of those processes, from `run.sh time` on the named machine in a checkout of b9e488a. He makes that run himself, and it closes the condition. A time or a peak measured at the full size is reported and judged by nothing.
+
+Condition 11's second test is not set up on this page: decision 0243 holds its points and its marker's words.

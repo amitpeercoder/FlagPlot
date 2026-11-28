@@ -17,22 +17,35 @@
 //!
 //! ## The marks
 //!
-//! Two land marks, each a place with a base whose hex the sampling finds no
-//! land in. By part 1 of `tests/about_a_centre.rs`:
+//! Eight land marks, each a place whose hex the sampling finds no land in.
+//! Two were made with the map, by part 1 of `tests/about_a_centre.rs`:
 //!
 //! - Midway, row 5100 (28.232, -177.370), is in hex (31,-41).
 //! - Wake, row 5107 (19.299, 166.624), is in hex (2,-26).
 //!
-//! Each of the two hexes is coast with land percentage 0, has one body of
-//! water, and is named in the header's "Marked land" line. Neither is counted
+//! Six were added by the architect on Nov 28, 2026, when the second pass of
+//! the outside research gave each atoll a row of position. Each hex is the
+//! one worked for its row in the table of located positions below:
+//!
+//! - Eniwetok, row 5117 (11.33333, 162.33333), is in hex (-11,-13).
+//! - Johnston Island, row 5118 (16.73333, -169.51667), is in hex (33,-22).
+//! - Palmyra, row 5123 (5.87167, -162.09861), is in hex (36,-4).
+//! - Canton, row 5124 (-2.81667, -171.71667), is in hex (14,11).
+//! - Wotje, row 5131 (9.46667, 170.25000), is in hex (-2,-9).
+//! - Maloelap, row 5141 (8.71667, 171.23333), is in hex (-1,-8).
+//!
+//! Nauru (row 5125, hex (-15,8)) has no mark: the sampling finds land there.
+//!
+//! Each of the eight hexes is coast with land percentage 0, has one body of
+//! water, and is named in the header's "Marked land" line. None is counted
 //! among the hexes that have a land point and 0 percent.
 //!
 //! ## The counts by kind (the tool's own, not worked by hand)
 //!
 //! The sampling's result cannot be worked by hand. The architect's own run
 //! of the tool on this frame without marks or anchors gave 344 land, 363
-//! coast and 9,688 deep sea. With the two marks that is 344 land, 365 coast
-//! and 9,686 deep sea; the anchors change which water a hex stands for and
+//! coast and 9,688 deep sea. With the eight marks, each on a hex that was
+//! deep sea, that is 344 land, 371 coast and 9,680 deep sea; the anchors change which water a hex stands for and
 //! never its kind. The test holds the map to those three numbers. If the
 //! tool gives others, that is reported, not mended here.
 //!
@@ -43,11 +56,11 @@
 //! order of the rows' ids: `row,place,lat,lon,q,r`, with `lat` and `lon` as
 //! the row gives them and (q, r) the hex whose centre is nearest by part 1 of
 //! `tests/about_a_centre.rs`. A row outside the extent has no line. On
-//! Nov 28, 2026 the file of positions has 113 rows and every one is inside.
+//! Nov 28, 2026 the file of positions has 170 rows and every one is inside.
 //!
 //! Worked by the architect apart from the tool, each row's hex:
 //!
-//! 113 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
+//! 170 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
 //! 1 rabaul (-39,14); 2 rabaul (-39,14); 3 rabaul (-39,13)
 //! 4 tulagi (-32,22); 5 tulagi (-32,22); 6 lunga-point (-32,22)
 //! 7 lunga-point (-32,22); 8 henderson-field (-32,22); 9 henderson-field (-32,22)
@@ -87,6 +100,30 @@
 //! 5109 guam (-33,-18); 5110 french-frigate-shoals (43,-34); 5111 laysan (37,-37)
 //! 5112 lisianski (34,-37); 5113 point-luck (39,-47)
 //!
+//! Rows 5114 to 5170 were added on Nov 28, 2026 from the second pass of the
+//! outside research, and the architect worked each one's hex in the same way
+//! before the file was made again:
+//!
+//! 5114 midway (31,-41); 5115 guam (-33,-18); 5116 wake (2,-26)
+//! 5117 eniwetok (-11,-13); 5118 johnston-island (33,-22); 5119 truk (-29,-7)
+//! 5120 kwajalein (-6,-8); 5121 majuro (-2,-5); 5122 canton (14,11)
+//! 5123 palmyra (36,-4); 5124 canton (14,11); 5125 nauru (-15,8)
+//! 5126 makin (-3,1); 5127 french-frigate-shoals (43,-34); 5128 pearl-harbor (52,-31)
+//! 5129 french-frigate-shoals (43,-34); 5130 pearl-harbor (53,-31); 5131 wotje (-2,-9)
+//! 5132 jaluit (-5,-3); 5133 mili (-2,-4); 5134 tarawa (-4,4)
+//! 5135 maloelap (-1,-8); 5136 ocean-island (-11,8); 5137 eniwetok (-11,-13)
+//! 5138 pearl-harbor (53,-31); 5139 kahului (55,-30); 5140 kaneohe-bay (53,-31)
+//! 5141 maloelap (-1,-8); 5142 maloelap (-1,-8); 5143 kwajalein (-6,-8)
+//! 5144 majuro (-2,-5); 5145 guam (-34,-17); 5146 kwajalein (-6,-8)
+//! 5147 majuro (-2,-5); 5148 truk (-29,-7); 5149 bikini (-6,-13)
+//! 5150 enderbury (15,12); 5151 tarawa (-4,4); 5152 apia (5,30)
+//! 5153 pago-pago (6,31); 5154 suva (-13,37); 5155 tongatabu (-7,42)
+//! 5156 noumea (-33,44); 5157 funafuti (-4,21); 5158 efate (-27,36)
+//! 5159 espiritu-santo (-27,33); 5160 wallis (-1,29); 5161 apia (5,30)
+//! 5162 suva (-13,37); 5163 suva (-13,37); 5164 funafuti (-4,21)
+//! 5165 pago-pago (6,31); 5166 tongatabu (-7,42); 5167 noumea (-33,44)
+//! 5168 efate (-27,36); 5169 espiritu-santo (-27,33); 5170 wallis (-1,29)
+//!
 //! Two of these are land hexes on the map (row 44, Lae town; row 98,
 //! Townsville city). That is decision 0242's rule 9 and is not mended here:
 //! the file says where a position falls, not where a port is.
@@ -105,7 +142,7 @@ const FRAME_FILE: &str = "data/map/frames/papua_to_midway.toml";
 
 /// Each row of the located file as the hand calculation gives it: the row's id,
 /// its place, and its hex (q, r).
-const HAND: [(u32, &str, i32, i32); 113] = [
+const HAND: [(u32, &str, i32, i32); 170] = [
     (1, "rabaul", -39, 14),
     (2, "rabaul", -39, 14),
     (3, "rabaul", -39, 13),
@@ -219,6 +256,63 @@ const HAND: [(u32, &str, i32, i32); 113] = [
     (5111, "laysan", 37, -37),
     (5112, "lisianski", 34, -37),
     (5113, "point-luck", 39, -47),
+    (5114, "midway", 31, -41),
+    (5115, "guam", -33, -18),
+    (5116, "wake", 2, -26),
+    (5117, "eniwetok", -11, -13),
+    (5118, "johnston-island", 33, -22),
+    (5119, "truk", -29, -7),
+    (5120, "kwajalein", -6, -8),
+    (5121, "majuro", -2, -5),
+    (5122, "canton", 14, 11),
+    (5123, "palmyra", 36, -4),
+    (5124, "canton", 14, 11),
+    (5125, "nauru", -15, 8),
+    (5126, "makin", -3, 1),
+    (5127, "french-frigate-shoals", 43, -34),
+    (5128, "pearl-harbor", 52, -31),
+    (5129, "french-frigate-shoals", 43, -34),
+    (5130, "pearl-harbor", 53, -31),
+    (5131, "wotje", -2, -9),
+    (5132, "jaluit", -5, -3),
+    (5133, "mili", -2, -4),
+    (5134, "tarawa", -4, 4),
+    (5135, "maloelap", -1, -8),
+    (5136, "ocean-island", -11, 8),
+    (5137, "eniwetok", -11, -13),
+    (5138, "pearl-harbor", 53, -31),
+    (5139, "kahului", 55, -30),
+    (5140, "kaneohe-bay", 53, -31),
+    (5141, "maloelap", -1, -8),
+    (5142, "maloelap", -1, -8),
+    (5143, "kwajalein", -6, -8),
+    (5144, "majuro", -2, -5),
+    (5145, "guam", -34, -17),
+    (5146, "kwajalein", -6, -8),
+    (5147, "majuro", -2, -5),
+    (5148, "truk", -29, -7),
+    (5149, "bikini", -6, -13),
+    (5150, "enderbury", 15, 12),
+    (5151, "tarawa", -4, 4),
+    (5152, "apia", 5, 30),
+    (5153, "pago-pago", 6, 31),
+    (5154, "suva", -13, 37),
+    (5155, "tongatabu", -7, 42),
+    (5156, "noumea", -33, 44),
+    (5157, "funafuti", -4, 21),
+    (5158, "efate", -27, 36),
+    (5159, "espiritu-santo", -27, 33),
+    (5160, "wallis", -1, 29),
+    (5161, "apia", 5, 30),
+    (5162, "suva", -13, 37),
+    (5163, "suva", -13, 37),
+    (5164, "funafuti", -4, 21),
+    (5165, "pago-pago", 6, 31),
+    (5166, "tongatabu", -7, 42),
+    (5167, "noumea", -33, 44),
+    (5168, "efate", -27, 36),
+    (5169, "espiritu-santo", -27, 33),
+    (5170, "wallis", -1, 29),
 ];
 
 fn root() -> PathBuf {
@@ -331,17 +425,26 @@ fn the_map_has_the_10395_hexes_of_the_extent() {
         .any(|h| h.starts_with("Hexes: 10395 (")));
 }
 
-/// The two land marks: Midway's hex (31,-41) and Wake's (2,-26), each coast
-/// with land percentage 0 and one body of water, named in "Marked land".
+/// The eight land marks, each coast with land percentage 0 and one body of
+/// water, named in "Marked land"; and Nauru's hex is coast with no mark.
 #[test]
-fn midway_and_wake_are_marked_coast_with_one_body_of_water() {
+fn the_marked_places_are_coast_with_one_body_of_water() {
     let hexes = hexes();
     let header = header_of(MAP);
     let marked = header
         .iter()
         .find(|h| h.starts_with("Marked land: "))
         .expect("the Marked land line");
-    for (name, row, q, r) in [("midway", 5100, 31, -41), ("wake", 5107, 2, -26)] {
+    for (name, row, q, r) in [
+        ("midway", 5100, 31, -41),
+        ("wake", 5107, 2, -26),
+        ("eniwetok", 5117, -11, -13),
+        ("johnston-island", 5118, 33, -22),
+        ("palmyra", 5123, 36, -4),
+        ("canton", 5124, 14, 11),
+        ("wotje", 5131, -2, -9),
+        ("maloelap", 5141, -1, -8),
+    ] {
         let hex = hexes.iter().find(|h| (h.q, h.r) == (q, r)).unwrap();
         assert_eq!(
             (hex.kind.as_str(), hex.percent, hex.bodies),
@@ -355,13 +458,17 @@ fn midway_and_wake_are_marked_coast_with_one_body_of_water() {
             "{marked}"
         );
     }
-    // Only those two are named.
+    // Only those eight are named.
     assert_eq!(
         marked.matches("(data/oob/place_positions.csv row ").count(),
-        2
+        8
     );
+    // Nauru's hex is coast by the sampling and is not marked.
+    let nauru = hexes.iter().find(|h| (h.q, h.r) == (-15, 8)).unwrap();
+    assert_eq!(nauru.kind, "coast");
+    assert!(!marked.contains("nauru"));
     // The hexes with a land point and 0 percent are 97 and do not count the
-    // marks: the map has 99 coast hexes of 0 percent.
+    // marks: the map has 105 coast hexes of 0 percent.
     assert!(header
         .iter()
         .any(|h| h.starts_with("  A hex with at least one land point but 0 percent after rounding counts as coast with land_percent 0: 97 such hexes.")));
@@ -369,10 +476,10 @@ fn midway_and_wake_are_marked_coast_with_one_body_of_water() {
         .iter()
         .filter(|h| h.kind == "coast" && h.percent == 0)
         .count();
-    assert_eq!(zero_coast, 99);
+    assert_eq!(zero_coast, 105);
 }
 
-/// The counts by kind: 344 land, 365 coast and 9,686 deep sea, as the header
+/// The counts by kind: 344 land, 371 coast and 9,680 deep sea, as the header
 /// says.
 #[test]
 fn the_counts_by_kind() {
@@ -380,11 +487,11 @@ fn the_counts_by_kind() {
     let count = |kind: &str| hexes.iter().filter(|h| h.kind == kind).count();
     assert_eq!(
         (count("land"), count("coast"), count("deep_sea")),
-        (344, 365, 9_686)
+        (344, 371, 9_680)
     );
     assert!(header_of(MAP)
         .iter()
-        .any(|h| h == "Hexes: 10395 (344 land, 365 coast, 9686 deep_sea)."));
+        .any(|h| h == "Hexes: 10395 (344 land, 371 coast, 9680 deep_sea)."));
 }
 
 /// The anchors file began as a copy of the south-west Pacific map's: its rows
@@ -417,7 +524,7 @@ fn the_anchors_file_is_the_present_maps_rows_and_the_header_has_a_line_each() {
     assert!(header[at + anchors.len()].starts_with("closed_sides:"));
 }
 
-/// Every one of the 113 rows of the located file is at the hex the hand
+/// Every one of the 170 rows of the located file is at the hex the hand
 /// calculation gives, with the row's own place, latitude and longitude text,
 /// and nothing else is in the file.
 #[test]
@@ -426,8 +533,8 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
     let mut lines = located.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(LOCATED_HEADER));
     let lines: Vec<&str> = lines.collect();
-    assert_eq!(lines.len(), 113);
-    assert_eq!(HAND.len(), 113);
+    assert_eq!(lines.len(), 170);
+    assert_eq!(HAND.len(), 170);
     // The positions file, by id.
     let positions = read(POSITIONS);
     let mut reader = csv::ReaderBuilder::new()
@@ -445,7 +552,7 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
             )
         })
         .collect();
-    assert_eq!(given.len(), 113);
+    assert_eq!(given.len(), 170);
     for ((line, hand), row) in lines.iter().zip(HAND.iter()).zip(given.iter()) {
         let (id, place, q, r) = *hand;
         assert_eq!(

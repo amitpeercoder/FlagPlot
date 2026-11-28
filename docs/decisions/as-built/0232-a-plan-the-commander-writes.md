@@ -316,3 +316,19 @@ Written by the architect on main at `d521db26`, after pull request C was merged 
 **Recorded in `docs/open-work.md`, "Open from step 3", and not mended here:** SIGNED's "another order" for an `After` on a landing not yet in force (C's filling 5); `approve`'s note that the staff gives no order for an order with no forces limit ("Not B's", above); and a `dry_run` that names no size the page knows ("Noted after the sizes were built", above).
 
 **Built: the follow-up to C (Nov 28, 2026).** `limitLinks(reasons, intoRoot, own)` takes the line's number as an argument; `whyView` passes `t.n` and `reasonView` passes null; `WHY_OWN` and its comment are gone from the page. Only `table/index.html` and this paragraph changed.
+
+## Planned: the sizes offered, mended (Nov 28, 2026)
+
+Written by the architect on the designer's ruling of Nov 28, 2026 on stage 4's proof ("Withdraw from players": a player is offered the small and standard sizes only, and the full size stays a tool of the umpire and the tests; `as-built/0161-the-trial.md`, ruling 4). It amends item 22a and the checks D12 and D13. Not built.
+
+**Class 2:** what the table gives, with the rules as they are. The files are `table/index.html`, `table/check_screen.py`, `table/README.md` where it names a size, "Built" under this section, and the third line of "Open from decision 0232's step 3" in `docs/open-work.md`, which this closes. Nothing under a crate, `data/` or `docs/rules/`.
+
+**Item 22a as amended.** `sizesOffered(dry)` gives the sizes the page draws, always in the order small, standard: the page knows those two sizes of a dry run and no other. An entry with no `dry_run`, or whose `dry_run.sizes` holds neither, offers the two and says no time. The 39 days' entry is unchanged. What stands of 22a for now: the limit is the table's; the tool `trial` answers any size, and an agent's seat is not held to it. **That sentence is overturned once the designer's ruling 7 of Nov 28, 2026 is built** (`as-built/0161-the-trial.md`: "Yes, hold it too"): a model's seat is then held to the two sizes by a refusal in `sim-agent`, class 3, planned in a record of its own and not here. Until that build the sentence says what the code does.
+
+**The checks, restated by the architect. They fail on main's page until this is built.**
+
+- D11 is unchanged.
+- D12. The page's pure function `sizesOffered(dry)`, in node. Of `{"sizes": ["small", "standard"], "seconds": {"standard": 45}}` it gives exactly `{"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]}`. Of undefined, of null, of `{}`, of `{"sizes": []}`, of `{"sizes": ["full"]}` and of `{"sizes": ["huge"]}` it gives `{"sizes": ["small", "standard"], "says": []}`. Of `{"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}}` it gives `{"sizes": ["small"], "says": ["Small takes about 2 seconds."]}`: the order is always small, standard; full is left out as a size the page does not know is; a time is said only of a size offered.
+- D13. In the page's text: the two sizes are listed in the body of `sizesOffered` and nowhere else, and `'full'` is not in that body; the rest of D13 is as written.
+
+**Shown to the architect:** `check_screen.py` passing whole; the diff, which changes in `table/check_screen.py` the statements and checks of D12 and D13 as above and nothing else; and anything filled otherwise than written, which comes back before it is merged.

@@ -108,6 +108,161 @@
 //! names: "TaskForceId", "LandUnitId", "PlanId", "Hex {", "Some(",
 //! "None", "ReadyLanding", "TakePlace", "ready_landing", "take_place".
 //!
+//! ## When, what is lacking and what is had (decision 0243)
+//!
+//! Stated by the architect on Nov 28, 2026, before the build of decision
+//! 0243, from that record's "The rule as planned", 1 to 5, and
+//! restated that day on the designer's answer on the third line (below).
+//! The build adds the tests of T1 to T8 and changes no word here; until
+//! then these statements have no test. Every line below is asserted
+//! whole, byte for byte. No field of the answer changes: the bullet
+//! "What it needs and has" under "The answer" still says what `needs`
+//! holds.
+//!
+//! In the words of an answer the one line that began "What it needs and
+//! has" is three lines, one after the other, where the one stood: after
+//! the line of what the trial's enemy lost, and before any line that
+//! begins "Beside it" and the line of the other plans. In every answer
+//! of `trial` that has `needs`, exactly one line begins "When it could
+//! go: " and exactly one "What it needs and lacks: ", and at most one
+//! begins "What it needs and has, as your staff worked it in world ";
+//! for a window, so for each date, in the date's own `text` and in the
+//! answer's. None of them holds a per cent sign, "chance" or "points";
+//! and in each case stated here the third, where there is one, holds
+//! neither "it waits for" nor "ashore".
+//!
+//! **The third line is left out where it is empty** (the designer's
+//! answer of Nov 28, 2026, "Drop the line", which overturned the
+//! architect's ruling that it then read ": nothing the plan order
+//! gives."). It is empty where it would hold no men, no count that is
+//! met and no task, and no world's plan order differs. The answer then
+//! has two lines, of when and of what is lacking, one after the other,
+//! and no line of it begins "What it needs and has"; the words "nothing
+//! the plan order gives" are in no answer. T3 is such a case.
+//!
+//! The fields of T2 to T5 are the engine's on main at 32a316b3, read by
+//! the architect in the old words on Nov 28, 2026; the lines are those
+//! fields put by the rule. Where a field is not as stated, or a line
+//! cannot be met as written, it comes back to the architect.
+//!
+//! **T1. The main case,** the answer of "The answer" above:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T2. An intent in force,** the case of that property below: the
+//! trial asked on the evening of day 1. `asked.for_day` and `first_day`
+//! are 2; `needs` is of world 1 at the end of day 2, men 400 wanted and
+//! 600 to hand, nothing waited for, expected ashore on day 4, no count
+//! (`count` is null), the one task.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 2; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: nothing the plan order asks for.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 2: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T3. Short of men.** The same scenario with the Allied side's
+//! opening estimate of B at 400 men in place of 200, and the same three
+//! commands and call. `needs`: men 800 wanted and 600 to hand; one thing
+//! waited for, whose `text` is "men, 800 wanted and 600 to hand"; no day
+//! expected ashore; `count` null; no task. The men are named once among
+//! what is lacking, from `needs`, with the shortfall, 800 - 600 = 200.
+//! `needs.differs_in` is empty. The third line is empty and is left
+//! out: the answer has these two lines, the second followed by the line
+//! of the other plans, and no line of its `text` begins "What it needs
+//! and has" or holds "nothing the plan order gives".
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand; no day ashore can yet be given.
+//! What it needs and lacks: men: 800 wanted and 600 to hand, 200 short.
+//! ```
+//!
+//! **T4. No count asked.** On a fresh evening: steps 1 and 2 of "What
+//! the commander does", then `set_limit`, `knowledge`, on intent 1:
+//! `none`; no leave is queued; then `trial` of intent 1 at `small`.
+//! `needs` is the main case's but for `count`: asked `none`, held 200
+//! men told on day 0, met. A count that is met stands with what is had,
+//! in the words it has today.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: nothing the plan order asks for.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600; no count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which meets it. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T5. A day waited for.** On a fresh evening: the three commands,
+//! then `set_limit`, `not_before`, on intent 1: `from_day` 3; then
+//! `trial` of intent 1 at `small`. `needs` is the main case's but for
+//! one thing waited for, whose `text` is "day 3, which you set it not
+//! to go before", and the day expected ashore, 5. The thing waited for
+//! is said twice, under when and among what is lacking, and the count
+//! not met comes last.
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for day 3, which you set it not to go before; the day expected ashore is day 5.
+//! What it needs and lacks: day 3, which you set it not to go before; a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! **T6. Each date of a window is tried from its own morning.** Not
+//! this scenario's game: scenario 100's
+//! (`data/scenarios/100_what_ifs_from_a_seat.toml`), as the harness of
+//! stage 4's proof asks its estimate 5: on the evening before day 1,
+//! `set_intent`, take the place at (4,0); `set_limit`, forces, on
+//! intent 1: task force 1, land units 1 and 2, base 1 as the source;
+//! `set_leave`, launch, given; then `trial` of intent 1 with `dates`
+//! "chosen" at `standard`. Its dates are day 1 and day 4, and a date's
+//! own field `first_day` is 1 for both: the day in "tried from" is the
+//! date's `day`. Neither date gives men; the count asked is held by
+//! none. Its test goes in `tests/scenario_100_what_ifs_from_a_seat.rs`,
+//! which names this statement. The date of day 1, in its own `text` and
+//! in the answer's:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! and the date of day 4:
+//!
+//! ```text
+//! When it could go: tried from the morning of day 4; it waits for nothing; the day expected ashore is day 8.
+//! What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.
+//! What it needs and has, as your staff worked it in world 1 at the end of day 4, its tasks: ready a landing at (4,0) by task_force:1 "Placeholder transport force 1".
+//! ```
+//!
+//! (Its fields are those the proof recorded at b9e488a,
+//! `crates/sim-cli/tests/recorded_games/legibility_stage_4/estimate5.json`;
+//! the architect has not played it on main.)
+//!
+//! **T7. The order of the words** of the main case, each opening before
+//! the next: "Tried:", "How it went", "What it cost your side", "What
+//! the trial's enemy lost", "When it could go", "What it needs and
+//! lacks", "What it needs and has", "no other plan", "What was
+//! assumed", "Where the worlds part".
+//!
+//! **T8. The interface is version 60.** `sim_agent::VERSION` is 60 and
+//! the main case's answer says `version` 60. The answer passes its
+//! schema, and no schema changes but in that number.
+//!
+//! Not stated on a played case, and read in the code by the architect:
+//! men that are waited for where `needs` gives none or gives them as
+//! not short (named among what is lacking from the wait's own figures,
+//! "men: W wanted and H to hand, S short"); a count of the enemy that
+//! is waited for where `needs` holds the same count as asked and not
+//! met (named once, by the count's own entry); the words "It differs
+//! in ...", which follow the third line as they followed the one; and
+//! the third line where it would hold no men, no count that is met and
+//! no task and a world's plan order does differ, which is not empty and
+//! is kept, as "What it needs and has, as your staff worked it in world
+//! W at the end of day E: it differs in ...." (the designer's answer
+//! of Nov 28, 2026, "Keep it", on the architect's ruling put to him).
+//!
 //! ## Nothing is changed
 //!
 //! - The session's hash of the game is the same before the call and
@@ -300,6 +455,62 @@ fn words(answer: &Value) -> String {
         .map(|line| line.as_str().expect("a line"))
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// The lines of an answer's words that open with `opening`.
+fn lines_opening<'a>(answer: &'a Value, opening: &str) -> Vec<&'a str> {
+    answer["text"]
+        .as_array()
+        .expect("words")
+        .iter()
+        .map(|line| line.as_str().expect("a line"))
+        .filter(|line| line.starts_with(opening))
+        .collect()
+}
+
+const WHEN: &str = "When it could go: ";
+const LACKS: &str = "What it needs and lacks: ";
+const HAS: &str = "What it needs and has, as your staff worked it in world ";
+
+/// The one line of an answer that opens with `opening`: exactly one.
+fn the_one_line<'a>(answer: &'a Value, opening: &str) -> &'a str {
+    let found = lines_opening(answer, opening);
+    assert_eq!(
+        found.len(),
+        1,
+        "{opening:?} in {found:?}\n{}",
+        words(answer)
+    );
+    found[0]
+}
+
+/// The three lines of an answer (decision 0243), each found by its
+/// opening, with the third as it is, where there is one.
+fn the_three(answer: &Value) -> (&str, &str, Option<&str>) {
+    let has = lines_opening(answer, HAS);
+    assert!(has.len() <= 1, "{has:?}");
+    (
+        the_one_line(answer, WHEN),
+        the_one_line(answer, LACKS),
+        has.first().copied(),
+    )
+}
+
+/// No line of the three holds a per cent sign, "chance" or "points", and
+/// the third holds neither "it waits for" nor "ashore".
+fn the_three_are_plain(answer: &Value) {
+    let (when, lacks, has) = the_three(answer);
+    for line in [Some(when), Some(lacks), has].into_iter().flatten() {
+        for banned in ["%", "chance", "points"] {
+            assert!(!line.contains(banned), "{banned:?} in {line}");
+        }
+    }
+    if let Some(has) = has {
+        assert!(
+            !has.contains("it waits for") && !has.contains("ashore"),
+            "{has}"
+        );
+    }
 }
 
 /// The main case: the three commands queued, then `trial` of intent 1 at
@@ -647,12 +858,14 @@ fn its_words_count_worlds_and_hold_no_name_of_the_engines() {
     ] {
         assert!(!w.contains(banned), "{banned:?} in the words:\n{w}");
     }
-    // In the order of rule 17.
+    // In the order of rule 11 (decision 0243, T7).
     let order = [
         "Tried:",
         "How it went",
         "What it cost your side",
         "What the trial's enemy lost",
+        "When it could go",
+        "What it needs and lacks",
         "What it needs and has",
         "no other plan",
         "What was assumed",
@@ -864,6 +1077,211 @@ fn an_intent_in_force() {
         "{}",
         words(&a)
     );
+    // T2 (decision 0243): tried from the morning of day 2.
+    assert_eq!(a["asked"]["for_day"], 2);
+    let needs = &a["needs"];
+    assert_eq!(needs["men"], json!({"wanted": 400, "to_hand": 600}));
+    assert_eq!(needs["waits_for"], json!([]));
+    assert_eq!(needs["expected_ashore"], 4);
+    assert_eq!(needs["count"], Value::Null);
+    assert_eq!(needs["tasks"].as_array().map(Vec::len), Some(1));
+    assert_eq!(
+        (needs["world"].clone(), needs["at_the_end_of_day"].clone()),
+        (json!(1), json!(2))
+    );
+    let (when, lacks, has) = the_three(&a);
+    assert_eq!(
+        when,
+        "When it could go: tried from the morning of day 2; it waits for nothing; the day expected ashore is day 4."
+    );
+    assert_eq!(
+        lacks,
+        "What it needs and lacks: nothing the plan order asks for."
+    );
+    assert_eq!(
+        has,
+        Some("What it needs and has, as your staff worked it in world 1 at the end of day 2: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".")
+    );
+    the_three_are_plain(&a);
+}
+
+/// T1 (decision 0243): the main case's three lines.
+#[test]
+fn the_main_case_has_three_lines_of_its_own() {
+    let a = &main_case().answer;
+    let (when, lacks, has) = the_three(a);
+    assert_eq!(
+        when,
+        "When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4."
+    );
+    assert_eq!(
+        lacks,
+        "What it needs and lacks: a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it."
+    );
+    assert_eq!(
+        has,
+        Some("What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".")
+    );
+    the_three_are_plain(a);
+    // No line begins with the old words of the one line.
+    assert!(
+        !words(a).contains("it waits for nothing; the day expected ashore is day 4; a count"),
+        "{}",
+        words(a)
+    );
+}
+
+/// T3 (decision 0243): short of men, with the third line left out.
+#[test]
+fn a_plan_short_of_men_has_two_lines() {
+    let other = common::replace_once(
+        &text(),
+        "[[estimate]]\nside = \"allied\"\nq = 4\nr = 0\nmen = 200",
+        "[[estimate]]\nside = \"allied\"\nq = 4\nr = 0\nmen = 400",
+    );
+    let mut s = session_with(load(&other), &[ALLIED]);
+    queue_the_three(&mut s);
+    let a = ask(&mut s, "trial", json!({"intent": 1, "size": "small"}));
+    checked(&a);
+    let needs = &a["needs"];
+    assert_eq!(needs["men"], json!({"wanted": 800, "to_hand": 600}));
+    let waits = needs["waits_for"].as_array().expect("waits_for");
+    assert_eq!(waits.len(), 1);
+    assert_eq!(waits[0]["text"], "men, 800 wanted and 600 to hand");
+    assert_eq!(needs["expected_ashore"], Value::Null);
+    assert_eq!(needs["count"], Value::Null);
+    assert_eq!(needs["tasks"], json!([]));
+    assert_eq!(needs["differs_in"], json!([]));
+    let (when, lacks, has) = the_three(&a);
+    assert_eq!(
+        when,
+        "When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand; no day ashore can yet be given."
+    );
+    assert_eq!(
+        lacks,
+        "What it needs and lacks: men: 800 wanted and 600 to hand, 200 short."
+    );
+    assert_eq!(has, None, "the third line is left out");
+    // The line of what is lacking is followed straight by the other plans.
+    let lines: Vec<&str> = a["text"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|l| l.as_str().unwrap())
+        .collect();
+    let at = lines.iter().position(|l| *l == lacks).expect("the line");
+    assert!(lines[at + 1].contains("no other plan"), "{}", words(&a));
+    assert!(
+        lines
+            .iter()
+            .all(|l| !l.starts_with("What it needs and has")),
+        "{}",
+        words(&a)
+    );
+    assert!(
+        !words(&a).contains("nothing the plan order gives"),
+        "{}",
+        words(&a)
+    );
+    the_three_are_plain(&a);
+}
+
+/// T4 (decision 0243): no count asked, so the count that is met is had.
+#[test]
+fn a_count_that_is_met_is_had_and_not_lacking() {
+    let mut s = session();
+    // Steps 1 and 2 of "What the commander does": no leave is queued.
+    for (tool, args) in [
+        (
+            "set_intent",
+            json!({"intent_kind": "take_place", "hex": [4, 0]}),
+        ),
+        (
+            "set_limit",
+            json!({"limit": "forces", "intent": 1, "task_forces": [1], "land_units": [1], "source": 1}),
+        ),
+    ] {
+        let queued = ask(&mut s, tool, args);
+        assert_eq!(queued["status"], "queued", "{tool}: {queued}");
+    }
+    let a = ask(
+        &mut s,
+        "set_limit",
+        json!({"limit": "knowledge", "intent": 1, "knowledge": "none"}),
+    );
+    assert_eq!(a["status"], "queued", "{a}");
+    let a = ask(&mut s, "trial", json!({"intent": 1, "size": "small"}));
+    checked(&a);
+    let needs = &a["needs"];
+    assert_eq!(needs["men"], json!({"wanted": 400, "to_hand": 600}));
+    assert_eq!(needs["waits_for"], json!([]));
+    assert_eq!(needs["expected_ashore"], 4);
+    assert_eq!(needs["count"]["asked"], "none");
+    assert_eq!(
+        needs["count"]["held"],
+        json!({"men": 200, "came_from": "told", "day": 0})
+    );
+    assert_eq!(needs["count"]["met"], true);
+    let (when, lacks, has) = the_three(&a);
+    assert_eq!(
+        when,
+        "When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4."
+    );
+    assert_eq!(
+        lacks,
+        "What it needs and lacks: nothing the plan order asks for."
+    );
+    assert_eq!(
+        has,
+        Some("What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600; no count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which meets it. Its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".")
+    );
+    the_three_are_plain(&a);
+}
+
+/// T5 (decision 0243): a day waited for is said twice, and the count not
+/// met comes last.
+#[test]
+fn a_day_waited_for_is_said_under_when_and_under_lacking() {
+    let mut s = session();
+    queue_the_three(&mut s);
+    let a = ask(
+        &mut s,
+        "set_limit",
+        json!({"limit": "not_before", "intent": 1, "from_day": 3}),
+    );
+    assert_eq!(a["status"], "queued", "{a}");
+    let a = ask(&mut s, "trial", json!({"intent": 1, "size": "small"}));
+    checked(&a);
+    let needs = &a["needs"];
+    assert_eq!(needs["men"], json!({"wanted": 400, "to_hand": 600}));
+    let waits = needs["waits_for"].as_array().expect("waits_for");
+    assert_eq!(waits.len(), 1);
+    assert_eq!(waits[0]["text"], "day 3, which you set it not to go before");
+    assert_eq!(needs["expected_ashore"], 5);
+    assert_eq!(needs["count"]["met"], false);
+    let (when, lacks, has) = the_three(&a);
+    assert_eq!(
+        when,
+        "When it could go: tried from the morning of day 1; it waits for day 3, which you set it not to go before; the day expected ashore is day 5."
+    );
+    assert_eq!(
+        lacks,
+        "What it needs and lacks: day 3, which you set it not to go before; a count of the enemy at (4,0) is asked for, and the one held is 200 men, told on day 0, which does not meet it."
+    );
+    assert_eq!(
+        has,
+        Some("What it needs and has, as your staff worked it in world 1 at the end of day 1: men wanted 400, to hand 600. Its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".")
+    );
+    the_three_are_plain(&a);
+}
+
+/// T8 (decision 0243): the interface is version 60.
+#[test]
+fn the_interface_is_version_60() {
+    assert_eq!(sim_agent::VERSION, 60);
+    let a = &main_case().answer;
+    assert_eq!(a["version"], 60);
+    checked(a);
 }
 
 fn refusal(s: &mut Session, args: Value) -> String {
