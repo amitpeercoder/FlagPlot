@@ -111,23 +111,34 @@
 //! ## When, what is lacking and what is had (decision 0243)
 //!
 //! Stated by the architect on Nov 28, 2026, before the build of decision
-//! 0243, from that record's "The rule as planned", 1 to 5. The build
-//! adds the tests of T1 to T8 and changes no word here; until then these
-//! statements have no test. Every line below is asserted whole, byte
-//! for byte. No field of the answer changes: the bullet "What it needs
-//! and has" under "The answer" still says what `needs` holds.
+//! 0243, from that record's "The rule as planned", 1 to 5, and
+//! restated that day on the designer's answer on the third line (below).
+//! The build adds the tests of T1 to T8 and changes no word here; until
+//! then these statements have no test. Every line below is asserted
+//! whole, byte for byte. No field of the answer changes: the bullet
+//! "What it needs and has" under "The answer" still says what `needs`
+//! holds.
 //!
 //! In the words of an answer the one line that began "What it needs and
 //! has" is three lines, one after the other, where the one stood: after
 //! the line of what the trial's enemy lost, and before any line that
 //! begins "Beside it" and the line of the other plans. In every answer
 //! of `trial` that has `needs`, exactly one line begins "When it could
-//! go: ", one "What it needs and lacks: " and one "What it needs and
-//! has, as your staff worked it in world "; for a window, one of each
-//! for each date, in the date's own `text` and in the answer's. None of
-//! the three holds a per cent sign, "chance" or "points"; and in each
-//! case stated here the third holds neither "it waits for" nor
-//! "ashore".
+//! go: " and exactly one "What it needs and lacks: ", and at most one
+//! begins "What it needs and has, as your staff worked it in world ";
+//! for a window, so for each date, in the date's own `text` and in the
+//! answer's. None of them holds a per cent sign, "chance" or "points";
+//! and in each case stated here the third, where there is one, holds
+//! neither "it waits for" nor "ashore".
+//!
+//! **The third line is left out where it is empty** (the designer's
+//! answer of Nov 28, 2026, "Drop the line", which overturned the
+//! architect's ruling that it then read ": nothing the plan order
+//! gives."). It is empty where it would hold no men, no count that is
+//! met and no task, and no world's plan order differs. The answer then
+//! has two lines, of when and of what is lacking, one after the other,
+//! and no line of it begins "What it needs and has"; the words "nothing
+//! the plan order gives" are in no answer. T3 is such a case.
 //!
 //! The fields of T2 to T5 are the engine's on main at 32a316b3, read by
 //! the architect in the old words on Nov 28, 2026; the lines are those
@@ -160,16 +171,14 @@
 //! waited for, whose `text` is "men, 800 wanted and 600 to hand"; no day
 //! expected ashore; `count` null; no task. The men are named once among
 //! what is lacking, from `needs`, with the shortfall, 800 - 600 = 200.
-//! The third line has nothing to give and says so: where the line holds
-//! no men, no count and no task it ends ": nothing the plan order
-//! gives." (the architect's ruling of Nov 28, 2026, on a case the
-//! record's rule 1 does not state; a line "It differs in ..." follows it
-//! as it follows any other).
+//! `needs.differs_in` is empty. The third line is empty and is left
+//! out: the answer has these two lines, the second followed by the line
+//! of the other plans, and no line of its `text` begins "What it needs
+//! and has" or holds "nothing the plan order gives".
 //!
 //! ```text
 //! When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand; no day ashore can yet be given.
 //! What it needs and lacks: men: 800 wanted and 600 to hand, 200 short.
-//! What it needs and has, as your staff worked it in world 1 at the end of day 1: nothing the plan order gives.
 //! ```
 //!
 //! **T4. No count asked.** On a fresh evening: steps 1 and 2 of "What
@@ -246,8 +255,13 @@
 //! not short (named among what is lacking from the wait's own figures,
 //! "men: W wanted and H to hand, S short"); a count of the enemy that
 //! is waited for where `needs` holds the same count as asked and not
-//! met (named once, by the count's own entry); and the line "It differs
-//! in ...", which follows the third line as it followed the one.
+//! met (named once, by the count's own entry); the words "It differs
+//! in ...", which follow the third line as they followed the one; and
+//! the third line where it would hold no men, no count that is met and
+//! no task and a world's plan order does differ, which is not empty and
+//! is kept, as "What it needs and has, as your staff worked it in world
+//! W at the end of day E: it differs in ...." (the architect's ruling
+//! of Nov 28, 2026, on a case the designer's answer does not reach).
 //!
 //! ## Nothing is changed
 //!

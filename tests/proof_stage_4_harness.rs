@@ -142,18 +142,20 @@
 //! Estimate 8: `needs.men` 800 wanted and 600 to hand; three things
 //! waited for, "men, 800 wanted and 600 to hand", "day 4, which you set
 //! it not to go before" and "your intent 2", in that order; no day
-//! expected ashore; `count` null; no task. Its three lines (the third
-//! by the ruling stated in `tests/scenario_97_a_seats_trial.rs`, T3):
+//! expected ashore; `count` null; no task; `differs_in` empty. Its two
+//! lines: the third is empty and is left out (the designer's answer of
+//! Nov 28, 2026, stated in `tests/scenario_97_a_seats_trial.rs`, with
+//! T3), so no line of its `text` begins "What it needs and has":
 //!
 //! ```text
 //! When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand, day 4, which you set it not to go before, your intent 2; no day ashore can yet be given.
 //! What it needs and lacks: men: 800 wanted and 600 to hand, 200 short; day 4, which you set it not to go before; your intent 2.
-//! What it needs and has, as your staff worked it in world 1 at the end of day 1: nothing the plan order gives.
 //! ```
 //!
 //! `the_two_beside_hold_their_lines` is a test that is **not ignored**
 //! and asserts: it makes the two answers as above and asserts the
-//! fields named and the three lines of each, whole. It writes no file
+//! fields named, the three lines of estimate 7 and the two of estimate
+//! 8, each whole, and that estimate 8 has no third. It writes no file
 //! and reads no setting. If the build cannot make it pass, the estimate
 //! is not changed and no other case is put in its place: it comes back
 //! to the architect, who reports that estimate as not read (the
@@ -176,7 +178,10 @@
 //! legibility test".) Then, for each estimate in order, the block
 //! `points_of` gives, then the line "The estimate's own words:", an
 //! empty line, every line of the answer's `text` in order as "> " and
-//! the line, and an empty line.
+//! the line, and an empty line. (Estimate 8's words so hold two lines
+//! of the three and not the third; its points are of its fields and are
+//! as they would have been: the men short and the two other things
+//! waited for under question 1, and no point for men or for tasks.)
 //!
 //! `points_of(n, name, answer)` gives "## Estimate N: NAME", an empty
 //! line, and for each of the five questions its heading in bold, an
