@@ -1646,3 +1646,77 @@ fn b_with_the_draft_in_every_world() {
         }
     }
 }
+
+/// Decision 0243, scenario 97's doc comment, T6: each date of a window is
+/// tried from its own morning. The window is the one the proof's harness
+/// asks for its estimate 5: the three commands, then `trial` of intent 1
+/// with `dates` chosen at `standard`. The dates are day 1 and day 4, a
+/// date's own `first_day` is 1 for both, and the day in "tried from" is
+/// the date's `day`. Each date's lines stand in its own `text` and in the
+/// answer's, whole.
+#[test]
+fn each_date_is_tried_from_its_own_morning() {
+    let mut s = session();
+    queue_the_three(&mut s);
+    let a = ask(
+        &mut s,
+        "trial",
+        json!({"intent": 1, "dates": "chosen", "size": "standard"}),
+    );
+    checked(&a);
+    let dates = a["dates"].as_array().expect("dates");
+    assert_eq!(
+        dates.iter().map(|d| d["day"].clone()).collect::<Vec<_>>(),
+        vec![json!(1), json!(4)]
+    );
+    let lines_of = |text: &Value| -> Vec<String> {
+        text.as_array()
+            .expect("words")
+            .iter()
+            .map(|l| l.as_str().expect("a line").to_string())
+            .collect()
+    };
+    let in_answer = lines_of(&a["text"]);
+    let expected = [
+        [
+            "When it could go: tried from the morning of day 1; it waits for nothing; the day expected ashore is day 4.",
+            "What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.",
+            "What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".",
+        ],
+        [
+            "When it could go: tried from the morning of day 4; it waits for nothing; the day expected ashore is day 8.",
+            "What it needs and lacks: a count of the enemy at (4,0) is asked for, and none is held, which does not meet it.",
+            "What it needs and has, as your staff worked it in world 1 at the end of day 4, its tasks: ready a landing at (4,0) by task_force:1 \"Placeholder transport force 1\".",
+        ],
+    ];
+    for (date, lines) in dates.iter().zip(expected) {
+        assert_eq!(
+            date["first_day"], 1,
+            "the window's first day, not the date's"
+        );
+        assert_eq!(date["needs"]["men"], Value::Null, "neither date gives men");
+        assert_eq!(date["needs"]["count"]["held"], Value::Null);
+        let own = lines_of(&date["text"]);
+        for opening in [
+            "When it could go: ",
+            "What it needs and lacks: ",
+            "What it needs and has, as your staff worked it in world ",
+        ] {
+            assert_eq!(
+                own.iter().filter(|l| l.starts_with(opening)).count(),
+                1,
+                "{opening:?} in {own:?}"
+            );
+        }
+        for line in lines {
+            assert!(own.iter().any(|l| l == line), "{line}\nin {own:?}");
+            // A line two dates give alike stands once for each.
+            let dates_giving = expected.iter().filter(|e| e.contains(&line)).count();
+            assert_eq!(
+                in_answer.iter().filter(|l| *l == line).count(),
+                dates_giving,
+                "{line}\nin the answer's words"
+            );
+        }
+    }
+}

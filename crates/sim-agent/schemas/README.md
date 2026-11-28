@@ -199,6 +199,10 @@ with the sub-intent withdrawn on the coming morning. The withdrawal of an order 
 `under` given with a withdrawal, are errors of the call; `trial` of such a preview is an error of the call. `approve` and
 `take_back` are as they were. Every other answer differs only in the version.
 
+Version 60 (decision 0243) puts what a trial's answer says of what the plan needs on three lines of its words, when it
+could go, what it needs and lacks and what it needs and has, the third left out where it is empty. No field changes; the
+lines are in `text`, for a trial and for each date of a window. Every answer differs only in the version.
+
 Version 57 (decision 0232, step 2) lets a preview of a `set_intent` take `under`, a list of sub-intents the commander
 writes under the order, each a `set_intent` body without `parent` and with its own `limits`: the order, its limits and
 each sub-intent followed by its own limits are taken in as one. A `preview` answer gains `under` (each sub-intent's

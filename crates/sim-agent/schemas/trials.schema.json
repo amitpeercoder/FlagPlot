@@ -17,7 +17,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 59
+      "const": 60
     },
     "kind": {
       "const": "trials"
