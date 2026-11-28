@@ -584,7 +584,7 @@ function main() {
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
 function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17' }, { h: 'ship:1', label: 'Merrowdale, at Saltmere' }]; }
 function limSet() {} function supplyFloor() { return 30; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } };
-let lim;
+let lim, picking = false;
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
 function main() {
   M.names['ship:1'] = 'Merrowdale'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
@@ -602,6 +602,9 @@ function main() {
     check("Ships" in se["text"] and "No ship named yet." in se["text"] and "need-ships" in se["ids"] and "Task Force 17" in se["text"] and "Merrowdale, at Saltmere" in se["text"]
           and not any(w in se["text"] for w in ("The staff’s choice", "None", "BACK TO")) and not any("bad" in c.split() or "notsent" in c.split() for c in se["cls"]),
           f"B10: an empty ships line says Ships, ticks for each ship and force, and \"No ship named yet.\" in plain ink ({se['text']})")
+    check("lim-source-pick" in so["ids"] and "CHOOSE ON THE CHART" in so["text"] and "lim-source-pick" in r["sourceGiven"]["ids"] and "lim-source-pick" not in se["ids"]
+          and "source: pickSource" in text and "function pickSource(p)" in text and "Touch the base the supply comes from." in text,
+          "B10: the source line, and not the ships line, offers the same choice on the chart, and a touch of the chart is handed to pickSource")
     check("From" in so["text"] and "No source named yet." in so["text"] and "need-source" in so["ids"] and so["sel"] == ["", "Saltmere", "Lunga"]
           and not any(w in so["text"] for w in ("The staff’s choice", "None", "BACK TO", "Thornwick")),
           f"B10: an empty source line says From, an empty first choice and the other bases, and \"No source named yet.\" ({so['sel']})")
@@ -1260,7 +1263,7 @@ def the_submarines():
           "the order is offered for a boat on station or on passage and sound, which the engine takes, and not for one going home, sunk or gone home")
     controls = cut_function(text, "function boatControls(form, b)")
     check("kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r]" in controls and "'Take station at '" in controls and "startStation();" in controls
-          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea }[picking] || pickMarch)(p)" in text,
+          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, source: pickSource }[picking] || pickMarch)(p)" in text,
           "the paper's order is a station, touched on the chart and drawn there (open water only), with the way to choose again")
     check(re.search(r"var INSIDE_KINDS = \{[^}]*\}", text) and "station" not in re.search(r"var INSIDE_KINDS = \{[^}]*\}", text).group(0) and "station: 'Station'" in text,
           "a station is not an order that acts inside a day: the paper says when it acts as every such order does")
@@ -4483,7 +4486,7 @@ def rung_one_on_the_list(bridge):
     In the files:
     L1. The first entry of `table/scenarios.json` has the id "ladder-1-one-ship", the name "Rung 1: One ship", `dates` "An invented
         sea", `days` 14, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty, three `lines`
-        of which the last begins "A placeholder game", `sides` with the key `allied` alone, `directives` with the key `allied` alone,
+        of which the last begins "A fictional scenario", `sides` with the key `allied` alone, `directives` with the key `allied` alone,
         `mission` equal to RUNG_ONE_MISSION, and one pairing: {allied "person", japanese "engine", engine "absent", file
         "data/scenarios/ladder/138_one_ship.toml"}. The whole entry is the one written in the as-built section.
     L2. Every other entry is what it was: none has the key `mission` or `placeholder`, none has a pairing whose `engine` is "absent",
@@ -4524,7 +4527,7 @@ def rung_one_on_the_list(bridge):
     check(first["id"] == RUNG_ONE and first["name"] == "Rung 1: One ship" and first["dates"] == "An invented sea" and first["days"] == 14 and first["placeholder"] is True
           and first["map"] == "data/map/placeholder_ladder.toml" and "start" not in first and first["islands"] == [],
           "L1: the first entry is rung 1, with its id, name, dates, days, placeholder and map, no start and no islands")
-    check(len(first["lines"]) == 3 and first["lines"][2].startswith("A placeholder game") and list(first["sides"]) == ["allied"] and list(first["directives"]) == ["allied"]
+    check(len(first["lines"]) == 3 and first["lines"][2].startswith("A fictional scenario") and list(first["sides"]) == ["allied"] and list(first["directives"]) == ["allied"]
           and first["directives"]["allied"] == "table/directives/ladder_1_allied.json" and first["mission"] == RUNG_ONE_MISSION
           and first["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/138_one_ship.toml"}]
           and sorted(first) == sorted(["id", "map", "name", "dates", "days", "placeholder", "lines", "sides", "islands", "directives", "mission", "pairings"]),
@@ -4888,7 +4891,7 @@ def rung_three_on_the_list(bridge):
     In the files:
     K1. The second entry of `table/scenarios.json` has the id "ladder-3-men-then-food", the name "Rung 3: Men, then food", `dates` "An
         invented sea", `days` 21, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty, three
-        `lines` of which the last begins "A placeholder game", `sides` with the key `allied` alone, whose words are "Seize Emberholt and
+        `lines` of which the last begins "A fictional scenario", `sides` with the key `allied` alone, whose words are "Seize Emberholt and
         keep its men fed.", `directives` with the key `allied` alone, "table/directives/ladder_3_allied.json", `mission` equal to
         RUNG_THREE_MISSION, and one pairing: {allied "person", japanese "engine", engine "absent", file
         "data/scenarios/ladder/140_men_then_food.toml"}. It has the twelve keys rung 1's entry has and no other. The whole entry is the
@@ -4932,7 +4935,7 @@ def rung_three_on_the_list(bridge):
     check(third["id"] == RUNG_THREE and third["name"] == "Rung 3: Men, then food" and third["dates"] == "An invented sea" and third["days"] == 21 and third["placeholder"] is True
           and third["map"] == "data/map/placeholder_ladder.toml" and "start" not in third and third["islands"] == [],
           "K1: the second entry is rung 3, with its id, name, dates, days, placeholder and map, no start and no islands")
-    check(len(third["lines"]) == 3 and third["lines"][2].startswith("A placeholder game") and third["sides"] == {"allied": "Seize Emberholt and keep its men fed."}
+    check(len(third["lines"]) == 3 and third["lines"][2].startswith("A fictional scenario") and third["sides"] == {"allied": "Seize Emberholt and keep its men fed."}
           and third["directives"] == {"allied": "table/directives/ladder_3_allied.json"} and third["mission"] == RUNG_THREE_MISSION
           and third["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/140_men_then_food.toml"}]
           and sorted(third) == sorted(entries[0]),
