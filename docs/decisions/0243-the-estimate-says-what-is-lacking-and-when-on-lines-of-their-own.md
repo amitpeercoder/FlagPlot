@@ -31,7 +31,7 @@ The report also said the test was unfair in one respect, and the fault was the a
 
 ## The rule as planned
 
-These change chapter 9 of the rulebook (`docs/rules/09-the-trial.md`): The estimate, rule 7; A seat's trial, rules 9 and 11; What-ifs from a seat, rule 10 in what a date's words hold. The build moves this text there.
+These change chapter 9 of the rulebook (`docs/rules/09-the-trial.md`): A seat's trial, rules 9 and 11; What-ifs from a seat, rule 10 in what a date's words hold. The estimate, rule 7, which says what the trial's own estimate holds, stands as it is. The build moves this text there.
 
 1. **Three lines where one stood.** In a trial's answer to a seat, and for each date of a window's, the line "What it needs and has ..." is replaced by three lines, in this order and in the place the one line had:
    - **"When it could go: "** then, joined by "; ": "tried from the morning of day D", where D is the first day of the trial's play (for a date of a window, the date's day); "it waits for nothing", or "it waits for" and each thing waited for in the words they have today; "the day expected ashore is day N", or "no day ashore can yet be given".
