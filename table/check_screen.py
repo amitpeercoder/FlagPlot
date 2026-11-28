@@ -582,7 +582,7 @@ function main() {
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in need, "B10: the page holds each sentence once, with the ids need-ships and need-source")
     render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limSelect", "limCheck", "toggled", "needLine"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
-function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17' }, { h: 'ship:1', label: 'Merrowdale, at Saltmere' }]; }
+function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17' }, { h: 'ship:1', label: 'Merrowdale, at Saltmere' }]; } function limSupplyShips() { return limShips(); }
 function limSet() {} function supplyFloor() { return 30; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } };
 let lim, picking = false;
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }

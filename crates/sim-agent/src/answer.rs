@@ -189,7 +189,10 @@ pub const FORMAT: &str = "flagplot-agent";
 /// 58 lets `preview` take `withdraw_intent` of a sub-intent the commander wrote
 /// (decision 0232, step 3): the staff's reading of the order it stands under,
 /// with it withdrawn on the coming morning.
-pub const VERSION: u32 = 58;
+/// 59 adds `cargo_capacity_t` to a ship of `get_entity` and to each ship of a
+/// task force: the tons of cargo her class carries, left out where it carries
+/// none, so that a seat can tell which ships can carry supply.
+pub const VERSION: u32 = 59;
 
 /// The answer to a question about something the side does not know of: a
 /// unit of the enemy, a number that does not exist, an event the side may not

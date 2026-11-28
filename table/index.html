@@ -6071,6 +6071,28 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var items = M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle) }; }).sort(byName);
     return items.concat(limPortShips().sort(byName));
   }
+  // A supply order's ships (the designer, Nov 28, 2026): only what can do the job, a ship in port that carries cargo and a force
+  // with such a ship, and the likeliest first: the nearest to the place supplied or to the source once named, then the one that
+  // carries most, then by name. A force or a ship still being read is not listed until it is.
+  function limSupplyShips() {
+    var ends = [draftPlace()], src = lim && lim.source != null ? M.bases.filter(function (b) { return num(b.base.handle) === lim.source; })[0] : null, inForce = {}, out = [];
+    if (src && src.place) ends.push(src.place);
+    function far(p) { return p && p.q != null ? Math.min.apply(null, ends.map(function (e) { return hexDist(p, e); })) : 1e9; }
+    function tons(x) { var t = parseFloat(x && x.cargo_capacity_t); return t > 0 ? t : 0; }
+    M.forces.forEach(function (f) {
+      var a = limGet(f.task_force.handle), cap = 0; if (!a) return;
+      (a.ships || []).forEach(function (x) { inForce[x.ship.handle] = true; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); if (!x.sunk) cap += tons(x); });
+      if (cap > 0 && f.status !== 'away_at_yard') out.push({ h: f.task_force.handle, label: nm(f.task_force.handle), far: far(f.place), cap: cap });
+    });
+    M.bases.forEach(function (b) {
+      var a = limGet(b.base.handle); (a && a.ships_in_port || []).forEach(function (s) {
+        if (inForce[s.handle]) return; if (s.name) M.names[s.handle] = cleanName(s.name);
+        var e = limGet(s.handle), cap = tons(e); if (cap > 0) out.push({ h: s.handle, label: nm(s.handle) + ', at ' + nm(b.base.handle), far: far(b.place), cap: cap });
+      });
+    });
+    out.forEach(function (it) { it.label += ' \u00b7 carries ' + commas(String(Math.round(it.cap))) + ' t'; });
+    return out.sort(function (x, y) { return x.far - y.far || y.cap - x.cap || byName(x, y); });
+  }
   function limTransportShips() {
     var items = [];
     M.forces.filter(function (f) { return f.mission === 'transport'; }).forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { if (x.sunk) return; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); items.push({ h: x.ship.handle, label: nm(x.ship.handle) }); }); });
@@ -6183,7 +6205,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     row.appendChild(head);
     if (key === 'ships') {
       var box = el('div', 'limlist');
-      limShips().forEach(function (it, i) {
+      limSupplyShips().forEach(function (it, i) {
         box.appendChild(limCheck('lim-ships-' + i, it.label, (/^task_force/.test(it.h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(it.h)) >= 0, function (on) { limSet('ships', function () { toggled(/^task_force/.test(it.h) ? lim.ships.task_forces : lim.ships.ships, num(it.h), on); }, 'lim-ships-' + i); }));
       });
       row.appendChild(box);
