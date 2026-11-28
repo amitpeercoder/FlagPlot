@@ -5493,6 +5493,11 @@ TRIED_A_TAKE = "intent 1, take the place at (4,0)"
 TRIED_A_HOLD = "intent 1, hold base:1 \"Lunga\""
 
 
+def textOf_python(lines, start):
+    """The page's `textOf` in Python: the lines that open with `start`."""
+    return [t for t in lines if t.startswith(start)]
+
+
 def the_dry_run_says_what_is_lacking(bridge):
     """Decision 0243, rule 6: what stands under which heading of the dry run's sheet, now that the estimate gives when it could go,
     what it lacks and what it has on lines of their own. The designer's answers of Nov 28, 2026: the sheet's one heading, WHAT IT
@@ -5569,7 +5574,86 @@ def the_dry_run_says_what_is_lacking(bridge):
         where it has none. The game is put away.
     No word of a real trial's lines is an expected value here: the developer reports them, as the page shows them under WHEN IT
     COULD GO, WHAT IT LACKS and WHAT IT HAS, to the architect."""
-    check(False, "decision 0243, rule 6: not built")
+    import copy
+    import re
+    print("-- the dry run says what is lacking: needsLines in node on the architect's answers, and on a real trial", flush=True)
+    text = page_text()
+    code = cut_function(text, "  function textOf(j, start)") + "\n" + cut_function(text, "  function needsLines(j, tried) {") + """
+function main(x) { return x.map(function (c) { return needsLines(c.j, c.tried); }); }
+"""
+    def shown(*cases):
+        return run_in_node(code, [{"j": j, "tried": t} for j, t in cases])
+    def three(when, lacks, has):
+        return {"when": when, "lacks": lacks, "has": has}
+    nothing_shown = three([], [], [])
+    with_a_line = copy.deepcopy(LINES_WAITS)
+    with_a_line["text"].insert(with_a_line["text"].index(_LACKS_WAITS) + 1, "What it needs to know: the enemy's men at (4,0).")
+    got = shown((LINES_LACKS_A_COUNT, TRIED_A_TAKE), (LINES_LACKS_NOTHING, TRIED_A_HOLD), (LINES_LACKS_NOTHING, TRIED_A_TAKE),
+                (LINES_WAITS, TRIED_A_TAKE), (LINES_WAITS, TRIED_A_HOLD), (LINES_NO_DAY_LACKS_A_COUNT, TRIED_A_HOLD), (LINES_NO_DAY_LACKS_A_COUNT, TRIED_A_TAKE),
+                (LINES_OLD_WORDS, TRIED_A_TAKE), ({"text": []}, TRIED_A_TAKE), ({}, TRIED_A_TAKE), (LINES_WAITS_LACKS_NOTHING, TRIED_A_TAKE), (with_a_line, TRIED_A_TAKE))
+    check(got[0] == three([_WHEN_READY], [_LACKS_COUNT], [_HAS_MEN]),
+          f"L1: a landing that lacks a count and waits for nothing shows the three headings, each over its own line ({got[0]})")
+    check(got[1] == nothing_shown and got[2] == nothing_shown,
+          f"L2: an order that lacks nothing and waits for nothing shows no heading, though the answer has a line of what is had ({got[1]}, {got[2]})")
+    check(got[3] == three([_WHEN_WAITS], [_LACKS_WAITS], []),
+          f"L3: an order that waits and has nothing shows WHEN IT COULD GO and WHAT IT LACKS and no WHAT IT HAS ({got[3]})")
+    check(got[4] == three([_WHEN_WAITS_CUT], [_LACKS_WAITS], []),
+          f"L4: where the thing tried is not a take or a landing the words about the day ashore are taken out of the line of when ({got[4]})")
+    check(got[5] == three([_WHEN_NO_DAY_CUT], [_LACKS_COUNT], [_HAS_TASKS]) and got[6] == three([_WHEN_NO_DAY], [_LACKS_COUNT], [_HAS_TASKS]),
+          f"L5: a count asked and not met is shown though the order waits for nothing ({got[5]}, {got[6]})")
+    check(got[7] == nothing_shown and got[8] == nothing_shown and got[9] == nothing_shown,
+          f"L6: an answer with no line of when shows no heading: the old words, an empty text and an empty answer ({got[7]}, {got[8]}, {got[9]})")
+    check(got[10] == three([_WHEN_WAITS], [], [_HAS_TASKS]),
+          f"L6a: an order that waits and lacks nothing shows WHEN IT COULD GO and WHAT IT HAS, and not WHAT IT LACKS ({got[10]})")
+    check(got[11] == got[3], f"L7: a line that begins What it needs to know is taken by none of the three openings ({got[11]})")
+
+    # L8 to L10, in the page's text. A comment may say the words; the code may not say them twice.
+    code_only = "\n".join(line for line in text.split("\n") if not line.strip().startswith("//"))
+    read = cut_function(text, "  function readEstimate(")
+    needs_body = cut_function(text, "  function needsLines(j, tried) {")
+    at = [read.find(f"underneath(doc, '{h}', ") for h in ("WHEN IT COULD GO", "WHAT IT LACKS", "WHAT IT HAS", "WHAT WE TOOK THE ENEMY TO HAVE")]
+    check(read.count("needsLines(j, tried)") == 1 and all(i >= 0 for i in at) and at == sorted(at) and "What it needs" not in read and "WHAT IT WAITS FOR" not in text
+          and all(code_only.count(f"'{h}'") == 1 for h in ("WHEN IT COULD GO", "WHAT IT LACKS", "WHAT IT HAS")),
+          "L8: readEstimate calls needsLines once and writes WHEN IT COULD GO, WHAT IT LACKS and WHAT IT HAS in that order before WHAT WE TOOK THE ENEMY TO HAVE; WHAT IT WAITS FOR is gone and each new heading is in the code once")
+    check("it waits for nothing" in needs_body and code_only.count("it waits for nothing") == needs_body.count("it waits for nothing"),
+          "L8: the page holds it waits for nothing in the body of needsLines and, of its code, nowhere else")
+    brief = cut_function(text, "  function staffBrief(doc, j, a, tried) {")
+    marks = lambda start: re.search(r"textOf\(j, '" + re.escape(start) + r"'\)\.forEach\(function \(t\) \{ used\[t\] = true; \}\)", brief) is not None
+    check("line('What it needs')" not in brief and marks("When it could go") and marks("What it needs"),
+          "L9: staffBrief marks every line that opens When it could go and every one that opens What it needs as used, and does not read one as line('What it needs')")
+    window_branch = read[read.index("} else {\n      var t = el('table')"):]
+    check(code_only.count("needsLines(") == 2 and "needsLines(" not in window_branch,
+          "L10: needsLines is defined once and called once, for a trial's sheet and not for a window's")
+
+    # L11, through the bridge, on the 39 days.
+    check(begin(bridge, "guadalcanal-39-days", "person", "engine") == {"ok": True}, "begun: the person Allied against the engine")
+    person = Person(bridge.table)
+    drafted = person.call("preview", {"command": "set_intent", "intent_kind": "control_island", "island": 3})["ok"]
+    real = person.call("trial", {"preview": drafted["preview"], "size": "small"})["ok"]
+    lines = real["text"]
+    opens = lambda start: [i for i, t in enumerate(lines) if t.startswith(start)]
+    when_at, lacks_at, has_at = opens("When it could go: "), opens("What it needs and lacks: "), opens("What it needs and has, as your staff worked it in world ")
+    enemy_at = opens("What the trial's enemy lost")
+    later = [i for i, t in enumerate(lines) if t.startswith(("Beside it", "Your", "What was assumed"))]
+    in_place = (len(when_at) == 1 and len(lacks_at) == 1 and len(has_at) <= 1 and lacks_at[0] == when_at[0] + 1 and (not has_at or has_at[0] == lacks_at[0] + 1)
+                and len(enemy_at) == 1 and enemy_at[0] < when_at[0] and all(i > (has_at or lacks_at)[0] for i in later))
+    check(real.get("version") == 59 and in_place and not any("nothing the plan order gives" in t for t in lines),
+          f"L11: the real trial is answered with version 59 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
+    tried_words = (textOf_python(lines, "Tried")[0] if textOf_python(lines, "Tried") else "")
+    tried_words = re.sub(r"^Tried[^:]*: ", "", tried_words).split(", as it would go")[0].split(", the whole order")[0]
+    seen = shown((real, tried_words))[0]
+    when_line, lacks_line = lines[when_at[0]], lines[lacks_at[0]]
+    has_line = lines[has_at[0]] if has_at else None
+    nothing = "What it needs and lacks: nothing the plan order asks for."
+    when_ok = seen["when"] in ([when_line], [when_line.replace("; no day ashore can yet be given", "")])
+    check(seen == nothing_shown or (when_ok and seen["lacks"] in ([], [lacks_line]) and seen["has"] == ([has_line] if has_line else [])
+                                    and (seen["lacks"] == [lacks_line]) == (lacks_line != nothing)),
+          f"L11: needsLines of the real answer gives the line of when alone, the line of what is lacking alone where something is, and the line of what is had alone where there is one ({seen})")
+    print("   the real trial's lines, as the answer gives them:", flush=True)
+    for line in (when_line, lacks_line, has_line):
+        print("     " + str(line), flush=True)
+    print(f"   under the headings (tried: {tried_words!r}): WHEN IT COULD GO {seen['when']}; WHAT IT LACKS {seen['lacks']}; WHAT IT HAS {seen['has']}", flush=True)
+    check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
 
 
 # ---- A ship in port named where an order names her (a mend to SIGNED and THE ORDERS; class 2). The statements are the architect's,
@@ -5809,6 +5893,7 @@ def main():
             your_plan_on_the_order_paper(bridge)
             the_draft_is_read_and_signed_as_one(bridge)
             the_dry_run_shows_two_plans(bridge)
+            the_dry_run_says_what_is_lacking(bridge)
             the_plan_paper_marks_whose_line(bridge)
             a_reason_leads_to_his_line(bridge)
             a_landing_written_under_an_order_in_force(bridge)

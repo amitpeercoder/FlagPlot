@@ -1,6 +1,6 @@
 # 0243, as built: The estimate says what is lacking, and when, on lines of their own; and the second legibility test
 
-Nothing is built. The designer has confirmed the plan and the statements the build must meet are written ("Confirmed by the designer" and "The statements, written before the build", below). He overturned two of the rulings made in writing them, and the statements are restated on his answers ("Two rulings overturned by the designer", below).
+Built on Nov 28, 2026 ("Built", at the end). The designer confirmed the plan and the statements the build must meet are written ("Confirmed by the designer" and "The statements, written before the build", below). He overturned two of the rulings made in writing them, and the statements are restated on his answers ("Two rulings overturned by the designer", below).
 
 ## Amended on review (Nov 28, 2026)
 
@@ -87,3 +87,51 @@ Settled on answer 1 by the architect:
 - **WHAT IT LACKS does not show where its line says nothing is lacking, though WHAT IT HAS shows.** A heading shows only where its line has something to give, which was his first instruction; a heading WHAT IT LACKS over "nothing the plan order asks for" beside WHEN IT COULD GO and WHAT IT HAS would say nothing. The case is an order that waits and lacks nothing, which no trial is known to answer (L6a): it shows WHEN IT COULD GO and WHAT IT HAS.
 - **What is had never makes the section show.** An order that lacks nothing and waits for nothing shows none of the three, as before (L2).
 - Each heading holds its one line and no other. `needsLines(j, tried)` gives three lists, `when`, `lacks` and `has`; L1 to L11 with L6a are restated on it, with the fixtures as they were. A count asked and not met is still always shown under WHAT IT LACKS (L1, L5).
+
+## Built (Nov 28, 2026)
+
+Built by a developer on `claude/0243-estimate-lines`, from head 27b11e2c, to the architect's brief of Nov 28, 2026. No statement was changed. Every statement was met as written but for the reading of three places in `tests/scenario_137b_the_draft_as_one.rs`'s doc comment, which the brief's wording left open (below). The pull request is the manager's to open; the architect reads the code of the four branches no played case makes (below).
+
+### File by file
+
+- `crates/sim-agent/src/trial.rs`: `needs_lines` gives three lines, or two where the third is empty, as the brief words them; it takes the day tried from (`asked.for_day` in `answer_fields`, the date's `day` in `window_fields`). Its doc comment and `NeedsShown`'s say three lines. `estimate_json` is not touched: no field moves.
+- `crates/sim-agent/src/answer.rs`: `VERSION` 59, with its doc line.
+- `crates/sim-agent/schemas/`: every `"const": 58` of the interface is 59 (38 places in 32 files, all under a key `version`); nothing else; `README.md` has the paragraph "Version 59" after "Version 58".
+- `crates/sim-agent/tests/`: `holds_and_preview.rs`, `interrupts.rs`, `intelligence_tool.rs` (two places), `play.rs`, `validator.rs` (two places): the number alone.
+- `tests/scenario_97_a_seats_trial.rs`: T1 to T5, T7 and T8 as tests (`the_main_case_has_three_lines_of_its_own`, `a_plan_short_of_men_has_two_lines`, `a_count_that_is_met_is_had_and_not_lacking`, `a_day_waited_for_is_said_under_when_and_under_lacking`, the T2 assertions in `an_intent_in_force`, the order in `its_words_count_worlds_and_hold_no_name_of_the_engines`, `the_interface_is_version_59`); each line asserted whole.
+- `tests/scenario_100_what_ifs_from_a_seat.rs`: `each_date_is_tried_from_its_own_morning`, T6. Its dates are day 1 and day 4 and every field was as T6 states. The line of what is lacking is the same at both dates, so it stands twice in the answer's `text`, once for each date; the test counts it so.
+- `tests/scenario_134_the_estimate_of_boats.rs`: 59 and its comment. `tests/scenario_137b_the_draft_as_one.rs`: the asserts of the interface's number (four: two in `s24_the_interface_and_the_words` and `the_words_the_schemas_and_the_version`, two of `sim_agent::VERSION`) are 59; `game_text`, `load`, `FORCE_OF_C` and `draft_w` are `pub(crate)`; nothing else of its code.
+- `tests/proof_stage_4_harness.rs`: `legibility_six`, `legibility_key` and `write_estimates` shared (`legibility_estimates` writes the same files in the same form); `points_of`, `points_file`, `beside_estimate`, `legibility_beside`, `legibility_second_test` (ignored), `the_points_of_three_recorded_estimates` and `the_two_beside_hold_their_lines` (not ignored; the three blocks are the doc comment's, character for character).
+- `table/index.html`: `needsLines(j, tried)`, its one call in `readEstimate` writing WHEN IT COULD GO, WHAT IT LACKS and WHAT IT HAS where WHAT IT WAITS FOR stood, and the marking in `staffBrief`.
+- `table/check_screen.py`: the body of `the_dry_run_says_what_is_lacking` (L1 to L11 with L6a) and its call after `the_dry_run_shows_two_plans(bridge)`; a three-line helper `textOf_python` stands above the function, and no word of a fixture or of the doc comment is changed.
+- `docs/rules/09-the-trial.md`: A seat's trial, rules 9, 11 and the new 15; What-ifs from a seat, rule 10. `docs/glossary.md`: the rows "Lacking (what a plan needs and lacks)" and "Tried from". No entry still gives the seat's old line; the lines that name the words "waits for nothing" or "expected ashore" elsewhere in the glossary are of the plan and the window, not of the seat's line.
+- The five transcripts, by `sh scripts/regenerate.sh`.
+
+### What each check gave
+
+- `cargo fmt --all -- --check`: clean. `cargo clippy --workspace --all-targets -- -D warnings`: clean (after two small mends of the new test code).
+- `cargo test --workspace -- --skip timing::`: one run of the whole workspace stopped at the scenarios binary on two asserts of version 58 in scenario 137b (`answer["version"]`, which a search for the number by `VERSION` had not found); they became 59 and that file's 31 tests pass. The binaries after it in the order, which cargo had not run, were run apart: 2,325 passed, 0 failed, 3 ignored. The scenarios binary: 3,150 passed before the two were mended, with the 21 ignored of the workspace.
+- `sh scripts/regenerate.sh`: exactly the five transcripts, `"version":58` to `"version":59`; the old file with every `"version":58` read as `"version":59` is byte for byte the new one in all five and in the sixth, `stage_2b_seat_sonnet`, which it did not change. No run baseline, no line of the pinned hashes, no agent golden, no measure fixture, no batch fixture, no submarine table changed. `sh scripts/regenerate.sh --check`: every generated file is what the engine gives.
+- `cargo build --release -p sim-cli` and `python3 table/check_screen.py`: all held (1,488 checks).
+- `sh scripts/web/build.sh` and `node web/check.mjs`: every check held; nothing in `web/` changed.
+- The harness: `legibility_second_test` with `FLAGPILOT_STAGE4_SEED=2001` and an output folder outside the repository wrote the eleven files (eight estimates, `key.md`, `points.md`, `points_beside.md`). Nothing was read, copied or kept; the folder is deleted. (The command of the doc comment, with its two filters, ran the nine ignored tests of the harness; the other eight wrote their files to the same folder.)
+- The other commands of "Before a commit" held, and `sh scripts/decisions-index.sh --check`: the index is what the records give.
+
+### L11's real trial, as the answer gives it and as the page shows it
+
+The preview of `control_island` of island 3 on the 39 days, the person Allied, `trial` at `small`, `version` 59. Its lines 5 to 7:
+
+```text
+When it could go: tried from the morning of day 1; it waits for nothing; no day ashore can yet be given.
+What it needs and lacks: nothing the plan order asks for.
+What it needs and has, as your staff worked it in world 1 at the end of day 1, its tasks: take the place at (2,-4); ready a landing at (2,-4) by task_force:9 "Placeholder transports, Guadalcanal"; hold base:1 "Lunga"; take the place at (3,-5); ready a landing at (3,-5) by task_force:10 "Placeholder transports, Tulagi"; hold base:4 "Tulagi"; deny the waters within 3 hexes of (2,-4); operate the carrier force task_force:1 "Task Force 16" from (7,-5); operate the carrier force task_force:2 "Task Force 11" from (7,-5); neutralise base:1 "Lunga"; neutralise base:4 "Tulagi"; neutralise base:7 "Shortland".
+```
+
+Under the page's three headings this trial shows nothing: the order lacks nothing and waits for nothing, so the section does not show (L2's rule), and `needsLines` gives three empty lists. The line of what is had, with its twelve tasks, is not on the sheet under WHAT IT HAS: what is had never makes the section show. The page's words of these lines (`dryWords`) were not run: `needsLines` was run in node on the answer, and the check holds that the lines it would give are the answer's, whole.
+
+### Sent back, and what is not covered
+
+- **The recorded games' README.** The brief asks for a "Regenerated after decision 0243" paragraph; the README says that from decision 0239 on none is added, and `regenerate.sh` says the same ("no paragraph in crates/sim-cli/tests/recorded_games/README.md"). None is added. The pull request's description and the commit message say which games changed (five transcripts, the version alone) and the check made, as the README asks.
+- **The doc comment of scenario 137b.** The brief says to change "the number in the three places" (near lines 551, 679 and 717) "adding '(59 since decision 0243)' after it". The number in each place is a history ("then version 58", "58. `sim_agent::VERSION` is 58", "57 (58 once statements 19 to 24 are built ...)"). Read so: the old number is kept and the words "(59 since decision 0243)" are added after it at the first two, and "and 59 since decision 0243" after "are built" at the third. The architect can ask for the number itself changed.
+- **Four branches no played case makes** (line 2 and line 3): men named from a wait where `needs` gives none or gives them as not short; a count waited for and also asked and not met, named once; "It differs in ..." after the third line; the third line as `: it differs in ...` where nothing is had, there is no task and a world differs. They are written to the brief's wording and tested by none. No small scenario was found that makes one; nobody wrote a test with a line worked out by hand.
+- **A wait for men whose figures are not short** gives the wait's own words with no shortfall (the brief's entry 1). No test met it.
