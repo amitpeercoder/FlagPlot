@@ -311,3 +311,116 @@ No new row's value clashes with a chosen row on file, so no row on file was chan
 - **No `place_positions` row:** no document in this pass prints a latitude and longitude.
 - **No transport, class or derivation row:** nothing here feeds a derivation list.
 - **The 16 statements of non-permitted uploads** wait for official copies.
+
+## The second pass (keyed on 2026-11-28)
+
+Three further answers were read the same way: W03 part 1b (Allied ships, read by R9), W07 part 1b (central Pacific places, R10) and W07 part 2b (South Pacific bases, R11). R11 checked a saved snapshot of its answer, and the rows were keyed from that snapshot. A row was keyed only from a statement marked `verified` or `verified, corrected`, or from Table B, and a corrected statement carries the reader's correction. Every note begins "Lead from an outside research pass, second set (W.. part ..b, statement ..)" or "Found beside a lead (W.. part ..b, Table B row ..)".
+
+**The quote check.** Each new row's `as_stated` was searched by program in the readers' saved texts: 200 of 218 rows were found. The other 18 were read by the reader on the page image, because the text layer is unusable (the Australian daily appreciation's table cells and sentences, the UN Nauru paper, the ITU Loran table, three lines of H.O. 184 and NESS 110, and one cell of NHRP 58). Their notes say the quotation could not be checked by program.
+
+### Counts
+
+| File | Statements | Verified | Corrected | Not keyed | Rows from statements | Rows from beside |
+| --- | --- | --- | --- | --- | --- | --- |
+| W03 part 1b, Allied ships | 80 | 80 | 5 | 8 (below) | 65 | 9 |
+| W07 part 1b, central Pacific places | 77 | 77 | 4 | 9, already held | 68 | 10 |
+| W07 part 2b, South Pacific bases | 80 | 80 | 11 | 25, already held | 56 | 10 |
+
+A row can rest on two statements. Examples: Leander's task group and her task are one sentence, so one row; the answer gives the Fiji and Funafuti sentences twice. One sentence can also give two rows, one for a place and one for a land unit. Bases-24 statements 19, 40 and 70, and 78 are examples.
+
+| File | Ids | What |
+| --- | --- | --- |
+| `place_positions.csv` | 5114 to 5170 | 57 printed positions |
+| `place_facts.csv` | 18040 to 18115 | 76 rows |
+| `ship_facts.csv` | 18064 to 18137 | 74 rows |
+| `land_unit_facts.csv` | 18096 to 18105 | 10 rows |
+| `engagement_events.csv` | 18202 | The Joint plan of 13 May 1942 for the relief of the New Zealand troops in Fiji, an `order` in `south-pacific-garrisons-1942` |
+| `sources.csv` | 16249 to 16269 | 21 new sources |
+| `places.csv` | 6139 to 6157 | eniwetok, majuro, canton, wotje, jaluit, mili, maloelap, kahului, kaneohe-bay, ford-island, bikini, enderbury, apia, funafuti, wallis, upolu, tutuila, faleolo, fiji |
+| `ships.csv` | 17249 to 17265 | S-40, Leander, Achilles, Flusser, Swan, McCall, Griffin, Thresher, Detroit, Curtiss, Fanning, West Virginia, Raleigh, Adelaide, Richmond, Grebe, Pelias |
+| `land_units.csv` | 14992, 14993 | `us-1st-defense-battalion` (the Palmyra garrison), `jp-yokosuka-6th-snlf` |
+
+**Standing.** By the architect's amended ruling, a new row's standing is what `oob-check` requires. The checker names all 74 ship rows as sole supported values that "should be preferred", so they are `preferred`. Every other new row is `unconfirmed`. No row on file was changed.
+
+### Positions
+
+Each position is printed character for character in `as_stated`. The note says what the position is of and the document's date. Decimal degrees are worked exactly from the printed figures, as degrees + minutes/60 + seconds/3600. They are rounded half-up to five places, as rows 66 to 94 are, with south and west negative. The datum is empty, since no document read states one.
+
+Positions from documents later than 1945 are accepted for the position of an island or port only, by the architect's ruling: the land has not moved, and a hex of the map is 40 nautical miles. Each such row says so in one sentence. Those documents say nothing about any 1942 facility, and no row suggests they do.
+
+The rows for the seven places asked about:
+
+| Place | Rows |
+| --- | --- |
+| Johnston | 5118 |
+| Palmyra | 5123 |
+| Canton | 5122, 5124 |
+| Wotje | 5131 |
+| Maloelap | 5135, 5141 (Taroa), 5142 (the atoll) |
+| Eniwetok | 5117, 5137 (Engebi) |
+| Nauru | 5125 |
+
+**The located file and the fixture.** `data/map/papua_to_midway_located.csv` and `table/chart/plane_fixture.json` were regenerated for the 57 new positions with the architect's figures. The architect worked each new row's hex apart from the tool, and the tool agrees on every row. The hand tables in `crates/map-tool/tests/papua_to_midway.rs` and `plane_fixture.rs` are his.
+
+### The architect's rulings for this pass
+
+- **Editions and pages.** Each row cites the edition and page the reader opened, not the edition the answer cites:
+  - Pub. 151, 11th edition, 2001;
+  - Pub. 120, 14th edition, 2022, p. 561;
+  - Pub. 126, 12th edition, 2017: p. 104 for Wallis, and printed p. 133 for Taroa and Maloelap (para 4.52), a page the lead found in the saved copy;
+  - the Wayback copies, where they are what was read.
+- **Dates.** The WHOTS row keys the date the document prints ("Date Submitted June 22, 2015"). The Engebi row keys "39.9N" as printed. Where a sentence prints no year and the year was taken from context, the note says so.
+- **Wotje, Jaluit and Mili print no hemisphere letters.** Their rows are north and east by the architect's reading, the Marshall Islands lying north of the equator and east of Greenwich. The same reading is confirmed for Kwajalein, Majuro and Chuuk of the same index (5146 to 5148).
+- **Figures in feet.** They are keyed as note text in feet, as printed (`runway_state_note`, `seaplane_base`, `port_note`), not as `runway_length_m`. Figures the outside model converted itself (metres from feet, barrels from gallons) are not keyed.
+- **Hull numbers.** They are left empty in `ships.csv` for the new ships, since no document read prints them; the keys follow the file's custom.
+- **The "Effective" and "Refitting or Repairing" columns** of the Australian daily appreciation are keyed as `readiness_measure_note`.
+- **Unclassed sources.** These stand as keyed, at low confidence, for position only:
+  - the UN Nauru paper (`un-t-l-129-nauru-1951`, row 5125);
+  - the ITU Loran table (`itu-atlantic-city-1947-docs-301-400`, rows 5126, 5127 and 5143 to 5145);
+  - the Cambridge extract of 1903 (`cowper-reed-ocean-island-1903`, row 5136);
+  - the Tarawa sea-level list (`uhslc-jasl-station-list`, rows 5134 and 5151);
+  - also low: the WHOTS cruise instructions (row 5130) and the State of Hawaii page on French Frigate Shoals.
+- **The Australian daily appreciation of 1 May 1942** (`ran-daily-appreciation-1942-05-01`) is an official primary record. Its rows stand at medium confidence. It prints only its own date, so its dispositions are dated the report's day.
+
+### What was not keyed
+
+- **Already held, the same source's same statement on file:**
+  - W03 part 1b, statements 60 and 62 (`ship_facts` 18000, 18001) and 73 to 77 (`engagement_events` 18113);
+  - W07 part 1b, statements 12, 14, 28, 33, 37, 38, 64, 68 and 75;
+  - W07 part 2b, statements 11, 13, 14, 15, 17, 30, 32, 35, 37, 38, 39, 43, 44, 45, 46, 54, 55, 57, 58, 62, 64, 66, 71, 75 and 76.
+  - Several of these are summary rows of 12 November that cover the sentence (`place_facts` 9, 11, 13, 15, 18, 20, 22 and 92).
+- **No attribute or entity fits:**
+  - W03 part 1b statement 72 (Arizona: wreckage being removed; her fate is on file);
+  - W03 part 1b Table B row 2 (Task Force 17 en route: a task force is not an entity, and the line names no ship).
+
+### Disagreements left for the architect, second pass
+
+Every side is keyed and none is chosen.
+
+18. **Pearl Harbor, three positions:**
+    - H.O. 184 (1935) puts the seaplane anchorage at 21°23'N, 158°59'W (5128), about a degree of longitude west of the others;
+    - the WHOTS key location (2015) gives 21° 22.074'N, 157° 58.626'W (5130);
+    - the Ford Island ferry dock bench mark (2003) gives 21° 22.1'N, 157° 56.4'W (5138).
+19. **Canton:** 02 46 S (1962, 5122) against 2°49' S (1938, 5124), at the same longitude.
+20. **Maloelap:** Taroa 171°14'E (5141, and the tide station 5135) against the atoll 171°03'E (5142), in one paragraph of Pub. 126.
+21. **Eniwetok:** the 1962 station 11 20 N 162 20 E (5117) against Engebi 11° 39.9N 162° 14.5'E (5137). These are different features.
+22. **Kwajalein:** 5120 (1962), 5146 (2023) and 5143 (Loran, 1947, 09 00 52.35 N).
+23. **Majuro:** 5121, 5147 and 5144.
+24. **Guam:** 5115 and 5145, against 5109 on file.
+25. **Truk:** 5119 and 5148, against 46 and 47 on file.
+26. **French Frigate Shoals:** the Loran station 5127 and the anchorage 5129, against 5110 on file.
+27. **Midway and Wake:** Midway 5114 against 5100 and 5101; Wake 5116 against 5107.
+28. **Tarawa:** two tide gauges, Betio (5134) and Bairiki (5151).
+29. **The NGA publications against each other:**
+    - Apia: 5152 against 5161;
+    - Suva: 5154, 5162 and 5163;
+    - Pago Pago: 5153 against 5165;
+    - Nuku'alofa: 5155 against 5166;
+    - Noumea: 5156 and 5167, against 16 and 17 on file;
+    - Funafuti: 5157 against 5164;
+    - Port Vila: 5158 and 5168, against 36 and 37;
+    - Luganville: 5159 and 5169, against 13 and 14;
+    - Wallis: the group (5160) against Mata-utu (5170).
+30. **The 7th Defense Battalion at Upolu:** Hough has it sent on 28 March (`land_unit_facts` 18013). Building the Bases has it arrive on 1 April 1942 (18101). This may be a sailing and an arrival.
+31. **The 4th Defense Battalion at Efate:** Melson has it established in March 1942 (18011). Building the Bases has it arrive "about April 8" (18105).
+32. **Nashville's radar work in the salvage diary:** "S.O." on arrival (27 April) and "F.O." on departure (28 April), in one transcription.
