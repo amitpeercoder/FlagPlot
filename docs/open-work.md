@@ -148,6 +148,11 @@ Each line is what a built record still owes. "Readings" are the readings a build
 - **From the designer's queue of Nov 20, 2026:** forces that leave the map, to plan. Waiting, by his word: a place's port, and carriers reported as other kinds.
 - **Planned, decision 0189 (difficulty):** written on Nov 20, 2026 at the designer's asking and amended on an independent review; not built. Its first step lists scenario 103 on the table and measures easier, standard and harder against the engine's staff by five runs of 1,000 games; a setting is listed only where the runs show a difference.
 
+- **From decision 0242, step 5 (Nov 28, 2026).** Three things the timing on the wide map found:
+  - **A store of distances by sea, a record of its own, before a scenario is planned on the map from Papua to Midway.** The 39 days cost 10 to 15 times as much there, and 98 parts in 100 of a game with staffs is `Map::sea_distances_to`, most of it through the staff's asking a base's days of supply (the as-built notes of 0242, "The architect's reading of step 5").
+  - **A saved game of `table-rear-bases/07b_slice_submarines.toml` does not replay:** the hash differs on day 1, on the present map as on the wide one. `07_full_slice` and `table-hunger/07b_slice` replay. Not looked into.
+  - **Two of the viewer's checks fail on an export of that same game** ("older replay (version 5 (no pictures))", each side's page shows a command view) and pass on the export CI checks. Not looked into.
+
 ## Planned and not built
 
 From the Standing lines of the records on Nov 27, 2026; the index has each in full. A Standing line that says "for the architect to read" of a build since merged is itself owed a correction.
