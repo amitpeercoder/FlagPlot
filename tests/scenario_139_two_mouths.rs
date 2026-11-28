@@ -93,8 +93,13 @@
 //!   it is due. Once it has landed the stock itself has it.
 //! - **Fuel** binds nothing. Each ship's tanks are full. A round trip burns
 //!   140 t in ship 2 to U and 50 t to T, 112 t in ship 1 to U and 40 t to T.
-//! - **The commands.** Every case but G gives leave to prepare and leave to
-//!   launch on day 1. Unless a case says otherwise, intent 1 is "keep base 2
+//! - **The commands.** The file itself gives leave to launch on day 1, its
+//!   one command, in every case. Every case but G adds leave to prepare on
+//!   day 1 and no leave to launch of its own. (As first written the file had
+//!   no command and each case but G gave both leaves; the file was given the
+//!   leave on Nov 28, 2026, after the trial of the clock's stop on the
+//!   table. No night, run, load, day or stock below moved by it.) Unless a
+//!   case says otherwise, intent 1 is "keep base 2
 //!   supplied" (T) and intent 2 "keep base 3 supplied" (U), each with a
 //!   forces limit that names its ships and base 1 as the source; plan 1 is
 //!   intent 1's and plan 2 intent 2's. The intents are served in number
@@ -355,10 +360,10 @@
 //! - T, by ship 2: her passage is 1 day as ship 1's is, so every day above
 //!   stands, and no load is above her 30 t.
 //!
-//! ## Case G: no command
+//! ## Case G: no order
 //!
-//! The file as given, with nothing added: no order and no leave. No run is
-//! sent. **400 are unfed at U on each night from day 4 to day 8,
+//! The file as given, with nothing added: its leave to launch and no order.
+//! No run is sent. **400 are unfed at U on each night from day 4 to day 8,
 //! and 1,000 at T on each night from day 6 to day 8.** S holds 500 t at the
 //! end.
 //!
@@ -396,7 +401,8 @@
 //! ## Case I: the right ships, a day late. The far garrison goes unfed
 //!
 //! Case A's two orders and their forces limits, given on day 2 in place of
-//! day 1; the leaves on day 1 as before.
+//! day 1; leave to prepare on day 1 as before, and the file's leave to
+//! launch.
 //!
 //! - Day 1: no order is in force. Day 2, U, reading 4: a run by ship 2
 //!   would be due on day 4; the reading of day 5 is 0, below 4: run 1 of
@@ -436,8 +442,9 @@
 //!    which base 1 holds 500 t of supply and no fuel; two Allied land units,
 //!    of 1,000 men at (5,0) and 400 men at (0,14); two ships in port at base
 //!    1 in no task force, ship 1 of class 3 with 1,000 t of fuel and ship 2
-//!    of class 12 with 500 t; no command; the Japanese side has nothing; S
-//!    to T is 5 hexes by sea and 200 nm, and S to U 14 hexes and 560 nm.
+//!    of class 12 with 500 t; one command, the Allied side's leave to launch
+//!    given on day 1, and no other; the Japanese side has nothing; S to T is
+//!    5 hexes by sea and 200 nm, and S to U 14 hexes and 560 nm.
 //! 2. Case A: plan 2 has runs of 12 t added on days 1 and 7, with loading,
 //!    sailing, due and free days (1, 2, 3, 7) and (7, 8, 9, 13), and ship 2
 //!    committed for days 1 to 6 and 7 to 12; plan 1 has runs of 25 t added
@@ -534,9 +541,9 @@ fn command(day: u32, body: &str) -> String {
     format!("\n[[command]]\nday = {day}\nside = \"allied\"\n{body}\n")
 }
 
+/// Leave to prepare, on day 1. Leave to launch is the file's own command.
 fn leaves() -> String {
     command(1, "kind = \"set_leave\"\nleave = \"prepare\"\ngiven = true")
-        + &command(1, "kind = \"set_leave\"\nleave = \"launch\"\ngiven = true")
 }
 
 fn limit(day: u32, intent: u32, ships: &[u32]) -> String {
@@ -570,7 +577,8 @@ fn hold(intent: u32, base: u32, ships: &[u32]) -> String {
     ) + &limit(1, intent, ships)
 }
 
-/// T's order as intent 1 and U's as intent 2, on day 1, with both leaves.
+/// T's order as intent 1 and U's as intent 2, on day 1, with leave to
+/// prepare.
 fn two_orders(t: (u32, u32, &[u32]), u: (u32, u32, &[u32])) -> String {
     leaves() + &supply(1, 1, 2, t.0, t.1, t.2) + &supply(1, 2, 3, u.0, u.1, u.2)
 }
@@ -855,7 +863,17 @@ fn every_case() -> Vec<(&'static str, String)> {
 #[test]
 fn the_file_as_given() {
     let t = text();
-    assert!(!t.contains("[[command]]"), "no command in the file");
+    assert_eq!(
+        t.matches("[[command]]").count(),
+        1,
+        "one command in the file"
+    );
+    assert!(
+        t.contains(
+            "[[command]]\nday = 1\nside = \"allied\"\nkind = \"set_leave\"\nleave = \"launch\"\ngiven = true\n"
+        ),
+        "the one command is the Allied side's leave to launch, on day 1"
+    );
     assert!(t.contains("../../reference/ground_hunger.toml"));
     assert!(!t.contains("step1"), "the live figures");
     let scenario = load("");
@@ -1157,7 +1175,7 @@ fn the_ships_alone_decide() {
     assert_eq!(games, 162);
 }
 
-/// Statement 11: cases G and H, no command, and two holds.
+/// Statement 11: cases G and H, no order, and two holds.
 #[test]
 fn no_command_and_two_holds() {
     // G: the file as given.

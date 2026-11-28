@@ -780,6 +780,8 @@ They are the record's with the day, the names and the two loads in days. For the
 
 So the figures, the file and the hand calculation stand as written, and rung 2's game goes to a developer on the brief below. The trial through the seat's tools stays a condition of the table's pull request (finding 4).
 
+**The trial showed that approving at the stop loses, and the file was given the leave** (the same day; "Rung 2 on the table: the trial of the stop", below). That is the third answer's own term, so course (b) of question 3 is now what is built: one command in the file, and no number moved.
+
 ### The brief for rung 2's game (class 3)
 
 For one developer, briefed by the manager. The designer's answers are in: the file, the thirteen statements and the ten pins are final. Work in a worktree on a branch from `main` with the architect's commit merged; one pull request.
@@ -798,6 +800,8 @@ For one developer, briefed by the manager. The designer's answers are in: the fi
 ### Not written
 
 Rung 2 on the table (class 2): the entry, the directive, the screen check, the pin of offered files, the browser's check and the pack. It is planned in a section of its own, to the designer's three answers and to the list of what the directive must carry under "The mission's words"; its first step is the trial of the stop through the seat's tools.
+
+**The trial is made, and it changed two things of that list** ("Rung 2 on the table: the trial of the stop", below). The file now gives leave to launch itself, so the directive does not send him to the switch: it says that the staff has leave to launch its plans when they are ready. It still says that both orders are given on the first evening. And of the staff's "cannot meet" it says only that the notice does not by itself mean the mission is lost, since the notice comes in a lost game too.
 
 ### Amended on review (Nov 28, 2026)
 
@@ -824,3 +828,80 @@ Rung 2's game as built, read at commit `eb83d61b`: the developer's commit `e8df3
 - **What was run.** `cargo test -p scenario-tests -- scenario_139`: 13 passed, none ignored, with no golden file rewritten, so the ten pins are the engine's after the merge of `main`. Eight of them (A, B, C, D, E1, E2, E3 and H) are the last-day hashes the architect's own trial runs gave on Nov 28, 2026 before any test was filled; G and I were not noted then and rest on the test. `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. The merge of `main` touched nothing under `data/scenarios/ladder`, `data/map`, `data/reference`, `crates/sim-core` or `crates/sim-staff`.
 - **Not run by the architect:** the whole of `cargo test --workspace` after the merge; CI runs it on the pushed commit. On the architect's first commit two tests that this change does not touch failed and then passed when run alone, `scenario_36_one_convoy::a_game_saved_in_the_middle_replays_and_the_staff_checks` and `scenario_42_interrupts_and_runs::d_a_save_under_another_doctrine_version_still_replays`; both write saves and call `sim-cli`. If CI shows either, it is theirs and not rung 2's.
 - **Nothing to mend.** Sound to merge once CI reports success on the pushed commit. Still open, and not this pull request's: rung 2 on the table, whose first step is the trial of the stop through the seat's tools.
+
+## Rung 2 on the table: the trial of the stop, and the plan stopped on it (Nov 28, 2026)
+
+The first step of rung 2's table section, and the condition the architect set (finding 4 of "Seven things found", and the designer's third answer): the path through the clock's stop, tried through the seat's tools as the table plays. **Approving at the stop loses the game with the right ships.** So nothing of the table's section is written: not the entry, the directive, the screen check or the pins. The mend the designer named goes back to the manager first.
+
+### What was tried
+
+By the architect on Nov 28, 2026, on `claude/ladder-rung2-game` at `2dad3a8e`, with `sim-cli` built for release: a local bridge (`table/serve.py`) given a list of its own with rung 2 on it, scenario 139 as it stands, a person Allied against the engine absent. Each game: both supply orders previewed and approved on the first evening in the shape the paper sends (Thornwick's first, base 2, then Dunmarrow's, base 3; a floor of 2 days and an interval of 5; one ship and Saltmere as the source of each), then the clock run, then `events` of each day from 1 to 8 read by the page's own `missionLines` in node, with the measure `every_night_fed` and the places Thornwick and Dunmarrow. A trial is not a hand calculation.
+
+| The ships | Leave to launch | What happened | The verdict |
+| --- | --- | --- | --- |
+| Right | The switch WHEN READY on the first evening (`set_leave` before day 1) | No stop for leave. The clock stops after day 6 on "cannot meet", plan 2, as case A proves | "Mission met." / "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow." |
+| Right | Withheld; both waiting plans approved at the clock's stop | Day 1 is fought with nothing fired, both plans preparing. The clock stops after day 2 on "plan 2 waits for the commander's leave". The approvals are taken for day 3. The staff's "cannot meet" comes after day 7 | "Mission not met." / "400 men at Dunmarrow went unfed on the night of day 4." |
+| Right | Withheld; the switch pressed at that stop | The same: the leave is taken for day 3 | The same line |
+| Right | Withheld; every stop answered by carrying on | Stops after day 2 (plan 2) and after day 4 (plan 1); nothing sails | "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8." / "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8." |
+| Right | Withheld; the clock stopped by hand after day 1 and both plans approved that evening | The approvals are taken for day 2. Nothing stops the clock that evening of itself | "Mission met." |
+| Exchanged | The switch on the first evening | The clock stops after day 7 on "cannot meet", plan 2 | "Mission not met." / "400 men at Dunmarrow went unfed on the night of day 4." |
+
+The game approved at the stop was run both ways: one `run` of 8 days, and a day at a time, as the page's Carry on asks it (`run` of 1 day, again and again). The stop and the verdict are the same.
+
+**The cause** is what finding 4 read ahead. The staff first hands in "waits for leave to launch" on day 2, the morning the far run would have sailed. A stop is answered on the evening after the day it fired, so the answer is a command of day 3, and leave given on day 3 is a day too late for Dunmarrow (the table of what was tried, "Leave to launch given on day 3"). On rung 3 the same day's delay cost nothing, since the mission there had days to spare.
+
+**So on the table as it stands** a player who names the right ships and forgets the switch is stopped after day 2, is asked for his leave, gives it, and reads the line the wrong ships read. The game's own question to him comes when the answer no longer counts. The directive saying "this evening" in plain words does not mend that: the page still asks.
+
+Two things more were seen, for the directive when it is written:
+
+- **The staff says "cannot meet" in a lost game too.** With the ships exchanged it stops the clock after day 7, three days after the night that lost it. The directive may say that this notice does not by itself mean the mission is lost; it may not say that the mission is safe whenever the notice comes.
+- **`every_night_fed` serves two places as it stands.** `missionLines` reads the hexes of `places` whatever they are and joins two as "at A and at B". Rung 2 needs no new measure and no change to the verdict.
+
+### The mend, and what it would change
+
+Course (b) of the third question, as the designer's answer has it: **scenario 139 gives leave to launch itself.** Written here as it was tried before it was made: a copy of the file with one command added, and the tests run on it in a worktree and the file put back. "The mend made", below, says what was built and corrects one thing of this list: one pin moves, not ten.
+
+- **The file.** One command before the mark `# orders`: day 1, the Allied side, `set_leave`, leave "launch", given true. Its head comment, "No command is in force: the commander gives the orders", says instead that the one command in force is the leave to launch and why. Class 3: a scenario changes.
+- **On the table, tried on the copy.** The game begins with `leaves.launch` true, so YOUR ORDERS reads "Plans launch: when ready" from the first evening. The right ships with nothing else given: no stop for leave, "cannot meet" after day 6, mission met; the same with 1 and 5, 4 and 5 and 8 and 2 on both orders (8 and 2 stops after day 3 at both places and after day 7 at Thornwick). Exchanged: Dunmarrow unfed on the night of day 4. No order at all: case G's nights. He can still take the leave back by the switch; that is his own doing.
+- **The hand calculation.** `cargo test -p scenario-tests -- scenario_139` on the copy: eleven of the thirteen pass as they stand, with every night, run, load and day unchanged. Two fail, and both are expected: statement 1, which holds that the file has no command, and statement 12, the pins. The hash of the last day moves in every game, since the commands taken are in what is hashed (case A: `0312aa90ef1cf01b` becomes `ca70600927a1b1ed` with the test's own leave given as well). So: statement 1's words and its assertion change to "one command, the leave to launch"; the words on the commands and on case G change ("no order" in place of "no order and no leave"; its nights stand); all ten pins are made again; no expected number of a night, a run, a load, a day or a stock moves. The architect writes those words; a developer fills them.
+- **This record.** In "What was tried, and what is proved", the rows on leave given on day 2 or 3 and on leave withheld stay as what the engine does and no longer describe the table. Finding 4 and question 3 gain the answer.
+- **The table's section, when it is written.** The directive drops the paragraph on the switch and says in its place that the staff has leave to launch its plans when they are ready. It still says that both orders are given on the first evening, since the right ships ordered a day late lose as before (case I): the mend takes the leave out of the three things that can be late and leaves the two orders. The screen check holds that the game begins with leave to launch given.
+- **Pull request 801** holds the file as it is, with ten pins that the mend makes again. It is not unsound: it is the game with the leave left to him. The mend is either put into 801 before it merges or follows it as a pull request of its own; that is the manager's.
+
+**Weighed, and not the designer's named mend.** The table giving the leave itself when a rung begins (a key on the entry that the bridge and `web/door.js` act on): no scenario and no pin moves, but the browser's door and the bridge must both do it, the game on the table is then not the game the file plays, and rung 1 keeps its switch by an exception. Stopping the clock on the first evening until the leave is given: new on the page, for one rung. Leaving it to the directive: above.
+
+### The mend made (Nov 28, 2026)
+
+**The ruling.** The manager ruled the same day that the mend goes ahead, on the designer's answer of Nov 28, 2026 to question 3. He chose "Directive says it (Recommended)", whose terms were that if the trial through the seat's tools shows that approving at the stop loses the game, the scenario giving leave to launch itself is the mend. The trial above is that trial. It is a pull request of its own, following pull request 801, made by the architect. Class 3: a scenario and a pin change; no rule, no figure and no expected number.
+
+**What changed.**
+
+- **`data/scenarios/ladder/139_two_mouths.toml`.** One command, before the mark `# orders`: day 1, the Allied side, `set_leave`, leave "launch", given true. The head comment says so and why, in place of "No command is in force".
+- **`tests/scenario_139_two_mouths.rs`, the words.** The paragraph on the commands: the file gives leave to launch in every case, and every case but G adds leave to prepare and no leave to launch of its own. Case G is "no order": the file as given, its leave to launch and no order. Case I keeps leave to prepare on day 1. Statement 1 reads "one command, the Allied side's leave to launch given on day 1, and no other" where it read "no command".
+- **The same file, the code that follows those words.** The helper `leaves()` gives leave to prepare alone. Statement 1's test holds that the file has one `[[command]]` and that it is that leave. Nothing else of the code changed: no case, no other statement and no expected night, run, load, day or stock.
+- **`tests/golden/pinned_hashes.txt`: one pin moves, on the architect's word.** Nine games are given the same commands as before, leave to prepare by the case and leave to launch now by the file where the case gave it, and their last-day hashes are what they were. Case G alone is given a command it did not have.
+
+| Pin | Before | After |
+| --- | --- | --- |
+| `scenario_139_a` | `0312aa90ef1cf01b` | the same |
+| `scenario_139_b` | `cd6d8ced745763b9` | the same |
+| `scenario_139_c` | `e01bde3fac69a8cc` | the same |
+| `scenario_139_d` | `c7bdc24f1c29e038` | the same |
+| `scenario_139_e1` | `dc92863955945544` | the same |
+| `scenario_139_e2` | `a15bdf03d4006e52` | the same |
+| `scenario_139_e3` | `40f84c9fa050f898` | the same |
+| `scenario_139_g` | `309b564d980897bf` | `6924b04a87474593` |
+| `scenario_139_h` | `72aefe3ebe55f0db` | the same |
+| `scenario_139_i` | `d3011919cbd2629d` | the same |
+
+The trial's list above said that all ten would be made again. That was read from a copy on which the cases still gave leave to launch themselves, so the leave was given twice; with the cases giving leave to prepare alone, the nine games are the games they were. Case G's new pin is the hash `sim-cli hash` gave for the copy with the one command and nothing else.
+
+**What was run.** `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`: clean. `cargo test -p scenario-tests -- scenario_139 scenario_138 scenario_140`: 35 passed, none failed, none ignored. **The whole suite was not run to a clean end by the architect.** `cargo test --workspace` was started twice and hung both times: a `sim-cli` child started by a save-and-replay test (scenario 36's in the first run, scenario 40's in the second) sat idle for hours in the system's program loader before its own code ran, and the manager stopped the runs. The first ended at 3,137 passed and 2 failed in the scenario tests once the stuck child was killed, the two being `scenario_36_one_convoy::a_game_saved_in_the_middle_replays_and_the_staff_checks` and `scenario_40_one_pool_two_hexes::a_game_saved_in_the_middle_replays_and_the_staff_checks`; run again afterwards as a pair, scenario 40's passed and scenario 36's failed once more, and scenario 36's then passed when run by itself. Neither reads scenario 139. CI's run of the whole suite on the pushed commit is the check of record.
+
+**What else reads scenario 139.** Nothing. Its file is named by its test and by this record alone: it is not on the table's list, not among the offered files of `crates/sim-cli/tests/pack_from_source.rs`, not in `web/games` and in no pack, and it lies in a folder of its own that no loop over `data/scenarios/*.toml` walks. Its pins are read by its test alone.
+
+**What the table's section is now written to.** The game begins with leave to launch given, and YOUR ORDERS reads "Plans launch: when ready". The directive says that the staff has leave to launch its plans when they are ready, and does not send him to the switch. It still says that both orders are given on the first evening: the right ships ordered a day late lose as before (case I). Of "cannot meet" it says only that the notice does not by itself mean the mission is lost. He can still take the leave back by the switch, and that is his own doing. In "What was tried, and what is proved", the rows on leave given on day 2 or 3 and on leave withheld stay as what the engine does with the leave withheld, and no longer describe a game on the table.
+
+### Where it stands
+
+The mend is made on the branch `claude/ladder-rung2-leave`. Rung 2's table section is not written: it is planned on a branch of its own once this is merged.

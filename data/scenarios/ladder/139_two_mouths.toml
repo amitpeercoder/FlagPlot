@@ -30,9 +30,15 @@
 # night of day 9 with the right ships. Over 8 days the ships alone decide
 # (docs/decisions/as-built/0237-the-first-three-rungs.md, rung 2).
 #
-# No command is in force: the commander gives the orders. The test adds
-# commands at the mark `orders`, the last line of this file. The hand
-# calculation is in tests/scenario_139_two_mouths.rs. The test runs this
+# One command is in force, the last thing of this file: the Allied side's
+# leave to launch, given on day 1, so that the staff sails each plan when it
+# is ready. Without it a game on the table begins with that leave withheld;
+# the staff first asks for it on day 2, the answer is a command of day 3, and
+# the far garrison goes unfed on the night of day 4 with the right ships
+# (docs/decisions/as-built/0237-the-first-three-rungs.md, "Rung 2 on the
+# table: the trial of the stop"). Every order is the commander's to give. The
+# test adds commands at the mark `orders`, the last line of this file. The
+# hand calculation is in tests/scenario_139_two_mouths.rs. The test runs this
 # file on the figures it names, the live ones, by decision 0237's exception
 # (question 8); the ground figures are the table's, with hunger that takes
 # time.
@@ -131,5 +137,14 @@ class = 12
 side = "allied"
 fuel_t = 500
 port = 1
+
+# Leave to launch, given by the file: the staff sails a plan when it is
+# ready. Every order is left to the commander.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "launch"
+given = true
 
 # orders
