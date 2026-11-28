@@ -8,7 +8,7 @@ Run on Nov 28, 2026, by the architect, to the thirteen conditions of decision 01
 - **Missed, and not expected:** condition 11, legibility. Two of six estimates pass, against a mark of six.
 - **Not read:** condition 10, the budget. Its marks are tied to a named machine and this run was made on another.
 
-This report is written before the designer has decided anything on it.
+This report is written before the designer has decided anything on it. His rulings of Nov 28, 2026 are added at its end, "Ruled by the designer"; nothing above that section was changed for them.
 
 | Condition | What was read | Mark | Met |
 | --- | --- | --- | --- |
@@ -202,3 +202,16 @@ The beliefs of the 39 days are placeholders (decision 0173), and the opening est
 3. **Condition 10: whether it is to be read at all, and where.** The small and standard times at b9e488a are owed on the named machine. Until they are read the proof has one condition open, and the stage cannot be called proved or closed on its marks. Two things his word of Nov 28, 2026 left open are his as well: whether the full size is withdrawn from a player, and whether the mark of 900 MB at a process's peak is read at the full size or only at the two sizes left.
 4. **Condition 12: the estimates of the 39 days are far from the games because the beliefs are placeholders.** Not judged, and no fault of the trial. But the opening estimates and the beliefs of decision 0173 are what a player's first dry run rests on, and the Japanese side's believes in an enemy who will not come. Whether they are settled from the record before the trial is put before a player is the designer's.
 5. **Not done:** nothing is run again to turn a miss into a pass, and no reader or marker was asked twice.
+
+## Ruled by the designer, Nov 28, 2026
+
+Added by the architect after the report was merged (pull request 799). The designer ruled on everything under "What it raises", as the manager relayed it; the words in quotation marks are the names of the choices he took. The rulings are kept with decision 0161, in `docs/decisions/as-built/0161-the-trial.md`, and are repeated here so that the report can be read by itself. No figure, mark or reading above is changed.
+
+1. **Conditions 3 and 13 on the Japanese side: "Foreseen misses".** They are named misses, foreseen. The three costs of the supply staff's working stay in `docs/open-work.md`. They do not hold the stage.
+2. **Condition 11: "Fix and retest".** The estimate puts what the plan needs and lacks, and when it was tried from, on lines of their own, by decision 0243; a second legibility test follows, said to be a new one, with the points each answer must hold and the marker's words fixed in that record before any estimate is written. The first test stands as run, at 2 of 6.
+3. **Condition 10: "Time b9e488a + fix slowdown".** The designer runs `run.sh time` on the named machine in a checkout of b9e488a, at the small and standard sizes; that reading closes the condition as this proof defines it. The slowness seen on main where a side's staff chooses its sources is not the proof's: it is a defect, to be mended and timed again before a player sees trials (`docs/open-work.md`).
+4. **The full size: "Withdraw from players".** A player is offered the small and standard sizes only. The full size stays as a tool of the umpire and the tests, and conditions 7 and 12 stand as read at it.
+5. **Memory at the full size: "Small and standard only".** The mark of 900 MB at a process's peak is read on the processes of the small and standard sizes and not at the full size. Under "Condition 10: not read" this report called that reading the architect's consequence and left the question to him; it now stands on his word.
+6. **Condition 12: "Leave as fog of war".** The distance between the first evening's estimates and the games is taken as wrong beliefs a commander may fairly hold. The beliefs of decision 0173 and the opening estimates of decision 0160 are not settled first, and a dry run is offered as it is. He was offered "fix first, not blocking" and chose this instead.
+
+**Where that leaves the proof.** Eight conditions met; conditions 3 and 13 on the Japanese side named misses; condition 10 open until its times are read; condition 11 missed here and to be read a second time. **Stage 4 is not closed until condition 10's times are read and condition 11's retest passes or is ruled on.** The times and the second test's result are added below this section when they are made, each under its own heading and date.
