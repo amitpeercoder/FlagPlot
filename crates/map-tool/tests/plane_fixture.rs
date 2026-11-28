@@ -142,7 +142,7 @@ fn it_has_an_entry_for_each_map_with_the_points_it_should_hold() {
         .collect();
     let wide = points_of("data/map/papua_to_midway.csv");
     assert_eq!(wide.len(), lines.len());
-    assert_eq!(wide.len(), 113);
+    assert_eq!(wide.len(), 170);
     for (point, line) in wide.iter().zip(&lines) {
         let fields: Vec<&str> = line.split(',').collect();
         assert_eq!(
