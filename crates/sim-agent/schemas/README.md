@@ -191,13 +191,15 @@ as before; the text briefing gains "Replacement men:" and "Men joined
 yesterday:" lines. Only the side's own are ever given.
 
 Version 58 (decision 0232, step 3, the preview of a withdrawal) lets `preview` take `withdraw_intent` of a sub-intent the
+
+Version 59 adds `cargo_capacity_t` to a ship's detail and to each ship line of a task force: the tons of supply or fuel her class can carry as cargo, left out where it carries none. The table reads it to offer a supply order only the ships that can carry.
 commander wrote. The answer is of the kind `preview`: `intent` is the order the sub-intent stands under, `command` is the
 withdrawal, `limits`, `shown_limits` and `under` are empty lists, and `with_change` is the staff's reading of that order
 with the sub-intent withdrawn on the coming morning. The withdrawal of an order that stands under none, and `limits` or
 `under` given with a withdrawal, are errors of the call; `trial` of such a preview is an error of the call. `approve` and
 `take_back` are as they were. Every other answer differs only in the version.
 
-Version 59 (decision 0243) puts what a trial's answer says of what the plan needs on three lines of its words, when it
+Version 60 (decision 0243) puts what a trial's answer says of what the plan needs on three lines of its words, when it
 could go, what it needs and lacks and what it needs and has, the third left out where it is empty. No field changes; the
 lines are in `text`, for a trial and for each date of a window. Every answer differs only in the version.
 
@@ -508,7 +510,7 @@ strike as a base that does not exist.
   and its count), `destroyed`, and `fed_last_night` (`fed`, `partly_fed`,
   `unfed` from the side's own `MenFed` event of the last night pulse in the
   unit's hex; `not_ashore`; `not_known` when the side holds no such event).
-  A ship's detail and a ship line have `troops` when she carries men. A ship's detail has `troop_capacity_men`, the men her class can carry, when it can carry any. A ship's detail and a ship line have `fuel_capacity_t`, the tons of fuel her class's tanks hold, so that `fuel_t` reads as a level.
+  A ship's detail and a ship line have `troops` when she carries men. A ship's detail has `troop_capacity_men`, the men her class can carry, when it can carry any. A ship's detail and a ship line have `fuel_capacity_t`, the tons of fuel her class's tanks hold, so that `fuel_t` reads as a level. Each has `cargo_capacity_t` (version 59), the tons of supply or fuel her class can carry as cargo, when it can carry any.
 - **The briefing's `land_units`** part follows `bases` and is left out when the
   side has no unit: the units, then yesterday's men landed and embarked, bases
   formed, units divided, loads finished, how the men ashore were fed, men lost

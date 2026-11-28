@@ -108,7 +108,7 @@ fn steam_passage(
     passage: &mut SubmarinePassage,
     budget_nm: Fixed,
 ) -> Fixed {
-    let field = map.sea_distances_to(passage.to);
+    let field = map.sea_field(passage.to);
     let mut left_nm = budget_nm;
     let mut steamed_nm = Fixed::ZERO;
     loop {

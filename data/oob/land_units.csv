@@ -287,3 +287,5 @@ id,key,name,nation,service,kind,parent
 14989,au-new-guinea-force,New Guinea Force (Australian),au,army,formation,
 14990,us-128th-infantry,128th Infantry,us,us-army,formation,
 14991,us-126th-infantry,126th Infantry,us,us-army,formation,
+14992,us-1st-defense-battalion,"1st Defense Battalion (the Palmyra garrison, as Melson prints it the 1st Marine Defense Battalion)",us,usmc,formation,
+14993,jp-yokosuka-6th-snlf,Yokosuka 6th Special Naval Landing Force,jp,ijn,formation,

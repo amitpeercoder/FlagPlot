@@ -1,6 +1,7 @@
 //! The lists and `get_entity` (decisions 8 and 9 of 0048).
 
 use serde::Serialize;
+use sim_core::fixed::Fixed;
 use sim_core::hex::Hex;
 use sim_core::ids::EntityRef;
 use sim_core::state::{Ship, ShipLocation, ShipSystems};
@@ -351,6 +352,10 @@ pub struct ShipDetail {
     /// Left out where her class is not known.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fuel_capacity_t: Option<Dec>,
+    /// The supply or fuel her class can carry as cargo, in tons. Left out for
+    /// a ship whose class carries none or is not known.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cargo_capacity_t: Option<Dec>,
     pub supply_t: Dec,
     pub cargo_fuel_t: Dec,
     pub flotation_damage: Dec,
@@ -463,6 +468,10 @@ pub struct ShipLine {
     /// Left out where her class is not known.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fuel_capacity_t: Option<Dec>,
+    /// The supply or fuel her class can carry as cargo, in tons. Left out for
+    /// a ship whose class carries none or is not known.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cargo_capacity_t: Option<Dec>,
     /// Given (true) only for a ship whose class fuels others at sea, an
     /// oiler (decision 0201). Left out otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -635,6 +644,11 @@ fn entity_of(view: &SideView<'_>, handle: &str) -> Option<Detail> {
                 place: ctx.ship_hex(ship).map(|h| ctx.place(h)),
                 fuel_t: Dec(ship.fuel_t),
                 fuel_capacity_t: view.ship_class(ship.class).map(|c| Dec(c.fuel_capacity_t)),
+                cargo_capacity_t: view
+                    .ship_class(ship.class)
+                    .map(|c| c.cargo_capacity_t)
+                    .filter(|t| *t > Fixed::ZERO)
+                    .map(Dec),
                 supply_t: Dec(ship.supply_t),
                 cargo_fuel_t: Dec(ship.cargo_fuel_t),
                 flotation_damage: Dec(ship.flotation_damage),
@@ -701,6 +715,11 @@ fn entity_of(view: &SideView<'_>, handle: &str) -> Option<Detail> {
                         sunk: s.location == ShipLocation::Sunk,
                         fuel_t: Dec(s.fuel_t),
                         fuel_capacity_t: view.ship_class(s.class).map(|c| Dec(c.fuel_capacity_t)),
+                        cargo_capacity_t: view
+                            .ship_class(s.class)
+                            .map(|c| c.cargo_capacity_t)
+                            .filter(|t| *t > Fixed::ZERO)
+                            .map(Dec),
                         fuels_at_sea: view
                             .ship_class(s.class)
                             .is_some_and(|c| c.fuels_at_sea)

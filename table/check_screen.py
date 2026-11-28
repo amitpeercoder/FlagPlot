@@ -582,9 +582,9 @@ function main() {
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in need, "B10: the page holds each sentence once, with the ids need-ships and need-source")
     render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limSelect", "limCheck", "toggled", "needLine"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
-function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17' }, { h: 'ship:1', label: 'Merrowdale, at Saltmere' }]; }
+function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17' }, { h: 'ship:1', label: 'Merrowdale, at Saltmere' }]; } function limSupplyShips() { return limShips(); }
 function limSet() {} function supplyFloor() { return 30; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } };
-let lim;
+let lim, picking = false;
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
 function main() {
   M.names['ship:1'] = 'Merrowdale'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
@@ -602,6 +602,9 @@ function main() {
     check("Ships" in se["text"] and "No ship named yet." in se["text"] and "need-ships" in se["ids"] and "Task Force 17" in se["text"] and "Merrowdale, at Saltmere" in se["text"]
           and not any(w in se["text"] for w in ("The staff’s choice", "None", "BACK TO")) and not any("bad" in c.split() or "notsent" in c.split() for c in se["cls"]),
           f"B10: an empty ships line says Ships, ticks for each ship and force, and \"No ship named yet.\" in plain ink ({se['text']})")
+    check("lim-source-pick" in so["ids"] and "CHOOSE ON THE CHART" in so["text"] and "lim-source-pick" in r["sourceGiven"]["ids"] and "lim-source-pick" not in se["ids"]
+          and "source: pickSource" in text and "function pickSource(p)" in text and "Touch the base the supply comes from." in text,
+          "B10: the source line, and not the ships line, offers the same choice on the chart, and a touch of the chart is handed to pickSource")
     check("From" in so["text"] and "No source named yet." in so["text"] and "need-source" in so["ids"] and so["sel"] == ["", "Saltmere", "Lunga"]
           and not any(w in so["text"] for w in ("The staff’s choice", "None", "BACK TO", "Thornwick")),
           f"B10: an empty source line says From, an empty first choice and the other bases, and \"No source named yet.\" ({so['sel']})")
@@ -1260,7 +1263,7 @@ def the_submarines():
           "the order is offered for a boat on station or on passage and sound, which the engine takes, and not for one going home, sunk or gone home")
     controls = cut_function(text, "function boatControls(form, b)")
     check("kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r]" in controls and "'Take station at '" in controls and "startStation();" in controls
-          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea }[picking] || pickMarch)(p)" in text,
+          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, source: pickSource }[picking] || pickMarch)(p)" in text,
           "the paper's order is a station, touched on the chart and drawn there (open water only), with the way to choose again")
     check(re.search(r"var INSIDE_KINDS = \{[^}]*\}", text) and "station" not in re.search(r"var INSIDE_KINDS = \{[^}]*\}", text).group(0) and "station: 'Station'" in text,
           "a station is not an order that acts inside a day: the paper says when it acts as every such order does")
@@ -4483,7 +4486,7 @@ def rung_one_on_the_list(bridge):
     In the files:
     L1. The first entry of `table/scenarios.json` has the id "ladder-1-one-ship", the name "Rung 1: One ship", `dates` "An invented
         sea", `days` 14, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty, three `lines`
-        of which the last begins "A placeholder game", `sides` with the key `allied` alone, `directives` with the key `allied` alone,
+        of which the last begins "A fictional scenario", `sides` with the key `allied` alone, `directives` with the key `allied` alone,
         `mission` equal to RUNG_ONE_MISSION, and one pairing: {allied "person", japanese "engine", engine "absent", file
         "data/scenarios/ladder/138_one_ship.toml"}. The whole entry is the one written in the as-built section.
     L2. Every other entry is what it was: none has the key `mission` or `placeholder`, none has a pairing whose `engine` is "absent",
@@ -4524,7 +4527,7 @@ def rung_one_on_the_list(bridge):
     check(first["id"] == RUNG_ONE and first["name"] == "Rung 1: One ship" and first["dates"] == "An invented sea" and first["days"] == 14 and first["placeholder"] is True
           and first["map"] == "data/map/placeholder_ladder.toml" and "start" not in first and first["islands"] == [],
           "L1: the first entry is rung 1, with its id, name, dates, days, placeholder and map, no start and no islands")
-    check(len(first["lines"]) == 3 and first["lines"][2].startswith("A placeholder game") and list(first["sides"]) == ["allied"] and list(first["directives"]) == ["allied"]
+    check(len(first["lines"]) == 3 and first["lines"][2].startswith("A fictional scenario") and list(first["sides"]) == ["allied"] and list(first["directives"]) == ["allied"]
           and first["directives"]["allied"] == "table/directives/ladder_1_allied.json" and first["mission"] == RUNG_ONE_MISSION
           and first["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/138_one_ship.toml"}]
           and sorted(first) == sorted(["id", "map", "name", "dates", "days", "placeholder", "lines", "sides", "islands", "directives", "mission", "pairings"]),
@@ -4888,7 +4891,7 @@ def rung_three_on_the_list(bridge):
     In the files:
     K1. The second entry of `table/scenarios.json` has the id "ladder-3-men-then-food", the name "Rung 3: Men, then food", `dates` "An
         invented sea", `days` 21, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty, three
-        `lines` of which the last begins "A placeholder game", `sides` with the key `allied` alone, whose words are "Seize Emberholt and
+        `lines` of which the last begins "A fictional scenario", `sides` with the key `allied` alone, whose words are "Seize Emberholt and
         keep its men fed.", `directives` with the key `allied` alone, "table/directives/ladder_3_allied.json", `mission` equal to
         RUNG_THREE_MISSION, and one pairing: {allied "person", japanese "engine", engine "absent", file
         "data/scenarios/ladder/140_men_then_food.toml"}. It has the twelve keys rung 1's entry has and no other. The whole entry is the
@@ -4932,7 +4935,7 @@ def rung_three_on_the_list(bridge):
     check(third["id"] == RUNG_THREE and third["name"] == "Rung 3: Men, then food" and third["dates"] == "An invented sea" and third["days"] == 21 and third["placeholder"] is True
           and third["map"] == "data/map/placeholder_ladder.toml" and "start" not in third and third["islands"] == [],
           "K1: the second entry is rung 3, with its id, name, dates, days, placeholder and map, no start and no islands")
-    check(len(third["lines"]) == 3 and third["lines"][2].startswith("A placeholder game") and third["sides"] == {"allied": "Seize Emberholt and keep its men fed."}
+    check(len(third["lines"]) == 3 and third["lines"][2].startswith("A fictional scenario") and third["sides"] == {"allied": "Seize Emberholt and keep its men fed."}
           and third["directives"] == {"allied": "table/directives/ladder_3_allied.json"} and third["mission"] == RUNG_THREE_MISSION
           and third["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/140_men_then_food.toml"}]
           and sorted(third) == sorted(entries[0]),
@@ -5449,13 +5452,13 @@ def rung_three_played_five_ways(bridge):
 
 
 # ---- Decision 0243, rule 6: the dry run's sheet reads the estimate's lines by their openings. The statements are the architect's,
-# written on Nov 28, 2026, before the code, on main at 32a316b3 and agent interface 58 (the build raises it to 59), and restated that
+# written on Nov 28, 2026, before the code, on main at 32a316b3 and agent interface 58 (the build raises it to 60), and restated that
 # day on the designer's answers: the sheet has three headings in place of its one, each over its own line, and the estimate's third
 # line is left out where it is empty. The function is empty and fails "not built"; it is not called from main() until it is built, and then after
 # `the_dry_run_shows_two_plans(bridge)`. A developer fills its body to the statements in its doc comment and changes no word of them or
 # of the fixtures here: a statement that cannot be filled as written comes back to the architect.
 #
-# What the seat's `trial` answers from interface 59 on, in place of its one line "What it needs and has ...: ...": a line that opens
+# What the seat's `trial` answers from interface 60 on, in place of its one line "What it needs and has ...: ...": a line that opens
 # "When it could go: ", then one that opens "What it needs and lacks: ", then, unless it would be empty, one that opens "What it needs
 # and has, as your staff worked it in world ". The fixtures below are answers' `text`, each cut to the lines that matter here.
 
@@ -5564,7 +5567,7 @@ def the_dry_run_says_what_is_lacking(bridge):
 
     Through the bridge, on the 39 days, the person Allied against the engine:
     L11. `trial` of the preview of {"command": "set_intent", "intent_kind": "control_island", "island": 3} at the size small is
-        answered with `version` 59. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
+        answered with `version` 60. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
         one that opens "What it needs and lacks: ", and at most one that opens "What it needs and has, as your staff worked it in
         world ", which where it is there comes straight after that. They come after the line that begins "What the trial's enemy
         lost" and before any line that begins "Beside it", "Your" or "What was assumed". No line of it holds "nothing the plan
@@ -5637,8 +5640,8 @@ function main(x) { return x.map(function (c) { return needsLines(c.j, c.tried); 
     later = [i for i, t in enumerate(lines) if t.startswith(("Beside it", "Your", "What was assumed"))]
     in_place = (len(when_at) == 1 and len(lacks_at) == 1 and len(has_at) <= 1 and lacks_at[0] == when_at[0] + 1 and (not has_at or has_at[0] == lacks_at[0] + 1)
                 and len(enemy_at) == 1 and enemy_at[0] < when_at[0] and all(i > (has_at or lacks_at)[0] for i in later))
-    check(real.get("version") == 59 and in_place and not any("nothing the plan order gives" in t for t in lines),
-          f"L11: the real trial is answered with version 59 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
+    check(real.get("version") == 60 and in_place and not any("nothing the plan order gives" in t for t in lines),
+          f"L11: the real trial is answered with version 60 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
     tried_words = (textOf_python(lines, "Tried")[0] if textOf_python(lines, "Tried") else "")
     tried_words = re.sub(r"^Tried[^:]*: ", "", tried_words).split(", as it would go")[0].split(", the whole order")[0]
     seen = shown((real, tried_words))[0]
