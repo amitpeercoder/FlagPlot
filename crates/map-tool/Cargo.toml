@@ -4,6 +4,10 @@ description = "Flag Plot map tool: generates the hex map from Natural Earth coas
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+# One test program for the package, not one for each file under `tests/`:
+# building and linking them was most of a build. `tests/integration.rs`
+# declares each file as a module.
+autotests = false
 
 [dependencies]
 sim-core.workspace = true
@@ -15,6 +19,10 @@ serde.workspace = true
 toml.workspace = true
 # Only the .shp geometry is read; no attribute (.dbf) files are opened.
 shapefile = { version = "0.9", default-features = false }
+
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
 
 [lints]
 workspace = true
