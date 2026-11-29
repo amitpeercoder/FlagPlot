@@ -463,8 +463,6 @@ Each is to be answered from primary or official sources, with page and clock. Wh
 18. **Bases on 1 May.** Stock of fuel and supply in tons at Noumea, Efate, Port Moresby, Townsville, Rabaul, Truk, Lae, Wake and Kwajalein in May 1942; Truk's role as a fleet base in May (PF 18049 has July). On file: no tons for any of them.
 19. **Japanese aircraft at Lae, Wake and Kwajalein in May 1942**, by unit, type and number. On file: Wake from 31 May (PF 14102 to 14107); Lae, the Tainan group's six fighters (the Coral Sea's header).
 20. **Positions of three places.** An official position of Lae and Townsville harbours (the rows are Wikidata, low: PP 44, 98) and of Kwajalein's anchorage and Roi (PP 5120, 5143, 5146 differ).
-</content>
-</invoke>
 
 ## 8. Where the rows bear on the plan's rules 6 to 18
 
