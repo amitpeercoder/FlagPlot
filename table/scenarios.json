@@ -235,7 +235,7 @@
       "name": "Guadalcanal: the first thirty-nine days",
       "dates": "7 August to 14 September 1942",
       "days": 39,
-      "dry_run": {"sizes": ["small", "standard"]},
+      "dry_run": {"sizes": ["small", "standard", "full"]},
       "start": "1942-08-07",
       "lines": [
         "The landings on Guadalcanal and Tulagi and the weeks of fighting for the airfield at Lunga Point, at sea, in the air and ashore.",

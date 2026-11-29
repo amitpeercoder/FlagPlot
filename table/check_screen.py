@@ -3697,22 +3697,25 @@ def the_dry_run_shows_two_plans(bridge):
         counts run for run are those of `world_for_world`, and together with `apart` they are the answer's `asked.worlds`.
     D10. The preview tried is not spent: it is approved after the trial. The game is put away.
 
-    The sizes offered (item 22a as amended; restated by the architect on Nov 29, 2026, before the build, on the designer's
-    ruling of Nov 28, 2026 that a player is offered the small and standard sizes only, and on the architect's ruling of
-    Nov 29, 2026 that the 39 days say no time now that a dry run there takes a second or two: "Planned: the sizes offered,
-    mended" in docs/decisions/as-built/0232-a-plan-the-commander-writes.md):
+    The sizes offered (item 22a as amended a second time; restated by the architect on Nov 29, 2026, before the build, on the
+    designer's word of that day, "Yes, put full back on the table too", which takes back his ruling of Nov 28, 2026 that a
+    player is offered the small and standard sizes only; no size says a time: "Planned: the full size back on the table" in
+    docs/decisions/as-built/0232-a-plan-the-commander-writes.md):
     D11. In `table/scenarios.json` the entry `guadalcanal-39-days` has the key `dry_run`, exactly
-        {"sizes": ["small", "standard"]}, with no `seconds`, and no other entry has the key.
-    D12. The page's pure function `sizesOffered(dry)`, in node. Of {"sizes": ["small", "standard"]}, the 39 days' value, it
-        gives exactly {"sizes": ["small", "standard"], "says": []}. Of {"sizes": ["small", "standard"], "seconds": {"standard": 45}}
-        it gives exactly {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]}. Of undefined, of null,
-        of {}, of {"sizes": []}, of {"sizes": ["full"]}, of {"sizes": ["huge"]} and of {"sizes": ["full"], "seconds": {"standard": 45}}
-        it gives {"sizes": ["small", "standard"], "says": []}: an entry with no `dry_run`, or one that names neither size,
-        offers the two and says no time. Of {"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}}
-        it gives {"sizes": ["small"], "says": ["Small takes about 2 seconds."]}: the order is always small, standard; full is
-        left out as any size the page does not know is; a time is said only of a size offered.
-    D13. In the page's text: the two sizes are listed in the body of `sizesOffered` and nowhere else, and the word
-        full is not in that body; `dryBox` draws its size buttons from `sizesOffered(config.dry_run).sizes` and a line for each of its `says`
+        {"sizes": ["small", "standard", "full"]}, with no `seconds`, and no other entry has the key.
+    D12. The page's pure function `sizesOffered(dry)`, in node. Of {"sizes": ["small", "standard", "full"]}, the 39 days'
+        value, it gives exactly {"sizes": ["small", "standard", "full"], "says": []}. Of
+        {"sizes": ["small", "standard"], "seconds": {"standard": 45}} it gives exactly
+        {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]}: an entry may still narrow the sizes.
+        Of {"sizes": ["full"]} it gives exactly {"sizes": ["full"], "says": []}. Of undefined, of null, of {}, of
+        {"sizes": []}, of {"sizes": ["huge"]} and of {"sizes": ["huge"], "seconds": {"standard": 45}} it gives
+        {"sizes": ["small", "standard", "full"], "says": []}: an entry with no `dry_run`, or one that names no size the
+        page knows, offers the three and says no time. Of
+        {"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}} it gives
+        {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]}: the order is
+        always small, standard, full; a size the page does not know is left out; a time is said only of a size offered.
+    D13. In the page's text: the three sizes are listed in the body of `sizesOffered`, as 'small', 'standard', 'full', and
+        nowhere else; `dryBox` draws its size buttons from `sizesOffered(config.dry_run).sizes` and a line for each of its `says`
         under them; `drySize` begins as "small", and a DRY RUN sends the first size offered where the size in hand is not
         offered. Neither function names a game ("guadalcanal", "39"). Through the bridge: `/config` of a game of the 39 days
         has `dry_run` equal to the entry's, and `/config` of a game of the Eastern Solomons over five days has no such key.
@@ -3823,29 +3826,30 @@ function main(x) {
     with open(os.path.join(HERE, "scenarios.json"), encoding="utf-8") as entries_file:
         entries = json.load(entries_file)["scenarios"]
     holders = [e["id"] for e in entries if "dry_run" in e]
-    check(holders == ["guadalcanal-39-days"] and [e for e in entries if e["id"] == "guadalcanal-39-days"][0]["dry_run"] == {"sizes": ["small", "standard"]},
-          f"D11: the entry guadalcanal-39-days has dry_run exactly small and standard with no seconds, and no other entry has the key ({holders})")
+    check(holders == ["guadalcanal-39-days"] and [e for e in entries if e["id"] == "guadalcanal-39-days"][0]["dry_run"] == {"sizes": ["small", "standard", "full"]},
+          f"D11: the entry guadalcanal-39-days has dry_run exactly small, standard and full with no seconds, and no other entry has the key ({holders})")
     # D12
     offered = run_in_node(cut_function(text, "  function sizesOffered(dry) {") + "\nfunction main(x) { return x.map(function (d) { return sizesOffered(d === 'undefined' ? undefined : d); }); }\n",
-                          ["undefined", None, {}, {"sizes": []}, {"sizes": ["full"]}, {"sizes": ["huge"]}, {"sizes": ["full"], "seconds": {"standard": 45}},
-                           {"sizes": ["small", "standard"]}, {"sizes": ["small", "standard"], "seconds": {"standard": 45}},
+                          ["undefined", None, {}, {"sizes": []}, {"sizes": ["huge"]}, {"sizes": ["huge"], "seconds": {"standard": 45}},
+                           {"sizes": ["small", "standard", "full"]}, {"sizes": ["small", "standard"], "seconds": {"standard": 45}}, {"sizes": ["full"]},
                            {"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}}])
-    every = {"sizes": ["small", "standard"], "says": []}
-    check(offered[7] == every, f"D12: the 39 days' value gives small and standard and no line ({offered[7]})")
-    check(offered[8] == {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]},
-          f"D12: a value with a time for standard gives small and standard and the line for standard ({offered[8]})")
-    check(all(o == every for o in offered[:7]),
-          f"D12: undefined, null, {{}}, {{sizes: []}} and a value that names neither size, with a time or without, give the two sizes and no line ({offered[:7]})")
-    check(offered[9] == {"sizes": ["small"], "says": ["Small takes about 2 seconds."]},
-          f"D12: the order is small, standard; full and an unknown size are left out; a time is said only of a size offered ({offered[9]})")
+    every = {"sizes": ["small", "standard", "full"], "says": []}
+    check(offered[6] == every, f"D12: the 39 days' value gives small, standard and full and no line ({offered[6]})")
+    check(offered[7] == {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]},
+          f"D12: a value that names small and standard, with a time for standard, gives those two and the line for standard ({offered[7]})")
+    check(offered[8] == {"sizes": ["full"], "says": []}, f"D12: a value that names full alone gives full alone and no line ({offered[8]})")
+    check(all(o == every for o in offered[:6]),
+          f"D12: undefined, null, {{}}, {{sizes: []}} and a value that names no size the page knows, with a time or without, give the three sizes and no line ({offered[:6]})")
+    check(offered[9] == {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]},
+          f"D12: the order is small, standard, full; an unknown size is left out; a time is said only of a size offered ({offered[9]})")
     # D13
     sizes_body = cut_function(text, "  function sizesOffered(dry) {")
     box = cut_function(text, "  function dryBox(doc, root) {")
     outside = text.replace(sizes_body, "")
-    check("'small', 'standard'" in sizes_body and "full" not in sizes_body and not re.search(r"'standard'|'full'|\"standard\"|\"full\"", outside.replace("value=\"full\"", "").replace("=== 'full'", "").replace("speed: 'full'", "").replace("'full' ?", "")),
-          "D13: the two sizes are listed in the body of sizesOffered and nowhere else, and full is not in that body")
+    check("'small', 'standard', 'full'" in sizes_body and not re.search(r"'standard'|'full'|\"standard\"|\"full\"", outside.replace("value=\"full\"", "").replace("=== 'full'", "").replace("speed: 'full'", "").replace("'full' ?", "")),
+          "D13: the three sizes are listed in the body of sizesOffered and nowhere else")
     check("sizesOffered(config.dry_run).sizes" in box.replace("offered.sizes", "sizesOffered(config.dry_run).sizes") and "var offered = sizesOffered(config.dry_run);" in box and "offered.sizes.forEach" in box
-          and "offered.says.forEach" in box and "'small', 'standard'" not in box,
+          and "offered.says.forEach" in box and "'small', 'standard', 'full'" not in box,
           "D13: dryBox draws its size buttons from sizesOffered(config.dry_run).sizes and a line for each of its says under them")
     play = cut_function(text, "  function playDry(args, says, lock, done) {")
     check("var drySize = 'small'" in text and "offeredNow.indexOf(drySize) < 0" in play and "drySize = offeredNow[0]" in play and "args.size = drySize" in play,
@@ -3853,7 +3857,7 @@ function main(x) {
     check(not re.search(r"guadalcanal|39", sizes_body + box, re.I), "D13: neither sizesOffered nor dryBox names a game")
     check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
     check(begin(bridge, "guadalcanal-39-days", "person", "engine") == {"ok": True}, "begun: the 39 days, the person Allied")
-    check(get(bridge.table + "/config").get("dry_run") == {"sizes": ["small", "standard"]},
+    check(get(bridge.table + "/config").get("dry_run") == {"sizes": ["small", "standard", "full"]},
           "D13: /config of a game of the 39 days has dry_run equal to the entry's")
     check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
     check(begin(bridge, "eastern-solomons-five-days", "person", "engine") == {"ok": True}, "begun: the Eastern Solomons over five days")

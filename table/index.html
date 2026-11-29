@@ -4318,9 +4318,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var drySize = 'small', dryBusy = false;
   // A distance the staff gives in hexes is given in miles, as the draft gave it, unless the hexes are shown.
   function dryWords(t) { return nameText(plainCounts(t).replace(/\b(\d+) hex(?:es)?\b(?! round)/g, function (m, n) { return showHexes ? m : (+n * hexMiles()) + ' miles'; }).replace(/\((-?\d+),(-?\d+)\)/g, function (m, q, r) { return hexWords({ q: Number(q), r: Number(r) }); }).replace(/\bworlds\b/g, 'runs').replace(/\bworld\b/g, 'run').replace(/\bintent (\d+)/g, 'order $1').replace(/\b[Tt]he trial's enemy/g, function (m) { return (m.charAt(0) === 'T' ? 'The' : 'the') + ' enemy of the dry run'; }).replace(/\bthe trial\b/g, 'the dry run').replace(/\ba trial\b/g, 'a dry run').replace(/\bsecond trial\b/g, 'second run')); }
-  // The sizes the table offers for a dry run in this game, always small then standard, and a line for each with a time (decision 0232, item 22a as amended): `dry` is the entry's `dry_run` of /config, or nothing.
+  // The sizes the table offers for a dry run in this game, always small, standard, then full, and a line for each with a time (decision 0232, item 22a as amended a second time): `dry` is the entry's `dry_run` of /config, or nothing.
   function sizesOffered(dry) {
-    var known = ['small', 'standard'], named = dry && dry.sizes ? known.filter(function (z) { return dry.sizes.indexOf(z) >= 0; }) : [], sizes = named.length ? named : known, secs = named.length ? (dry.seconds || {}) : {}, says = [];
+    var known = ['small', 'standard', 'full'], named = dry && dry.sizes ? known.filter(function (z) { return dry.sizes.indexOf(z) >= 0; }) : [], sizes = named.length ? named : known, secs = named.length ? (dry.seconds || {}) : {}, says = [];
     sizes.forEach(function (z) {
       if (typeof secs[z] === 'number') says.push(z.charAt(0).toUpperCase() + z.slice(1) + ' takes about ' + secs[z] + (secs[z] === 1 ? ' second.' : ' seconds.'));
     });
