@@ -109,6 +109,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { offered, ROOT } from './offered.mjs';
@@ -310,6 +311,8 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const notice = existsSync(`${SITE}NOTICE`) ? read('NOTICE') : '';
   const owed = ['three.js r128', 'The MIT License', 'Barlow Condensed', 'Courier Prime', 'Libre Caslon Text', 'SIL OPEN FONT LICENSE Version 1.1', 'Natural Earth', 'serde_json'].filter((t) => !notice.includes(t));
   check(owed.length === 0, `the site's NOTICE names what it ships, with the licence texts${owed.length ? ` (missing ${owed})` : ''}`);
+  const unnamed = readdirSync(SITE.replace(/\/$/, '')).filter((f) => f !== 'NOTICE' && !notice.includes(f));
+  check(unnamed.length === 0, `every top-level entry of the site is named in NOTICE${unnamed.length ? ` (not named: ${unnamed})` : ''}`);
 
   // The list holds the offered games and each game's chart and directives are there.
   const list = JSON.parse(read('scenarios.json')).scenarios;
@@ -629,6 +632,9 @@ for (const f of files) games[f.replace(/\.mjs$/, '')] = (await import(`${ROOT}we
   );
   const pack = JSON.parse(packBytes.toString('utf8'));
   const paths = Object.keys(pack.files);
+  // Ruling 41: every path in the pack, its `..` parts worked out, is inside data/scenarios, data/map or data/reference.
+  const outside = paths.filter((p) => !/^data\/(scenarios|map|reference)\//.test(posix.normalize(p)));
+  check(outside.length === 0, `every path in the pack is inside data/scenarios, data/map or data/reference${outside.length ? ` (${outside})` : ''}`);
   check(
     list.every((s) => paths.includes(s)),
     'the pack holds every offered scenario file',
