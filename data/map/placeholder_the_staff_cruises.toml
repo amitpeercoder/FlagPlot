@@ -1,0 +1,52 @@
+# PLACEHOLDER MAP. A stretch of open sea with a few coast hexes that carry a
+# port, used by scenario 141 (decision 0247). The carrier force C lies at base
+# B, (0,0), and its hexes lie east along the row r = 0, 12 and 30 hexes away,
+# at (12,0) and (30,0). The surface force G lies at (0,10); its stations lie
+# east along the row r = 10, 4, 8, 12 and 20 hexes away, and the base B2 that
+# fuels lies 5 hexes north of the station, on the row r = 5, at (4,5), (8,5),
+# (12,5) or (20,5). The geography is invented.
+
+placeholder = true
+
+# Ranges are inclusive.
+[[region]]
+kind = "deep_sea"
+q = [-6, 44]
+r = [-6, 16]
+
+# Base B.
+[[hex]]
+q = 0
+r = 0
+kind = "coast"
+port_size = 3
+anchorage = true
+
+# Stands in for base B2 at each station: the test moves B2 with the station.
+[[hex]]
+q = 4
+r = 5
+kind = "coast"
+port_size = 3
+anchorage = true
+
+[[hex]]
+q = 8
+r = 5
+kind = "coast"
+port_size = 3
+anchorage = true
+
+[[hex]]
+q = 12
+r = 5
+kind = "coast"
+port_size = 3
+anchorage = true
+
+[[hex]]
+q = 20
+r = 5
+kind = "coast"
+port_size = 3
+anchorage = true

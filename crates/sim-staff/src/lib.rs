@@ -448,7 +448,12 @@ use sim_core::view::SideView;
 /// one another, and a force readying a landing is no free ship of a supply
 /// pool. It gives the orders `supply-62` gave to a side that wrote nothing,
 /// with two takes under no island and no landing's force in a supply pool.
-pub const DOCTRINE_VERSION: &str = "supply-63";
+/// `supply-64` adds decision 0247: the staff steams at cruise unless it
+/// chases, and a force whose fuel does not cover its passage does not go. It
+/// gives the orders `supply-63` gave to a side whose staff never sent a
+/// carrier force or a force with no home port over more than a night's
+/// cruise.
+pub const DOCTRINE_VERSION: &str = "supply-64";
 
 /// The staff: the doctrine for keeping a base supplied (stage 1) and, after
 /// it, the air doctrine for holding a place and covering a base from the air

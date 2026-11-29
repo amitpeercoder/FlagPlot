@@ -518,7 +518,17 @@ impl Day<'_, '_> {
             }
         }
         // Each route forecast by the engine (rule 19), and weighed.
-        let (home, home_field) = self.fuel_home(force);
+        let (mut home, mut home_field) = self.fuel_home(force);
+        // With no home port the way's fuel is weighed to the base that would
+        // fuel the force, or with none to a quarter of capacity kept
+        // (decision 0247, 6).
+        if home.is_none() {
+            let fields = self.fuel_fields();
+            if let Some(f) = self.nearest_fuel_field(&fields, station) {
+                home = Some((f.base, f.hex));
+                home_field = Some(f.field.clone());
+            }
+        }
         let full = self.weighed_full(force);
         let mut weighed: Vec<Weighed> = Vec::new();
         for (points, steps) in routes {

@@ -360,11 +360,20 @@ pub fn closes_on_words(risk: Risk) -> &'static str {
     }
 }
 
-/// The speed of a passage (decision 0130, 1): cruise where that brings the
-/// force there within the night's hours (`cruise_hours`, by the engine's
-/// measure, `None` where cruise does not bring it there), otherwise full
-/// speed; always cruise at preserve the force.
-pub fn speed_for(risk: Risk, cruise_hours: Option<Fixed>) -> SpeedSetting {
+/// The speed of a passage the staff orders that is not a chase (decision
+/// 0247, 1): cruise, at every risk and whatever the hours. The chase has its
+/// own, [`chase_speed_for`]; a run that must be made inside one night
+/// chooses its own (decision 0247, 3).
+pub fn speed_for(_risk: Risk, _cruise_hours: Option<Fixed>) -> SpeedSetting {
+    SpeedSetting::Cruise
+}
+
+/// The speed of a chase (decision 0130, 1, kept by decision 0247, 2): cruise
+/// where that brings the force there within the night's hours
+/// (`cruise_hours`, by the engine's measure, `None` where cruise does not
+/// bring it there), otherwise full speed; always cruise at preserve the
+/// force.
+pub fn chase_speed_for(risk: Risk, cruise_hours: Option<Fixed>) -> SpeedSetting {
     if risk == Risk::Preserve {
         return SpeedSetting::Cruise;
     }
@@ -610,10 +619,16 @@ fn setting_words(speed: SpeedSetting) -> &'static str {
 // The morning, from the side's view.
 // ---------------------------------------------------------------------------
 
-/// The speed of a passage of `force` to `to` by decision 0130, 1, read from
-/// the engine's measure, and the words for it: "cruise", or full speed with
-/// the hours cruise would take.
-pub(crate) fn passage_speed(
+/// The speed of a passage of the carrier doctrine that is not a chase
+/// (decision 0247, 1), and the words for it: "cruise".
+pub(crate) fn passage_speed() -> (SpeedSetting, String) {
+    (SpeedSetting::Cruise, "cruise".to_string())
+}
+
+/// The speed of a chase of `force` to `to` by decision 0130, 1, kept by
+/// decision 0247, 2, read from the engine's measure, and the words for it:
+/// "cruise", or full speed with the hours cruise would take.
+pub(crate) fn chase_passage_speed(
     view: &sim_core::view::SideView<'_>,
     force: TaskForceId,
     risk: Risk,
@@ -623,7 +638,7 @@ pub(crate) fn passage_speed(
         return (SpeedSetting::Cruise, "cruise".to_string());
     }
     let cruise = hours_to(view, force, to, SpeedSetting::Cruise);
-    match speed_for(risk, cruise) {
+    match chase_speed_for(risk, cruise) {
         SpeedSetting::Cruise => (SpeedSetting::Cruise, "cruise".to_string()),
         speed => (
             speed,
@@ -873,6 +888,17 @@ impl Day<'_, '_> {
                 // one (decision 0130, 1), and its reason.
                 let mut route: Option<(Vec<Hex>, Option<SpeedSetting>, Reason)> = None;
                 let mut going_home = on_way_home;
+                // A force with no home port whose fuel does not cover the
+                // passage to its hex stays where it is (decision 0247, 5).
+                let mut stuck = false;
+                // It left its task's hex to close: its last route ends at a
+                // hex that is neither the task's nor its home port's.
+                let left_to_close = !at_hex
+                    && force
+                        .route
+                        .waypoints
+                        .last()
+                        .is_some_and(|w| *w != hex && Some(*w) != home_hex);
                 // At its home port and short of the fuel to go back: it fuels.
                 let mut fuelling = false;
                 // The reason the force stays on its task, which the words on
@@ -902,7 +928,7 @@ impl Day<'_, '_> {
                         Some(home_at) if at_home && !at_hex => {
                             // The speed of the passage back (decision 0130, 1),
                             // at which its fuel is measured.
-                            let (speed, speed_text) = passage_speed(view, id, risk, hex);
+                            let (speed, speed_text) = passage_speed();
                             if let Some((needs, _)) =
                                 fuel_needs(view, id, &[hex, home_at], Some(speed), margin)
                             {
@@ -938,20 +964,33 @@ impl Day<'_, '_> {
                             // The passage home for fuel is at cruise at every
                             // risk, and its fuel is measured at cruise (the
                             // architect's ruling on decision 0130, 1).
-                            let needs = fuel_needs(
-                                view,
-                                id,
-                                &[home_at],
-                                Some(SpeedSetting::Cruise),
-                                margin,
-                            );
+                            // One measure, the same on leaving as on
+                            // arriving (decision 0247, 4): the passage on to
+                            // its hex and from there home, at cruise; from the
+                            // hex, or from a place it went to close, the
+                            // passage home alone.
+                            let out_to_hex = !at_hex && !left_to_close;
+                            let weighed: Vec<Hex> = if out_to_hex {
+                                vec![hex, home_at]
+                            } else {
+                                vec![home_at]
+                            };
+                            let needs =
+                                fuel_needs(view, id, &weighed, Some(SpeedSetting::Cruise), margin);
                             let short = needs
                                 .as_ref()
                                 .is_some_and(|(n, _)| n.iter().any(|n| n.short()));
                             let text = needs
                                 .as_ref()
                                 .map_or_else(String::new, |(n, _)| fuel_words(n));
-                            let fuel_text = format!("the passage home to {home_text}, by the engine's measure, times the {margin} of the {risk_text}, for the ship with least against its need: {text}");
+                            let passage_words = if out_to_hex {
+                                format!(
+                                    "the passage on to {hex} and from there home to {home_text}"
+                                )
+                            } else {
+                                format!("the passage home to {home_text}")
+                            };
+                            let fuel_text = format!("{passage_words}, by the engine's measure at cruise, times the {margin} of the {risk_text}, for the ship with least against its need: {text}");
                             let oiler = crate::fuelling::oiler_for(view, force);
                             let home_nm = view.sea_charged_nm(here, home_at);
                             let nearer = oiler.filter(|o| home_nm.is_some_and(|h| o.nm < h));
@@ -1036,6 +1075,57 @@ impl Day<'_, '_> {
                             // oiler's force to send it to (decision 0201,
                             // 19).
                             let below = crate::fuelling::below_a_quarter(view, id);
+                            if home_hex.is_none() && !at_hex && !dry {
+                                // The passage to the hex and on to the base that
+                                // would fuel it, or with none a quarter of each
+                                // ship's capacity kept (decision 0247, 4 and 5).
+                                let anchor = crate::stand::fuel_base(view, hex)
+                                    .map_or(crate::stand::Anchor::Neither, |(_, h, _)| {
+                                        crate::stand::Anchor::Base(h)
+                                    });
+                                let needs = crate::stand::passage_needs(
+                                    view,
+                                    id,
+                                    &[hex],
+                                    anchor,
+                                    SpeedSetting::Cruise,
+                                    margin,
+                                );
+                                if let Some(needs) = needs {
+                                    let text = fuel_words(&needs);
+                                    let weighed = format!(
+                                        "the passage to {hex} {}, at cruise by the engine's measure, times the {margin} of the {risk_text}: {text}",
+                                        crate::stand::anchor_words(anchor)
+                                    );
+                                    let short: Vec<crate::stand::ShipFuel> =
+                                        needs.iter().copied().filter(|n| n.short()).collect();
+                                    if short.is_empty() {
+                                        place_note = Some(notes.len());
+                                        notes.push(
+                                            serving(task, &plan)
+                                                .evidence(format!("{id} has no home port the staff knows and is at {here}"), today)
+                                                .evidence(weighed.clone(), today)
+                                                .binding("a force with no home port goes to its hex when every ship has the fuel for the passage and on to a base that would fuel it, or a quarter of her capacity beyond it")
+                                                .worked(format!("{intent_words}: {id} has no home port the staff knows; {weighed}: every ship has what it needs."))
+                                                .would_change("less fuel aboard")
+                                                .done(),
+                                        );
+                                    } else {
+                                        stuck = true;
+                                        cannot = true;
+                                        let names = needs_words(&short);
+                                        notes.push(
+                                            serving(task, &plan)
+                                                .evidence(format!("{id} has no home port the staff knows and is at {here}"), today)
+                                                .evidence(weighed.clone(), today)
+                                                .binding("a force with no home port does not go to its hex when a ship is short of the fuel for the passage and on to a base that would fuel it, or a quarter of her capacity beyond it")
+                                                .worked(format!("{intent_words}: {id} has no home port the staff knows; {weighed}: {names}, so {id} does not go, it stays at {here} and is given no route, and the staff cannot meet {} for want of fuel.", task.id))
+                                                .would_change("more fuel aboard, or a home port or a base that can fuel it")
+                                                .done(),
+                                        );
+                                    }
+                                }
+                            }
                             if home_hex.is_none() && !below.is_empty() {
                                 notes.push(crate::fuelling::warning(
                                     serving(task, &plan),
@@ -1045,7 +1135,7 @@ impl Day<'_, '_> {
                                     today,
                                 ));
                             }
-                            if home_hex.is_none() {
+                            if home_hex.is_none() && at_hex {
                                 place_note = Some(notes.len());
                                 notes.push(
                                 serving(task, &plan)
@@ -1066,15 +1156,7 @@ impl Day<'_, '_> {
                 let mut pursuit_continues = false;
                 let mut stays = false;
                 let mut close_words: Option<String> = None;
-                // It left its task's hex to close: its last route ends at a
-                // hex that is neither the task's nor its home port's.
-                let left_to_close = !at_hex
-                    && force
-                        .route
-                        .waypoints
-                        .last()
-                        .is_some_and(|w| *w != hex && Some(*w) != home_hex);
-                if !going_home && !fuelling && !dry && at_sea_fuel.is_none() {
+                if !going_home && !fuelling && !stuck && !dry && at_sea_fuel.is_none() {
                     // The reach: the least strike radius among the bomber
                     // groups aboard that can fly.
                     let reach = aboard
@@ -1232,7 +1314,8 @@ impl Day<'_, '_> {
                                         ));
                                     return out;
                                 };
-                                let (speed, speed_text) = passage_speed(view, id, risk, target);
+                                let (speed, speed_text) =
+                                    chase_passage_speed(view, id, risk, target);
                                 let hours = hours_to(view, id, target, speed);
                                 out.place = Some((target, hours, speed));
                                 let hours_text = hours.map_or_else(
@@ -1667,6 +1750,7 @@ impl Day<'_, '_> {
                 // A way the staff gave to its station, kept while the force is
                 // under way on it (decision 0203, 24).
                 let kept = route.is_none()
+                    && !stuck
                     && !going_home
                     && !at_hex
                     && !at_home
@@ -1695,6 +1779,7 @@ impl Day<'_, '_> {
                 }
                 if route.is_none()
                     && !kept
+                    && !stuck
                     && !going_home
                     && !at_hex
                     && !at_home
@@ -1704,7 +1789,7 @@ impl Day<'_, '_> {
                 {
                     // Its place (decision 0125, 7), at the speed of decision
                     // 0130, 1.
-                    let (speed, speed_text) = passage_speed(view, id, risk, hex);
+                    let (speed, speed_text) = passage_speed();
                     let back = if left_to_close {
                         ", it left the hex to close and holds nothing in reach and nothing to close on"
                     } else {
