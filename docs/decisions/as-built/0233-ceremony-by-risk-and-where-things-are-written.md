@@ -55,3 +55,7 @@ Asked by the manager: `crates/map-tool/tests` holds four files, each a test prog
 - **From here on** a brief that adds a second integration test file to a package says that the file is a module of `tests/integration.rs`. `layout.md` already says so and is not changed.
 
 The mend is listed in `docs/open-work.md`, "Next", among the small mends. It is not made in the pull request that records this ruling, which changes documents alone.
+
+## Built: G, the survey, and the architect's reading of it (Nov 29, 2026, pull request 831)
+
+The survey is `docs/validation/staff-doctrine-survey.md`, by a developer: thirteen groups of what the doctrines of `sim-staff` repeat, each with its places. Written under `docs/validation/`, it is not on item 7's list, so the architect read it: about 25 of its claims were checked against the source, it is accurate, and five small things were corrected in place. His plan from it is the page's last section and needs no record: six steps, each class 2 by item 6 ("a refactoring of a crate's `src` with every hash as it is"), each keeping every hash and every recorded word, so that no baseline, pin, golden file, recorded game or proof file moves; what is not taken is listed there with the reason. The steps are ranked in `docs/open-work.md`, "Next", and wait for decision 0247's build, which is in the same files.
