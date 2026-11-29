@@ -56,11 +56,11 @@
 //! order of the rows' ids: `row,place,lat,lon,q,r`, with `lat` and `lon` as
 //! the row gives them and (q, r) the hex whose centre is nearest by part 1 of
 //! `tests/about_a_centre.rs`. A row outside the extent has no line. On
-//! Nov 28, 2026 the file of positions has 170 rows and every one is inside.
+//! Nov 28, 2026 the file of positions has 176 rows and every one is inside.
 //!
 //! Worked by the architect apart from the tool, each row's hex:
 //!
-//! 170 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
+//! 176 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
 //! 1 rabaul (-39,14); 2 rabaul (-39,14); 3 rabaul (-39,13)
 //! 4 tulagi (-32,22); 5 tulagi (-32,22); 6 lunga-point (-32,22)
 //! 7 lunga-point (-32,22); 8 henderson-field (-32,22); 9 henderson-field (-32,22)
@@ -124,6 +124,12 @@
 //! 5165 pago-pago (6,31); 5166 tongatabu (-7,42); 5167 noumea (-33,44)
 //! 5168 efate (-27,36); 5169 espiritu-santo (-27,33); 5170 wallis (-1,29)
 //!
+//! Rows 5171 to 5176 were added on Nov 29, 2026 from the two-seas pass of the
+//! outside research, each hex worked by the architect in the same way:
+//!
+//! 5171 lae (-49,18); 5172 townsville (-59,40); 5173 kwajalein (-6,-8)
+//! 5174 kwajalein (-6,-8); 5175 kwajalein (-6,-9); 5176 kwajalein (-6,-9)
+//!
 //! Two of these are land hexes on the map (row 44, Lae town; row 98,
 //! Townsville city). That is decision 0242's rule 9 and is not mended here:
 //! the file says where a position falls, not where a port is.
@@ -142,7 +148,7 @@ const FRAME_FILE: &str = "data/map/frames/papua_to_midway.toml";
 
 /// Each row of the located file as the hand calculation gives it: the row's id,
 /// its place, and its hex (q, r).
-const HAND: [(u32, &str, i32, i32); 170] = [
+const HAND: [(u32, &str, i32, i32); 176] = [
     (1, "rabaul", -39, 14),
     (2, "rabaul", -39, 14),
     (3, "rabaul", -39, 13),
@@ -313,6 +319,12 @@ const HAND: [(u32, &str, i32, i32); 170] = [
     (5168, "efate", -27, 36),
     (5169, "espiritu-santo", -27, 33),
     (5170, "wallis", -1, 29),
+    (5171, "lae", -49, 18),
+    (5172, "townsville", -59, 40),
+    (5173, "kwajalein", -6, -8),
+    (5174, "kwajalein", -6, -8),
+    (5175, "kwajalein", -6, -9),
+    (5176, "kwajalein", -6, -9),
 ];
 
 fn root() -> PathBuf {
@@ -524,7 +536,7 @@ fn the_anchors_file_is_the_present_maps_rows_and_the_header_has_a_line_each() {
     assert!(header[at + anchors.len()].starts_with("closed_sides:"));
 }
 
-/// Every one of the 170 rows of the located file is at the hex the hand
+/// Every one of the 176 rows of the located file is at the hex the hand
 /// calculation gives, with the row's own place, latitude and longitude text,
 /// and nothing else is in the file.
 #[test]
@@ -533,8 +545,8 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
     let mut lines = located.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(LOCATED_HEADER));
     let lines: Vec<&str> = lines.collect();
-    assert_eq!(lines.len(), 170);
-    assert_eq!(HAND.len(), 170);
+    assert_eq!(lines.len(), 176);
+    assert_eq!(HAND.len(), 176);
     // The positions file, by id.
     let positions = read(POSITIONS);
     let mut reader = csv::ReaderBuilder::new()
@@ -552,7 +564,7 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
             )
         })
         .collect();
-    assert_eq!(given.len(), 170);
+    assert_eq!(given.len(), 176);
     for ((line, hand), row) in lines.iter().zip(HAND.iter()).zip(given.iter()) {
         let (id, place, q, r) = *hand;
         assert_eq!(
