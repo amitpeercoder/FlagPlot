@@ -314,6 +314,11 @@ jobs:
       - name: Check the module against the native door
         run: node web/check.mjs
 
+      # Statements 21 to 23 of decision 0229: the layout of the site, and the
+      # deploy's own copy of it on a fake server in a scratch folder (GNU rsync).
+      - name: Check the site's layout
+        run: python3 -I scripts/web/test_layout.py
+
   # The table's check by script (table/check_screen.py, which runs
   # check_watch.py after): it starts the table's bridge and plays every game
   # the new game screen offers, checking the page's text, its own wording run
@@ -441,6 +446,18 @@ jobs:
       - name: Build the site
         run: sh scripts/web/build.sh
 
+      # Ruling 49: the check runs on the files that are shipped, here, before
+      # anything is copied; if it fails nothing is.
+      - name: Check what is shipped
+        run: node web/check.mjs
+
+      # Ruling 43: each engine in a folder of its own, `e/<engine>/`. The list on
+      # the site is read over HTTPS as anyone may; the build is copied into its
+      # folder with --delete inside that folder alone; then the top (the page,
+      # the list, a stub for each folder gone) is copied with --delete and a
+      # filter that spares the folders the list keeps. The script stops, with
+      # nothing more changed, if the list cannot be read or a copy is refused;
+      # it tries every copy with --dry-run first. See scripts/web/publish.sh.
       - name: Copy the site to the server
         env:
           DEPLOY_KEY: ${{ secrets.FLAGPLOT_DEPLOY_KEY }}
@@ -453,9 +470,13 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # The server's rrsync roots every path at the site's folder.
-          rsync -rlz --delete --chmod=D755,F644 \
-            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            target/web/site/ "flagplot-deploy@$DEPLOY_HOST:./"
+          export RSYNC_RSH="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          sh scripts/web/publish.sh target/web/site "flagplot-deploy@$DEPLOY_HOST:./" https://flagplot.lazyjack.app/builds.json
 
+      # The top answers, the list answers, and the folder the list names newest answers.
       - name: Check the site answers
-        run: curl -fsS -o /dev/null -w '%{http_code}\n' https://flagplot.lazyjack.app/
+        run: |
+          curl -fsS -o /dev/null -w '%{http_code}\n' https://flagplot.lazyjack.app/
+          curl -fsS --max-time 60 -H 'Cache-Control: no-store' -o /tmp/builds.json https://flagplot.lazyjack.app/builds.json
+          newest=$(python3 -I -c 'import json; print(json.load(open("/tmp/builds.json"))["newest"])')
+          curl -fsS -o /dev/null -w '%{http_code}\n' "https://flagplot.lazyjack.app/e/$newest/build.json"

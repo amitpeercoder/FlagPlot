@@ -78,3 +78,15 @@ Given the day the amendment was merged (pull request 835), and written into the 
 - **Question 9, what a player is shown: the date,** as recommended and as drafted in the record.
 - **The terms of the project's own files in a published build: "All rights reserved".** `scripts/web/notice.py` writes the line in `NOTICE`, and `web/check.mjs` holds it (the record, "As built: the notice").
 
+
+## Stage 7 as built (Nov 30, 2026)
+
+Built by a developer; the architect reads it (class 2). Where it differs from the record or fills a gap:
+
+- **Files.** `scripts/web/layout.py` (`info` writes `build.json`; `plan` works the new list and the top out; `lay_out` is the pure function statement 21 names), `scripts/web/publish.sh` (the deploy's copy, ruling 43), `scripts/web/top.html` (the page at the top), `scripts/web/test_layout.py` (statements 21 to 23, with GNU rsync on a fake server in a scratch folder), `web/check.mjs` (statement 20: the name worked out again; the page's tag), `ci.yml` (the check on what is shipped before the copy, the copy, and the check of the answers).
+- **The list's shape** (`builds.json`): `version`, `days`, `newest`, `builds` (each `engine`, `engine_sha256`, `first_date`, `first_commit`, `page_date`, `page_commit`, and `replaced` once replaced) and `gone`, the names of every folder removed. `gone` is the one addition the record did not name: a stub is left where a folder was removed, and removal is "everything under `e/` that the list does not hold", so the stubs are written from the list each time or the next merge would remove them. An engine that returns leaves `gone`.
+- **A commit not later than the newest folder's page** stops `layout.py` (exit 3); `publish.sh` takes that as nothing to do, says so in the job's summary and ends green, so that a re-run of the same commit or a merge that waited behind a newer one is not a red job. Nothing is copied or removed.
+- **Fail safe.** Every copy is tried with `--dry-run` before any is made; a refused copy stops the job; the list read as anything but 200 or 404 stops it; a 404 is believed only if the server's top holds neither `e/` nor `builds.json`; and before the copy of the top that removes, its `--dry-run` is read and the job stops if it would delete a kept folder.
+- **Copies use `--checksum`,** since a page replaced in place may keep its size and, to the second, its time.
+- **`door.js?v=<commit>`.** The page names the door by the commit, and the door puts the same query on the worker and on every file it fetches (ruling 34).
+- **Not done here:** the compiler's settings that make the module smaller (they need the wasm toolchain); the measure of statement 23 and statement 24 on the site itself, which are read after the first merges.
