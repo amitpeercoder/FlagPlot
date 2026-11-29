@@ -1,10 +1,10 @@
 # 0249: Three battles set for a fleet that cruises
 
-Status: a plan by the architect, written on Nov 29, 2026 on the designer's ruling of that day ("Keep 'cruise unless chasing'", and re-tune the battles to it). Class 3 (decision 0233): it changes three scenarios for play. Not yet read by an independent review. Nothing is built.
+Status: a plan by the architect, written on Nov 29, 2026 on the designer's ruling of that day ("Keep 'cruise unless chasing'", and re-tune the battles to it). Class 3 (decision 0233): it changes three scenarios for play. Read by an independent review on Nov 29, 2026, which found it unsound against decision 0187 (see "The review", at the end). It is withdrawn as written and is being written again. Nothing is built.
 
 Summary: Decision 0247's rule, built and not yet merged, takes the three scenarios for play outside or across the guard of decision 0187, because each was laid out for carrier forces that sprint to their hexes. Each is set again from fact rows and from nothing else: the Coral Sea opens a day earlier, at 1800 on 4 May, with every force where the rows put it that evening; at Midway the Japanese carriers fly the search they flew on 4 June; in the Eastern Solomons Shokaku's attack unit flies the search it flew on 23 August. Measured over 1,000 games on the rule's engine these give 512 to 488, 570 to 430 and 632 to 368. No rule changes.
 
-Standing: A plan by the architect, Nov 29, 2026; not yet reviewed; nothing built
+Standing: A plan by the architect, Nov 29, 2026; found unsound on review the same day and withdrawn as written; being written again; nothing built
 
 ## Why
 
@@ -94,3 +94,16 @@ No rule is added, changed or removed. Reads and writes nothing new: three scenar
 
 1. **The Coral Sea gains the evening of 4 May and a sixth day.** Recommended: yes.
 2. **The Eastern Solomons with Shokaku's whole attack unit on search, inside the guard by a little.** Recommended: yes, with the weakness named, until a part of a group can search.
+
+## The review
+
+An independent review read this plan on Nov 29, 2026. The architect checked its chief findings against decision 0187 and accepts them. The plan above is withdrawn as written.
+
+- **Decision 0187's rule 20 forbids two of the plan's three means.** An order given to a side the engine plays is not a means of balancing, and "an order moved because of what a run showed is a figure set under another name"; nor is a scenario's length. The searches of rules 5 and 6 are such orders, chosen after runs. The Coral Sea's sixth day is a change of length. The means left are an objective from the mission, the points, and, on the designer's word alone, the forces or where they start.
+- **Midway is inside the band with the rule alone,** at 582 to 418, and guard two says that inside the band nothing more is adjusted. That no American carrier is ever sunk is a fault of the game's quality and of the staff's search, not of balance.
+- **The searches are a fault of the staff's doctrine, which a scenario's order would hide.** The Eastern Solomons stood outside the band before the rule. With each side given the search its rows record the count is 699 to 301, outside the band; only the one-sided order brought it inside. The mend belongs to the staff's doctrine, in a record of its own.
+- **The Coral Sea's starts were wrong.** Row 565 is on zone -10 and Task Force 17 stayed off Guadalcanal through the strikes of 4 May, so at 1800 it was near hex (-1,-1). Task Force 11, the support group's ships and Neosho were on Lexington's side, near (-5,5) (rows 560 and 567; ship facts 14380 and 3369). A position is never an estimate (data rules, decision 0207): a start not on a row stays a placeholder.
+- **The list of what a sixth day touches was not complete:** the day-numbered data of the table's copies, the horizon's reason, the briefing and directives, and some fifteen tests beyond scenarios 103, 105 and 114. The band must also be read on the files the table plays.
+- **A standing order in a pairing file breaks what those files say of themselves** (decision 0184's rule 1, decision 0198's rule 9, decision 0185) and decision 0245.
+
+What follows: the Coral Sea is tried again with the corrected starts; the staff's choice of who searches and over what arc is examined as a rule; and the designer is asked outright whether the Coral Sea may open an evening earlier, which sets rule 20 aside for its length. The plan is then written again.
