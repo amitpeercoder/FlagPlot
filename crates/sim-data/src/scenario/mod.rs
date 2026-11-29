@@ -363,6 +363,16 @@ impl Scenario {
         if let Some(days) = self.world.game_days() {
             world.set_game_days(days);
         }
+        // Each side's submarine doctrine and its staff's choice of supply
+        // sources are set at load (`build::commanders::set_doctrines`) and
+        // live in its command state, so a fresh world must be given them.
+        for side in [Side::Allied, Side::Japanese] {
+            let state = self.world.command_state(side);
+            world.set_submarine_doctrine(side, state.submarine_doctrine)?;
+            if state.staff_chooses_sources {
+                world.set_staff_chooses_sources(side)?;
+            }
+        }
         Ok(Scenario {
             name: self.name.clone(),
             placeholder: self.placeholder,
