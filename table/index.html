@@ -330,12 +330,18 @@ button:disabled { opacity: 0.45; cursor: default; }
 .sheet .doc .his { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 .sheet .doc .his .hisgive { align-self: flex-start; min-height: 30px; padding: 0 10px; }
 .sheet .doc .his details.hisl { margin-top: 2px; }
-.sheet .doc .ordl { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dotted #8d8672; }
-.sheet .doc .ordl .rk { grid-column: 1; font-weight: 700; }
+.sheet .doc .ordl { position: relative; display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dotted #8d8672; }
+.sheet .doc .ordl .rk { grid-column: 1; font-weight: 700; white-space: nowrap; }
+.sheet .doc .ordl .grip { display: inline-block; width: 1.3em; margin-right: 0.2em; text-align: center; font-size: 17px; line-height: 1; font-weight: 400; color: var(--paper-ink); opacity: 0.6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sheet .doc .ordl .grip:hover { opacity: 1; }
+.sheet .doc .ordl.drag { z-index: 2; background: var(--paper); box-shadow: 0 6px 16px rgba(0,0,0,0.35); border-top-color: transparent; cursor: grabbing; }
+.sheet .doc .ordl.drag .grip { cursor: grabbing; color: var(--paper-ink); }
+.sheet .doc .ordl.dropabove::before, .sheet .doc .ordl.dropbelow::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: var(--own); }
+.sheet .doc .ordl.dropabove::before { top: -2px; }
+.sheet .doc .ordl.dropbelow::after { bottom: -2px; }
 .sheet .doc .ordl > button.ref { grid-column: 2; justify-self: start; text-align: left; }
 .sheet .doc .ordl .state { grid-column: 3; justify-self: end; white-space: nowrap; font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-dim); }
 .sheet .doc .ordl .state.bad { color: var(--enemy); }
-.sheet .doc .ordl .state.when { grid-column: 2 / -1; justify-self: start; white-space: normal; text-transform: none; font-weight: 400; letter-spacing: 0.04em; }
 .sheet .doc .ordl .work { grid-column: 2 / -1; }
 .sheet .doc .ordl .ctl { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 2px; }
 .sheet .doc .ordl .ctl button[aria-disabled="true"] { opacity: 0.35; text-decoration: none; cursor: default; }
@@ -1822,14 +1828,15 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return out;
   }
   var ro = null;
-  function ordersOfCommander() {
+  function ordersOfCommander(all) {
     var s = M.state || { intents: [] };
     var soon = signedNumbers();
-    return s.intents.filter(function (i) { return i.in_force && i.parent == null && (i.maker == null || i.maker === 'commander') && !soon[i.number]; });
+    return s.intents.filter(function (i) { return i.in_force && i.parent == null && (i.maker == null || i.maker === 'commander') && (all || !soon[i.number]); });
   }
   // `command_state` is read with the commands signed taken in, so an order signed and not yet acted on is in its list as in force.
-  // It is not: it is listed once, as signed, and is ranked and withdrawn only once it is in force.
-  function signedNumbers() { var out = {}; signedOrders().forEach(function (e) { out[e.command.intent] = true; }); return out; }
+  // It is not: YOUR ORDERS leaves it to SIGNED, and THE ORDERS (`all`) lists it once, in its place, as signed, with TAKE BACK.
+  // Each number signed, with its entry.
+  function signedNumbers() { var out = {}; signedOrders().forEach(function (e) { out[e.command.intent] = e; }); return out; }
   // The set_intent entries signed and not yet in force, and the rank entries signed and not yet in force.
   // An entry with a parent is a landing of his under an order, and no order of its own.
   function signedOrders() { return ((M.queue && M.queue.entries) || []).filter(function (e) { return e.command && e.command.kind === 'set_intent' && e.command.parent == null; }); }
@@ -1840,16 +1847,20 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   function readOrders(focus) {
     api('staff_orders').catch(function () { return {}; }).then(function (so) {
-      var mine = ordersOfCommander().slice(); mine.sort(function (a, b) { return (a.limits && a.limits.priority != null ? a.limits.priority : 1e9) - (b.limits && b.limits.priority != null ? b.limits.priority : 1e9) || a.number - b.number; });
-      var rankOf = {}; mine.forEach(function (i) { rankOf[i.number] = i.limits && i.limits.priority != null ? i.limits.priority : null; });
-      var before = mine.map(function (i) { return i.number; });
-      ro = { staff: so || {}, before: before, now: before.slice(), rankOf: rankOf, m: mine.filter(function (i) { return rankOf[i.number] != null; }).length, lines: [], shown: null };
+      ro = { staff: so || {}, before: [], now: [], rankOf: {}, lines: [], shown: null }; readRanks();
       sheetAs('THE ORDERS'); $('sheet-doc').hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false;
       drawOrders(focus || null);
       if (!focus) { var first = $('sheet-doc').querySelector('button'); (first || $('sheet-close')).focus(); }
     }).catch(function (e) { say('failed', 'The orders could not be read: ' + e.message); });
   }
   readOrders = tracked('orders', readOrders);
+  // The list as the state has it: by rank, and those not ranked after them by number, which is the order the staff serves them in.
+  // `command_state` is read with what is signed taken in, so a rank signed is in it.
+  function readRanks() {
+    var mine = ordersOfCommander(true).slice(); mine.sort(function (a, b) { return (a.limits && a.limits.priority != null ? a.limits.priority : 1e9) - (b.limits && b.limits.priority != null ? b.limits.priority : 1e9) || a.number - b.number; });
+    ro.rankOf = {}; mine.forEach(function (i) { ro.rankOf[i.number] = i.limits && i.limits.priority != null ? i.limits.priority : null; });
+    ro.before = mine.map(function (i) { return i.number; }); ro.now = ro.before.slice();
+  }
   // The state of an order in force, in a word: its plan waits for leave, was launched, cannot be met, is preparing; else in force.
   function orderState(i, st, so) {
     var under = {}; (function walk(n) { under[n] = true; st.intents.forEach(function (c) { if (c.parent === n) walk(c.number); }); })(i.number);
@@ -1867,30 +1878,41 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return sayIntent({ number: 'signed ' + c.intent, kind: c.intent_kind, contact: c.contact, distance: c.distance, search_only: c.search_only, island: c.island, hex: c.hex, base: c.base != null ? at(c.base) : null, target: c.target != null ? at(c.target) : null }, {});
   }
   function drawOrders(focus) {
-    var doc = $('sheet-doc'), st = M.state, can = canSign(), pend = signedRanks(), by = {}, mine = ordersOfCommander(), sign = signedOrders();
+    var doc = $('sheet-doc'), st = M.state, can = canSign(), pend = signedRanks(), by = {}, mine = ordersOfCommander(true), soon = signedNumbers();
     if (!st || !ro) return; doc.textContent = '';
     mine.forEach(function (i) { by[i.number] = i; });
-    var pendRank = {}; pend.forEach(function (e) { pendRank[e.command.intent] = e.command.rank; });
-    var order = pend.length ? ro.before.slice().sort(function (a, b) { return (pendRank[a] != null ? pendRank[a] : 1e9) - (pendRank[b] != null ? pendRank[b] : 1e9); }) : ro.now;
+    // The list as read and as moved keep to the orders there are: one taken back or withdrawn leaves both, a new one joins both at the foot.
+    ['before', 'now'].forEach(function (k) { ro[k] = ro[k].filter(function (n) { return by[n]; }); mine.forEach(function (i) { if (ro[k].indexOf(i.number) < 0) ro[k].push(i.number); }); });
+    // One list, in the order the staff serves the orders: by rank, and those not ranked after them in the order they were given.
+    // Ranks signed and not yet in force are read over the ranks in force.
+    var pendRank = {}; ((M.queue && M.queue.entries) || []).filter(isRankEntry).forEach(function (e) { pendRank[e.command.intent] = e.command.rank; });
+    var rankNow = function (n) { var r = pendRank[n] !== undefined ? pendRank[n] : ro.rankOf[n]; return r == null ? 1e9 : r; };
+    var order = pend.length ? ro.before.slice().sort(function (a, b) { return rankNow(a) - rankNow(b) || a - b; }) : ro.now;
     order = order.filter(function (n) { return by[n]; }); mine.forEach(function (i) { if (order.indexOf(i.number) < 0) order.push(i.number); });
     var last = -1; ro.now.forEach(function (n, at) { if (ro.before[at] !== n) last = at; });
-    var cut = Math.max(ro.m, last + 1), changed = !pend.length && last >= 0;
+    var changed = !pend.length && last >= 0, movable = can && !pend.length && order.length > 1;
     if (pend.length) {
       var head = el('div', 'ordsigned'); head.appendChild(el('span', 'lbl', 'Ranks')); head.appendChild(el('span', '', 'Signed · ' + actsWords(pend[pend.length - 1])));
-      if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.id = 'orders-takeback'; tb.setAttribute('aria-label', 'Take back the ranks'); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries(pend.slice().reverse()).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: 'The ranks', why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { ro.now = ro.before.slice(); drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); head.appendChild(tb); }
+      if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.id = 'orders-takeback'; tb.setAttribute('aria-label', 'Take back the ranks'); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries(pend.slice().reverse()).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: 'The ranks', why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { readRanks(); drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); head.appendChild(tb); }
       doc.appendChild(head);
     }
-    if (!order.length && !sign.length) doc.appendChild(el('div', 'work', 'No order in force.'));
-    var shownRule = false;
+    if (!order.length) doc.appendChild(el('div', 'work', 'No order in force.'));
     order.forEach(function (n, k) {
-      var i = by[n], ranked = pend.length ? pendRank[n] != null : k < cut, rank = pend.length ? pendRank[n] : k + 1;
-      if (ranked && k === 0) doc.appendChild(el('div', 'ordrule', 'Ranked'));
-      if (!ranked && !shownRule) { doc.appendChild(el('div', 'ordrule', 'Not ranked')); shownRule = true; }
-      var words = sayIntent(i, {}), row = el('div', 'ordl'); row.dataset.n = n; row.tabIndex = 0; row.setAttribute('aria-label', words);
-      row.appendChild(el('span', 'rk', ranked ? rank + '.' : ''));
-      var link = el('button', 'ref', words); link.type = 'button'; link.title = 'Order ' + n + ': read the plan'; link.addEventListener('click', function () { readPlan(n); }); row.appendChild(link);
-      var stw = orderState(i, st, ro.staff); row.appendChild(el('span', stw === 'Cannot be met' ? 'state bad' : 'state', stw));
-      var lim = limitsLine(i.kind, limFromState(i.limits)); if (lim !== STAFF_ALL) row.appendChild(el('div', 'work', lim));
+      var i = by[n], e = soon[n] || null, c = e && e.command, words = e ? signedIntentWords(c) : sayIntent(i, {}), row = el('div', 'ordl'); row.dataset.n = n; row.tabIndex = 0; row.setAttribute('aria-label', (k + 1) + '. ' + words);
+      var rk = el('span', 'rk');
+      if (movable) { var grip = el('span', 'grip', '⠿'); grip.setAttribute('aria-hidden', 'true'); grip.title = 'Drag to another place in the list'; dragOrder(grip, row, n, doc); rk.appendChild(grip); }
+      rk.appendChild(document.createTextNode((k + 1) + '.')); row.appendChild(rk);
+      var link = el('button', 'ref', words); link.type = 'button';
+      if (e) { link.title = 'Show it under SIGNED'; link.addEventListener('click', function () { openOrder(c.intent); }); }
+      else { link.title = 'Order ' + n + ': read the plan'; link.addEventListener('click', function () { readPlan(n); }); }
+      row.appendChild(link);
+      if (e) row.appendChild(el('span', 'state', 'Signed'));
+      else { var stw = orderState(i, st, ro.staff); row.appendChild(el('span', stw === 'Cannot be met' ? 'state bad' : 'state', stw)); }
+      var lim;
+      if (e) { var lims = signedOwnLimits(e, (M.queue && M.queue.entries) || []); lim = lims.length ? limitsLine(c.intent_kind, limFromBodies(lims)) : STAFF_ALL; }
+      else lim = limitsLine(i.kind, limFromState(i.limits));
+      if (e) row.appendChild(el('div', 'work', actsWords(e)));
+      if (lim !== STAFF_ALL) row.appendChild(el('div', 'work', lim));
       if (can) {
         var ctl = el('span', 'ctl');
         if (!pend.length) {
@@ -1900,8 +1922,14 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
             b.addEventListener('click', function () { moveOrder(n, d[3], d[0]); }); ctl.appendChild(b);
           });
         }
-        var w = el('button', 'quiet danger', 'WITHDRAW'); w.type = 'button'; w.setAttribute('aria-label', 'Withdraw: ' + lowerFirst(words));
-        w.addEventListener('click', function () { w.disabled = true; act('withdraw_intent', { intent: n }, 'The order is withdrawn from 1800.', row).then(function (ok) { if (ok) readOrders(); else w.disabled = false; }); }); ctl.appendChild(w); row.appendChild(ctl);
+        if (e) {
+          var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.setAttribute('aria-label', 'Take back: ' + lowerFirst(words));
+          tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries([e]).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: words, why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); ctl.appendChild(tb);
+        } else {
+          var w = el('button', 'quiet danger', 'WITHDRAW'); w.type = 'button'; w.setAttribute('aria-label', 'Withdraw: ' + lowerFirst(words));
+          w.addEventListener('click', function () { w.disabled = true; act('withdraw_intent', { intent: n }, 'The order is withdrawn from 1800.', row).then(function (ok) { if (ok) readOrders(); else w.disabled = false; }); }); ctl.appendChild(w);
+        }
+        row.appendChild(ctl);
       }
       row.addEventListener('keydown', function (e) {
         if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !can || pend.length) return;
@@ -1909,18 +1937,6 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       });
       doc.appendChild(row);
     });
-    if (sign.length) {
-      doc.appendChild(el('div', 'ordrule', 'Signed · not yet in force'));
-      sign.forEach(function (e) {
-        var c = e.command, words = signedIntentWords(c), row = el('div', 'ordl'); row.dataset.n = c.intent; row.tabIndex = 0; row.setAttribute('aria-label', words); row.appendChild(el('span', 'rk', ''));
-        var link = el('button', 'ref', words); link.type = 'button'; link.title = 'Show it under SIGNED'; link.addEventListener('click', function () { openOrder(c.intent); }); row.appendChild(link);
-        row.appendChild(el('span', 'state when', 'Signed · ' + actsWords(e)));
-        var lims = signedOwnLimits(e, (M.queue && M.queue.entries) || []);
-        if (lims.length) { var said = limitsLine(c.intent_kind, limFromBodies(lims)); if (said !== STAFF_ALL) row.appendChild(el('div', 'work', said)); }
-        if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.setAttribute('aria-label', 'Take back: ' + lowerFirst(words)); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries([e]).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: words, why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); var tc = el('span', 'ctl'); tc.appendChild(tb); row.appendChild(tc); }
-        doc.appendChild(row);
-      });
-    }
     if (changed && can) {
       var bar = el('div', 'ordbar'); bar.appendChild(el('span', '', 'Ranks changed'));
       var go = el('button', 'primary', 'SIGN AND SEND'), back = el('button', 'quiet', 'PUT BACK'); go.type = 'button'; back.type = 'button'; go.id = 'orders-send'; back.id = 'orders-putback';
@@ -1933,18 +1949,46 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     if (focus) { var f = doc.querySelector('.ordl[data-n="' + focus.n + '"] ' + (focus.at === 'line' ? '' : 'button.' + focus.at)); if (focus.at === 'line') f = doc.querySelector('.ordl[data-n="' + focus.n + '"]'); if (f) { f.focus({ preventScroll: true }); if (focus.mark) { f.scrollIntoView({ block: 'center' }); f.classList.add('focus'); setTimeout(function () { f.classList.remove('focus'); }, 2500); } } }
   }
+  // Where a line dropped at height `y` goes among the others, given the middle of each of the others, top first: after every one whose middle is above it.
+  function dropPlace(mids, y) { var to = 0; mids.forEach(function (m) { if (y > m) to++; }); return to; }
+  // A line is dragged by its grip to another place in the list (the pointer: a mouse, a pen or a finger). The line follows the pointer,
+  // a rule shows where it would go, and letting go there moves it as the buttons do: nothing is sent until SIGN AND SEND.
+  function dragOrder(grip, row, n, doc) {
+    grip.addEventListener('pointerdown', function (ev) {
+      if (ev.button) return; ev.preventDefault();
+      var others = [].slice.call(doc.querySelectorAll('.ordl')).filter(function (r) { return r !== row; }), from = ro.now.indexOf(n), to = from, y0 = ev.clientY, box = doc.closest('.sheet') || doc;
+      var mark = function () { others.forEach(function (r) { r.classList.remove('dropabove', 'dropbelow'); }); if (to === from || !others.length) return; if (to < others.length) others[to].classList.add('dropabove'); else others[others.length - 1].classList.add('dropbelow'); };
+      var move = function (m) {
+        row.style.transform = 'translateY(' + (m.clientY - y0) + 'px)';
+        to = dropPlace(others.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), m.clientY); mark();
+        var sb = box.getBoundingClientRect(); if (m.clientY < sb.top + 40) box.scrollTop -= 12; else if (m.clientY > sb.bottom - 40) box.scrollTop += 12;
+      };
+      var end = function (done) {
+        grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', stop);
+        row.classList.remove('drag'); row.style.transform = ''; var put = to; to = from; mark();
+        if (done && put !== from) moveOrderTo(n, put);
+      };
+      var up = function () { end(true); }, stop = function () { end(false); };
+      try { grip.setPointerCapture(ev.pointerId); } catch (x) {}
+      row.classList.add('drag'); grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', stop);
+    });
+  }
+  function moveOrderTo(n, to) {
+    var k = ro.now.indexOf(n); if (k < 0 || to === k) return;
+    ro.now.splice(k, 1); ro.now.splice(Math.max(0, Math.min(to, ro.now.length)), 0, n); ro.lines = []; drawOrders({ n: n, at: 'line' });
+  }
   function moveOrder(n, dir, at) {
     var k = ro.now.indexOf(n), to = k + dir; if (k < 0 || to < 0 || to >= ro.now.length) { drawOrders({ n: n, at: at }); return; }
     ro.now.splice(k, 1); ro.now.splice(to, 0, n); ro.lines = []; drawOrders({ n: n, at: at });
   }
   function sendRanks(go, back) {
-    var bodies = rankSends(ro.before, ro.now, ro.rankOf), sayOne = function (n) { var i = ordersOfCommander().filter(function (x) { return x.number === n; })[0]; return i ? sayIntent(i, {}) : 'One of your orders'; };
+    var bodies = rankSends(ro.before, ro.now, ro.rankOf), sayOne = function (n) { var i = ordersOfCommander(true).filter(function (x) { return x.number === n; })[0]; return i ? sayIntent(i, {}) : 'One of your orders'; };
     if (!bodies.length) return; go.disabled = true; back.disabled = true; ro.lines = [];
     bodies.reduce(function (p, b) {
       return p.then(function () { return api('set_limit', b).then(function () { ro.lines.push({ ok: true, label: sayOne(b.intent) }); }, function (e) { ro.lines.push({ ok: false, label: sayOne(b.intent), why: refusalWords(e.message) }); }); });
     }, Promise.resolve()).then(function () { return signedRefresh(); }).then(function () {
       if (ro.lines.some(function (l) { return l.ok; })) say('signed', 'The ranks are signed.');
-      drawOrders(); var f = $('sheet-doc').querySelector('button'); if (f) f.focus();
+      readRanks(); drawOrders(); var f = $('sheet-doc').querySelector('button'); if (f) f.focus();
     });
   }
 

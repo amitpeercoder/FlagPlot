@@ -2804,18 +2804,26 @@ def the_orders_paper(bridge):
     check("readOrders = tracked('orders', readOrders)" in text and "sheetAs('THE ORDERS')" in orders and "api('staff_orders')" in orders and "'THE ORDERS'" in cut_function(text, "  function showOrders() {")
           and "readOrders();" in cut_function(text, "  function showOrders() {"),
           "YOUR ORDERS has a THE ORDERS button, which opens the paper in the sheet; the staff's orders are read once when it opens")
-    check("'Waits for your leave'" in text and "'Launched'" in text and "'Cannot be met'" in text and "'Preparing'" in text and "'In force'" in text and "'Signed · ' + actsWords(e)" in draw
+    check("'Waits for your leave'" in text and "'Launched'" in text and "'Cannot be met'" in text and "'Preparing'" in text and "'In force'" in text and "el('span', 'state', 'Signed')" in draw and "el('div', 'work', actsWords(e))" in draw
           and "limitsLine(i.kind, limFromState(i.limits))" in draw and "limFromBodies(lims)" in draw and "readPlan(n)" in draw and "openOrder(c.intent)" in draw,
           "each line has its state, its limits in a line and a link to its plan, or for one signed its entry under SIGNED")
     check("'Rank ' + lowerFirst(words) + ' ' + d[2]" in draw and "'higher'" in draw and "'lower'" in draw and "e.altKey" in draw and "'ArrowUp'" in draw and "'ArrowDown'" in draw
           and "focus.at" in draw and "'WITHDRAW'" in draw and "act('withdraw_intent', { intent: n }" in draw and "'Ranks changed'" in draw and "'SIGN AND SEND'" in draw and "'PUT BACK'" in draw,
           "an order in force is ranked with two labelled buttons or with Alt and the arrow keys, the focus staying where it was, and withdrawn; a change shows SIGN AND SEND and PUT BACK")
-    check("'Not ranked'" in draw and "pend.length" in draw and "ro.before.slice().sort" in draw and "takeBackEntries(pend.slice().reverse())" in draw and "'Signed · ' + actsWords(pend[pend.length - 1])" in draw,
-          "ranks signed and not in force show the list in the signed order with Signed at its head and one TAKE BACK, without arrows")
-    check("!soon[i.number]" in cut_function(text, "  function ordersOfCommander() {") and "!soon[i.number]" in cut_function(text, "  function showOrders() {")
-          and "signedOrders().forEach" in cut_function(text, "  function signedNumbers() {") and "'Signed · not yet in force'" in draw and "'Ranked'" in draw
-          and "'RANK HIGHER'" in draw and "'RANK LOWER'" in draw,
-          "an order signed and not yet acted on is listed once, under Signed, and not among those in force; the list is headed Ranked and Not ranked, and the rank buttons say what they do")
+    check("'Not ranked'" not in draw and "rankNow(a) - rankNow(b) || a - b" in draw and "pend.length" in draw and "ro.before.slice().sort" in draw and "takeBackEntries(pend.slice().reverse())" in draw and "'Signed · ' + actsWords(pend[pend.length - 1])" in draw,
+          "ranks signed and not in force show the one list in the signed order with Signed at its head and one TAKE BACK, without the buttons that move a line")
+    # One list (the designer, Nov 29, 2026): every order of the commander's, signed ones in their place, numbered in the order served
+    check("(all || !soon[i.number])" in cut_function(text, "  function ordersOfCommander(all) {") and "!soon[i.number]" in cut_function(text, "  function showOrders() {")
+          and "signedOrders().forEach" in cut_function(text, "  function signedNumbers() {") and "mine = ordersOfCommander(true)" in draw
+          and "'ordrule'" not in draw and "(k + 1) + '.'" in draw and "'TAKE BACK'" in draw and "'RANK HIGHER'" in draw and "'RANK LOWER'" in draw
+          and "a.number - b.number" in cut_function(text, "  function readRanks() {"),
+          "THE ORDERS is one list under no heading, each line numbered by its place: by rank, then the rest by number, an order signed and not yet acted on in its place with TAKE BACK; YOUR ORDERS leaves that one to SIGNED")
+    drag = cut_function(text, "  function dragOrder(grip, row, n, doc) {")
+    check("dragOrder(grip, row, n, doc)" in draw and "'pointerdown'" in drag and "setPointerCapture" in drag and "dropPlace(" in drag and "moveOrderTo(n, put)" in drag and "'pointercancel'" in drag
+          and "touch-action: none" in text and "drawOrders({ n: n, at: 'line' })" in cut_function(text, "  function moveOrderTo(n, to) {") and "api(" not in drag,
+          "a line is dragged by its grip to another place with the pointer; letting go moves it as the buttons do and sends nothing")
+    got = run_in_node(cut_function(text, "  function dropPlace(mids, y) {") + "\nfunction main() { return [dropPlace([10, 30, 50], 0), dropPlace([10, 30, 50], 20), dropPlace([10, 30, 50], 60), dropPlace([], 5)]; }", None)
+    check(got == [0, 1, 3, 0], f"a line dropped above every other goes first, between two goes between them, below all goes last ({got})")
     send = cut_function(text, "  function sendRanks(go, back) {")
     check("api('set_limit', b)" in send and "rankSends(ro.before, ro.now, ro.rankOf)" in send and "'NOT SENT'" in draw and "preview" not in send and "propose" not in send and "staff" not in send.lower(),
           "SIGN AND SEND sends each rank as its own set_limit, says NOT SENT for one refused, and asks the staff for no reading of the whole")
