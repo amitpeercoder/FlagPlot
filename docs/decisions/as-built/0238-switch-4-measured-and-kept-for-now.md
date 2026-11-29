@@ -287,3 +287,31 @@ differ, this section holds.
   supply". No limit is set on intent 3 on any day, no "keep supplied"
   is formed, and the lift's route is as written.
 ```
+
+## The slowness traced, and found mended by decision 0244 (the architect, Nov 29, 2026)
+
+Ruling 3 of the record asked for the slowness of a trial with every side on the one rule to be traced and its mend classed. It is traced here, and it was mended before it was traced: by the store of distances by sea (decision 0244, merged on Nov 28, 2026, pull request 807). Nothing is built by this entry.
+
+**The measure.** `sim-cli time --only-trial --trial-slice`, section h, a trial of the Allied side on `stage-3-proof/07a_slice.toml`, as the record measured it: the file as it is, and a copy beside it with `staff_chooses_supply_sources = true` under `[side.allied]` and `[side.japanese]`, not kept. Release builds in one container of 4 cores, not the designer's machine and not quiet (load about 2). "Before" is 32a316b3, the parent of the merge of 0244, once each while other work ran; "now" is c06b2cd1, the middle of five runs taken turn about. Milliseconds, from the evening of day 0 and of day 20.
+
+| Size | Before, key off | Before, key on | Now, key off | Now, key on |
+| --- | --- | --- | --- | --- |
+| Small, 8 worlds of 7 days | 2,630 and 1,282 | 2,366 and 12,335 | 137 and 118 | 148 and 156 |
+| Standard, 16 worlds of 14 days | 7,969 and 4,449 | 59,086 and 75,363 | 662 and 622 | 824 and 816 |
+| Full, 64 worlds of 21 days | 42,346 and 23,649 | 264,816 and 310,221 | 4,427 and 4,322 | 5,070 and 5,336 |
+
+The manager's own runs at 63d8f586 in the same container agree: standard 606 and 619 with the key off, 806 and 746 with it on. The record's 44.2 s against 5.7 s on the designer's machine is the standard row before; it is now 0.8 s against 0.7 s here.
+
+**The trace.** `valgrind --tool=callgrind` on the release program, the small size alone, both evenings, counted in instructions, which a busy machine does not move.
+
+| | Instructions | In the search of the sea (`Map::sea_distances_to`, now `sea_distances_fresh`) | Under `source::base_spare` |
+| --- | --- | --- | --- |
+| Before, key on | 89.67 thousand million | 85.72, 96 parts in 100 | 68.75, 77 parts in 100 |
+| Now, key off | 2.13 | 0.088 | not on the list |
+| Now, key on | 2.46 | 0.088 | 0.34, 14 parts in 100 |
+
+1. **The cause was the one decision 0242's step 5 found on the wide map:** the sea searched afresh for every distance asked. With the key on, 96 parts in 100 of a trial were in that search. The record's lead, "the bases are weighed, each with a sea path, every morning", is right about when and wrong about where most of it went: four fifths of the searching was under `base_spare`, what a base can spare, which asks `days_of_supply` of the base's hex and so the forecast of what is due there by sea, for every base weighed, on every morning, in every world; under a twelfth was `weigh_sources`' own distance from the base to the place (`sea_charged_nm`).
+2. **It is mended.** The search now costs the same with the key and without, 0.088 thousand million instructions, which is the few fields a trial works once and keeps. A small trial with the key on fell 36 times in instructions; the standard size about 70 and 90 times by the clock. Decision 0244's own tests and the architect's reading of it show that no game, hash or answer moved by it; nothing more was needed for this defect and nothing was built for it apart.
+3. **What is left is not the defect, and is named.** With the key on a trial still costs more than without: 16 parts in 100 more instructions at the small size, and by the clock here a quarter to a third more at standard and a seventh to a quarter at full. All of it is `base_spare`: the forecast of each base's hex asked again each morning for each hold that has men and no source. It is the rule's own work done the plain way. A weighing kept for the morning, or the forecast asked once for a hex in a morning, would cut it, and would be class 2 by the test of `as-built/0161-the-trial.md`. It is not asked for: a standard trial with it is under a second here. It is recorded in `docs/open-work.md` beside the like cost of a side's history read again each day, and comes back with a game of seven months.
+
+**Where the record's two conditions stand.** Ruling 1's first condition has two limbs. "The slowness is traced and mended": met, by this entry and decision 0244. "Section h with every side on the one rule takes what it takes on `main`, give or take a tenth": not met by the measure above, which reads a sixth to a third over, for the cause in 3. The second condition, a way to keep `second_proof_week_sonnet` replaying to its transcript and save, is as it was: not tried. **Switch 4 stays kept,** and the record's standing is unchanged. When the second condition is taken up the architect rules whether the tenth is asked for or the sixth accepted; the mend of 3 would settle it either way.
