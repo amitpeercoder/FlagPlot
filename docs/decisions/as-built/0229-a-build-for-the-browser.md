@@ -28,7 +28,7 @@ Three things found there bear on the ruling:
 
 - **The engine** is the module and the pack: the three files that decide every answer. It is named by the SHA-256 of their bytes. A game belongs to its engine and is never replayed on another; the page hands the door only a game of the door's own engine. (Ruling 34.)
 - **The site keeps one folder for each engine,** each a whole build, under `e/`; the top opens the newest. A merge whose engine is the newest's replaces that folder's page in place, which reaches the games in hand and is safe because their answers are the same; a merge with a new engine makes a new folder. A change to the page, a document or a script therefore costs no disk and ends no game. (Ruling 34.)
-- **A replaced engine is kept a stated number of days, then removed by the deploy.** The server runs no code and counts no one, so the calendar is the only rule there can be, and the page can say beforehand until what date a game can be taken up. The number of days and the disk are the designer's (question 8); the architect recommends 14. (Rulings 34 and 43.)
+- **A replaced engine is kept a stated number of days, then removed by the deploy.** The server runs no code and counts no one, so the calendar is the only rule there can be, and the page can say beforehand until what date a game can be taken up. The number of days and the disk are the designer's (question 8); the architect recommended 14, and the designer answered 7 on Nov 29, 2026 ("The designer's answers", below). (Rulings 34 and 43.)
 - **A game whose engine is gone is told so, in one sentence, and is not replayed.** It stays listed and its file can be taken out. (Ruling 34, statement 18.)
 - **The game file names its build,** in its header, written by the door: so a file put in is taken up only on its own engine, and a file sent with a report says which commit replays it. A file that names no build is refused in the browser. (Rulings 17 and 35.)
 - **The browser's storage is treated as what it is:** the database's shape is fixed for good, since old pages go on reading it; one window plays a game; a game the browser will not keep is said not to be kept; and an answer is shown only after it is kept. (Rulings 32 and 33.)
@@ -69,3 +69,12 @@ A reviewer who had not seen the amendment written, and was not shown the section
 12. **Small things taken:** no lock on a page not served securely, where no game is kept and the page says so (ruling 32); Firefox asks the player's leave when the page asks to keep its storage, said in question 9; the date shown is in the player's own time and never later than the folder lasts.
 
 The reviewer found sound, against the code: that the module, its glue and the pack are everything that decides an answer; that the native programs read past a header key they do not know and `play` leaves the first line as it is; that the deploy runs no check today; the arithmetic of question 8; and that one origin's database, locks and tab storage work as the record uses them. Judging from decision 0233 alone, the reviewer read the change as class 2, with questions 8 and 9 the designer's before stage 7 begins.
+
+## The designer's answers of Nov 29, 2026
+
+Given the day the amendment was merged (pull request 835), and written into the record where each question stands.
+
+- **Question 8, the days a replaced build is kept: 7.** His words: "Let's start with 7. If the games may be kept on a different server (say, a cdn or a different file server) we may change the retention in the future". The architect had recommended 14. The number is a figure of the deploy and can be set again. He named no size for the warning; the architect sets it at 2 GB, twice what 7 days hold at the last week's average rate of merges (about 60 folders and 1 GB), as the 4 GB offered for 14 days was. Statement 21's case is rewritten for 7 days. Stage 7 no longer waits on anything.
+- **Question 9, what a player is shown: the date,** as recommended and as drafted in the record.
+- **The terms of the project's own files in a published build: "All rights reserved".** `scripts/web/notice.py` writes the line in `NOTICE`, and `web/check.mjs` holds it (the record, "As built: the notice").
+
