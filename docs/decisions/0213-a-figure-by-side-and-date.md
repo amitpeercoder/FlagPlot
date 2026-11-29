@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 22, 2026, on the designer's ruli
 
 Summary: Every figure of the game today is one number for both sides and every date. This lets a figure be given, in the file it already lives in, a value for a side from a date, each with the row it rests on. The rule that reads the figure is the same for everyone; the number it reads is the side's own at the scenario's date. A figure given no such value is as it is. It is the way a navy's doctrine and its changes through the war are carried, and it is never keyed to a scenario.
 
-Standing: Planned on Nov 22, 2026; to be reviewed.
+Standing: Planned on Nov 22, 2026, on the designer's ruling; reviewed the same day; built that day with decisions 0211 and 0212 (As built; pull request 675), by side only: values from a date wait for the campaign.
 
 ## Why
 

@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 21, 2026 on the designer's word:
 
 Summary: The rules say no real ship gets an invented rating, and a ship lacking one fact is left out of the game. Three passes of research on the Japanese oilers ended one fact short each time, so a Japanese carrier force has no oiler at all, which is further from history than an oiler whose range is a tenth out. This lets a missing figure of a real ship be estimated from like ships by a written rule, says so on the figure, keeps the gap open, and never lets an estimate stand as evidence. It is for what a ship is, never for what happened.
 
-Standing: Planned on Nov 21, 2026; its review folded in; built after decision 0206's oilers.
+Standing: Planned on Nov 21, 2026; its review folded in; its hand calculation is scenario 121; built on Nov 21, 2026 and read by the architect (As built; pull request 642), with the Coral Sea given both oilers.
 
 ## Why
 

@@ -1179,3 +1179,14 @@ Nothing new is put to him. His three answers bind this section as written: 8 day
 ### How to start it
 
 As rung 1: `cargo build --release -p sim-cli`, then `python3 table/serve.py`. The new game screen lists "Rung 2: Two mouths, two ships" second: pick it, and BEGIN.
+
+## The designer's account of the three rungs (Nov 29, 2026)
+
+All three rungs are built, each its game and its place on the table's list: rung 1 (scenario 138, pull requests 771 and 772), rung 3 (scenario 140, pull requests 787 and 790) and rung 2 (scenario 139, pull requests 801, 814 and 818).
+
+On Nov 29, 2026 the designer said, in his words: "Rung 1 works well." and "Rung 2 and 3 are already in. I don't think they need more work."
+
+- **That is his account of rung 1,** the one step 4 of the record's order of pull requests asks for and `docs/open-work.md` listed as waited on. His earlier "No, go on" of Nov 28, 2026 ("The designer's account of rung 1", above) opened the gate for rung 2; this one says what he found in playing it.
+- **Rungs 2 and 3 stand as built.** No mend of either is asked for or owed by this record.
+- **Decision 0237 is done.** Its six steps are built and nothing of it waits on him.
+- **No rung after the third is planned, and he asked for none.** `docs/design/levels.md` stays what it was, a note for discussion: its fourth rung ("The first level": two landings, on decision 0232's screen) and the rows of its ladder are neither planned nor ranked. A fourth rung begins on his word, with a record of its own.

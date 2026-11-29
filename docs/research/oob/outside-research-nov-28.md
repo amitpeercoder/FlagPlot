@@ -424,3 +424,136 @@ Every side is keyed and none is chosen.
 30. **The 7th Defense Battalion at Upolu:** Hough has it sent on 28 March (`land_unit_facts` 18013). Building the Bases has it arrive on 1 April 1942 (18101). This may be a sailing and an arrival.
 31. **The 4th Defense Battalion at Efate:** Melson has it established in March 1942 (18011). Building the Bases has it arrive "about April 8" (18105).
 32. **Nashville's radar work in the salvage diary:** "S.O." on arrival (27 April) and "F.O." on departure (28 April), in one transcription.
+
+## The two-seas pass (keyed on 2026-11-29)
+
+Six further answers were read the same way: T01 (Allied forces on 1 May, read by R12), T02 (Japanese forces on 1 May, R13), T03 (the Midway forces, tracks and clocks, R13), T04 (aircraft in May 1942, R14), T05 (Midway, Yorktown and the Pearl Harbor yard, R14) and T06 (base stocks and positions, R12). A row was keyed only from a statement marked `verified` or `verified, corrected`, in the reader's corrected words, pages and names, or from a further statement the reader quotes with its page (Table B, and the passages the readers name in their notes, such as Heinl's Appendix II and the Yorktown engineering chronology). Every note begins "Lead from an outside research pass, two-seas set (T.., statement ..)" or "Found beside a lead (T.., ..)".
+
+**The quote check.** Each new row's `as_stated` was searched by program in the readers' saved texts. 114 of 183 rows were found. The other 69 were read by the readers on the page images: the Phelps diary (a scan whose text layer is poor OCR), Bates's Coral Sea analysis (a scan with a garbled text layer: Appendix I, Diagram C, pp. 7 to 12 and the tables of 25 April), the USSBS loss table, four passages of Heinl and Vego where the text layer carries OCR errors or a footnote mark, and the Pub. 126 sentences, which were matched in the raw text. Each such note says the quotation could not be checked by program.
+
+### Counts
+
+| File | Statements | Verified | Corrected | Not keyed, and why | Rows from statements | Rows from beside |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01, Allied forces | 17 | 17 | 13 | 0 | 21 | 30 |
+| T02, Japanese forces | 29 | 28 | 6 | 11 (below) | 18 | 11 |
+| T03, Midway forces and clocks | 21 | 20 | 19 | 6 (below) | 14 | 8 |
+| T04, aircraft | 23 | 21 | 11 | 9 (below) | 22 | 12 |
+| T05, Midway and the yard | 29 | 28 | 13 | 5 (below) | 27 | 10 |
+| T06, stocks and positions | 11 | 10 | 8 | 3 (below) | 8 | 2 |
+
+T02's statement 23 (the reader's "quote found, value not supported") is keyed, as the battle's Japanese losses, by the ruling below. One statement can give several rows (Phelps's 1 May junction is a row for Chicago and one for Perkins), and several statements one row (T03 statements 6 and 7; T05 statements 21 and 22, the second in the note).
+
+| File | Ids | What |
+| --- | --- | --- |
+| `ship_facts.csv` | 18138 to 18181 | 44 rows: the Phelps diary's junctions and Task Force 16 by day, Shokaku's passage home, Okinoshima by FM 30-58, Tama Maru, Myoko, Yorktown at Pearl Harbor |
+| `place_facts.csv` | 18116 to 18133 | 18 rows: Hashirajima in words, Port Moresby and Rabaul by aircraft, Midway's bombs, rounds and gasoline before 21 May, the three Pearl Harbor dry docks, Truk, Noumea |
+| `air_unit_facts.csv` | 18028 to 18064 | 37 rows: Port Moresby's P-39s and A-24s, the 3d and 22d Groups, the 25th Air Flotilla, the 25 April table, the 4th Air Attack Force and Misawa on 31 May, Midway's squadrons and MAG-22 |
+| `land_unit_facts.csv` | 18106 to 18109 | The 400 men of the Tulagi base units (Vego); the 6th Defense Battalion |
+| `engagement_events.csv` | 18203 to 18231 | 29 rows: Task Force 16's sailing and recall, the CORN despatch, the Japanese sailings of the MO and MI operations, the clock clause of 5 May, air events of 1 to 5 May |
+| `engagement_positions.csv` | 17263 to 17290 | 28 rows: Phelps's track (17), the Striking Force on 3 May (650 and 630), Yorktown at the hit, Bates's Midway groups, Showa Maru 7, Akebono Maru, the main body by map grid |
+| `engagement_outcomes.csv` | 16142 to 16153 | The battle's Japanese personnel losses (USSBS); Yorktown's speed, damage, near misses and the minute of the hit |
+| `engagement_forces.csv` | 14314 to 14318 | Five ships of Bates's Tulagi Invasion Force not on file |
+| `place_positions.csv` | 5171 to 5176 | Six printed positions (below) |
+| `sources.csv` | 16270 to 16277 | 8 new sources |
+| `ships.csv` | 17266 to 17270 | `hagina-maru`, `noshiro-maru`, `tama-maru-no-8`, `kaga-maru-no-3`, `takahae-maru` |
+| `air_units.csv` | 14107 | `4th-air-attack-force` |
+| `gaps.csv` | last 8 lines | The statements not keyed for want of an attribute, a name or a permitted copy, and Yorktown's leaving the dock |
+
+No place or land unit was added. Bates's "ROI KWAJALEIN", "TAROA MALOELAP" and "EIJI JALUIT" are filed on the places on file, `kwajalein`, `maloelap` and `jaluit`, with the printed name in `as_stated`, as the second pass filed Taroa on `maloelap`.
+
+**New sources:**
+
+- `phelps-war-diary-1942-05` (primary, B, every row low): the USS Phelps war diary of May 1942, read on its page images.
+- `awm-encyclopedia-coral-sea` (tertiary, C): the AWM's Coral Sea article.
+- `craven-cate-v1-ch11` (official history, B): Craven and Cate vol. I, chapter 11.
+- `haer-hi-65` and `haer-hi-66` (official history, B): the HAER reports on Dry Docks Nos. 1 and 2.
+- `nhhc-priming-the-warfighter` (official history, B): NHHC, 2025.
+- `phnsy-shipyard-log-2017-06` (tertiary, C): the Pearl Harbor Naval Shipyard newsletter of June 2017.
+- `nga-pub-150-27th-2019` (reference book, A): the World Port Index, 27th edition.
+
+Rows of sources on file cite the copy read in the locator: Bates's Coral Sea analysis as the HyperWar PDF (`CoralSeaAAR20.pdf`) or the Wayback copy of the DTIC file; Bates's Midway analysis as the midway1942.com transcription or the Wayback DTIC file; Heinl as the govinfo copy; USSBS Campaigns as the HyperWar PDF.
+
+**Standing.** As in the second pass, a new row's standing is what `oob-check` requires. It names 46 rows as sole supported values: 9 of `ship_facts.csv` and all 37 of `air_unit_facts.csv`, which are `preferred`. Every other new row is `unconfirmed`. No row on file was changed; the diff under `data/oob` is added lines only.
+
+### The architect's rulings for this pass
+
+- **One row is one source's statement.** Every side of a disagreement is keyed; none is chosen, averaged or overwritten.
+- **Clocks.** Every dated row carries its clock as the source prints it, in its note: "Time Zone (-11)" and "ZONE TIME (+12)" for Bates, citing his clock note once for the whole analysis (Coral Sea p. XI, Midway p. XIII); "Tokyo time, Plus 9" for the ONI report, citing its footnote; "minus 11 zone time" for Yorktown's action report (p. 2); GCT and LCT as the Phelps diary prints both, with its clock settings of the day; or "the source does not say". No time and no date was converted. Where an engagement has no zone of its own (`coral-sea`, `mo-operation`, `mi-operation`), the time column holds the time as printed; Bates's Midway positions go in `midway` as the Bates rows on file do, in his clock, with "2400 June 3rd" written as 0000 on 4 June as those rows write it.
+- **The Phelps diary** (a scan on a university server, no provenance printed, plainly a US Navy war diary): accepted at low confidence, its kind stated as primary, with a note on every row. Both entries headed 20 May are keyed. Its positions are of Phelps, and each note names the force she was in that day: Task Force 11 to 4 May, Task Force 16 from 16 May. Phelps's track is filed in `coral-sea`, which has no zone, so that the diary's LCT is written as printed (`midway`'s zone would need a conversion).
+- **Not keyed:** T04 statements 22 and 23 and T03 statement 12 (Wikimedia uploads); T05 statement 7 (not in the source); T06 statement 3 (Truk's role); any figure the outside model converted; the answer's claim of two carrier-capable docks.
+- **T02 statement 23** is the battle's Japanese losses, not a Tulagi figure: keyed as `engagement_outcomes` `personnel_losses` 900 for `japanese-forces` in `coral-sea`.
+- **Pearl Harbor's docks:** keyed as HAER HI-65 and HI-66 print them: Dry Dock No. 1's dimensions; Dry Dock No. 2 about 90% built on 7 December 1941; Docks 2 and 3 completed about the middle of July 1942; each dock's printed dimensions, in feet and inches as printed.
+- **Modern positions** are keyed as printed, character for character, with the decimal worked exactly and rounded half-up to five places, the edition and page read (Pub. 126 12th edition 2017; Pub. 150 27th edition 2019, both as Wayback captures), what the position is of, and the sentence on why a modern document is accepted for where land lies.
+- **Truk's 50,000 tons of heavy oil:** keyed as an undated planning figure for the FS operation, from a modern secondary study resting on a reminiscence the reader did not open; low; not a stock on any day.
+- **Midway's aircraft and stocks** by the date as printed: "Prior to May 21st" (`valid_to` 21 May, no start printed, so `valid_from` empty), 20 May, 29 May, 31 May. Bombs by number and weight, rounds, gallons of capacity as capacity. No tons were worked out.
+- **Japanese base aircraft** on 25 April, 4 May and 31 May with the unit names as printed. Bates prints the flying-boat group as "Yokosuka Air Grp."; the new 25 April rows are held on `yokohama-ku`, as rows 501 to 507 of 4 May are, and the note says so (disagreement 48 below).
+- **New ids** at the end of each file; none renumbered or reused.
+
+### Positions added
+
+| Id | Place | Feature | Lat | Lon | Wide-map hex (q, r), as the tool located it |
+| --- | --- | --- | --- | --- | --- |
+| 5171 | lae | the port, World Port Index no. 53230 | -6.73333 | 147.00000 | (-49, 18) |
+| 5172 | townsville | the port, World Port Index no. 53380 | -19.26667 | 146.81667 | (-59, 40) |
+| 5173 | kwajalein | Anchorage Alpha, its centre | 8.75150 | 167.71800 | (-6, -8) |
+| 5174 | kwajalein | Anchorage Bravo, its centre | 8.76750 | 167.71000 | (-6, -8) |
+| 5175 | kwajalein | the Roi-Namur area | 9.40000 | 167.46667 | (-6, -9) |
+| 5176 | kwajalein | Kwajalein Atoll, the atoll | 9.06667 | 167.31667 | (-6, -9) |
+
+`data/map/papua_to_midway_located.csv` and `table/chart/plane_fixture.json` were regenerated with the map tool. The hexes in the table are the tool's; the architect works each apart from the tool and writes the hand tables of `crates/map-tool/tests/papua_to_midway.rs` and `plane_fixture.rs`, which this pass does not touch.
+
+### What was not keyed
+
+- **Already held, the same source's same statement on file:**
+  - T02 statements 12 to 15 and 21 (`engagement_forces` 376 to 380, Bates's Appendix I);
+  - T03 statements 5 (`ship_facts` 9300 and the other transports), 8 (`engagement_forces` 5854 to 5867, the same book's appendix), 13 (`engagement_events` 18055), 18 and 19 (`engagement_positions` 5711 and 5710), and Table B's p. 57 escort (18062) and p. 23 Close Support Group (`ship_facts` 9296 and 9297);
+  - T04 statements 7 (`air_unit_facts` 675 and 18001), 8 (`engagement_events` 18118, `air_unit_facts` 18002 and 18003), 11 (494 and 495), 12 (684), 14 (505 and 506), 15 (503 and 504) and 16 (682, 687 and 688), and Table B's 19 A-24s on stand-by (`place_facts` 960) and the floatplane types (687 and 688);
+  - T05 statements 2 (`aircraft_type_facts` 5750, from `rentz-marines-midway`, the same monograph as `heinl-marines-midway`), 28 and 29 (`air_unit_facts` 12652 to 12655) and 30 (12656 to 12661, 12686 and 12687), and Table B's raider companies (`engagement_events` 18086), Kittyhawk (18087) and Heinl's footnote of 31 May (`place_facts` 14378);
+  - T06 statements 4 and 5 (`place_facts` 18030 and 18021) and Table B's Efate distances (18030).
+- **No attribute or entity fits** (each in `gaps.csv`): T02 statements 6 to 8 (Okinoshima's length, beam and draft in feet: no ship attribute holds a length as printed, and converting is not allowed); T02 statement 18 (Bates names the two special-duty minesweepers only "Nos. 1 and 2"); T02 statement 27 (Tama Maru's requisition date).
+- **Not a permitted source, or not in it** (by the ruling; in `gaps.csv`): T03 statement 12, T04 statements 22 and 23, T05 statement 7, T06 statement 3.
+- **Notes, not rows:** Bates's and ONI's clock notes (T02 statement 24 and T03 Table B), cited in every note that rests on them; T05 statements 3 and 22, carried in the notes of the rows of statements 1 and 21; Table B's Roi-Namur anchorage sentence (the note of 5175); Saito's judgement that Truk's oil and docks "made a huge contribution"; Bates's Main Force track on leaving the Bungo Suido, which the reader quotes only in part. Phelps's 1 May 2000 LCT position is keyed with no latitude or longitude, the scan printing the latitude's hemisphere as S or 8 (17263).
+
+### Disagreements left for the architect, two-seas pass
+
+Every side is keyed or on file, and none is chosen.
+
+33. **Chicago on 1 May:** at Noumea, to rendezvous with Task Force 17 at 1300 (`ship_facts` 18129, the Australian daily appreciation); joined Phelps's formation (Task Force 11) at sea at 1305 LCT and left it for Task Force 17 at 1830 LCT on 2 May (the Phelps diary, `ship_facts` of this pass); "came up from Noumea", undated (the AWM).
+34. **Australia and Hobart's junction:** Phelps's formation at 0845 LCT on 4 May (the diary); the AWM's 1 May sailing from Sydney; the rendezvous of 5 May on file (`engagement_positions` 566 and 567).
+35. **The carriers' sailing from Hashirajima, four sources and three clocks:** Bates, "the early evening of May 26th" (+12); ONI, 0600 27 May (Tokyo time, Plus 9); JM-93, "27 May" (no clock stated; its plan, "the early morning of 27 May", is 18057); the Nagumo report on file, 0600 27 May (`ship_facts` 9289 to 9292). Watanabe's notes ("(-9)") are not keyed.
+36. **The Second Fleet and the main body:** Bates, the Second Fleet Group at 0700 May 28th and the Main Force on May 26th (+12); JM-93, the Attack Unit at 0500 and the main force at 0600 on 29 May (pp. 49 and 73), the main group and assault group on 29 May (p. 27), and the plan's 0500 on 29 May (p. 7); combinedfleet, CruDiv 5 with Kondo's Second Fleet in an entry headed 27 May to 7 June.
+37. **The transports:** Bates, the Saipan-Guam area at about 2040 May 27th (`ship_facts` 9300 and the others); JM-93, the convoy from Saipan on 28 May (p. 27), the escort's main body on the evening of 28 May (18062) and the plan (18055); Heinl's chronology, 28 May (18090).
+38. **The Tulagi force's sailing:** Bates's Diagram C, from Rabaul on 29-30 April; combinedfleet (Koei Maru) and Pacific Wrecks (Tama Maru), from Truk on 28 April.
+39. **Okinoshima's unit:** Bates's Appendix I, "DesRon 19" (`engagement_forces` 376); the readers report HM 22 printing "CruDiv 19" and combinedfleet "DesDiv 23" for the destroyers. Only Bates's side is a row; the others are in the readers' notes, not quoted.
+40. **The Striking Force on 3 May:** about 650 miles north-west of Tulagi (Bates p. 12, read by the reader on the page image, `engagement_positions` of this pass); 630 (605, from the OCR text of the same page); 630 (Vego p. 54, this pass).
+41. **Ushio and Akebono on 1 May:** DesDiv 8 (combinedfleet's Myoko page) against DesDiv 7 (Pacific Wrecks, and combinedfleet's own 23 April entry).
+42. **The Tulagi minecraft's names:** Bates's HAGINA-MARU, NOSHIRO-MARU and KAGA-MARU No. 3 against HM 22's and combinedfleet's Hagoromo Maru, Noshiro Maru No. 2 and Toshi Maru No. 3. Bates's names are new ships; the others are not keyed.
+43. **Yorktown's speed after the hit:** 25 knots (the War Damage Report); 24 knots (the action report, p. 7); 25 knots at 1131 LCT (its engineering chronology); 30 knots (ONI, `engagement_outcomes` 4250).
+44. **Yorktown's near misses:** eight (the War Damage Report); twelve (the action report's gunnery section); six on the starboard side, at least two on the port quarter and two or three on the starboard quarter (the narrative).
+45. **The minute of the hit:** 1127 (the War Damage Report and the narrative); 1128 (the engineering chronology, LCT).
+46. **Midway's aircraft on 31 May:** the MAG-22 executive officer's record (`air_unit_facts` 12656 to 12661, 12686 and 12687: no B-26 or TBF); Heinl's footnote (`place_facts` 14378: four B-26s and six TBFs); Bates's Table 2 (5758, at 0000 May 31st). Nothing new this pass; the readers list it.
+47. **Lae's fighters:** 24 Zeros under the 4th Air Group on 25 April (this pass); 6 under the Tainan Air Group on 4 May (`air_unit_facts` 494). Bates says the disposition between the two dates "is not certain".
+48. **The flying-boat group's name:** Bates prints "YOKOSUKA" (the reader read it on the page image, in the 25 April table, the 4 May text and the 25th Air Flotilla's composition); rows 501 to 507, 684 and the new 25 April rows hold it on `yokohama-ku`, the name of Bates's Appendix I.
+49. **The Close Support Group:** "usually about 75 miles ahead" (Bates p. 31, this pass) against "about 50-75 miles ahead" (p. 23, `ship_facts` 9296 and 9297).
+50. **The 6th Defense Battalion:** 34 officers and 750 enlisted on reaching Pearl Harbor on 22 July 1941 (Heinl's footnote, this pass); 71 officers and 1,828 men on 26 May 1942 (`land_unit_facts` 6901 and 6902). Different dates, not a dispute of one value.
+
+### What the six questions still leave open
+
+From the readers' "questions of the prompt":
+
+- **T01:** Task Force 16's hour, clock and ships at its sailing of 30 April; its positions from 1 to 15 May (Phelps joined only on 16 May); the recall's despatch, date and hour; Australia and Hobart's position on 1 May; one sourced junction of all four cruisers.
+- **T02:** any latitude, longitude, hour or speed of the Japanese forces on 1 May; Zuikaku's passage home, Shokaku's yard exit and the air group's rebuilding; the men landed at Tulagi from the Japanese side; Azumayama Maru's figures; Okinoshima's guns by mount, mines and fuel.
+- **T03:** noon positions of the Second Fleet and the transports from 29 May to 3 June; a Guam sailing apart from Saipan; the clock of JM-93's dated movements and the offset of its "Central Pacific time"; the latitude and longitude of the Hashirajima anchorage.
+- **T04:** the marks (D, E, A) of every Allied type at Port Moresby and Townsville; any 1942 characteristics sheet; the H6K4's range, armour and tanks; the tenders' floatplane numbers; Kwajalein apart from Roi.
+- **T05:** Midway's garrison, guns and aircraft on 1 May; any stock in tons on 1 May or 3 June; the day and hour Yorktown left the dock; how many carriers Pearl Harbor could dock at once in May and June 1942, and Lexington's and Saratoga's repair days.
+- **T06:** any stock of fuel or supply in tons in May 1942 at the nine bases; Truk's role as a fleet base in May; a 1942 position for any harbour; a centre for the Roi-Namur anchorage.
+
+### What the checks said
+
+- `cargo fmt --all -- --check`: clean.
+- `cargo run -p oob-check -- data/oob`: "data/oob: no problems".
+- `cargo test -p oob-check -p oob-derive`: every test passed (5, 58, 18 and 332 in the test binaries that hold tests).
+- `oob-derive --check` for `savo_island`, `rabaul_guadalcanal`, `coral_sea` and `midway`: each exited 0, so no derived file changes.
+- The program re-search of every new row's quotation: 114 of 183 found; the other 69 were read on the page images, as their notes say.
+- The whole workspace was not run; CI runs it. The map tests are the architect's, and the regenerated located file and fixture wait for his tables.
