@@ -216,6 +216,8 @@ Added by the architect after the report was merged (pull request 799). The desig
 7. **A model's seat: "Yes, hold it too".** Asked after the six whether a model that plays is held to the small and standard sizes as a person is. It is. That is a refusal inside `sim-agent`, a rule of chapter 9 and class 3: ruled and to be planned, with its independent review and his word on the plan before it is built.
 8. **Dry runs meanwhile: "Keep, with the 45 s line".** The table goes on offering dry runs, with its line that the standard size takes about 45 seconds on the 39 days, until the mend of the slowness lands. This narrows ruling 3's "before a player sees trials": the mend comes next and sets that line again; dry runs are not held back meanwhile.
 
+*Added Nov 29, 2026: the designer took rulings 4 and 7 back that day (`docs/decisions/as-built/0161-the-trial.md`, "The designer takes back rulings 4 and 7"). A model's seat keeps the full size and the table offers it to a player again. Nothing read in this report changes by it.*
+
 **Where that leaves the proof.** Eight conditions met; conditions 3 and 13 on the Japanese side named misses; condition 10 open until its times are read; condition 11 missed here and to be read a second time. **Stage 4 is not closed until condition 10's times are read and condition 11's retest passes or is ruled on.** The times and the second test's result are added below this section when they are made, each under its own heading and date.
 
 ## Condition 11, the second legibility test (Nov 28, 2026)

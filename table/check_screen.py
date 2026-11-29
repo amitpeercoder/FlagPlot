@@ -2254,11 +2254,11 @@ def the_screen(bridge):
     check("<html" in get(bridge.table + "/"), "the page is served under the table's key")
     check(get(bridge.table + "/config") == {"screen": True}, "with no game in hand the page is told to show the screen")
     listed = get(bridge.table + "/scenarios")["scenarios"]
-    check([s["id"] for s in listed] == ["ladder-1-one-ship", "ladder-3-men-then-food", "eastern-solomons", "coral-sea", "midway", "eastern-solomons-five-days", "guadalcanal-39-days"],
-          "the screen lists the scenarios simplest first: rung 1, rung 3, the Eastern Solomons, the Coral Sea, Midway, the Eastern Solomons over five days and the 39 days")
+    check([s["id"] for s in listed] == ["ladder-1-one-ship", "ladder-2-two-mouths", "ladder-3-men-then-food", "eastern-solomons", "coral-sea", "midway", "eastern-solomons-five-days", "guadalcanal-39-days"],
+          "the screen lists the scenarios simplest first: rung 1, rung 2, rung 3, the Eastern Solomons, the Coral Sea, Midway, the Eastern Solomons over five days and the 39 days")
     check(all("file" not in p for s in listed for p in s["pairings"]), "the list given to the screen names no file")
-    check([len(s["pairings"]) for s in listed] == [1, 1, 4, 7, 7, 7, 7],
-          "rung 1 offers 1 game, rung 3 1 game, the Eastern Solomons 4, the Coral Sea 7, Midway 7, the five-day Eastern Solomons 7 and the 39 days 7")
+    check([len(s["pairings"]) for s in listed] == [1, 1, 1, 4, 7, 7, 7, 7],
+          "rung 1 offers 1 game, rung 2 1 game, rung 3 1 game, the Eastern Solomons 4, the Coral Sea 7, Midway 7, the five-day Eastern Solomons 7 and the 39 days 7")
     # Every battle that has boats has them (decisions 0225 and 0227): one game of the battle, and it plays the copies with boats in
     # table-boats/; its directives name each side's boats in the situation's last sentence.
     entries = {e["id"]: e for e in json.load(open(os.path.join(HERE, "scenarios.json")))["scenarios"]}
@@ -3697,20 +3697,28 @@ def the_dry_run_shows_two_plans(bridge):
         counts run for run are those of `world_for_world`, and together with `apart` they are the answer's `asked.worlds`.
     D10. The preview tried is not spent: it is approved after the trial. The game is put away.
 
-    The sizes offered (item 22a; the designer's answer of Nov 27, 2026, after timing the 39 days on his machine):
+    The sizes offered (item 22a as amended a second time; restated by the architect on Nov 29, 2026, before the build, on the
+    designer's word of that day, "Yes, put full back on the table too", which takes back his ruling of Nov 28, 2026 that a
+    player is offered the small and standard sizes only; no size says a time: "Planned: the full size back on the table" in
+    docs/decisions/as-built/0232-a-plan-the-commander-writes.md):
     D11. In `table/scenarios.json` the entry `guadalcanal-39-days` has the key `dry_run`, exactly
-        {"sizes": ["small", "standard"], "seconds": {"standard": 45}}, and no other entry has the key.
-    D12. The page's pure function `sizesOffered(dry)`, in node. Of that value it gives exactly
-        {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]}. Of undefined, of null, of {} and of
-        {"sizes": []} it gives {"sizes": ["small", "standard", "full"], "says": []}. Of
+        {"sizes": ["small", "standard", "full"]}, with no `seconds`, and no other entry has the key.
+    D12. The page's pure function `sizesOffered(dry)`, in node. Of {"sizes": ["small", "standard", "full"]}, the 39 days'
+        value, it gives exactly {"sizes": ["small", "standard", "full"], "says": []}. Of
+        {"sizes": ["small", "standard"], "seconds": {"standard": 45}} it gives exactly
+        {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]}: an entry may still narrow the sizes.
+        Of {"sizes": ["full"]} it gives exactly {"sizes": ["full"], "says": []}. Of undefined, of null, of {}, of
+        {"sizes": []}, of {"sizes": ["huge"]} and of {"sizes": ["huge"], "seconds": {"standard": 45}} it gives
+        {"sizes": ["small", "standard", "full"], "says": []}: an entry with no `dry_run`, or one that names no size the
+        page knows, offers the three and says no time. Of
         {"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}} it gives
-        {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]}: the order is always
-        small, standard, full; a size it does not know is left out; a time is said only of a size offered.
-    D13. In the page's text: the three sizes are listed in the body of `sizesOffered` and nowhere else; `dryBox` draws its size
-        buttons from `sizesOffered(config.dry_run).sizes` and a line for each of its `says` under them; `drySize` begins as
-        "small", and a DRY RUN sends the first size offered where the size in hand is not offered. Neither function names a
-        game ("guadalcanal", "39"). Through the bridge: `/config` of a game of the 39 days has `dry_run` equal to the entry's, and
-        `/config` of a game of the Eastern Solomons over five days has no such key.
+        {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]}: the order is
+        always small, standard, full; a size the page does not know is left out; a time is said only of a size offered.
+    D13. In the page's text: the three sizes are listed in the body of `sizesOffered`, as 'small', 'standard', 'full', and
+        nowhere else; `dryBox` draws its size buttons from `sizesOffered(config.dry_run).sizes` and a line for each of its `says`
+        under them; `drySize` begins as "small", and a DRY RUN sends the first size offered where the size in hand is not
+        offered. Neither function names a game ("guadalcanal", "39"). Through the bridge: `/config` of a game of the 39 days
+        has `dry_run` equal to the entry's, and `/config` of a game of the Eastern Solomons over five days has no such key.
     No count from a real trial is an expected value here (item 30): the developer reports them to the architect in "Built: step 3"."""
     import copy
     import re
@@ -3818,19 +3826,22 @@ function main(x) {
     with open(os.path.join(HERE, "scenarios.json"), encoding="utf-8") as entries_file:
         entries = json.load(entries_file)["scenarios"]
     holders = [e["id"] for e in entries if "dry_run" in e]
-    check(holders == ["guadalcanal-39-days"] and [e for e in entries if e["id"] == "guadalcanal-39-days"][0]["dry_run"] == {"sizes": ["small", "standard"], "seconds": {"standard": 45}},
-          f"D11: the entry guadalcanal-39-days has dry_run exactly small and standard with standard at 45 seconds, and no other entry has the key ({holders})")
+    check(holders == ["guadalcanal-39-days"] and [e for e in entries if e["id"] == "guadalcanal-39-days"][0]["dry_run"] == {"sizes": ["small", "standard", "full"]},
+          f"D11: the entry guadalcanal-39-days has dry_run exactly small, standard and full with no seconds, and no other entry has the key ({holders})")
     # D12
     offered = run_in_node(cut_function(text, "  function sizesOffered(dry) {") + "\nfunction main(x) { return x.map(function (d) { return sizesOffered(d === 'undefined' ? undefined : d); }); }\n",
-                          ["undefined", None, {}, {"sizes": []}, {"sizes": ["small", "standard"], "seconds": {"standard": 45}},
+                          ["undefined", None, {}, {"sizes": []}, {"sizes": ["huge"]}, {"sizes": ["huge"], "seconds": {"standard": 45}},
+                           {"sizes": ["small", "standard", "full"]}, {"sizes": ["small", "standard"], "seconds": {"standard": 45}}, {"sizes": ["full"]},
                            {"sizes": ["full", "huge", "small"], "seconds": {"small": 2, "full": 1, "standard": 45}}])
     every = {"sizes": ["small", "standard", "full"], "says": []}
-    check(offered[4] == {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]},
-          f"D12: the 39 days' value gives small and standard and the line for standard ({offered[4]})")
-    check(offered[0] == every and offered[1] == every and offered[2] == every and offered[3] == every,
-          f"D12: undefined, null, {{}} and {{sizes: []}} give the three sizes and no line ({offered[:4]})")
-    check(offered[5] == {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]},
-          f"D12: the order is small, standard, full; an unknown size is left out; a time is said only of a size offered ({offered[5]})")
+    check(offered[6] == every, f"D12: the 39 days' value gives small, standard and full and no line ({offered[6]})")
+    check(offered[7] == {"sizes": ["small", "standard"], "says": ["Standard takes about 45 seconds."]},
+          f"D12: a value that names small and standard, with a time for standard, gives those two and the line for standard ({offered[7]})")
+    check(offered[8] == {"sizes": ["full"], "says": []}, f"D12: a value that names full alone gives full alone and no line ({offered[8]})")
+    check(all(o == every for o in offered[:6]),
+          f"D12: undefined, null, {{}}, {{sizes: []}} and a value that names no size the page knows, with a time or without, give the three sizes and no line ({offered[:6]})")
+    check(offered[9] == {"sizes": ["small", "full"], "says": ["Small takes about 2 seconds.", "Full takes about 1 second."]},
+          f"D12: the order is small, standard, full; an unknown size is left out; a time is said only of a size offered ({offered[9]})")
     # D13
     sizes_body = cut_function(text, "  function sizesOffered(dry) {")
     box = cut_function(text, "  function dryBox(doc, root) {")
@@ -3846,7 +3857,7 @@ function main(x) {
     check(not re.search(r"guadalcanal|39", sizes_body + box, re.I), "D13: neither sizesOffered nor dryBox names a game")
     check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
     check(begin(bridge, "guadalcanal-39-days", "person", "engine") == {"ok": True}, "begun: the 39 days, the person Allied")
-    check(get(bridge.table + "/config").get("dry_run") == {"sizes": ["small", "standard"], "seconds": {"standard": 45}},
+    check(get(bridge.table + "/config").get("dry_run") == {"sizes": ["small", "standard", "full"]},
           "D13: /config of a game of the 39 days has dry_run equal to the entry's")
     check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
     check(begin(bridge, "eastern-solomons-five-days", "person", "engine") == {"ok": True}, "begun: the Eastern Solomons over five days")
@@ -4760,8 +4771,8 @@ def rung_one_on_the_list(bridge):
           and first["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/138_one_ship.toml"}]
           and sorted(first) == sorted(["id", "map", "name", "dates", "days", "placeholder", "lines", "sides", "islands", "directives", "mission", "pairings"]),
           "L1: three lines, the Allied side alone in `sides` and `directives`, the mission, and the one pairing with no agent and the engine absent")
-    check(all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[2:]),
-          "L2: every entry but the first two has no `mission` or `placeholder`, no pairing with the engine absent, and a start")
+    check(all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[3:]),
+          "L2: every entry but the first three has no `mission` or `placeholder`, no pairing with the engine absent, and a start")
     directive = json.load(open(os.path.join(root, first["directives"]["allied"])))["directives"]
     d = directive[0]
     check(len(directive) == 1 and d["number"] == 1 and d["when"] == "start" and d["from"] == "Area Commander" and d["to"] == "Commander, Saltmere" and d["subject"] == "Both garrisons fed"
@@ -5117,16 +5128,16 @@ def rung_three_on_the_list(bridge):
     """Rung 3 on the list, its two directives, where the game opens, and the game begun.
 
     In the files:
-    K1. The second entry of `table/scenarios.json` has the id "ladder-3-men-then-food", the name "Rung 3: Men, then food", `dates` "An
+    K1. The third entry of `table/scenarios.json` has the id "ladder-3-men-then-food", the name "Rung 3: Men, then food", `dates` "An
         invented sea", `days` 21, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty, three
         `lines` of which the last begins "A fictional scenario", `sides` with the key `allied` alone, whose words are "Seize Emberholt and
         keep its men fed.", `directives` with the key `allied` alone, "table/directives/ladder_3_allied.json", `mission` equal to
         RUNG_THREE_MISSION, and one pairing: {allied "person", japanese "engine", engine "absent", file
         "data/scenarios/ladder/140_men_then_food.toml"}. It has the twelve keys rung 1's entry has and no other. The whole entry is the
         one written in the as-built section.
-    K2. The first entry is rung 1's and the third the Eastern Solomons'. Rung 1's `mission` is RUNG_ONE_MISSION, with no key `held` or
-        `look`. Every entry but the first two has no `mission` or `placeholder`, no pairing with the engine absent, and a start (L2,
-        restated for two rungs).
+    K2. The first entry is rung 1's and the fourth the Eastern Solomons'. Rung 1's `mission` is RUNG_ONE_MISSION, with no key `held` or
+        `look`. Every entry but the first three has no `mission` or `placeholder`, no pairing with the engine absent, and a start (L2,
+        restated for three rungs).
     K3. `table/directives/ladder_3_allied.json` has two directives. Number 1: `when` "start", from "Area Commander", to "Commander,
         Saltmere", subject "Emberholt", three parts headed "1. Situation", "2. Mission" and "3. Guidance"; its mission is one paragraph,
         RUNG_THREE_MISSION_WORDS, letter for letter; its guidance has five paragraphs, of which the third is "Then tell the staff that
@@ -5146,7 +5157,7 @@ def rung_three_on_the_list(bridge):
         did.
 
     Through the bridge:
-    K6. The screen's list has the rung second, with one pairing, and names no file and no `mission`. The game begins: `/config` has
+    K6. The screen's list has the rung third, with one pairing, and names no file and no `mission`. The game begins: `/config` has
         `seat` "allied", `start` the empty string, `islands` empty, the two directives and `mission` equal to RUNG_THREE_MISSION. The
         seat's `list_bases` has one base, base 1 at (0,0), and one enemy base, base 2 at (3,3); the page's `cleanName` (in node) of that
         enemy base's name is "Emberholt", which is the mission's `held.name` and the name of its one place; `held.base` is 2.
@@ -5159,19 +5170,19 @@ def rung_three_on_the_list(bridge):
     print("-- rung 3 on the list", flush=True)
     root = os.path.dirname(HERE)
     entries = json.load(open(os.path.join(HERE, "scenarios.json")))["scenarios"]
-    third = entries[1]
+    third = entries[2]
     check(third["id"] == RUNG_THREE and third["name"] == "Rung 3: Men, then food" and third["dates"] == "An invented sea" and third["days"] == 21 and third["placeholder"] is True
           and third["map"] == "data/map/placeholder_ladder.toml" and "start" not in third and third["islands"] == [],
-          "K1: the second entry is rung 3, with its id, name, dates, days, placeholder and map, no start and no islands")
+          "K1: the third entry is rung 3, with its id, name, dates, days, placeholder and map, no start and no islands")
     check(len(third["lines"]) == 3 and third["lines"][2].startswith("A fictional scenario") and third["sides"] == {"allied": "Seize Emberholt and keep its men fed."}
           and third["directives"] == {"allied": "table/directives/ladder_3_allied.json"} and third["mission"] == RUNG_THREE_MISSION
           and third["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/140_men_then_food.toml"}]
           and sorted(third) == sorted(entries[0]),
           "K1: three lines, the Allied side alone in `sides` and `directives`, the mission, the one pairing with no agent and the engine absent, and the twelve keys rung 1's entry has")
     check(entries[0]["id"] == RUNG_ONE and entries[0]["mission"] == RUNG_ONE_MISSION and "held" not in entries[0]["mission"] and "look" not in entries[0]["mission"]
-          and entries[2]["id"] == "eastern-solomons"
-          and all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[2:]),
-          "K2: the first entry is rung 1's with its mission as it was, the third the Eastern Solomons', and no other entry has a mission, a placeholder or an absent engine")
+          and entries[3]["id"] == "eastern-solomons"
+          and all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[3:]),
+          "K2: the first entry is rung 1's with its mission as it was, the fourth the Eastern Solomons', and no entry after the first three has a mission, a placeholder or an absent engine")
     both = json.load(open(os.path.join(root, third["directives"]["allied"])))["directives"]
     one, two = both
     check(len(both) == 2 and one["number"] == 1 and one["when"] == "start" and one["from"] == "Area Commander" and one["to"] == "Commander, Saltmere" and one["subject"] == "Emberholt"
@@ -5202,8 +5213,8 @@ function main(x) { return x.map(m => { config.mission = m; goal.x = goal.z = goa
     said = run_in_node(code, [RUNG_THREE_MISSION, RUNG_ONE_MISSION])
     check(said == [[1.5, 1.5, 0.3], [2.5, 0, 0.3]], f"K5: rung 3 opens looking at Saltmere and Emberholt together (x 1.5, z 1.5, zoom 0.3) and rung 1 as it did ({said})")
     listed = get(bridge.table + "/scenarios")["scenarios"]
-    check(listed[1]["id"] == RUNG_THREE and listed[1]["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent"}] and "mission" not in listed[1] and "file" not in listed[1],
-          "K6: the screen's list has rung 3 second, with one pairing, and names no file and no mission")
+    check(listed[2]["id"] == RUNG_THREE and listed[2]["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent"}] and "mission" not in listed[2] and "file" not in listed[2],
+          "K6: the screen's list has rung 3 third, with one pairing, and names no file and no mission")
     check(begin(bridge, RUNG_THREE, "person", "engine") == {"ok": True}, "K6: rung 3 begins")
     config = get(bridge.table + "/config")
     check(config["seat"] == "allied" and config["start"] == "" and config["islands"] == [] and len(config["directives"]) == 2 and config["mission"] == RUNG_THREE_MISSION,
@@ -6071,6 +6082,310 @@ function main(x) {
     check(post(bridge.table + "/new") == {"ok": True}, "N8: the game is put away")
 
 
+# ---- Rung 2 on the table (decision 0237). The statements are the architect's, written before the code with
+# docs/decisions/as-built/0237-the-first-three-rungs.md, "Rung 2 on the table, as planned", which has the entry and the directive in
+# full. Neither of the two is called from main() until it is built. An expected value below that the build cannot meet goes back to
+# the architect: it is not changed to pass. The page needs no change for this rung: if a statement seems to ask for one, stop and ask.
+
+RUNG_TWO = "ladder-2-two-mouths"
+RUNG_TWO_MISSION = {"measure": "every_night_fed", "last_day": 8,
+                    "places": [{"q": 5, "r": 0, "name": "Thornwick"}, {"q": 0, "r": 14, "name": "Dunmarrow"}],
+                    "look": [{"q": 0, "r": 0}, {"q": 5, "r": 0}, {"q": 0, "r": 17}]}
+RUNG_TWO_MISSION_WORDS = ("Keep both garrisons fed. Every man at Thornwick and at Dunmarrow is to be fed every night to the end of day 8. Thornwick holds "
+                          "five days of food and Dunmarrow three. The freighter Halberry carries all that either place can need and is slow; the fast "
+                          "transport Merrowdale is quick and small, and carries fifteen days of Dunmarrow's food or six of Thornwick's. Saltmere has "
+                          "stock to spare and both ships have the fuel they need.")
+RUNG_TWO_LEAVE_WORDS = ("Give both orders this evening, before the clock runs: Dunmarrow has no day to spare, and the right ship ordered a day late is "
+                        "too late. Your staff has my leave to launch its plans as soon as they are ready, so sign the two orders and carry on.")
+RUNG_TWO_COUNT_WORDS = ("Count before you choose. The orders you give this evening are for day 1: a run ordered now is loaded during day 1 and sails "
+                        "at the start of day 2. A day begins in the evening, and its first act is the night's meal, which is eaten before anything is "
+                        "landed that day.")
+RUNG_TWO_MET = ["Mission met.", "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow."]
+RUNG_TWO_FAR_UNFED = ["Mission not met.", "400 men at Dunmarrow went unfed on the night of day 4."]
+
+
+def rung_two_order(base, ships, floor=2, interval=5):
+    """A supply order of rung 2 as the paper sends it for a reading: base 2 (Thornwick) or base 3 (Dunmarrow), at a floor and an
+    interval, with the ships named and base 1 (Saltmere) as its forces. Ship 1 is Halberry, the freighter; ship 2 is Merrowdale."""
+    return {"command": "set_intent", "intent_kind": "keep_supplied", "base": base, "floor_days": floor, "interval_days": interval,
+            "limits": [{"limit": "forces", "ships": list(ships), "task_forces": [], "source": 1}]}
+
+
+def rung_two_on_the_list(bridge):
+    """Rung 2 on the list, its directive, where the game opens, and the game begun with leave to launch given by its file.
+
+    In the files:
+    T1. The second entry of `table/scenarios.json` has the id "ladder-2-two-mouths", the name "Rung 2: Two mouths, two ships", `dates`
+        "An invented sea", `days` 8, `placeholder` true, the map "data/map/placeholder_ladder.toml", no key `start`, `islands` empty,
+        three `lines` of which the last is rung 1's last, letter for letter (it begins "A fictional scenario"), `sides` with the key
+        `allied` alone, whose words are "Keep both garrisons fed.", `directives` with the key `allied` alone,
+        "table/directives/ladder_2_allied.json", `mission` equal to RUNG_TWO_MISSION, and one pairing: {allied "person", japanese
+        "engine", engine "absent", file "data/scenarios/ladder/139_two_mouths.toml"}. It has the twelve keys rung 1's entry has and no
+        other. The whole entry is the one written in the as-built section.
+    T2. The first entry is rung 1's, the third rung 3's and the fourth the Eastern Solomons'. Rung 1's `mission` is RUNG_ONE_MISSION and
+        rung 3's RUNG_THREE_MISSION, each as it was. Every entry but the first three has no `mission` or `placeholder`, no pairing with
+        the engine absent, and a start (L2 and K2, restated for three rungs).
+    T3. `table/directives/ladder_2_allied.json` has one directive, number 1, `when` "start", from "Area Commander", to "Commander,
+        Saltmere", subject "Two garrisons, two ships", with three parts headed "1. Situation", "2. Mission" and "3. Guidance". Its
+        mission is one paragraph, RUNG_TWO_MISSION_WORDS, letter for letter, and begins with the entry's `sides.allied` and a space.
+        Its situation is one paragraph, begins "Welcome, Commander." and names "200 miles", "560 miles", "10 knots" and "16"; it
+        does not hold "Welcome back" or "first command" (the directive does not assume that rung 1 was played). Its guidance has six
+        paragraphs, of which the third is RUNG_TWO_COUNT_WORDS and the fourth RUNG_TWO_LEAVE_WORDS, each letter for letter; the
+        guidance names "Thornwick", "Dunmarrow", "Saltmere" and "two numbers", holds "the two together should come to six days or
+        more", "not the same ship to both" and "does not by itself mean the mission is lost", and names no day but "day 1", "day 2"
+        and "day 8" (it does not give the landing days away: no "day 3" and no "day 4" anywhere in the directive). Nowhere does the
+        directive hold "tomorrow", "morning", "WHEN READY", "YOUR ORDERS" or "the mission is safe": it speaks in the page's days, and
+        it does not send him to the switch. The whole file is the
+        one written in the as-built section.
+    T4. Decision 0241, and the mend of Nov 28, 2026: scenario 139 names, in the order of its file, its bases "Saltmere", "Thornwick" and
+        "Dunmarrow", its land units "Thornwick garrison" and "Dunmarrow garrison" and its ships "Halberry" and "Merrowdale"; it is
+        marked `placeholder = true`; neither of the words Dunmarrow and Halberry is in any `.csv` or `.toml` file of `data/oob`, whatever its case (as K4 reads that
+        folder: no check reads a Markdown file); and
+        the file holds `[[command]]` once, followed by day 1, side "allied", kind "set_leave", leave "launch", given true.
+
+    In the page's text, and the bridge's and the browser's door's:
+    T5. `openOnMission`, cut from the page and run in node as K5 runs it (`placeOf` standing as {x: q, z: r}, `clampGoal` doing
+        nothing): RUNG_TWO_MISSION gives a goal of x 2.5, z 8.5 and zoom 0.3, the middle of its `look` and not of its `places`;
+        RUNG_THREE_MISSION gives x 1.5, z 1.5 and RUNG_ONE_MISSION x 2.5, z 0, as before. This holds the arithmetic and not the view, as
+        K5 does: the view is shown to the architect as a picture.
+    T6. Nothing gives or withholds a leave when a game begins. `table/serve.py`, `web/door.js` and `web/worker.js` do not hold the
+        word "set_leave". `table/index.html` holds "act('set_leave'" once, in the click of the switch of L9, and "api('set_leave'"
+        nowhere.
+
+    Through the bridge:
+    T7. The screen's list has the rung second, with one pairing, and names no file and no `mission`. The game begins: `/config` has
+        `seat` "allied", `start` the empty string, `islands` empty, the one directive and `mission` equal to RUNG_TWO_MISSION. The
+        seat's `list_bases` has three bases, base 1 at (0,0), base 2 at (5,0) and base 3 at (0,14), and no enemy base; for each place
+        of the mission, the page's `cleanName` (in node) of the name of the base in that hex is the place's `name`. The chart the
+        bridge gives for the game holds the hex (0,17), the third hex of `look`.
+    T8. The seat's tools include neither `trial` nor `advance`. `get_briefing` gives `heading.last_day` 8. Before any day is fought and
+        with nothing asked of the seat but reads: `command_state` gives `leaves.prepare` true and `leaves.launch` true, and `queued`
+        has no entry (the leave is the file's own command, and nothing of it is the seat's to take back). `list_forces` has no task
+        force.
+    T9. The two rungs beside it keep their switch: a game of rung 1 begun after it has `mission` equal to RUNG_ONE_MISSION and
+        `leaves.launch` false before any day is fought, and a game of rung 3 has RUNG_THREE_MISSION and `leaves.launch` false.
+    Each game is put away after it."""
+    import re
+    print("-- rung 2 on the list", flush=True)
+    root = os.path.dirname(HERE)
+    entries = json.load(open(os.path.join(HERE, "scenarios.json")))["scenarios"]
+    second = entries[1]
+    check(second["id"] == RUNG_TWO and second["name"] == "Rung 2: Two mouths, two ships" and second["dates"] == "An invented sea" and second["days"] == 8 and second["placeholder"] is True
+          and second["map"] == "data/map/placeholder_ladder.toml" and "start" not in second and second["islands"] == [],
+          "T1: the second entry is rung 2, with its id, name, dates, days, placeholder and map, no start and no islands")
+    check(len(second["lines"]) == 3 and second["lines"][2] == entries[0]["lines"][2] and second["lines"][2].startswith("A fictional scenario")
+          and second["sides"] == {"allied": "Keep both garrisons fed."} and second["directives"] == {"allied": "table/directives/ladder_2_allied.json"}
+          and second["mission"] == RUNG_TWO_MISSION
+          and second["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/139_two_mouths.toml"}]
+          and sorted(second) == sorted(entries[0]) and len(second) == 12,
+          "T1: three lines, the last rung 1's, the Allied side alone in `sides` and `directives`, the mission, the one pairing with the engine absent, and the twelve keys rung 1's entry has")
+    check(entries[0]["id"] == RUNG_ONE and entries[0]["mission"] == RUNG_ONE_MISSION and entries[2]["id"] == RUNG_THREE and entries[2]["mission"] == RUNG_THREE_MISSION
+          and entries[3]["id"] == "eastern-solomons"
+          and all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[3:]),
+          "T2: the first entry is rung 1's and the third rung 3's with their missions as they were, the fourth the Eastern Solomons', and no entry after has a mission, a placeholder or an absent engine")
+    directive = json.load(open(os.path.join(root, second["directives"]["allied"])))["directives"]
+    d = directive[0]
+    check(len(directive) == 1 and d["number"] == 1 and d["when"] == "start" and d["from"] == "Area Commander" and d["to"] == "Commander, Saltmere" and d["subject"] == "Two garrisons, two ships"
+          and [x["heading"] for x in d["parts"]] == ["1. Situation", "2. Mission", "3. Guidance"],
+          "T3: the directive is number 1, at the start, from the Area Commander to the Commander, Saltmere, in three parts")
+    check(d["parts"][1]["text"] == [RUNG_TWO_MISSION_WORDS] and d["parts"][1]["text"][0].startswith(second["sides"]["allied"] + " "),
+          "T3: the mission is one paragraph, the designer's words, and begins with the entry's words for the side and a space")
+    situation = d["parts"][0]["text"]
+    check(len(situation) == 1 and situation[0].startswith("Welcome, Commander.") and all(w in situation[0] for w in ("200 miles", "560 miles", "10 knots", "16"))
+          and "Welcome back" not in situation[0] and "first command" not in situation[0],
+          "T3: the situation is one paragraph that begins \"Welcome, Commander.\", names 200 miles, 560 miles, 10 knots and 16, and does not assume rung 1 was played")
+    guidance = d["parts"][2]["text"]
+    whole = " ".join(" ".join(x["text"]) for x in d["parts"]) + " " + d["subject"]
+    days = set(re.findall(r"\bday \d+\b", " ".join(guidance), re.I))
+    check(len(guidance) == 6 and guidance[2] == RUNG_TWO_COUNT_WORDS and guidance[3] == RUNG_TWO_LEAVE_WORDS
+          and all(w in " ".join(guidance) for w in ("Thornwick", "Dunmarrow", "Saltmere", "two numbers", "the two together should come to six days or more",
+                                                      "not the same ship to both", "does not by itself mean the mission is lost"))
+          and days <= {"day 1", "day 2", "day 8"} and not re.search(r"\bday (3|4)\b", whole, re.I)
+          and not any(w in whole.lower() for w in ("tomorrow", "morning", "when ready", "your orders", "the mission is safe")),
+          f"T3: the guidance has six paragraphs, the third and fourth as written, names the places and the two numbers, holds its three phrases, names no day but 1, 2 and 8 ({sorted(days)}), gives no landing day away, and holds none of the words it must not")
+    scen = open(os.path.join(root, "data", "scenarios", "ladder", "139_two_mouths.toml")).read()
+    named = [l.split('"')[1] for l in scen.splitlines() if l.startswith('name = "')]
+    oob = os.path.join(root, "data", "oob")
+    record = " ".join(open(os.path.join(dr, f), errors="replace").read().lower() for dr, _, fs in os.walk(oob) for f in fs if f.endswith((".csv", ".toml")))
+    after = scen[scen.index("[[command]]\n"):].splitlines()[:6] if scen.count("[[command]]\n") == 1 else []
+    check(named[1:] == ["Saltmere", "Thornwick", "Dunmarrow", "Thornwick garrison", "Dunmarrow garrison", "Halberry", "Merrowdale"] and "\nplaceholder = true\n" in scen
+          and not any(w in record for w in ("dunmarrow", "halberry"))
+          and after == ["[[command]]", "day = 1", 'side = "allied"', 'kind = "set_leave"', 'leave = "launch"', "given = true"],
+          "T4: scenario 139 names its bases, garrisons and ships as decision 0241 has them, is marked a placeholder, its names Dunmarrow and Halberry are in no file of data/oob, and its one command gives leave to launch on day 1")
+    text = page_text()
+    code = cut_function(text, "  function openOnMission() {") + """
+const config = { mission: null }, goal = { x: 0, z: 0, zoom: 0 }, cur = { x: 0, z: 0, zoom: 0 };
+function placeOf(h) { return { x: h.q, z: h.r }; } function clampGoal() {}
+function main(x) { return x.map(m => { config.mission = m; goal.x = goal.z = goal.zoom = 0; openOnMission(); return [goal.x, goal.z, goal.zoom]; }); }"""
+    said = run_in_node(code, [RUNG_TWO_MISSION, RUNG_THREE_MISSION, RUNG_ONE_MISSION])
+    check(said == [[2.5, 8.5, 0.3], [1.5, 1.5, 0.3], [2.5, 0, 0.3]],
+          f"T5: rung 2 opens at the middle of its `look` (x 2.5, z 8.5, zoom 0.3), and rungs 3 and 1 as they did ({said})")
+    serve = open(os.path.join(HERE, "serve.py"), encoding="utf-8").read()
+    door = open(os.path.join(os.path.dirname(HERE), "web", "door.js"), encoding="utf-8").read()
+    worker = open(os.path.join(os.path.dirname(HERE), "web", "worker.js"), encoding="utf-8").read()
+    check("set_leave" not in serve and "set_leave" not in door and "set_leave" not in worker and text.count("act('set_leave'") == 1 and "api('set_leave'" not in text,
+          "T6: nothing gives or withholds a leave when a game begins: serve.py, door.js and worker.js do not hold set_leave, and the page sends it in the click of the switch alone")
+    listed = get(bridge.table + "/scenarios")["scenarios"]
+    check(listed[1]["id"] == RUNG_TWO and listed[1]["pairings"] == [{"allied": "person", "japanese": "engine", "engine": "absent"}] and "mission" not in listed[1] and "file" not in listed[1],
+          "T7: the screen's list has rung 2 second, with one pairing, and names no file and no mission")
+    check(begin(bridge, RUNG_TWO, "person", "engine") == {"ok": True}, "T7: rung 2 begins")
+    config = get(bridge.table + "/config")
+    check(config["seat"] == "allied" and config["start"] == "" and config["islands"] == [] and len(config["directives"]) == 1 and config["mission"] == RUNG_TWO_MISSION,
+          "T7: /config has the seat, an empty start, no islands, the one directive and the mission")
+    person = Person(bridge.table)
+    listing = person.call("list_bases")["ok"]
+    bases = listing["bases"]
+    names = run_in_node(text[text.index("  function cleanName"):text.index("  function nameText")] + "\nfunction main(x) { return x.map(cleanName); }",
+                        [next(b["base"]["name"] for b in bases if (b["place"]["q"], b["place"]["r"]) == (pl["q"], pl["r"])) for pl in RUNG_TWO_MISSION["places"]])
+    check([(b["base"]["handle"], b["place"]["q"], b["place"]["r"]) for b in bases] == [("base:1", 0, 0), ("base:2", 5, 0), ("base:3", 0, 14)] and listing["enemy_bases"] == []
+          and names == [pl["name"] for pl in RUNG_TWO_MISSION["places"]],
+          f"T7: list_bases has base 1 at (0,0), base 2 at (5,0) and base 3 at (0,14) and no enemy base, and the page's name for each place of the mission is the mission's ({names})")
+    hexes = get(bridge.table + "/map")
+    check(any(h[0] == 0 and h[1] == 17 for h in hexes), "T7: the chart the bridge gives holds the hex (0,17), the third hex of `look`")
+    tools = get(bridge.table + "/tools")
+    state = person.call("command_state")["ok"]
+    check("trial" not in tools and "advance" not in tools and person.call("get_briefing", {"text": False})["ok"]["heading"]["last_day"] == 8
+          and state["leaves"]["prepare"] is True and state["leaves"]["launch"] is True and person.call("queued")["ok"]["entries"] == []
+          and person.call("list_forces")["ok"]["task_forces"] == [],
+          "T8: the seat has neither trial nor advance, the briefing's last day is 8, before any day leave to prepare and leave to launch are both given with nothing queued, and there is no task force")
+    check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
+    check(begin(bridge, RUNG_ONE, "person", "engine") == {"ok": True} and get(bridge.table + "/config")["mission"] == RUNG_ONE_MISSION
+          and Person(bridge.table).call("command_state")["ok"]["leaves"]["launch"] is False,
+          "T9: a game of rung 1 begun after it has its own mission and leave to launch withheld before any day is fought")
+    check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
+    check(begin(bridge, RUNG_THREE, "person", "engine") == {"ok": True} and get(bridge.table + "/config")["mission"] == RUNG_THREE_MISSION
+          and Person(bridge.table).call("command_state")["ok"]["leaves"]["launch"] is False,
+          "T9: a game of rung 3 has its own mission and leave to launch withheld before any day is fought")
+    check(post(bridge.table + "/new") == {"ok": True}, "the game is put away")
+
+
+def rung_two_played_six_ways(bridge):
+    """Rung 2 played through the bridge to its end six times, and the verdict of each: the page's own `missionLines` in node, as
+    `rung_one_played_three_ways` cuts it, on what the seat's `events` answered, with RUNG_TWO_MISSION. `missionLines` is not changed
+    for this rung: the measure is rung 1's, `every_night_fed`, read at two other places. The games are cases A, D, C, E1, G and I of
+    the hand calculation in `tests/scenario_139_two_mouths.rs` (its statements 2 to 4, 7, 6, 8, 11 and 13). In the test each case
+    gives leave to prepare and the file gives leave to launch; on the table leave to prepare is given when a game begins and the file
+    gives leave to launch, so here NO `set_leave` IS SENT in any game: that is the point of the mend of Nov 28, 2026.
+
+    Each game: begun from the list (rung 2, a person Allied against the engine); its orders, each previewed and the preview approved,
+    in the order given; then `run` {days 1} again and again until an answer says the game is over, as the page's Carry on asks it (a
+    stop is answered by `run` again, and nothing else is ordered); then `events` {day d} for d from 1 to 8, in order.
+
+    Z1. Case A, the right ships: `rung_two_order(2, [1])` then `rung_two_order(3, [2])`. The lines are RUNG_TWO_MET. Of the eight
+        runs one alone has anything in `fired`: the one that resolves day 6, with one entry, `standing` "cannot_meet", `plan` 2.
+    Z2. Case D, the ships exchanged: `rung_two_order(2, [2])` then `rung_two_order(3, [1])`. The lines are RUNG_TWO_FAR_UNFED. One run
+        alone has anything in `fired`: the one that resolves day 7, "cannot_meet", plan 2. So the notice comes in a lost game too,
+        three days after the night that lost it, and the directive does not call the mission safe on it (T3).
+    Z3. Case C, the right ships at 8 and 2: `rung_two_order(2, [1], 8, 2)` then `rung_two_order(3, [2], 8, 2)`. The lines are
+        RUNG_TWO_MET, and at least one run has a "cannot_meet" in `fired`.
+    Z4. Case E1, both ships named to both orders: `rung_two_order(2, [1, 2])` then `rung_two_order(3, [1, 2])`. The lines are
+        ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8.", "400 men at Dunmarrow went unfed
+        on the night of day 4."]: the measure's order of places, Thornwick first.
+    Z5. Case G, no order: nothing is previewed. The lines are ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of
+        days 6, 7 and 8.", "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8."], and no run has anything in
+        `fired`.
+    Z6. Case I, the right ships a day late: one `run` {days 1} first, which resolves day 1 with nothing in `fired`; then case A's two
+        orders, each approval answered `status` "queued" and `for_day` 2; then the runs to the end. The lines are RUNG_TWO_FAR_UNFED.
+    Z7. In every game: no entry of any `fired` has the `standing` "waits_for_leave"; the last `run` answers `game_over` true and
+        `result` null; every one of the eight `events` answers has `begun` true; `command_state` after the end gives `leaves.launch`
+        true; the check's own reading of the eight answers (an event of kind `men_fed` whose text does not end ", 0 unfed", by day and
+        hex) agrees with the lines; and the lines are the same when the eight answers are asked a second time, after the end.
+    Z8. In the game of Z1, after the two approvals and before any run: `queued` has four entries, a `set_intent` and a `set_limit` for
+        each order, and the page's `signedLine`, run in node as N6 of `a_ship_in_port_is_named` runs it (the ships' names learned
+        through `learnNamed` from the seat's `get_entity`), reads of the first order "Order: Keep Thornwick supplied · Ships and
+        forces: Halberry · Supplied from: Saltmere" and of the second "Order: Keep Dunmarrow supplied · Ships and forces: Merrowdale
+        · Supplied from: Saltmere".
+    Each game is put away after it."""
+    import re
+    print("-- rung 2 played to its end six ways", flush=True)
+    text = page_text()
+    code = text[text.index("  function missionLines("):text.index("  var endSeq = 0;")] + cut_function(text, "  function commas(n)") + "\nfunction main(list) { return list.map(x => missionLines(x.mission, x.days)); }"
+    thornwick, dunmarrow = (5, 0), (0, 14)
+    both_unfed = ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8.", "400 men at Dunmarrow went unfed on the night of day 4."]
+    games = [("Z1", [rung_two_order(2, [1]), rung_two_order(3, [2])], False, RUNG_TWO_MET, {}),
+             ("Z2", [rung_two_order(2, [2]), rung_two_order(3, [1])], False, RUNG_TWO_FAR_UNFED, {dunmarrow: [4]}),
+             ("Z3", [rung_two_order(2, [1], 8, 2), rung_two_order(3, [2], 8, 2)], False, RUNG_TWO_MET, {}),
+             ("Z4", [rung_two_order(2, [1, 2]), rung_two_order(3, [1, 2])], False, both_unfed, {thornwick: [6, 7, 8], dunmarrow: [4]}),
+             ("Z5", [], False, ["Mission not met.", "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8.",
+                                "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8."], {thornwick: [6, 7, 8], dunmarrow: [4, 5, 6, 7, 8]}),
+             ("Z6", [rung_two_order(2, [1]), rung_two_order(3, [2])], True, RUNG_TWO_FAR_UNFED, {dunmarrow: [4]})]
+    for name, orders, late, expected, unfed in games:
+        check(begin(bridge, RUNG_TWO, "person", "engine") == {"ok": True}, f"{name}: rung 2 begins")
+        person = Person(bridge.table)
+        runs = []
+        if late:
+            first = person.call("run", {"days": 1})["ok"]
+            runs.append(first)
+            check(first["days_resolved"]["last"] == 1 and not first["fired"] and not first["game_over"], f"{name}: one day is fought first, and nothing stops the clock")
+        for order in orders:
+            shown = person.call("preview", order)["ok"]
+            approved = person.call("approve", {"preview": shown["preview"]})["ok"]
+            check(shown["valid"] is True and approved["status"] == "queued" and (approved["for_day"] == 2 if late else True),
+                  f"{name}: the order for base {order['base']} is previewed and approved" + (f", for day {approved['for_day']}" if late else ""))
+        if name == "Z1":
+            entries = person.call("queued")["ok"]["entries"]
+            kinds = [e["command"]["kind"] for e in entries]
+            per = {n: sorted(e["command"]["kind"] for e in entries if e["command"].get("intent") == n) for n in (1, 2)}
+            check(len(entries) == 4 and sorted(kinds) == ["set_intent", "set_intent", "set_limit", "set_limit"] and per == {1: ["set_intent", "set_limit"], 2: ["set_intent", "set_limit"]},
+                  f"Z8: after the two approvals and before any run `queued` has four entries, a set_intent and a set_limit for each order ({kinds})")
+            ships = {h: person.call("get_entity", {"handle": h})["ok"] for h in ("ship:1", "ship:2")}
+            helper_names = ("cleanName", "num", "hexDist", "nm", "unitNo", "nameText", "sayIntent", "signedWith", "signedOwnLimits", "signedPlanWords", "signedLine", "shipsNamed", "learnNamed")
+            signed_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in helper_names) \
+                + re.search(r"^  var WORD = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
+const config = { islands: [] }; let hexRaw = false;
+function baseByNumber(n) { return M.bases.filter(b => num(b.base.handle) === n)[0] || null; }
+function rich(tag, cls, w) { return el(tag, cls, w); } function placeLink() { return el('span', '', '?'); } function refTo() { return el('span', '', '?'); } function plainWords(t) { return t; }
+function landingCap(h) { return 'Landing'; } function orderWordsOf() { return ''; } function orderFound() { return null; }
+var SHIP_NAMES = {}, X = null;
+function api(tool, args) { return tool === 'get_entity' && X.ships[args.handle] ? Promise.resolve(X.ships[args.handle]) : Promise.reject(new Error('no')); }
+function build() { M.names = { 'base:1': 'Saltmere', 'base:2': 'Thornwick', 'base:3': 'Dunmarrow' }; Object.keys(SHIP_NAMES).forEach(function (h) { M.names[h] = SHIP_NAMES[h]; }); }
+function main(x) {
+  X = x; M.bases = [{ base: { handle: 'base:1', name: 'Saltmere' } }, { base: { handle: 'base:2', name: 'Thornwick' } }, { base: { handle: 'base:3', name: 'Dunmarrow' } }];
+  M.queue = { entries: x.entries }; M.state = { intents: [] }; SHIP_NAMES = {}; build();
+  return learnNamed(null, M.queue).then(function () {
+    build(); return x.entries.filter(function (e) { return e.command.kind === 'set_intent'; }).map(function (e) { return signedLine(e).textContent; });
+  });
+}"""
+            signed = run_in_node(signed_code, {"entries": entries, "ships": ships})
+            check(signed == ["Order: Keep Thornwick supplied · Ships and forces: Halberry · Supplied from: Saltmere",
+                             "Order: Keep Dunmarrow supplied · Ships and forces: Merrowdale · Supplied from: Saltmere"],
+                  f"Z8: SIGNED reads the two orders with the ships' names ({signed})")
+        while not runs or not runs[-1].get("game_over"):
+            check(len(runs) < 20, f"{name}: the game ends in a few runs")
+            runs.append(person.call("run", {"days": 1})["ok"])
+
+        def asked():
+            return [person.call("events", {"day": d})["ok"] for d in range(1, 9)]
+        answers = asked()
+        lines = run_in_node(code, [{"mission": RUNG_TWO_MISSION, "days": [a["events"] for a in answers]}])[0]
+        check(lines == expected, f"{name}: the verdict is " + " ".join(lines))
+        stops = {r["days_resolved"]["last"]: r["fired"] for r in runs if r["fired"]}
+        if name == "Z1":
+            check(len(runs) == 8 and list(stops) == [6] and [(f["standing"], f["plan"]) for f in stops[6]] == [("cannot_meet", 2)],
+                  f"Z1: of the eight runs one alone has a stop: the run that resolves day 6, one entry, \"cannot_meet\", plan 2 ({stops})")
+        if name == "Z2":
+            check(len(runs) == 8 and list(stops) == [7] and [(f["standing"], f["plan"]) for f in stops[7]] == [("cannot_meet", 2)],
+                  f"Z2: one run alone has a stop: the run that resolves day 7, \"cannot_meet\", plan 2, three days after the night that lost it ({stops})")
+        if name == "Z3":
+            check(any(f.get("standing") == "cannot_meet" for fired in stops.values() for f in fired), "Z3: at least one run has a \"cannot_meet\" in `fired`")
+        if name == "Z5":
+            check(not stops, f"Z5: no run has anything in `fired` ({stops})")
+        check(all(f.get("standing") != "waits_for_leave" for fired in stops.values() for f in fired), f"{name}: no stop is for leave: the file gave it and none was sent")
+        check(runs[-1]["game_over"] is True and runs[-1]["result"] is None and all(a["begun"] is True for a in answers) and len(answers) == 8
+              and person.call("command_state")["ok"]["leaves"]["launch"] is True,
+              f"{name}: the last run answers game_over with no result, every one of the eight days is answered as begun, and leave to launch is given at the end")
+        reading = {}
+        for a in answers:
+            for e in a["events"]:
+                if e["event_kind"] == "men_fed" and not e["text"].endswith(", 0 unfed"):
+                    q, r = map(int, re.search(r"\((-?\d+),(-?\d+)\)", e["text"]).groups())
+                    reading.setdefault((q, r), []).append(a["day"])
+        check(reading == unfed and (lines[0] == "Mission met.") == (not reading), f"{name}: the check's own reading of the events agrees with the lines ({reading or 'every night fed'})")
+        again = run_in_node(code, [{"mission": RUNG_TWO_MISSION, "days": [a["events"] for a in asked()]}])[0]
+        check(again == lines, f"{name}: asked a second time, after the end, the lines are the same")
+        check(post(bridge.table + "/new") == {"ok": True}, f"{name}: the game is put away")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sim-cli", default="target/release/sim-cli")
@@ -6132,6 +6447,8 @@ def main():
             rung_one_on_the_list(bridge)
             the_supply_orders_two_numbers(bridge)
             rung_one_played_three_ways(bridge)
+            rung_two_on_the_list(bridge)
+            rung_two_played_six_ways(bridge)
             rung_three_on_the_list(bridge)
             the_orders_of_rung_three(bridge)
             a_directive_stops_the_clock(bridge)
