@@ -1,0 +1,37 @@
+{
+  "note": "The directive for the Allied seat of rung 2 of the ladder (decision 0237). A placeholder: the command, the places, the ships and the men are invented, and every name in it is invented (decision 0241). Written for the game in its own words. The mission is the record's, with the day the designer gave it on Nov 28, 2026.",
+  "directives": [
+    {
+      "number": 1,
+      "when": "start",
+      "from": "Area Commander",
+      "to": "Commander, Saltmere",
+      "subject": "Two garrisons, two ships",
+      "parts": [
+        {
+          "heading": "1. Situation",
+          "text": [
+            "Welcome, Commander. This command has two garrisons forward, and two ships that are not alike. Saltmere is yours, with its stock and both ships, and has no garrison of its own. Thornwick, 200 miles away, has 1,000 men, who eat 5 t a day. Dunmarrow, 560 miles away, has 400 men, who eat 2 t a day. The freighter Halberry makes 10 knots and the fast transport Merrowdale 16. There is no enemy within reach."
+          ]
+        },
+        {
+          "heading": "2. Mission",
+          "text": [
+            "Keep both garrisons fed. Every man at Thornwick and at Dunmarrow is to be fed every night to the end of day 8. Thornwick holds five days of food and Dunmarrow three. The freighter Halberry carries all that either place can need and is slow; the fast transport Merrowdale is quick and small, and carries fifteen days of Dunmarrow's food or six of Thornwick's. Saltmere has stock to spare and both ships have the fuel they need."
+          ]
+        },
+        {
+          "heading": "3. Guidance",
+          "text": [
+            "One thing is yours to decide: which ship feeds which place.",
+            "Give your staff two orders: keep Thornwick supplied, and keep Dunmarrow supplied. On each, name one ship, and Saltmere as its source, and set its two numbers: the days of food the place is never to fall below, and the days more that each run brings. Be generous with them: on each order the two together should come to six days or more, for a ship takes days to come again. Name one ship to each order, and not the same ship to both: name them otherwise and the choice is the staff's and no longer yours. An order only to hold a place will not do here.",
+            "Count before you choose. The orders you give this evening are for day 1: a run ordered now is loaded during day 1 and sails at the start of day 2. A day begins in the evening, and its first act is the night's meal, which is eaten before anything is landed that day.",
+            "Give both orders this evening, before the clock runs: Dunmarrow has no day to spare, and the right ship ordered a day late is too late. Your staff has my leave to launch its plans as soon as they are ready, so sign the two orders and carry on.",
+            "The staff may stop the clock to say that it cannot meet an order, for a ship cannot always come as often as an order asks. That notice does not by itself mean the mission is lost: carry on.",
+            "When day 8 is fought you are told whether the mission was met and, if it was not, which garrison went unfed and on which nights. A choice of ships cannot be mended once they have sailed, so if it goes badly, begin again. Good luck."
+          ]
+        }
+      ]
+    }
+  ]
+}
