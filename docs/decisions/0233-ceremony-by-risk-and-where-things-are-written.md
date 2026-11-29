@@ -4,7 +4,7 @@ Status: ruled by the architect on Nov 27, 2026, on Amit's delegation of that day
 
 Summary: A change is one of three classes, and the roles and reviews it needs follow from its class: housekeeping, told by the paths it touches; a bounded change, which changes no rule; or a rule. From this record on a decision record holds the why, what was weighed, the rule card and the rulings; a rule is stated once, in the record while it is a plan and in the rulebook once built; the arithmetic is in the test's doc comment; what was built and the rulings on a pull request go in a file beside the record. The day hashes leave the 252 run baselines for one file of pins, so a baseline changes only when a game does. No rule of the game changes.
 
-Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; amended on an independent review the same day; in force for records and pull requests from this one on; C to be built
+Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; amended on an independent review the same day; in force for records and pull requests from this one on; C built (pull request 755); D built with no record (pull request 747), `map-tool` since found outside it (`as-built/`)
 
 ## Why
 

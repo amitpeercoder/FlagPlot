@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 21, 2026 on the designer's word 
 
 Summary: Refuelling at sea is built on placeholder ships, and no scenario a person can play has an oiler. This makes the American fleet oiler of 1942 a real class, derived from fact rows as a warship is, and puts the oilers the record names into the Coral Sea and the five days of the Eastern Solomons, in scenario files beside the ones the closed proofs play. The Japanese oilers, Tippecanoe and the 39 days are left for later, each for a stated want of facts.
 
-Standing: Planned on Nov 21, 2026; its review and the research's second pass folded in; its hand calculation is scenario 120; waits for its build.
+Standing: Planned on Nov 21, 2026; its review and the research's second pass folded in; its hand calculation is scenario 120; built on Nov 21, 2026 and read by the architect (As built; pull request 638), for the Coral Sea and the five days; Midway and the 39 days carry no oiler.
 
 ## Why
 

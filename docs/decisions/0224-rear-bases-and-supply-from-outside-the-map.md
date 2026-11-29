@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 23, 2026, on the designer's ques
 
 Summary: This is a rule for scenarios, not for the engine. It says, for every base in a scenario, how its stock is replaced: not at all, by a line from off the map, or by ships. It names the test that chooses between them, gives each rear base a reserve, puts the missing rear bases on the maps that have room for them, and says where each figure comes from. It adds no mechanism: the supply line, the reserve, a unit that enters by date, berths and lighters are all built. It then says how an economy takes each piece over.
 
-Standing: Planned on Nov 23, 2026; amended on review; measured; the architect's rulings of Nov 23, 2026 on where the Japanese runs load and on Espiritu Santo's stock given, the fuel left open; nothing built.
+Standing: Planned on Nov 23, 2026; amended on review; measured; the architect's two rulings of Nov 23, 2026, on where the Japanese runs load and on Espiritu Santo's stock, built in the table's 39-day files (`data/scenarios/table-rear-bases/`, pull request 718) and measured again after decision 0228 (pull request 719); the fuel left open; Nouméa, a port for a base and one base fed from another not built.
 
 ## Why
 

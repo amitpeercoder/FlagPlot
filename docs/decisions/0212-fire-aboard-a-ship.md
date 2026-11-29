@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 22, 2026, on the designer's word
 
 Summary: Today fire aboard a ship does nothing but light her at night, and only flooding sinks a ship; a carrier takes about 27 bomb hits to sink where the record has carriers lost to two, three and four. This lets a raid whose bombs hit a carrier set her aircraft and their fuel alight, the likelier the more of her aircraft are aboard, and by a chance that differs by side as the two navies' handling of fuel did; lets a fire that has taken hold grow or be fought down pulse by pulse in any ship; and loses a ship whose fire, at the top of its scale, grows again. It runs in every battle.
 
-Standing: Planned on Nov 22, 2026; reviewed and rewritten the same day; to be reviewed again and measured.
+Standing: Planned on Nov 22, 2026; reviewed and rewritten, measured and reviewed again the same day; its hand calculation is scenario 126; built that day with decisions 0211 and 0213 and read by the architect (As built; pull request 675).
 
 ## Why
 

@@ -1,10 +1,10 @@
 # 0237: The first three rungs of the ladder
 
-Status: confirmed by the designer on Nov 27, 2026. Planned by the architect that day on his four answers; he answered its first five questions the same day, each as recommended; it was amended on an independent review, whose verdict was "must change first" ("Amended on review", below); and he answered the three questions the review raised, each as recommended ("Questions for the designer"). Rung 1's map, scenario file and hand calculation are written (`tests/scenario_138_one_ship.rs`); no test is filled and nothing is on the table.
+Status: confirmed by the designer on Nov 27, 2026. Planned by the architect that day on his four answers; he answered its first five questions the same day, each as recommended; it was amended on an independent review, whose verdict was "must change first" ("Amended on review", below); and he answered the three questions the review raised, each as recommended ("Questions for the designer"). Rungs 1 to 3 are built, each its game and its place on the table, and the designer gave his account of them on Nov 29, 2026 (`as-built/`).
 
 Summary: The ladder begins with three small invented games on one invented sea, each a plain scenario on the table's list with a mission, judged by the game played and by nothing else: one ship feeding a forward garrison for 14 days from a source that has its own men to feed, by the floor and the interval of one supply order, where too little starves one place and too much the other; two garrisons and two unlike ships, by which ship is named to which order; and 600 men put on an empty place and fed after, over 21 days, by the risk of the landing and how the place is fed. No rule, state, event or draw is added. New: one placeholder map, three scenario files with their tests, and on the table a chart of a hand-written map, the mission on the first screen and a line at the end that says whether it was met. The tests run on the live figures, a named exception.
 
-Standing: Confirmed by the designer on Nov 27, 2026, with the amendment on review and his answers to all eight questions; class 3; rung 1's file and hand calculation written, nothing built
+Standing: Confirmed by the designer on Nov 27, 2026, with the amendment on review and his answers to all eight questions; class 3; rungs 1 to 3 built, each its game and its place on the table (scenarios 138, 139 and 140; `as-built/`); the designer's account of Nov 29, 2026: rung 1 works well, and rungs 2 and 3 need no more work
 
 ## Why
 
