@@ -471,3 +471,13 @@ Written by the architect from the code of pull request 734 and the developer's r
 - **Statement 16:** held by hand in the desktop program's built-in Chromium pane only: Midway from the new game screen to its end, with no request to any host but the one serving the folder. **Owed:** Chrome, Safari and Firefox with the network off, each with its version, written here when done.
 - **Where things are:** `web/door.js` (the page's) and `web/worker.js` (the umpire's relay); `scripts/web/site.py`; the site in `target/web/site/` with `index.html`, `door.js`, `worker.js`, `module/`, `pack.json`, `scenarios.json`, `chart/<map>.json`, `directives/` and `vendor/`.
 - **What a reload does:** begins the same game again from its first evening, until stage 5.
+
+## As built: the notice (ruling 41), ahead of the rest of stage 6
+
+Written by the architect from the code of pull request 830 and the NOTICE it makes.
+
+- **Where things are:** `scripts/web/notice.py`, run by `scripts/web/build.sh`, writes `NOTICE` at the top of the site; the Rust crates' licence texts are in `web/notice-crates.txt`, each the crate's own licence file word for word.
+- **What keeps it current:** `notice.py` stops if the licence files `table/vendor/vendor.toml` names are not the ones it prints, if the crates in `web/notice-crates.txt` are not the ones `cargo tree -p sim-web --target wasm32-unknown-unknown -e normal` gives (not going under a proc-macro, the workspace's own left out), or if the toolchain named is not `rust-toolchain.toml`'s. `web/check.mjs` holds that `NOTICE` is there and names every top-level file and folder of the site, and that every path in the pack, its `..` parts worked out, is inside `data/scenarios`, `data/map` or `data/reference`.
+- **The licences taken:** MIT wherever a crate offers it; ryu under the Boost Software License 1.0, which is what it offers beside Apache-2.0; unicode-ident under MIT and Unicode-3.0; the standard library under MIT with the toolchain's own copyright line, "The Rust Project Developers", naming dlmalloc, which the module holds, and `core`'s Unicode tables, and pointing to the toolchain's `COPYRIGHT-library.html` for the rest. Natural Earth is public domain, on `table/README.md`'s word and `map-tool`'s header; the ladder's map and chart are invented.
+- **Read by the architect** on Nov 29, 2026, as ruling 41 asks. The page shows no link to `NOTICE`: the ruling asks for the file, not a link.
+- **Left open:** what terms the project's own files carry in a published build is the designer's (with question 6, sharing the packed data); the notice names them as the project's own and says no more. Stage 6 still owes its report on speed.
