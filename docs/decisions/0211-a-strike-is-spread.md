@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 22, 2026, on the designer's word
 
 Summary: Today every strike group that attacks a force in a pulse attacks the same ship: the first of the kind its list ranks highest, and among several of that kind the lowest-numbered. So four carriers are attacked one at a time and aircraft are spent on a ship already lost. This lets each carrier's or base's raid take the next ship of the kind it wants, leaving for last a ship that already looks lost. Whether a raid does take the next ship, or falls on the one the raid before it attacked, is a chance that differs by side, as the two navies' practice did. A raid's groups stay together. It runs in every battle.
 
-Standing: Planned on Nov 22, 2026; reviewed and rewritten the same day; to be reviewed again and measured.
+Standing: Planned on Nov 22, 2026; reviewed and rewritten, measured and reviewed again the same day; its hand calculation is scenario 127; built that day with decisions 0212 and 0213 and read by the architect (As built; pull request 675).
 
 ## Why
 

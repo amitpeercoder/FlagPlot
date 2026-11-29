@@ -1,10 +1,10 @@
 # 0234: A scenario built on another
 
-Status: a plan by the architect, written on Nov 27, 2026, on Amit's delegation of that day (decision 0233's Status has his words). It is the record for items 4 and F of the programme in `docs/open-work.md`. Nothing is built.
+Status: a plan by the architect, written on Nov 27, 2026, on Amit's delegation of that day (decision 0233's Status has his words). It is the record for items 4 and F of the programme in `docs/open-work.md`. Steps A to E are built (`as-built/`).
 
 Summary: A scenario file may state `built_on = "another.toml"` and then holds only what differs: `sim-data` reads the file below, lays this one over it and loads the result as it loads any scenario. The 58 scenario files that nine Python scripts in six folders make become such files, each shown to resolve to the table of the file it replaces and to play the same game day for day before that file goes; the generators are then deleted. The other 205 files stay as they are. Before it, `scenario.rs` is split by table as a pure move. A saved game still records the hash of the file it names, and now also the hash of each file that one is built on. No rule of the game changes.
 
-Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; class 2, every step, the split of `scenario.rs` among them; to be built
+Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; class 2, every step, the split of `scenario.rs` among them; steps A to E built (pull requests 750, 752, 757, 789 and 763; `as-built/`): a scenario file states `built_on`
 
 ## Why
 

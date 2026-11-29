@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 22, 2026, on the designer's word
 
 Summary: The table grew a surface at a time. At a stop of the clock the reason is in one place, the decision in another, what happened in a third, and what the player signed nowhere. This lays the screen out round the stop: one paper down the left side holds, top to bottom, the clock, why it stopped, what waits for the player, what happened since the last stop, his orders and what he has signed, and the two controls that run time. Cards open on the right. One form gives every order. The bar at the foot, the signals tray, the reports panel and the button "Give an order" go.
 
-Standing: Planned on Nov 22, 2026; to be reviewed.
+Standing: Planned on Nov 22, 2026, on the designer's choice of the third layout; amended on review the same day; stages 0 to 4 built and read by the architect (pull requests 682, 683, 685, 687 and 688), and the staff's reading in the order paper made the plan's tree (pull request 694).
 
 ## Why
 
