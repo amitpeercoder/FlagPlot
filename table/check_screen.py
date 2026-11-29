@@ -6086,6 +6086,9 @@ RUNG_TWO_MISSION_WORDS = ("Keep both garrisons fed. Every man at Thornwick and a
                           "stock to spare and both ships have the fuel they need.")
 RUNG_TWO_LEAVE_WORDS = ("Give both orders this evening, before the clock runs: Dunmarrow has no day to spare, and the right ship ordered a day late is "
                         "too late. Your staff has my leave to launch its plans as soon as they are ready, so sign the two orders and carry on.")
+RUNG_TWO_COUNT_WORDS = ("Count before you choose. The orders you give this evening are for day 1: a run ordered now is loaded during day 1 and sails "
+                        "at the start of day 2. A day begins in the evening, and its first act is the night's meal, which is eaten before anything is "
+                        "landed that day.")
 RUNG_TWO_MET = ["Mission met.", "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow."]
 RUNG_TWO_FAR_UNFED = ["Mission not met.", "400 men at Dunmarrow went unfed on the night of day 4."]
 
@@ -6114,22 +6117,26 @@ def rung_two_on_the_list(bridge):
     T3. `table/directives/ladder_2_allied.json` has one directive, number 1, `when` "start", from "Area Commander", to "Commander,
         Saltmere", subject "Two garrisons, two ships", with three parts headed "1. Situation", "2. Mission" and "3. Guidance". Its
         mission is one paragraph, RUNG_TWO_MISSION_WORDS, letter for letter, and begins with the entry's `sides.allied` and a space.
-        Its situation is one paragraph and names "200 miles", "560 miles", "10 knots" and "16". Its guidance has six paragraphs, of
-        which the fourth is RUNG_TWO_LEAVE_WORDS, letter for letter; the guidance names "Thornwick", "Dunmarrow", "Saltmere" and "two
-        numbers", holds "not the same ship to both", "A run ordered this evening is loaded tomorrow and sails the morning after." and
-        "a night's meal is eaten before anything is landed that day", holds "does not by itself mean the mission is lost", and names no
-        day but "day 8" (it does not give the landing days away: no "day 3" and no "day 4" anywhere in the directive). Nowhere does the
-        directive hold "WHEN READY", "YOUR ORDERS" or "the mission is safe": it does not send him to the switch. The whole file is the
+        Its situation is one paragraph, begins "Welcome, Commander." and names "200 miles", "560 miles", "10 knots" and "16"; it
+        does not hold "Welcome back" or "first command" (the directive does not assume that rung 1 was played). Its guidance has six
+        paragraphs, of which the third is RUNG_TWO_COUNT_WORDS and the fourth RUNG_TWO_LEAVE_WORDS, each letter for letter; the
+        guidance names "Thornwick", "Dunmarrow", "Saltmere" and "two numbers", holds "the two together should come to six days or
+        more", "not the same ship to both" and "does not by itself mean the mission is lost", and names no day but "day 1", "day 2"
+        and "day 8" (it does not give the landing days away: no "day 3" and no "day 4" anywhere in the directive). Nowhere does the
+        directive hold "tomorrow", "morning", "WHEN READY", "YOUR ORDERS" or "the mission is safe": it speaks in the page's days, and
+        it does not send him to the switch. The whole file is the
         one written in the as-built section.
     T4. Decision 0241, and the mend of Nov 28, 2026: scenario 139 names, in the order of its file, its bases "Saltmere", "Thornwick" and
         "Dunmarrow", its land units "Thornwick garrison" and "Dunmarrow garrison" and its ships "Halberry" and "Merrowdale"; it is
-        marked `placeholder = true`; neither of the words Dunmarrow and Halberry is in any file of `data/oob`, whatever its case; and
+        marked `placeholder = true`; neither of the words Dunmarrow and Halberry is in any `.csv` or `.toml` file of `data/oob`, whatever its case (as K4 reads that
+        folder: no check reads a Markdown file); and
         the file holds `[[command]]` once, followed by day 1, side "allied", kind "set_leave", leave "launch", given true.
 
     In the page's text, and the bridge's and the browser's door's:
     T5. `openOnMission`, cut from the page and run in node as K5 runs it (`placeOf` standing as {x: q, z: r}, `clampGoal` doing
         nothing): RUNG_TWO_MISSION gives a goal of x 2.5, z 8.5 and zoom 0.3, the middle of its `look` and not of its `places`;
-        RUNG_THREE_MISSION gives x 1.5, z 1.5 and RUNG_ONE_MISSION x 2.5, z 0, as before.
+        RUNG_THREE_MISSION gives x 1.5, z 1.5 and RUNG_ONE_MISSION x 2.5, z 0, as before. This holds the arithmetic and not the view, as
+        K5 does: the view is shown to the architect as a picture.
     T6. Nothing gives or withholds a leave when a game begins. `table/serve.py`, `web/door.js` and `web/worker.js` do not hold the
         word "set_leave". `table/index.html` holds "act('set_leave'" once, in the click of the switch of L9, and "api('set_leave'"
         nowhere.
