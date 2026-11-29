@@ -389,3 +389,73 @@ jobs:
               exit 1
             fi
           done
+
+  # The site at https://flagplot.lazyjack.app, put there after every push to
+  # main that passed the required check (a merge, or a merge queue's commit).
+  # It builds the site itself, as scripts/web/build.sh does, since on a push
+  # the heavy jobs above are often skipped (documents alone, or a commit the
+  # queue already tested). The copy goes over SSH to a user on the server
+  # whose one key may only run rrsync into the site's folder; the key, the
+  # host and its pinned host key are the repository's secrets. One deploy at
+  # a time, and a newer push waits for the one before it.
+  deploy:
+    name: Deploy the site to flagplot.lazyjack.app
+    needs: check
+    # `!cancelled()` and not the implicit `success()`: on a push the heavy
+    # jobs are often skipped, and a skipped job anywhere up the chain of
+    # `needs` would skip this one too. `check` passing is the gate.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: deploy-flagplot
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4.4.0
+
+      - name: Install the pinned Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: deploy
+
+      - name: Read the version of the binding the crate pins
+        id: binding
+        run: echo "version=$(sed -n 's/^wasm-bindgen = "=\([0-9][0-9.]*\)".*/\1/p' crates/sim-web/Cargo.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the binding tool built for that version
+        id: tool
+        uses: actions/cache@v4.2.0
+        with:
+          path: ~/.cargo-wasm-bindgen
+          key: wasm-bindgen-cli-${{ steps.binding.outputs.version }}-${{ runner.os }}
+
+      - name: Build the binding tool from source
+        if: steps.tool.outputs.cache-hit != 'true'
+        run: cargo install wasm-bindgen-cli --version ${{ steps.binding.outputs.version }} --locked --root ~/.cargo-wasm-bindgen
+
+      - name: Put the binding tool on the path
+        run: echo "$HOME/.cargo-wasm-bindgen/bin" >> "$GITHUB_PATH"
+
+      - name: Build the site
+        run: sh scripts/web/build.sh
+
+      - name: Copy the site to the server
+        env:
+          DEPLOY_KEY: ${{ secrets.FLAGPLOT_DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.FLAGPLOT_DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.FLAGPLOT_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server's rrsync roots every path at the site's folder.
+          rsync -rlz --delete --chmod=D755,F644 \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            target/web/site/ "flagplot-deploy@$DEPLOY_HOST:./"
+
+      - name: Check the site answers
+        run: curl -fsS -o /dev/null -w '%{http_code}\n' https://flagplot.lazyjack.app/
