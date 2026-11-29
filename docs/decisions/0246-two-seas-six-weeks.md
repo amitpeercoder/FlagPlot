@@ -1,10 +1,10 @@
 # 0246: Two seas, six weeks: the Coral Sea and Midway as one game
 
-Status: a plan by the architect, written on Nov 28, 2026 on the designer's answers of that day (`docs/design/one-map-1942.md`, "The designer's answers"). Class 3 (decision 0233): a scenario. Read by an independent review on Nov 28, 2026 and rewritten from its findings ("Amended on review", at the end). The designer answered its four questions the same day ("The designer's answers to this plan"). **Needs review:** the review changed the plan in four things of substance, listed at the head of "Amended on review", and it waits for the designer's word on those. Nothing is built.
+Status: a plan by the architect, written on Nov 28, 2026 on the designer's answers of that day (`docs/design/one-map-1942.md`, "The designer's answers"). Class 3 (decision 0233): a scenario. Read by an independent review on Nov 28, 2026 and rewritten from its findings ("Amended on review", at the end). The designer answered its four questions the same day ("The designer's answers to this plan"). The designer approved it, with the four changes the review made, on Nov 28, 2026. Nothing is built.
 
 Summary: The first game on the map from Papua to Midway is stage 2 of the design note: one game of 43 days, 1 May to 12 June 1942, on the Allied seat, with the game playing the Japanese on a fixed timetable of dated orders. It is made of what is built and adds no rule of its own. One rule must come first, in a record of its own: the staff steams a long passage at cruising speed, without which no force can cross this map. Each Japanese force comes onto the map a short passage from where it fought, on a day worked from its track. Three directives reach the player on their days, true to the enemy's orders and incomplete, and the table gives a verdict on each.
 
-Standing: A plan by the architect, Nov 28, 2026; rewritten on an independent review and answered by the designer the same day; needs the designer's word on four changes; nothing built
+Standing: A plan by the architect, Nov 28, 2026; rewritten on an independent review and answered by the designer the same day; approved by the designer with the review's four changes, Nov 28, 2026; nothing built
 
 ## Why
 
@@ -164,6 +164,6 @@ Also taken:
 
 Not taken: the review proposed giving the Allied commander a date of his own that the table could judge, such as carriers within reach of a point north-east of Midway by 3 June. It tells the player the answer to the game's question. The designer's answer 3 stands.
 
-## Questions for the designer
+## Confirmed
 
-The four changes at the head of "Amended on review". The first is the one with a cost: it is a rule, with a record of its own to approve before stage B.
+The designer approved the plan on Nov 28, 2026 with the four changes at the head of "Amended on review". The first of them, the staff's cruise on a long passage, is a rule and has a record of its own for him to approve before stage B.
