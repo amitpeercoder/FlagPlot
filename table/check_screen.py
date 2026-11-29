@@ -5105,6 +5105,9 @@ RUNG_THREE_MISSION = {"measure": "held_and_fed", "last_day": 21,
                       "look": [{"q": 0, "r": 0}, {"q": 3, "r": 3}]}
 RUNG_THREE_MISSION_WORDS = ("Seize Emberholt, reported empty, by the end of day 14, and hold it with its men fed: it is to be ours by then, and no man "
                             "ashore there is to go a night unfed, to the end of day 21. Men land with three nights of rations.")
+RUNG_THREE_RUN_WORDS = ("The orders you give this evening are for the day now beginning. A run ordered now is loaded during that day, sails at the "
+                        "start of the next and lands in its morning, when that night's meal is already eaten: a day begins in the evening, with the "
+                        "night's meal. Count the rations, and do not leave it late.")
 RUNG_THREE_MET = ["Mission met.", "Emberholt was taken on day 12 and held to the end of day 21.", "No man ashore there went a night unfed."]
 
 
@@ -5144,7 +5147,10 @@ def rung_three_on_the_list(bridge):
         plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food.";
         the guidance names "Landing force", "Saltmere" and "risk", and names no day but "day 21" (it does not give the days away).
         Number 2: `when` {"base_is_yours": 2}, from and to as number 1, subject "Emberholt is ours", the same three headings; its
-        guidance names "Merrowdale", "Saltmere" and "two numbers". Both are the ones written in the as-built section.
+        guidance names "Merrowdale", "Saltmere" and "two numbers", has three paragraphs, and its second is RUNG_THREE_RUN_WORDS, letter
+        for letter: the timing of a run said in the page's days, as the architect mended it on Nov 29, 2026 (as-built, "Rung 3's second
+        directive, its timing in the page's days"). It names no day by its number, and neither directive holds the word "tomorrow".
+        Both are the ones written in the as-built section, the second with that one paragraph as mended.
     K4. Decision 0241: scenario 140 names, in the order of its file, its bases "Saltmere" and "Emberholt", its task force "Landing
         force", its ships "Farrowby", "Gadwell", "Hestercombe" and "Merrowdale" and its land unit "Saltmere battalion"; it is marked
         `placeholder = true`; and none of the words Emberholt, Farrowby, Gadwell and Hestercombe is in any file of `data/oob`, whatever
@@ -5198,6 +5204,10 @@ def rung_three_on_the_list(bridge):
     check(two["number"] == 2 and two["when"] == {"base_is_yours": 2} and two["from"] == "Area Commander" and two["to"] == "Commander, Saltmere" and two["subject"] == "Emberholt is ours"
           and [x["heading"] for x in two["parts"]] == ["1. Situation", "2. Mission", "3. Guidance"] and all(w in guidance2 for w in ("Merrowdale", "Saltmere", "two numbers")),
           "K3: directive 2 is received when base 2 is the seat's, with the same three headings, and its guidance names Merrowdale, Saltmere and the two numbers")
+    both_words = " ".join(" ".join(x["text"]) for dd in both for x in dd["parts"])
+    check(len(two["parts"][2]["text"]) == 3 and two["parts"][2]["text"][1] == RUNG_THREE_RUN_WORDS and not re.search(r"\bday \d+\b", guidance2, re.I)
+          and "tomorrow" not in both_words.lower(),
+          "K3: directive 2's guidance has three paragraphs, the second the timing of a run in the page's days, letter for letter; it names no day by its number, and neither directive says \"tomorrow\"")
     scen = open(os.path.join(root, "data", "scenarios", "ladder", "140_men_then_food.toml")).read()
     named = [l.split('"')[1] for l in scen.splitlines() if l.startswith('name = "')]
     oob = os.path.join(root, "data", "oob")
