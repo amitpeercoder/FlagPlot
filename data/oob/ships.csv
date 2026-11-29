@@ -480,3 +480,8 @@ id,key,name,nation,class,hull_number
 17263,cl-9-richmond,USS Richmond,us,,
 17264,am-43-grebe,USS Grebe,us,,
 17265,as-14-pelias,USS Pelias,us,,
+17266,hagina-maru,"Hagina Maru (auxiliary minesweeper, as Bates prints it)",jp,,
+17267,noshiro-maru,Noshiro Maru (as Bates prints it; Vego and combinedfleet print Noshiro Maru No. 2),jp,,
+17268,tama-maru-no-8,Tama Maru No. 8 (subchaser),jp,,
+17269,kaga-maru-no-3,"Kaga Maru No. 3 (subchaser, as Bates prints it)",jp,,
+17270,takahae-maru,"Takahae Maru (subchaser, as Bates prints it)",jp,,
