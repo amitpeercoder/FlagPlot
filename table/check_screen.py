@@ -5171,7 +5171,7 @@ def rung_three_on_the_list(bridge):
     check(entries[0]["id"] == RUNG_ONE and entries[0]["mission"] == RUNG_ONE_MISSION and "held" not in entries[0]["mission"] and "look" not in entries[0]["mission"]
           and entries[3]["id"] == "eastern-solomons"
           and all("mission" not in e and "placeholder" not in e and "start" in e and all(p.get("engine") != "absent" for p in e["pairings"]) for e in entries[3:]),
-          "K2: the first entry is rung 1's with its mission as it was, the fourth the Eastern Solomons', and no other entry has a mission, a placeholder or an absent engine")
+          "K2: the first entry is rung 1's with its mission as it was, the fourth the Eastern Solomons', and no entry after the first three has a mission, a placeholder or an absent engine")
     both = json.load(open(os.path.join(root, third["directives"]["allied"])))["directives"]
     one, two = both
     check(len(both) == 2 and one["number"] == 1 and one["when"] == "start" and one["from"] == "Area Commander" and one["to"] == "Commander, Saltmere" and one["subject"] == "Emberholt"
