@@ -983,16 +983,6 @@ impl Day<'_, '_> {
                 ),
             });
         }
-        if home.is_none() {
-            cautions.push(Caution {
-                kind: CautionKind::FuelNotMeasured,
-                of: Some(EntityRef::TaskForce(id)),
-                hex: None,
-                words: format!(
-                    "{id} has no home port the staff knows, so its fuel was not measured"
-                ),
-            });
-        }
         Ok(Chosen {
             hex: station.hex,
             words,
@@ -1061,6 +1051,7 @@ impl Day<'_, '_> {
                 nearest.map(|f| (f.base, f.hex)),
                 nearest.map(|f| &f.field),
                 full,
+                true,
             );
         }
         self.fuel_read(
@@ -1071,6 +1062,7 @@ impl Day<'_, '_> {
             home,
             home_field,
             full,
+            false,
         )
     }
 
@@ -1119,6 +1111,7 @@ impl Day<'_, '_> {
         home: Option<(sim_core::ids::BaseId, Hex)>,
         home_field: Option<&BTreeMap<Hex, u32>>,
         full: bool,
+        on_to_base: bool,
     ) -> FuelRead {
         let id = force.id;
         let (out_nm, knots, speed) = out;
@@ -1176,8 +1169,9 @@ impl Day<'_, '_> {
                     need
                 )
             } else {
+                let way = if on_to_base { "on to the base" } else { "home" };
                 format!(
-                    "{ship} needs {} t ({out} t out and {back} t home, times {m})",
+                    "{ship} needs {} t ({out} t out and {back} t {way}, times {m})",
                     need
                 )
             });
@@ -1203,7 +1197,8 @@ impl Day<'_, '_> {
                 if neither {
                     "with no home port and no base that can fuel it".to_string()
                 } else {
-                    format!("and home to {home_text}, {home_nm} nm at cruise")
+                    let way = if on_to_base { "on" } else { "home" };
+                    format!("and {way} to {home_text}, {home_nm} nm at cruise")
                 },
                 risk.name(),
                 lines.join(", ")

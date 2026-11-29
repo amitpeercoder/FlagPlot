@@ -519,6 +519,7 @@ impl Day<'_, '_> {
         }
         // Each route forecast by the engine (rule 19), and weighed.
         let (mut home, mut home_field) = self.fuel_home(force);
+        let mut on_to_base = false;
         // With no home port the way's fuel is weighed to the base that would
         // fuel the force, or with none to a quarter of capacity kept
         // (decision 0247, 6).
@@ -527,6 +528,7 @@ impl Day<'_, '_> {
             if let Some(f) = self.nearest_fuel_field(&fields, station) {
                 home = Some((f.base, f.hex));
                 home_field = Some(f.field.clone());
+                on_to_base = true;
             }
         }
         let full = self.weighed_full(force);
@@ -552,6 +554,7 @@ impl Day<'_, '_> {
                 home,
                 home_field.as_ref(),
                 full,
+                on_to_base,
             );
             weighed.push(Weighed {
                 waypoints: points,

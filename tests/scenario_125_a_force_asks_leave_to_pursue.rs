@@ -1386,3 +1386,24 @@ fn every_staffed_scenario_built_before_this_one_with_the_leave_at_stay_gives_the
     }
     assert!(compared.len() >= 10, "{compared:?}");
 }
+
+/// A force under way on a route to its task's hex is not routed there again
+/// (the architect's ruling of Nov 29, 2026 on decision 0247's build): on day
+/// 4 she is in hex (0,0) on the last half of her last leg, and the staff
+/// gives her no order and no reason that she is "not in the task's hex".
+#[test]
+fn day_4_the_returning_force_is_not_routed_again() {
+    let played = play(&answered_text());
+    assert!(played.orders_to_force(4, 1).is_empty());
+    let d = played.decisions(4);
+    let reasons: Vec<String> = d
+        .orders
+        .iter()
+        .map(|o| o.reason.worked.clone())
+        .chain(d.no_orders.iter().map(|r| r.worked.clone()))
+        .collect();
+    assert!(
+        reasons.iter().all(|r| !r.contains("not in the task's hex")),
+        "{reasons:?}"
+    );
+}

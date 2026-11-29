@@ -360,14 +360,6 @@ pub fn closes_on_words(risk: Risk) -> &'static str {
     }
 }
 
-/// The speed of a passage the staff orders that is not a chase (decision
-/// 0247, 1): cruise, at every risk and whatever the hours. The chase has its
-/// own, [`chase_speed_for`]; a run that must be made inside one night
-/// chooses its own (decision 0247, 3).
-pub fn speed_for(_risk: Risk, _cruise_hours: Option<Fixed>) -> SpeedSetting {
-    SpeedSetting::Cruise
-}
-
 /// The speed of a chase (decision 0130, 1, kept by decision 0247, 2): cruise
 /// where that brings the force there within the night's hours
 /// (`cruise_hours`, by the engine's measure, `None` where cruise does not
@@ -887,6 +879,10 @@ impl Day<'_, '_> {
                 // A route, the speed it is steamed at where the doctrine sets
                 // one (decision 0130, 1), and its reason.
                 let mut route: Option<(Vec<Hex>, Option<SpeedSetting>, Reason)> = None;
+                // False where the force is already under way on a route to
+                // its hex: its speed is still set, its route is not given
+                // again.
+                let mut reissue_route = true;
                 let mut going_home = on_way_home;
                 // A force with no home port whose fuel does not cover the
                 // passage to its hex stays where it is (decision 0247, 5).
@@ -1795,22 +1791,31 @@ impl Day<'_, '_> {
                     } else {
                         ""
                     };
-                    route = Some((
-                        vec![hex],
-                        Some(speed),
+                    // A force under way on a route whose last waypoint is its
+                    // task's hex is not routed there again; only its speed is
+                    // set, where that differs. The way, where the force is
+                    // stopped or its route ends elsewhere (decision 0203, 1
+                    // and 24), is chosen only for a force not so under way.
+                    let on_its_way = !stopped(force)
+                        && force.route.waypoints.last() == Some(&hex)
+                        && force.route.next_index < force.route.waypoints.len();
+                    reissue_route = !on_its_way;
+                    let reason = if on_its_way {
+                        serving(task, &plan)
+                            .evidence(format!("{id} is at {here}, under way to {hex} on its route"), today)
+                            .binding("a force under way on a route to the task's hex is not routed there again")
+                            .worked(format!("{intent_words}: {id} is at {here}, under way to {hex} on its route, so it is given no new route; it is set to {speed_text}."))
+                            .would_change("the force's route ending elsewhere, or the force stopped")
+                            .done()
+                    } else {
                         serving(task, &plan)
                             .evidence(format!("{id} is at {here}, not at {hex}"), today)
                             .binding("the force is kept at the task's hex")
                             .worked(format!("{intent_words}: {id} is at {here}, not in the task's hex and not on its way home{back}, so it is routed to {hex} at {speed_text}."))
                             .would_change("the force in the hex")
-                            .done(),
-                    ));
-                    // The way, where the force is stopped or its route ends
-                    // elsewhere (decision 0203, 1 and 24); a force under way
-                    // on the one point of its station is routed as today.
-                    let on_its_way = !stopped(force)
-                        && force.route.waypoints.last() == Some(&hex)
-                        && force.route.next_index < force.route.waypoints.len();
+                            .done()
+                    };
+                    route = Some((vec![hex], Some(speed), reason));
                     if !on_its_way {
                         self.choose_the_way(task, force, hex, risk, &mut route);
                     }
@@ -1928,7 +1933,9 @@ impl Day<'_, '_> {
                     if let Some(speed) = speed.filter(|s| *s != force.speed) {
                         give(&mut orders, TaskForceOrder::SetSpeed(speed), reason.clone());
                     }
-                    give(&mut orders, TaskForceOrder::route(waypoints), reason);
+                    if reissue_route {
+                        give(&mut orders, TaskForceOrder::route(waypoints), reason);
+                    }
                 }
                 if let Some((giver, reason)) = fuel_order {
                     give(&mut orders, TaskForceOrder::FuelFrom(giver), reason);
@@ -2507,19 +2514,22 @@ mod tests {
             close_to(&path, Hex { q: 12, r: 0 }, Fixed::from_int(250)),
             Some(Hex { q: 6, r: 0 })
         );
+        // A chase chooses as before (decision 0247, 2).
         assert_eq!(
-            speed_for(Risk::Balanced, Some(Fixed::from_int(15))),
+            chase_speed_for(Risk::Balanced, Some(Fixed::from_int(15))),
             SpeedSetting::Full
         );
         assert_eq!(
-            speed_for(Risk::Balanced, Some(Fixed::from_int(12))),
+            chase_speed_for(Risk::Balanced, Some(Fixed::from_int(12))),
             SpeedSetting::Cruise
         );
         assert_eq!(
-            speed_for(Risk::Preserve, Some(Fixed::from_int(15))),
+            chase_speed_for(Risk::Preserve, Some(Fixed::from_int(15))),
             SpeedSetting::Cruise
         );
-        assert_eq!(speed_for(Risk::Press, None), SpeedSetting::Full);
+        assert_eq!(chase_speed_for(Risk::Press, None), SpeedSetting::Full);
+        // Any other passage is at cruise (decision 0247, 1).
+        assert_eq!(passage_speed().0, SpeedSetting::Cruise);
     }
 
     #[test]

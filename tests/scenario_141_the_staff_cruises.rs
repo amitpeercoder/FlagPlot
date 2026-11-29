@@ -1089,3 +1089,16 @@ fn statement_18_a_bent_way_is_weighed() {
     );
     assert!(said.contains("447.625"), "{said}");
 }
+
+/// A force under way on a route to its task's hex is not routed there again
+/// (the architect's ruling of Nov 29, 2026 on decision 0247's build): C, at
+/// (9,0) on its way to H, (12,0), on the morning of day 2 is given no route
+/// order, and no reason says it is "not in the task's hex".
+#[test]
+fn a_force_under_way_to_its_hex_is_not_routed_there_again() {
+    let played = play(&text());
+    assert_eq!(played.position(1, 1), hex(9, 0));
+    assert_eq!(played.route_of(2, 1), None);
+    let said = played.said(2);
+    assert!(!said.contains("not in the task's hex"), "{said}");
+}

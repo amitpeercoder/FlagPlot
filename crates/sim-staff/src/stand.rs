@@ -112,16 +112,11 @@ pub fn outnumbering(afloat: u32, contacts: &[Sighted]) -> Option<Sighted> {
         .copied()
 }
 
-/// The speed a force with no home port goes to its station at where full
-/// speed is not the answer (decisions 0192, 2, and 0247, 3): cruise. The
-/// force goes at full speed only where cruise does not bring it there within
-/// the night's [`NIGHT_HOURS`], full speed does, and its fuel covers full
-/// speed ([`full_for_the_night`]); everywhere else it goes at cruise, and a
-/// force whose fuel does not cover cruise does not go (rule 5). `None` where
-/// ships cannot get from where it is to the station at all (`reachable`
-/// false).
-pub fn speed_from_sea(cruise: Option<Fixed>, reachable: bool) -> Option<SpeedSetting> {
-    let _ = cruise;
+/// A force with no home port goes to its station at cruise where ships can
+/// get from where it is to the station at all (`reachable`), and nowhere
+/// else (decisions 0192, 2, and 0247, 3); full speed is chosen apart, by
+/// [`full_for_the_night`]. `None` where `reachable` is false.
+pub fn cruise_when_reachable(reachable: bool) -> Option<SpeedSetting> {
     reachable.then_some(SpeedSetting::Cruise)
 }
 
@@ -1641,8 +1636,7 @@ impl Day<'_, '_> {
                 cruise.map_or_else(|| "no".to_string(), |h| h.to_string()),
                 full.map_or_else(|| "no".to_string(), |h| h.to_string())
             );
-            let reachable =
-                speed_from_sea(cruise, view.sea_path(here, station).is_some()).is_some();
+            let reachable = cruise_when_reachable(view.sea_path(here, station).is_some()).is_some();
             let anchor = match base {
                 Some((_, hex, _)) if hex != station => Anchor::Base(hex),
                 Some(_) => Anchor::Base(station),
@@ -2008,23 +2002,17 @@ mod tests {
 
     #[test]
     fn the_speed_from_the_sea() {
-        let h = |t: &str| t.parse::<Fixed>().unwrap();
-        // 160 nm at 15 kn: 10.666666 hours, within the night.
-        assert_eq!(
-            speed_from_sea(Some(h("10.666666")), true),
-            Some(SpeedSetting::Cruise)
-        );
-        assert_eq!(
-            speed_from_sea(Some(h("12")), true),
-            Some(SpeedSetting::Cruise)
-        );
-        // 320 nm at 15 kn: 21.333333 hours, so full, arrive or not.
-        assert_eq!(
-            speed_from_sea(Some(h("21.333333")), true),
-            Some(SpeedSetting::Full)
-        );
-        assert_eq!(speed_from_sea(None, true), Some(SpeedSetting::Full));
-        assert_eq!(speed_from_sea(None, false), None);
+        // Reachability.
+        assert_eq!(cruise_when_reachable(true), Some(SpeedSetting::Cruise));
+        assert_eq!(cruise_when_reachable(false), None);
+        // Full speed only where cruise does not arrive within the night, full
+        // speed does, and the fuel covers it (decision 0247, 3).
+        let h = |n: i64| Some(Fixed::from_int(n));
+        assert!(!full_for_the_night(h(10), h(5), true));
+        assert!(!full_for_the_night(h(10), h(5), false));
+        assert!(full_for_the_night(h(15), h(8), true));
+        assert!(!full_for_the_night(h(15), h(8), false));
+        assert!(!full_for_the_night(h(30), h(14), true));
     }
 
     #[test]
