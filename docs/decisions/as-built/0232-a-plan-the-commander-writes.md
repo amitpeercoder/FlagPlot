@@ -319,7 +319,7 @@ Written by the architect on main at `d521db26`, after pull request C was merged 
 
 ## Planned: the sizes offered, mended (Nov 28, 2026; the line of time added Nov 29, 2026)
 
-Written by the architect on the designer's ruling of Nov 28, 2026 on stage 4's proof ("Withdraw from players": a player is offered the small and standard sizes only, and the full size stays a tool of the umpire and the tests; `as-built/0161-the-trial.md`, ruling 4). It amends item 22a and the checks D11 to D13. Not built.
+Written by the architect on the designer's ruling of Nov 28, 2026 on stage 4's proof ("Withdraw from players": a player is offered the small and standard sizes only, and the full size stays a tool of the umpire and the tests; `as-built/0161-the-trial.md`, ruling 4). It amends item 22a and the checks D11 to D13. Built on Nov 29, 2026: see "Built" below.
 
 **Class 2:** what the table gives, with the rules as they are. The files are `table/index.html`, `table/scenarios.json`, `table/check_screen.py`, `table/README.md` where it names a size or a time, "Built" under this section, and in `docs/open-work.md` the third line of "Open from decision 0232's step 3" and "Next", 1 (iii), which this closes. Nothing under a crate, `data/` or `docs/rules/`.
 
@@ -338,3 +338,5 @@ Written by the architect on the designer's ruling of Nov 28, 2026 on stage 4's p
 - D13. In the page's text: the two sizes are listed in the body of `sizesOffered` and nowhere else, and the word full is not in that body; the rest of D13 is as written, with `/config` of a game of the 39 days equal to the entry's new value.
 
 **Shown to the architect:** `check_screen.py` passing whole; the diff, which leaves `table/check_screen.py` as the architect wrote it on Nov 29, 2026; the web build and `node web/check.mjs`; and anything filled otherwise than written, which comes back before it is merged.
+
+**Built (Nov 29, 2026).** `table/index.html`: `sizesOffered` lists the two known sizes, small and standard, once, in that order, keeps those the entry names, offers both with no line of time where it names neither, and says a time only for a size offered; the full size is gone from the page. `table/scenarios.json`: the 39 days' `dry_run` is `{"sizes": ["small", "standard"]}`, the `seconds` taken out. `table/README.md`: the dry-run sentence is restated. Nothing was filled otherwise than written.
