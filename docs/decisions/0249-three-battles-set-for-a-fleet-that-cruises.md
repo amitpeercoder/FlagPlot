@@ -79,7 +79,6 @@ The first draft (Nov 29, 2026) set each battle by one change from a fact row: th
 - the list of what a sixth day touches, and of the tests that read these files, was far from complete;
 - a standing order in a pairing file breaks what those files say of themselves (decisions 0184, 0185, 0198 and 0245).
 
-The second draft answers them by decision 0250 for the search, the designer's word for the length and the starts, and the lists of rules 4 and 11.
 
 The second draft (Nov 30, 2026) answered those by decision 0250 and the designer's word, and went on to re-set the Eastern Solomons: four days from 23 August, its Japanese carriers moved, and the two objectives on Lunga's airfield taken out. A second review found, and the architect accepted:
 
