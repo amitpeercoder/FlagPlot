@@ -267,7 +267,6 @@ pub(super) fn build_ships(
 }
 
 pub(super) fn check_class_sides(
-    _file: &ScenarioFile,
     path: &Path,
     truth: &TruthState,
     ref_data: &RefData,

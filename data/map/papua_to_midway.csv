@@ -13,7 +13,7 @@
 #   A lattice point is land when it is inside a Natural Earth polygon (even-odd rule over the rings of each polygon record; holes work).
 # Thresholds: land_percent = 100 * land points / points, rounded down. land: 80 or more; coast: 1 to 79; deep_sea: 0 land points.
 #   A hex with at least one land point but 0 percent after rounding counts as coast with land_percent 0: 97 such hexes.
-# Marked land: midway (data/oob/place_positions.csv row 5100) hex (31,-41); wake (data/oob/place_positions.csv row 5107) hex (2,-26). Each is coast with land_percent 0 though no lattice point of it is land: a land mark of the frame (decision 0199); its body of water is the hex's whole sea. They are not counted among the hexes above.
+# Marked land: midway (data/oob/place_positions.csv row 5100) hex (31,-41); wake (data/oob/place_positions.csv row 5107) hex (2,-26); eniwetok (data/oob/place_positions.csv row 5117) hex (-11,-13); johnston-island (data/oob/place_positions.csv row 5118) hex (33,-22); palmyra (data/oob/place_positions.csv row 5123) hex (36,-4); canton (data/oob/place_positions.csv row 5124) hex (14,11); wotje (data/oob/place_positions.csv row 5131) hex (-2,-9); maloelap (data/oob/place_positions.csv row 5141) hex (-1,-8). Each is coast with land_percent 0 though no lattice point of it is land: a land mark of the frame (decision 0199); its body of water is the hex's whole sea. They are not counted among the hexes above.
 # Bodies of water: a hex's sea points joined N/S/E/W within the hex; the main body is the largest (tie: holds the northernmost, then westernmost point).
 # Anchors: data/map/papua_to_midway_anchors.csv. A hex that holds an anchorage stands for the body of water nearest it, if that body has at least 5 points (decision 0017, decision 6); the main bodies below are worked out after that.
 #   rabaul: hex (-39,14): its body of water (186 points) was already the main body, no change
@@ -24,7 +24,7 @@
 #   espiritu-santo: hex (-27,33): ignored: its body of water has 1 points, fewer than 5; the main body stays at 249 points
 #   noumea: hex (-33,44): its body of water (194 points) was already the main body, no change
 # closed_sides: directions (0..5 in the order (1,0) (1,-1) (0,-1) (-1,0) (-1,1) (0,1)) whose neighbour is outside the extent or whose main body touches no point of this hex's main body; ships cannot cross.
-# Hexes: 10395 (344 land, 365 coast, 9686 deep_sea).
+# Hexes: 10395 (344 land, 371 coast, 9680 deep_sea).
 #   Hexes with more than one body of water: 84. Closed sides between two hexes that are both not land: 77 (each pair counted once).
 # lat and lon are the centre of the hex in degrees, south and west negative. water_bodies is the number of bodies of water in the hex.
 # Generated 2026-11-28 by `cargo run --release -p map-tool -- generate --land references/natural-earth/ne_10m_land/ne_10m_land.shp --minor-islands references/natural-earth/ne_10m_minor_islands/ne_10m_minor_islands.shp --frame data/map/frames/papua_to_midway.toml --out data/map/papua_to_midway.csv --anchors data/map/papua_to_midway_anchors.csv`
@@ -3131,7 +3131,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 30,-22,deep_sea,0,16.9480,-171.8759,1,
 31,-22,deep_sea,0,16.9235,-171.1598,1,
 32,-22,deep_sea,0,16.8977,-170.4438,1,
-33,-22,deep_sea,0,16.8707,-169.7279,1,
+33,-22,coast,0,16.8707,-169.7279,1,
 34,-22,deep_sea,0,16.8425,-169.0122,1,
 35,-22,deep_sea,0,16.8130,-168.2966,1,
 36,-22,deep_sea,0,16.7824,-167.5812,1,
@@ -3917,7 +3917,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 -14,-13,deep_sea,0,11.5814,160.0676,1,
 -13,-13,deep_sea,0,11.6008,160.7712,1,
 -12,-13,deep_sea,0,11.6192,161.4748,1,
--11,-13,deep_sea,0,11.6367,162.1784,1,
+-11,-13,coast,0,11.6367,162.1784,1,
 -10,-13,deep_sea,0,11.6532,162.8822,1,
 -9,-13,deep_sea,0,11.6687,163.5860,1,
 -8,-13,deep_sea,0,11.6833,164.2898,1,
@@ -4298,7 +4298,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 -5,-9,deep_sea,0,9.3517,167.8511,1,
 -4,-9,deep_sea,0,9.3594,168.5509,1,
 -3,-9,deep_sea,0,9.3662,169.2508,1,
--2,-9,deep_sea,0,9.3722,169.9506,1,
+-2,-9,coast,0,9.3722,169.9506,1,
 -1,-9,deep_sea,0,9.3773,170.6505,1,
 0,-9,deep_sea,0,9.3816,171.3504,1,
 1,-9,deep_sea,0,9.3850,172.0503,1,
@@ -4392,7 +4392,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 -4,-8,deep_sea,0,8.7650,168.9085,1,
 -3,-8,deep_sea,0,8.7711,169.6074,1,
 -2,-8,deep_sea,0,8.7765,170.3063,1,
--1,-8,deep_sea,0,8.7810,171.0052,1,
+-1,-8,coast,0,8.7810,171.0052,1,
 0,-8,deep_sea,0,8.7847,171.7042,1,
 1,-8,deep_sea,0,8.7876,172.4031,1,
 2,-8,deep_sea,0,8.7896,173.1021,1,
@@ -4805,7 +4805,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 33,-4,deep_sea,0,6.0619,-163.9416,1,
 34,-4,deep_sea,0,6.0402,-163.2467,1,
 35,-4,deep_sea,0,6.0180,-162.5519,1,
-36,-4,deep_sea,0,5.9950,-161.8571,1,
+36,-4,coast,0,5.9950,-161.8571,1,
 37,-4,deep_sea,0,5.9715,-161.1623,1,
 38,-4,deep_sea,0,5.9473,-160.4677,1,
 39,-4,deep_sea,0,5.9224,-159.7730,1,
@@ -6201,7 +6201,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 11,11,deep_sea,0,-2.6236,-174.1026,1,
 12,11,deep_sea,0,-2.6280,-173.4119,1,
 13,11,deep_sea,0,-2.6327,-172.7211,1,
-14,11,deep_sea,0,-2.6376,-172.0304,1,
+14,11,coast,0,-2.6376,-172.0304,1,
 15,11,deep_sea,0,-2.6428,-171.3396,1,
 16,11,deep_sea,0,-2.6482,-170.6488,1,
 17,11,deep_sea,0,-2.6539,-169.9580,1,

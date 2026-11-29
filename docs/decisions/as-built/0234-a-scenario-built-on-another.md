@@ -224,6 +224,8 @@ data/scenarios/table-rear-bases/07c_slice_submarines.toml resolve same run same
 
 `parse_via`, about 2,450 lines in `scenario/build.rs`, is cut into one function for each table, in the order it had; `build.rs` is now 175 lines (reading the file, calling each stage, making the world and the `Scenario`). The stages are in `scenario/build/`: `figures` (the map and the reference, trial and submarine files, and the list of data files), `bases`, `ships` (task forces, ships, the check of the file of sides, radio silence is in `commanders`), `land`, `air` (groups, replacements, arrivals), `supply` (lines, streams of men), `orders` (orders and commands), `islands`, `submarines`, `enters` (units that enter later), `commanders` (doctrine, command levels, commanders, radio silence) and `beliefs` (contacts, estimates, waters, what each side believed). Each body is the old text moved whole; what the move forced is the parameters (`file`, `path`, `truth`, `ref_data`, `map`, `world`) and a `fail` closure at the top of each. The order of the tables built and checked is unchanged, so a file with two faults reports the same one. No public name, error text, hash or baseline moved. The misplaced doc comment above `available_day` is not mended (the record does not ask, and `mod.rs` is outside this step's files).
 
+Four parameters the split left unused (`_aboard` of `hold_units_that_enter_later`, `_file` of `check_class_sides`, `_ref_data` and `_map` of `build_orders`) are removed, with their arguments at the call sites, in pull request #802; nothing else changed.
+
 **Checks.**
 
 - `cargo test -p sim-data -- --list`, test names by their last part and sorted, before and after: 321 and 321, identical.

@@ -8,11 +8,106 @@
 
 placeholder = true
 
-# Ranges are inclusive.
+# Ranges are inclusive. The sea is one region a row, so that the sheet is a
+# rectangle as the table draws it (a hex (q, r) lies q + r/2 hexes east and r
+# hexes south) with S, T and E about its middle: from 10 hexes west of S to 10
+# east of T, and from 6 rows north of S to 3 south of U.
 [[region]]
 kind = "deep_sea"
-q = [-2, 8]
-r = [-2, 16]
+q = [-7, 18]
+r = [-6, -6]
+[[region]]
+kind = "deep_sea"
+q = [-7, 17]
+r = [-5, -5]
+[[region]]
+kind = "deep_sea"
+q = [-8, 17]
+r = [-4, -4]
+[[region]]
+kind = "deep_sea"
+q = [-8, 16]
+r = [-3, -3]
+[[region]]
+kind = "deep_sea"
+q = [-9, 16]
+r = [-2, -2]
+[[region]]
+kind = "deep_sea"
+q = [-9, 15]
+r = [-1, -1]
+[[region]]
+kind = "deep_sea"
+q = [-10, 15]
+r = [0, 0]
+[[region]]
+kind = "deep_sea"
+q = [-10, 14]
+r = [1, 1]
+[[region]]
+kind = "deep_sea"
+q = [-11, 14]
+r = [2, 2]
+[[region]]
+kind = "deep_sea"
+q = [-11, 13]
+r = [3, 3]
+[[region]]
+kind = "deep_sea"
+q = [-12, 13]
+r = [4, 4]
+[[region]]
+kind = "deep_sea"
+q = [-12, 12]
+r = [5, 5]
+[[region]]
+kind = "deep_sea"
+q = [-13, 12]
+r = [6, 6]
+[[region]]
+kind = "deep_sea"
+q = [-13, 11]
+r = [7, 7]
+[[region]]
+kind = "deep_sea"
+q = [-14, 11]
+r = [8, 8]
+[[region]]
+kind = "deep_sea"
+q = [-14, 10]
+r = [9, 9]
+[[region]]
+kind = "deep_sea"
+q = [-15, 10]
+r = [10, 10]
+[[region]]
+kind = "deep_sea"
+q = [-15, 9]
+r = [11, 11]
+[[region]]
+kind = "deep_sea"
+q = [-16, 9]
+r = [12, 12]
+[[region]]
+kind = "deep_sea"
+q = [-16, 8]
+r = [13, 13]
+[[region]]
+kind = "deep_sea"
+q = [-17, 8]
+r = [14, 14]
+[[region]]
+kind = "deep_sea"
+q = [-17, 7]
+r = [15, 15]
+[[region]]
+kind = "deep_sea"
+q = [-18, 7]
+r = [16, 16]
+[[region]]
+kind = "deep_sea"
+q = [-18, 6]
+r = [17, 17]
 
 # S: the source, with one berth.
 [[hex]]

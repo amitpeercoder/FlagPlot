@@ -864,7 +864,7 @@ impl TaskForce {
         // symmetric, so the step back from `toward_hex` to `from_hex` is
         // open too. Both distances below are therefore reached by open steps
         // only, and the cost of turning back is always a real trip.
-        let distances = map.sea_distances_to(waypoint);
+        let distances = map.sea_field(waypoint);
         let cost_ahead = map
             .sea_charged_nm_in(&distances, toward, waypoint)
             .map(|miles| (self.leg_nm - self.progress_nm) + Fixed::from_int(i64::from(miles)));

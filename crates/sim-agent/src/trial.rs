@@ -428,7 +428,9 @@ pub struct PlanTaskShown {
 }
 
 /// What it needs and has, and when it could go (decision 0176, amended 5):
-/// the plan order of a world, at the end of a day.
+/// the plan order of a world, at the end of a day. Its words are three
+/// lines, when it could go, what it needs and lacks and what it needs and
+/// has, the third left out where it is empty (decision 0243, `needs_lines`).
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct NeedsShown {
     pub world: u32,
@@ -1519,23 +1521,22 @@ fn went_and_cost_lines(answer: &TrialAnswer) -> Vec<String> {
     text
 }
 
-/// What it needs and has, and when it could go, in words.
-fn needs_lines(n: &Naming<'_>, answer: &TrialAnswer) -> Vec<String> {
+/// When it could go, what it needs and lacks, and what it needs and has,
+/// in words (decision 0243): three lines, the third left out where it is
+/// empty, so two or three. `from_day` is the morning the trial was tried
+/// from: `asked.for_day` for a trial, the date's own day for a date of a
+/// window. Nothing is judged anew: every word is made from the fields of
+/// `needs`.
+fn needs_lines(n: &Naming<'_>, answer: &TrialAnswer, from_day: u32) -> Vec<String> {
     let Some(needs) = &answer.needs else {
         return Vec::new();
     };
-    let mut parts = Vec::new();
-    if let Some((wanted, to_hand)) = needs.men {
-        parts.push(format!(
-            "men wanted {}, to hand {}",
-            thousands(wanted),
-            thousands(to_hand)
-        ));
-    }
+    // When it could go.
+    let mut when = vec![format!("tried from the morning of day {from_day}")];
     if needs.waits_for.is_empty() {
-        parts.push("it waits for nothing".to_string());
+        when.push("it waits for nothing".to_string());
     } else {
-        parts.push(format!(
+        when.push(format!(
             "it waits for {}",
             needs
                 .waits_for
@@ -1546,10 +1547,13 @@ fn needs_lines(n: &Naming<'_>, answer: &TrialAnswer) -> Vec<String> {
         ));
     }
     match needs.expected_ashore {
-        Some(day) => parts.push(format!("the day expected ashore is day {day}")),
-        None => parts.push("no day ashore can yet be given".to_string()),
+        Some(day) => when.push(format!("the day expected ashore is day {day}")),
+        None => when.push("no day ashore can yet be given".to_string()),
     }
-    if let Some(count) = &needs.count {
+    let when_line = format!("When it could go: {}.", when.join("; "));
+
+    // The count's clause, as it was worded when it stood in one line.
+    let count_clause = needs.count.as_ref().map(|count| {
         let held = match count.held {
             None => "none is held".to_string(),
             Some((men, grade, day)) => format!(
@@ -1562,7 +1566,7 @@ fn needs_lines(n: &Naming<'_>, answer: &TrialAnswer) -> Vec<String> {
                 }
             ),
         };
-        parts.push(format!(
+        format!(
             "{} of the enemy at {} is asked for, and {held}, which {}",
             capital_free(&count.asked.to_string()),
             n.place(count.place),
@@ -1571,32 +1575,104 @@ fn needs_lines(n: &Naming<'_>, answer: &TrialAnswer) -> Vec<String> {
             } else {
                 "does not meet it"
             }
+        )
+    });
+    let count_not_met = needs.count.as_ref().is_some_and(|count| !count.met);
+
+    // What it lacks, in order: men, each other thing waited for, a count
+    // not met.
+    let short_words = |wanted: u32, to_hand: u32| {
+        format!(
+            "men: {} wanted and {} to hand, {} short",
+            thousands(wanted),
+            thousands(to_hand),
+            thousands(wanted - to_hand)
+        )
+    };
+    let mut lacks = Vec::new();
+    let men_of_needs_short = matches!(needs.men, Some((wanted, to_hand)) if to_hand < wanted);
+    if let Some((wanted, to_hand)) = needs.men.filter(|(wanted, to_hand)| to_hand < wanted) {
+        lacks.push(short_words(wanted, to_hand));
+    }
+    for wait in &needs.waits_for {
+        match wait {
+            WaitShown::Men { wanted, to_hand } => {
+                if !men_of_needs_short {
+                    if to_hand < wanted {
+                        lacks.push(short_words(*wanted, *to_hand));
+                    } else {
+                        lacks.push(n.wait_words(wait));
+                    }
+                }
+            }
+            WaitShown::Knowledge(_) if count_not_met => {}
+            _ => lacks.push(n.wait_words(wait)),
+        }
+    }
+    if count_not_met {
+        lacks.extend(count_clause.clone());
+    }
+    let lacks_line = if lacks.is_empty() {
+        "What it needs and lacks: nothing the plan order asks for.".to_string()
+    } else {
+        format!("What it needs and lacks: {}.", lacks.join("; "))
+    };
+
+    // What it has: the men wanted and to hand where not short, and a count
+    // that is met.
+    let mut had = Vec::new();
+    if let Some((wanted, to_hand)) = needs.men.filter(|(wanted, to_hand)| to_hand >= wanted) {
+        had.push(format!(
+            "men wanted {}, to hand {}",
+            thousands(wanted),
+            thousands(to_hand)
         ));
     }
-    let mut line = format!(
-        "What it needs and has, as your staff worked it in world {} at the end of day {}: {}.",
-        needs.world,
-        needs.day,
-        parts.join("; ")
-    );
-    if !needs.tasks.is_empty() {
-        line.push_str(&format!(
-            " Its tasks: {}.",
+    if !count_not_met {
+        had.extend(count_clause);
+    }
+    let tasks = if needs.tasks.is_empty() {
+        None
+    } else {
+        Some(
             needs
                 .tasks
                 .iter()
                 .map(|t| n.task_words(&t.task))
                 .collect::<Vec<_>>()
-                .join("; ")
-        ));
-    }
-    if !needs.differs_in.is_empty() {
-        line.push_str(&format!(
-            " It differs in {}.",
-            of_worlds(&needs.differs_in, answer.worlds as usize)
-        ));
-    }
-    vec![line]
+                .join("; "),
+        )
+    };
+    let differs = if needs.differs_in.is_empty() {
+        None
+    } else {
+        Some(of_worlds(&needs.differs_in, answer.worlds as usize))
+    };
+    let head = format!(
+        "What it needs and has, as your staff worked it in world {} at the end of day {}",
+        needs.world, needs.day
+    );
+    let has_line = if !had.is_empty() {
+        let mut line = format!("{head}: {}.", had.join("; "));
+        if let Some(tasks) = tasks {
+            line.push_str(&format!(" Its tasks: {tasks}."));
+        }
+        if let Some(differs) = differs {
+            line.push_str(&format!(" It differs in {differs}."));
+        }
+        Some(line)
+    } else if let Some(tasks) = tasks {
+        let mut line = format!("{head}, its tasks: {tasks}.");
+        if let Some(differs) = differs {
+            line.push_str(&format!(" It differs in {differs}."));
+        }
+        Some(line)
+    } else {
+        differs.map(|differs| format!("{head}: it differs in {differs}."))
+    };
+    let mut lines = vec![when_line, lacks_line];
+    lines.extend(has_line);
+    lines
 }
 
 /// "met and kept in both in 2 worlds (worlds 1 and 3)" and the like.
@@ -1907,7 +1983,7 @@ pub(crate) fn answer_fields(
     }
     text.extend(asked.orders_line());
     text.extend(went_and_cost_lines(answer));
-    text.extend(needs_lines(&n, answer));
+    text.extend(needs_lines(&n, answer, asked.for_day));
     if let Some(beside) = &answer.beside {
         text.extend(beside_lines(asked, beside));
     }
@@ -2138,7 +2214,7 @@ pub(crate) fn window_fields(
             ));
         }
         lines.extend(went_and_cost_lines(&date.trial));
-        lines.extend(needs_lines(&n, &date.trial));
+        lines.extend(needs_lines(&n, &date.trial, date.day));
         lines.extend(assumed_lines(&n, &date.trial, false));
         lines.extend(parting_lines(&n, &date.trial));
         if let Some(m) = &date.against_first {

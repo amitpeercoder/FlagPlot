@@ -184,6 +184,7 @@ use crate::common;
 
 use std::path::PathBuf;
 
+use crate::common::values::hex;
 use serde_json::{json, Value};
 use sim_agent::{list_contacts, Post, Seat, Session};
 use sim_core::command::SubmarineDoctrine;
@@ -296,10 +297,6 @@ fn world_after(game: &Game, days: u32) -> World {
             .expect("the game has the day");
     }
     scenario.world
-}
-
-fn hex(q: i32, r: i32) -> Hex {
-    Hex::new(q, r)
 }
 
 /// The estimate of one side's own picture, as the tool's function makes it.
@@ -652,8 +649,8 @@ fn told_in_list_contacts_beside_the_reports_and_the_suspected_waters() {
     assert_eq!(beside["submarine_estimate"], answer["submarine_estimate"]);
     let estimate = estimate_of(&world_after(&with_waters, 1), Side::Allied);
     assert_eq!(rows(&estimate), four_areas(1));
-    // The tool's answer is valid as the schema has it, and says version 58 (decision 0232 raised it from 57, and before that from 56 and 55).
-    assert_eq!(answer["version"], 58);
+    // The tool's answer is valid as the schema has it, and says version 60 (decision 0243 raised it from 59, a ship's cargo capacity from 58, decision 0232 from 57, and before that from 56 and 55).
+    assert_eq!(answer["version"], 60);
 }
 
 #[test]

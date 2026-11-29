@@ -80,7 +80,7 @@ impl Scenario {
             orders_inside_a_day,
             script,
             script_inside_day,
-        } = orders::build_orders(file, path, &truth, &ref_data, &map)?;
+        } = orders::build_orders(file, path, &truth)?;
         let commands = orders::build_commands(file, path)?;
 
         // Replacements and arrivals are lists in the state and the hash, so
@@ -108,9 +108,9 @@ impl Scenario {
             .sort_by_key(sim_core::state::MenStream::order_key);
 
         islands::build_islands(file, path, &truth, &mut map)?;
-        ships::check_class_sides(file, path, &truth, &ref_data)?;
+        ships::check_class_sides(path, &truth, &ref_data)?;
         submarines::build_submarines(file, path, &mut truth, &ref_data)?;
-        enters::hold_units_that_enter_later(file, path, &mut truth, &map, &aboard)?;
+        enters::hold_units_that_enter_later(file, path, &mut truth, &map)?;
 
         let mut world =
             World::new(file.seed, ref_data, map, truth).map_err(|e| fail(e.to_string()))?;

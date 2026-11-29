@@ -25,7 +25,7 @@
           "const": "flagplot-agent"
         },
         "version": {
-          "const": 58
+          "const": 60
         },
         "kind": {
           "const": "entity"
@@ -165,6 +165,10 @@
         "fuel_capacity_t": {
           "$ref": "defs.schema.json#/$defs/dec"
         },
+        "cargo_capacity_t": {
+          "description": "The tons of supply or fuel her class can carry as cargo. Left out for a ship whose class carries none.",
+          "$ref": "defs.schema.json#/$defs/dec"
+        },
         "supply_t": {
           "$ref": "defs.schema.json#/$defs/dec"
         },
@@ -274,6 +278,10 @@
         },
         "fuels_at_sea": { "description": "Given (true) only for a ship whose class fuels others at sea, an oiler (decision 0201). Left out otherwise.", "const": true },
                 "fuel_capacity_t": {
+          "$ref": "defs.schema.json#/$defs/dec"
+        },
+        "cargo_capacity_t": {
+          "description": "The tons of supply or fuel her class can carry as cargo. Left out for a ship whose class carries none.",
           "$ref": "defs.schema.json#/$defs/dec"
         },
         "flotation_damage": {

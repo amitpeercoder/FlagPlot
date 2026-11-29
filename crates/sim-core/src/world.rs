@@ -973,6 +973,15 @@ impl World {
         &self.map
     }
 
+    /// Gives the world a map that keeps no fields of distances (decision
+    /// 0244, rules 11a and 17): the same map, every field worked afresh. For
+    /// the test that holds a game the same with and without the store; the
+    /// map is not state, so nothing hashed changes.
+    #[doc(hidden)]
+    pub fn keep_no_fields(&mut self) {
+        self.map = std::mem::take(&mut self.map).keeping_nothing();
+    }
+
     pub fn ref_data(&self) -> &RefData {
         &self.ref_data
     }

@@ -1,0 +1,445 @@
+{
+  "asked": {
+    "beside": "left_to_the_staff",
+    "compare": true,
+    "course": [],
+    "dates": null,
+    "days": 12,
+    "for_day": 1,
+    "in_force": false,
+    "inside_day": null,
+    "intent": 3,
+    "orders_not_tried": 0,
+    "preview": null,
+    "second_trial": true,
+    "size": "standard",
+    "standing": [
+      "give leave to launch",
+      "set intent 1: control island 1",
+      "set intent 2: take the place at (0,6)",
+      "limit intent 2's forces to task_force:2 \"Placeholder transport force 3\", land_unit:3 \"Placeholder Third\"",
+      "set intent 3: take the place at (4,0)",
+      "intent:3 after intent:2",
+      "intent:3 not before day 4",
+      "limit intent 3's forces to land_unit:1 \"Placeholder First\""
+    ],
+    "tried_intent": 3,
+    "worlds": 4
+  },
+  "assumed": [
+    {
+      "from": {
+        "kind": "map"
+      },
+      "made_in": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "not_in": [],
+      "notes": [],
+      "text": "the enemy's base:2 \"Placeholder airfield B\" at (4,0), holding 200 t of supply and 0 t of fuel, from your map, in 4 of 4 worlds (worlds 1, 2, 3 and 4)",
+      "thing": {
+        "base": {
+          "handle": "base:2",
+          "name": "Placeholder airfield B"
+        },
+        "fuel_t": "0",
+        "kind": "enemy_base",
+        "place": {
+          "lat": null,
+          "lon": null,
+          "name": null,
+          "q": 4,
+          "r": 0
+        },
+        "supply_t": "200"
+      }
+    },
+    {
+      "from": {
+        "kind": "map"
+      },
+      "made_in": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "not_in": [],
+      "notes": [],
+      "text": "the enemy's base:4 \"Placeholder anchorage C\" at (0,6), holding 200 t of supply and 0 t of fuel, from your map, in 4 of 4 worlds (worlds 1, 2, 3 and 4)",
+      "thing": {
+        "base": {
+          "handle": "base:4",
+          "name": "Placeholder anchorage C"
+        },
+        "fuel_t": "0",
+        "kind": "enemy_base",
+        "place": {
+          "lat": null,
+          "lon": null,
+          "name": null,
+          "q": 0,
+          "r": 6
+        },
+        "supply_t": "200"
+      }
+    },
+    {
+      "from": {
+        "kind": "estimate"
+      },
+      "made_in": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "not_in": [],
+      "notes": [],
+      "text": "400 men at (4,0), from your estimate of the place, in 4 of 4 worlds (worlds 1, 2, 3 and 4)",
+      "thing": {
+        "kind": "men",
+        "men": 400,
+        "place": {
+          "lat": null,
+          "lon": null,
+          "name": null,
+          "q": 4,
+          "r": 0
+        }
+      }
+    },
+    {
+      "from": {
+        "kind": "trial"
+      },
+      "made_in": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "not_in": [],
+      "notes": [],
+      "text": "the enemy given nothing he could know of you: no contact, no claim and no estimate, in 4 of 4 worlds (worlds 1, 2, 3 and 4)",
+      "thing": {
+        "kind": "no_belief"
+      }
+    },
+    {
+      "from": {
+        "kind": "trial"
+      },
+      "made_in": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "not_in": [],
+      "notes": [],
+      "text": "the enemy given no intent: he holds what he holds, in 4 of 4 worlds (worlds 1, 2, 3 and 4)",
+      "thing": {
+        "kind": "no_intent"
+      }
+    }
+  ],
+  "beside": {
+    "cost": {
+      "aircraft_lost": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "men_lost_to_the_enemy": {
+        "highest": 160,
+        "lowest": 100,
+        "middle": 140
+      },
+      "men_lost_unfed": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "ships_out_of_action": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "ships_sunk": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      }
+    },
+    "could_not_be_played": [],
+    "enemy_lost": {
+      "aircraft_lost": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "men_lost_to_the_enemy": {
+        "highest": 400,
+        "lowest": 180,
+        "middle": 180
+      },
+      "men_lost_unfed": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "ships_out_of_action": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      },
+      "ships_sunk": {
+        "highest": 0,
+        "lowest": 0,
+        "middle": 0
+      }
+    },
+    "how_it_went": {
+      "met_and_kept": [
+        1,
+        2
+      ],
+      "met_and_lost_again": [],
+      "met_days": {
+        "earliest": 8,
+        "latest": 8,
+        "middle": 8
+      },
+      "not_met": [
+        3,
+        4
+      ],
+      "worlds": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "last_day": 12,
+    "of": "left_to_the_staff",
+    "order": 1,
+    "with_your_plan": {
+      "met_and_kept": [],
+      "met_and_lost_again": [],
+      "met_days": null,
+      "not_met": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "worlds": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "world_for_world": {
+      "apart": [],
+      "both": [],
+      "neither": [
+        3,
+        4
+      ],
+      "with_the_staffs_alone": [
+        1,
+        2
+      ],
+      "with_your_plan_alone": []
+    }
+  },
+  "cost": {
+    "aircraft_lost": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "men_lost_to_the_enemy": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "men_lost_unfed": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "ships_out_of_action": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "ships_sunk": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    }
+  },
+  "could_not_be_played": [],
+  "enemy_lost": {
+    "aircraft_lost": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "men_lost_to_the_enemy": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "men_lost_unfed": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "ships_out_of_action": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    },
+    "ships_sunk": {
+      "highest": 0,
+      "lowest": 0,
+      "middle": 0
+    }
+  },
+  "estimate": 1,
+  "first_day": 1,
+  "format": "flagplot-agent",
+  "has_end": true,
+  "how_it_went": {
+    "met_and_kept": [],
+    "met_and_lost_again": [],
+    "met_days": null,
+    "not_met": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "worlds": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "kind": "trial",
+  "last_day": 12,
+  "leaves_given_to_the_side": [],
+  "needs": {
+    "at_the_end_of_day": 1,
+    "count": null,
+    "differs_in": [],
+    "expected_ashore": null,
+    "men": {
+      "to_hand": 600,
+      "wanted": 800
+    },
+    "tasks": [],
+    "waits_for": [
+      {
+        "text": "men, 800 wanted and 600 to hand"
+      },
+      {
+        "text": "day 4, which you set it not to go before"
+      },
+      {
+        "text": "your intent 2"
+      }
+    ],
+    "world": 1
+  },
+  "other_plans": [
+    {
+      "displaced": "in_fewer_worlds",
+      "intent": 1,
+      "task": {
+        "bases": [],
+        "day": null,
+        "force": null,
+        "kind": "control_island",
+        "place": null,
+        "text": "control island 1"
+      },
+      "with": {
+        "middle_day": null,
+        "worlds": []
+      },
+      "without": {
+        "middle_day": 8,
+        "worlds": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "displaced": null,
+      "intent": 2,
+      "task": {
+        "bases": [],
+        "day": null,
+        "force": null,
+        "kind": "take_place",
+        "place": {
+          "lat": null,
+          "lon": null,
+          "name": null,
+          "q": 0,
+          "r": 6
+        },
+        "text": "take the place at (0,6)"
+      },
+      "with": {
+        "middle_day": 5,
+        "worlds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "without": {
+        "middle_day": 5,
+        "worlds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    }
+  ],
+  "partings": [],
+  "text": [
+    "Tried: intent 3, take the place at (4,0), as it would go from the morning of day 1, with what you have handed in for that morning, in 4 worlds of 12 days each (the size standard).",
+    "Taken in on that morning as you have it: give leave to launch; set intent 1: control island 1; set intent 2: take the place at (0,6); limit intent 2's forces to task_force:2 \"Placeholder transport force 3\", land_unit:3 \"Placeholder Third\"; set intent 3: take the place at (4,0); intent:3 after intent:2; intent:3 not before day 4; limit intent 3's forces to land_unit:1 \"Placeholder First\".",
+    "How it went, over 4 worlds played: met and kept in none of the 4 worlds; met and lost again in none of the 4 worlds; not met by day 12 in 4 of 4 worlds (worlds 1, 2, 3 and 4).",
+    "What it cost your side, the lowest, the middle and the highest over the worlds: men lost to the enemy 0, 0, 0; men lost unfed 0, 0, 0; ships sunk 0, 0, 0; ships out of action at the end 0, 0, 0; aircraft lost 0, 0, 0.",
+    "What the trial's enemy lost, by the trial's own reckoning of an enemy it made from your beliefs, not a claim or a report: men lost to the enemy 0, 0, 0; men lost unfed 0, 0, 0; ships sunk 0, 0, 0; ships out of action at the end 0, 0, 0; aircraft lost 0, 0, 0.",
+    "When it could go: tried from the morning of day 1; it waits for men, 800 wanted and 600 to hand, day 4, which you set it not to go before, your intent 2; no day ashore can yet be given.",
+    "What it needs and lacks: men: 800 wanted and 600 to hand, 200 short; day 4, which you set it not to go before; your intent 2.",
+    "Beside it, the same order with the landing at (4,0) left to the staff, in the same worlds: met and kept in 2 of 4 worlds (worlds 1 and 2), the earliest day 8, the middle day 8 and the latest day 8; met and lost again in none of the 4 worlds; not met by day 12 in 2 of 4 worlds (worlds 3 and 4).",
+    "Beside it, what it cost your side, the lowest, the middle and the highest over the worlds: men lost to the enemy 100, 140, 160; men lost unfed 0, 0, 0; ships sunk 0, 0, 0; ships out of action at the end 0, 0, 0; aircraft lost 0, 0, 0.",
+    "Beside it, what the trial's enemy lost, by the trial's own reckoning: men lost to the enemy 180, 180, 400; men lost unfed 0, 0, 0; ships sunk 0, 0, 0; ships out of action at the end 0, 0, 0; aircraft lost 0, 0, 0.",
+    "Taken world by world, your plan against the staff's: met and kept in both in none; with your plan alone in none; with the staff's plan alone in 2 worlds (worlds 1 and 2); in neither in 2 worlds (worlds 3 and 4).",
+    "Your intent 1, control island 1: met and kept in 0 worlds with this and 2 without: displaced, met in fewer worlds.",
+    "Your intent 2, take the place at (0,6): met and kept in 4 worlds with this and 4 without.",
+    "What was assumed: the enemy's base:2 \"Placeholder airfield B\" at (4,0), holding 200 t of supply and 0 t of fuel, from your map, in 4 of 4 worlds (worlds 1, 2, 3 and 4); the enemy's base:4 \"Placeholder anchorage C\" at (0,6), holding 200 t of supply and 0 t of fuel, from your map, in 4 of 4 worlds (worlds 1, 2, 3 and 4); 400 men at (4,0), from your estimate of the place, in 4 of 4 worlds (worlds 1, 2, 3 and 4); the enemy given nothing he could know of you: no contact, no claim and no estimate, in 4 of 4 worlds (worlds 1, 2, 3 and 4); the enemy given no intent: he holds what he holds, in 4 of 4 worlds (worlds 1, 2, 3 and 4).",
+    "No leave was given by the trial: what it needed you had given, or have queued."
+  ],
+  "uneven": false,
+  "version": 60
+}
