@@ -85,7 +85,8 @@ def main(out):
         "games), chart/*.json (the charts, see Data below), module/sim_web.js and\n"
         "module/sim_web_bg.wasm (the project's code, with the Rust crates listed below),\n"
         "vendor/vendor.toml, vendor/fonts.css (written for this folder from Google Fonts'\n"
-        "stylesheet), vendor/licences/ and this file, NOTICE.\n",
+        "stylesheet), vendor/licences/ and this file, NOTICE.\n"
+        "These files are the project's own. All rights reserved.\n",
         f"{RULE}\n{three.group(1)} {three.group(2)}  (vendor/three.min.js)\nLicence: MIT\n"
         "Source: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\n"
         "Licence text from: https://github.com/mrdoob/three.js/blob/r128/LICENSE\n"
