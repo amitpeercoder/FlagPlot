@@ -1,10 +1,10 @@
 # 0240: The order paper reads as the order
 
-Status: approved by the designer on Nov 27, 2026 ("OK. Go ahead."). Written by the architect that day at his word ("Plan the order paper"), reviewed by a fresh agent and amended from its findings. To be built in three stages.
+Status: approved by the designer on Nov 27, 2026 ("OK. Go ahead."). Written by the architect that day at his word ("Plan the order paper"), reviewed by a fresh agent and amended from its findings. To be built in three stages; all three were built on Nov 28, 2026 (`as-built/0240-the-order-paper-reads-as-the-order.md`).
 
 Summary: The order paper is laid out again so that it reads as the order being given. Its heading is the order in words, the list of ends goes from it, what an order of its kind cannot do without stands on its face as blanks that start empty, the staff's reading stands directly under the order, and when it acts is said beside the button that signs it. For a supply order the days of supply, the ships and the source are such blanks. No rule of the game changes. Three stages; the plan takes class 3's ceremony and each build is class 2.
 
-Standing: Approved by the designer on Nov 27, 2026; amends decision 0221, rule 8 and amended rule 12, decision 0222, rule 1, its as-built bullet "The order paper" and the paper's lines in `table/README.md`, decision 0232's as-built order of the parts (check P1), and decision 0237's as-built note on the floor's starting value; nothing built
+Standing: Approved by the designer on Nov 27, 2026; amends decision 0221, rule 8 and amended rule 12, decision 0222, rule 1, its as-built bullet "The order paper" and the paper's lines in `table/README.md`, decision 0232's as-built order of the parts (check P1), and decision 0237's as-built note on the floor's starting value; stages A, B and C built, with the reading's mends, on the table (pull requests 780, 782 and 784; `as-built/`); rules F and N amended by decision 0245
 
 ## Why
 
