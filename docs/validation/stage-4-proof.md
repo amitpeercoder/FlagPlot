@@ -257,3 +257,7 @@ Added by the architect. The designer ruled on both matters above the same day, c
 2. **Estimate 7: "Note it, no work now".** The option read: "It is recorded as an observation. Revisit it only if players actually miss the day the plan was tried from."
 
 **Where that leaves the proof.** Condition 11 is met by his ruling: 6 of 6 by the fixed points, with the marker's 5 of 6 and the first test's 2 of 6 kept as run. Estimate 7's reading is an observation with nothing to build. Eight conditions were met; conditions 3 and 13 on the Japanese side are named misses; condition 11 is met in substance. **Stage 4 stays open only on condition 10's times on the named machine.** The paragraph before this heading, which has the stage waiting on his ruling too, is as it stood before he ruled.
+
+## Closed by the designer, Nov 29, 2026
+
+Condition 10 is not read: the designer closed the stage without its times on the named machine ("If it's just to check condition 10 times on the M3 - Let's close stage 4."). Stage 4 is closed on the readings above and his rulings of Nov 28, 2026. Recorded in `docs/decisions/as-built/0161-the-trial.md`, "The designer closes stage 4". No figure, mark or reading above is changed.
