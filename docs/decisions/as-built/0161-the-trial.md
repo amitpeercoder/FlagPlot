@@ -42,6 +42,8 @@ By decision 0233. Neither of the two below is built by this entry.
 - *The times again.* Taken by the architect in a container of 4 cores, not on the designer's machine, with the script he timed on Nov 27, 2026: small 0.3 s, standard 1.8 s where his machine took about 44 s and the same container 228 s. On that the table's line "Standard takes about 45 seconds" is taken out and no figure put in its place: the rule and the measure are in the file beside decision 0232, "Planned: the sizes offered, mended", and it is built with the full size's withdrawal in one class 2 pull request. His own timing is not waited for, since no figure is stated; if he wants one said he times it and it is one key in the table's list. Ruling 8 is spent: the mend has landed.
 - *Condition 10 is untouched.* It is read at b9e488a, before the store, as he ruled.
 
+**The full size withdrawn, built and read (the architect, Nov 29, 2026; pull request 821).** Built as planned, held to `table/`: the page's one list of sizes is small and standard, the 39 days' entry names the two and no time, and the checks D11 to D13 hold as the architect restated them, with every other check of the screen as it was (1,517 held, run by the architect at 8c52a62e). No crate, test or figure moved, and the seat's tool `trial` answers the full size as before. Ruling 7 stays owed.
+
 **The estimate's lines and the second test (ruling 2): class 3,** decision 0243, which was read by an independent review and amended on Nov 28, 2026, and confirmed by the designer that day. Its lines are built and read by the architect (pull request 811, agent interface 60); the second test is run once, at the commit on main that holds them.
 
 ## The second legibility test's result (the architect, Nov 28, 2026)
