@@ -306,6 +306,11 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const unlisted = walk(`${SITE}vendor`).filter((f) => f !== 'vendor.toml' && !pairs.some(([p]) => p === f));
   check(unlisted.length === 0, `no vendored file is left out of vendor.toml${unlisted.length ? ` (${unlisted})` : ''}`);
 
+  // The licence notice (ruling 41): NOTICE names three.js and each font family with its licence text.
+  const notice = existsSync(`${SITE}NOTICE`) ? read('NOTICE') : '';
+  const owed = ['three.js r128', 'The MIT License', 'Barlow Condensed', 'Courier Prime', 'Libre Caslon Text', 'SIL OPEN FONT LICENSE Version 1.1', 'Natural Earth', 'serde_json'].filter((t) => !notice.includes(t));
+  check(owed.length === 0, `the site's NOTICE names what it ships, with the licence texts${owed.length ? ` (missing ${owed})` : ''}`);
+
   // The list holds the offered games and each game's chart and directives are there.
   const list = JSON.parse(read('scenarios.json')).scenarios;
   const files = [...new Set(list.flatMap((e) => e.pairings.map((p) => p.file)))];
