@@ -39,6 +39,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -103,7 +104,9 @@ def read_list(text):
                     raise ValueError(key)
         assert isinstance(gone, list) and all(isinstance(g, str) for g in gone)
         names = [b["engine"] for b in builds]
-        assert len(set(names)) == len(names) and newest in names
+        # Names go into a filter rule, a regex and a path: exactly 16 lowercase hex digits.
+        assert all(re.fullmatch(r"[0-9a-f]{16}", n) for n in names + gone)
+        assert newest in names and len(set(names)) == len(names) and newest in names
         open_ones = [b["engine"] for b in builds if "replaced" not in b]
         assert open_ones == [newest]
     except (ValueError, KeyError, TypeError, AssertionError):

@@ -110,6 +110,19 @@ class Cases(unittest.TestCase):
                 layout.read_list(text)
             self.assertEqual(stop.exception.code, 2)
 
+    def test_an_engine_name_not_16_lowercase_hex_stops(self):
+        def text(name, gone=()):
+            return json.dumps({"version": 1, "days": 7, "newest": name, "gone": list(gone),
+                               "builds": [{"engine": name, "engine_sha256": "x", "first_date": "d",
+                                           "first_commit": "c", "page_date": "d", "page_commit": "c"}]})
+        layout.read_list(text("a" * 16))
+        for bad in ["A" * 16, "a" * 15, "a" * 17, "g" * 16, "../" + "a" * 13, "a" * 15 + "\n", "a.*" + "a" * 13]:
+            with self.assertRaises(layout.Stop) as stop:
+                layout.read_list(text(bad))
+            self.assertEqual(stop.exception.code, 2)
+        with self.assertRaises(layout.Stop):
+            layout.read_list(text("a" * 16, gone=["../x"]))
+
     def test_a_commit_not_after_the_newest_page_stops(self):
         old = self.first()
         for date in ["2026-11-10T09:00:00Z", "2026-11-10T08:59:59Z", "2026-10-10T09:00:00Z"]:

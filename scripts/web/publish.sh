@@ -78,7 +78,7 @@ case "$code" in
         # server with none: the answer is not to be trusted to remove them.
         rsync --list-only "$dest/" > "$work/top.txt" || stop "the server's top could not be listed"
         if awk '{print $NF}' "$work/top.txt" | grep -qx -e e -e builds.json; then
-            stop "the host says there is no list, and the server holds e/ or builds.json"
+            stop "the host says there is no list, and the server holds e/ or builds.json; if a run failed before it wrote the list, remove e/ on the server by hand (/srv/flagplot/site/e) and run again"
         fi
         ;;
     *) stop "the list answered $code" ;;
@@ -112,7 +112,7 @@ done
 # The top the stage holds is the page, the list and the stubs of folders gone; `e/` itself is made first.
 make_e() { rsync -d "$@" -f '+ /e/' -f '- /*' "$stage/" "$dest/"; }
 copy_build() { rsync -rlzc --delete "$chmods" "$@" "$site/" "$(to "e/$engine/")"; }
-copy_top() { rsync -rlzc --delete "$chmods" "$@" --filter=". $work/spare.rules" "$stage/" "$dest/"; }
+copy_top() { rsync -rlzc --delete-after "$chmods" "$@" --filter=". $work/spare.rules" "$stage/" "$dest/"; }
 
 # --- 3. try every copy without changing anything -----------------------------
 mkdir -p "$stage/e"
