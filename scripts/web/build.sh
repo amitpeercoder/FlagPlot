@@ -65,6 +65,8 @@ cp "$out/pack.json" "$site/pack.json"
 cp web/door.js web/worker.js "$site/"
 cp -R table/vendor "$site/vendor"
 python3 -I scripts/web/site.py "$site"
+# The licence notice (ruling 41), served at /NOTICE.
+python3 -I scripts/web/notice.py "$site"
 
 ls -l "$out/module/sim_web_bg.wasm" "$out/pack.json"
 echo "the site is $site: serve it with, for example, python3 -m http.server -d $site PORT"
