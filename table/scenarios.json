@@ -33,6 +33,42 @@
       ]
     },
     {
+      "id": "ladder-2-two-mouths",
+      "map": "data/map/placeholder_ladder.toml",
+      "name": "Rung 2: Two mouths, two ships",
+      "dates": "An invented sea",
+      "days": 8,
+      "placeholder": true,
+      "lines": [
+        "Two garrisons to feed now, Commander, and two ships to do it with.",
+        "Thornwick is 200 miles away and Dunmarrow 560; one ship is slow and roomy, the other quick and small.",
+        "A fictional scenario: every place, ship and name in it is invented."
+      ],
+      "sides": {
+        "allied": "Keep both garrisons fed."
+      },
+      "islands": [],
+      "directives": {
+        "allied": "table/directives/ladder_2_allied.json"
+      },
+      "mission": {
+        "measure": "every_night_fed",
+        "last_day": 8,
+        "places": [
+          {"q": 5, "r": 0, "name": "Thornwick"},
+          {"q": 0, "r": 14, "name": "Dunmarrow"}
+        ],
+        "look": [
+          {"q": 0, "r": 0},
+          {"q": 5, "r": 0},
+          {"q": 0, "r": 17}
+        ]
+      },
+      "pairings": [
+        {"allied": "person", "japanese": "engine", "engine": "absent", "file": "data/scenarios/ladder/139_two_mouths.toml"}
+      ]
+    },
+    {
       "id": "ladder-3-men-then-food",
       "map": "data/map/placeholder_ladder.toml",
       "name": "Rung 3: Men, then food",

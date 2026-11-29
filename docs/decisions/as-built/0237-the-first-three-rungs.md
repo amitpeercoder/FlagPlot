@@ -780,7 +780,7 @@ They are the record's with the day, the names and the two loads in days. For the
 
 So the figures, the file and the hand calculation stand as written, and rung 2's game goes to a developer on the brief below. The trial through the seat's tools stays a condition of the table's pull request (finding 4).
 
-**The trial showed that approving at the stop loses, and the file was given the leave** (the same day; "Rung 2 on the table: the trial of the stop", below). That is the third answer's own term, so course (b) of question 3 is now what is built: one command in the file, and no number moved.
+**The trial showed that approving at the stop loses, and the file was given the leave** (the same day; "Rung 2 on the table: the trial of the stop", below). That is the third answer's own term, so course (b) of question 3 is now what is built: one command in the file, and no expected number moved (one pin did, case G's).
 
 ### The brief for rung 2's game (class 3)
 
@@ -879,7 +879,7 @@ Course (b) of the third question, as the designer's answer has it: **scenario 13
 - **`data/scenarios/ladder/139_two_mouths.toml`.** One command, before the mark `# orders`: day 1, the Allied side, `set_leave`, leave "launch", given true. The head comment says so and why, in place of "No command is in force".
 - **`tests/scenario_139_two_mouths.rs`, the words.** The paragraph on the commands: the file gives leave to launch in every case, and every case but G adds leave to prepare and no leave to launch of its own. Case G is "no order": the file as given, its leave to launch and no order. Case I keeps leave to prepare on day 1. Statement 1 reads "one command, the Allied side's leave to launch given on day 1, and no other" where it read "no command".
 - **The same file, the code that follows those words.** The helper `leaves()` gives leave to prepare alone. Statement 1's test holds that the file has one `[[command]]` and that it is that leave. Nothing else of the code changed: no case, no other statement and no expected night, run, load, day or stock.
-- **`tests/golden/pinned_hashes.txt`: one pin moves, on the architect's word.** Nine games are given the same commands as before, leave to prepare by the case and leave to launch now by the file where the case gave it, and their last-day hashes are what they were. Case G alone is given a command it did not have.
+- **`tests/golden/pinned_hashes.txt`: one pin moves, on the architect's word.** Nine games are given the same commands as before, leave to prepare by the case and leave to launch now by the file where the case gave it, and their last-day hashes are what they were. The commands are the same and their order within day 1 is not: the file's leave to launch now comes before the case's leave to prepare. The pins agree, so that order does not reach the hash. Case G alone is given a command it did not have.
 
 | Pin | Before | After |
 | --- | --- | --- |
@@ -898,10 +898,272 @@ The trial's list above said that all ten would be made again. That was read from
 
 **What was run.** `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`: clean. `cargo test -p scenario-tests -- scenario_139 scenario_138 scenario_140`: 35 passed, none failed, none ignored. **The whole suite was not run to a clean end by the architect.** `cargo test --workspace` was started twice and hung both times: a `sim-cli` child started by a save-and-replay test (scenario 36's in the first run, scenario 40's in the second) sat idle for hours in the system's program loader before its own code ran, and the manager stopped the runs. The first ended at 3,137 passed and 2 failed in the scenario tests once the stuck child was killed, the two being `scenario_36_one_convoy::a_game_saved_in_the_middle_replays_and_the_staff_checks` and `scenario_40_one_pool_two_hexes::a_game_saved_in_the_middle_replays_and_the_staff_checks`; run again afterwards as a pair, scenario 40's passed and scenario 36's failed once more, and scenario 36's then passed when run by itself. Neither reads scenario 139. CI's run of the whole suite on the pushed commit is the check of record.
 
-**What else reads scenario 139.** Nothing. Its file is named by its test and by this record alone: it is not on the table's list, not among the offered files of `crates/sim-cli/tests/pack_from_source.rs`, not in `web/games` and in no pack, and it lies in a folder of its own that no loop over `data/scenarios/*.toml` walks. Its pins are read by its test alone.
+**What else reads scenario 139.** Nothing. Its file is read by its test alone. It is named, and not read, by `tests/all.rs`, which declares the test, by the plan record `docs/decisions/0237-the-first-three-rungs.md` and by this record: it is not on the table's list, not among the offered files of `crates/sim-cli/tests/pack_from_source.rs`, not in `web/games` and in no pack, and it lies in a folder of its own that no loop over `data/scenarios/*.toml` walks. Its pins are read by its test alone.
 
 **What the table's section is now written to.** The game begins with leave to launch given, and YOUR ORDERS reads "Plans launch: when ready". The directive says that the staff has leave to launch its plans when they are ready, and does not send him to the switch. It still says that both orders are given on the first evening: the right ships ordered a day late lose as before (case I). Of "cannot meet" it says only that the notice does not by itself mean the mission is lost. He can still take the leave back by the switch, and that is his own doing. In "What was tried, and what is proved", the rows on leave given on day 2 or 3 and on leave withheld stay as what the engine does with the leave withheld, and no longer describe a game on the table.
 
 ### Where it stands
 
-The mend is made on the branch `claude/ladder-rung2-leave`. Rung 2's table section is not written: it is planned on a branch of its own once this is merged.
+The mend is made on the branch `claude/ladder-rung2-leave` (pull request 814, read independently as sound, with three points of wording that are mended above). Rung 2's table section follows, on the branch `claude/ladder-rung2-on-table`.
+
+## Rung 2 on the table, as planned (Nov 28, 2026)
+
+Written by the architect before any code, as rung 1's and rung 3's sections were: what the pull request "rung 2 on the table" (class 2) makes, in words and in values. It is built from `main` once the mend above (pull request 814) is merged, to the game as mended. Everything of rung 1's and rung 3's sections that is not said again here holds for rung 2 as it stands: the keys of an entry, `"engine": "absent"`, a game with no date, what the bridge and `web/door.js` give the page, `look`, the verdict's paper and its stamp, and that nothing is scored. The statements of its screen check are the doc comments of two functions in `table/check_screen.py`, written with this section; each fails "not built" and neither is called from `main()`. The developer fills them and adds the calls. A statement or an expected value that the build cannot meet goes back to the architect; it is not changed to pass.
+
+**The page does not change.** Rung 2 needs an entry, a directive, the checks, the pin of offered files and the browser's two games, and no line of `table/index.html`, `table/serve.py`, `web/door.js` or `web/worker.js`. It was played on the page as it stands, from the new game screen to HOW IT ENDED, before this was written.
+
+### The leave on the table, tried first
+
+The manager's condition for this section: that scenario 139's own command really leaves a game on the table begun with leave to launch given, in the bridge's build and in the browser's, and that nothing the page does at the start withholds it again.
+
+- **From the code.** Rung 1's section says that a game on the table "begins with leave to prepare given and leave to launch withheld". That is the engine's default for a seat and not something the table does: `table/serve.py`, `web/door.js` and `web/worker.js` do not hold the word `set_leave`, and `table/index.html` sends it in one place only, the click of the switch under YOUR ORDERS. Nothing gives or withholds a leave when a game begins (statement T6 holds it).
+- **Through the bridge.** On `claude/ladder-rung2-leave` at `a487ed39`, with `sim-cli` built for release and a list of its own with rung 2 second: the game begun, and before any day is fought `command_state` gives `leaves.launch` true and `leaves.prepare` true, and `queued` is empty. Both orders signed and no leave given: the clock stops once, after day 6, on "cannot meet", plan 2, and the mission is met. `leaves.launch` is still true at the end.
+- **The browser's build.** `wasm-bindgen` is not installed on this machine, so the module itself was not built or run. What was run is the native `door` of `crates/sim-web`, the same `Door` the module is and the thing `web/check.mjs` holds the module to, byte for byte: begun on a pack of scenario 139 made by `sim-cli pack`, its `command_state` before any day gives `leaves.launch` true and `leaves.prepare` true. The developer's run of `node web/check.mjs` with statement 19 is what holds the module to it.
+- **On the page, in a browser.** YOUR ORDERS reads "Plans launch: when ready", with the button ON MY WORD, on the first evening before anything is signed.
+
+### What was tried on the page
+
+By the architect on Nov 28, 2026, on a local table, through the seat's tools in the shape the paper sends and then on the page itself in a browser. A trial is not a hand calculation; each verdict below is one of the proved cases.
+
+1. **The new game screen** lists the rung second, "An invented sea · 8 days". The game opens with the directive open over the chart and the head "ORDERS FOR DAY 1 OF 8 · THE CLOCK IS STOPPED".
+2. **Where it opens.** With `look` at Saltmere, Thornwick and Dunmarrow the three are in view and Dunmarrow sits at the bottom edge, half under the chart's buttons. With the third hex of `look` three rows further south, (0,17), open sea at the map's southern edge, all three stand clear. So `look` names that hex in place of Dunmarrow's: it is for the eye only.
+3. **A place's card** offers "Hold Thornwick" first and "Keep it supplied" under "OR ONLY", and says "Days of supply 5 days at 5 t a day" (Dunmarrow's, 3 days). The directive says which order to give and that a hold will not do (case H).
+4. **The order's paper.** "Keep Thornwick supplied", "Thornwick holds 5 days of supply.", the two blanks, and under Ships "Halberry, at Saltmere · carries 3,000 t" and "Merrowdale, at Saltmere · carries 30 t". "From" offers Saltmere and the other forward place. With 2 and 5, Halberry and Saltmere the staff's reading is "No run is needed yet. The first, of 25 t, would load on day 3 and be due on day 4." For Dunmarrow, with either ship, it is "Saltmere · form a force of 1 ship" and "The new force · load 14 t of supply" (Halberry) or "load 12 t" (Merrowdale): the face of the reading gives no day of landing, so the paper does not hand him the answer, and the directive's two facts are what he counts with.
+5. **Nothing keeps a ship to one order.** Halberry, signed to Thornwick's order, is still offered on Dunmarrow's paper. That is the designer's second answer: the directive says it and nothing is built.
+6. **SIGNED** reads "Order: Keep Thornwick supplied · Ships and forces: Halberry · Supplied from: Saltmere".
+7. **Carry on,** with Merrowdale signed to Dunmarrow: the clock runs to the evening after day 6 and rests with the slip "FROM STAFF · DAY 6", "Plan 2 cannot meet its order". Carried on, it runs to the end, and HOW IT ENDED is stamped MISSION MET with "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow."
+8. **Through the bridge, a day at a time as the page asks it, with no leave given:**
+
+| The orders | The stops | The verdict | The case |
+| --- | --- | --- | --- |
+| Right ships, 2 and 5 | After day 6, "cannot meet", plan 2 | Met | A |
+| The same, Dunmarrow's order given first | After day 6, plan 1 (Dunmarrow's is then plan 1) | Met | Tried |
+| Right ships, 1 and 5 | After day 6, plan 2 | Met | B |
+| Right ships, 8 and 2 | After day 3, plans 1 and 2; after day 7, plan 1 | Met | C |
+| Exchanged, 2 and 5 | After day 7, plan 2 | "400 men at Dunmarrow went unfed on the night of day 4." | D |
+| Both ships to both, Thornwick's first, 2 and 5 | After day 3, plan 1 | "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8." / "400 men at Dunmarrow went unfed on the night of day 4." | E1 |
+| Right ships, both orders given on the evening after day 1 | None | "400 men at Dunmarrow went unfed on the night of day 4." | I |
+| No order | None | "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8." / "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8." | G |
+
+### What the player meets
+
+He starts the table, and the new game screen lists "Rung 2: Two mouths, two ships" second, between rung 1 and rung 3. He picks it, reads three lines and the mission, and presses BEGIN. The chart opens on Saltmere, Thornwick and Dunmarrow together, and the directive opens of itself. He touches Thornwick, picks "Keep it supplied", gives the two numbers, names a ship and Saltmere, and signs; he does the same at Dunmarrow with the other ship. He carries on. With the right ships the clock stops once or twice when the staff cannot meet an order, and he carries on. When day 8 is fought, "Read how it ended" says whether the mission was met.
+
+### The entry
+
+Second in `table/scenarios.json`, after rung 1's and before rung 3's. Every other entry is byte for byte what it was. The list then reads rung 1, rung 2, rung 3, and then the battles.
+
+```json
+{
+ "id": "ladder-2-two-mouths",
+ "map": "data/map/placeholder_ladder.toml",
+ "name": "Rung 2: Two mouths, two ships",
+ "dates": "An invented sea",
+ "days": 8,
+ "placeholder": true,
+ "lines": [
+  "Two garrisons to feed now, Commander, and two ships to do it with.",
+  "Thornwick is 200 miles away and Dunmarrow 560; one ship is slow and roomy, the other quick and small.",
+  "A fictional scenario: every place, ship and name in it is invented."
+ ],
+ "sides": {
+  "allied": "Keep both garrisons fed."
+ },
+ "islands": [],
+ "directives": {
+  "allied": "table/directives/ladder_2_allied.json"
+ },
+ "mission": {
+  "measure": "every_night_fed",
+  "last_day": 8,
+  "places": [
+   { "q": 5, "r": 0, "name": "Thornwick" },
+   { "q": 0, "r": 14, "name": "Dunmarrow" }
+  ],
+  "look": [
+   { "q": 0, "r": 0 },
+   { "q": 5, "r": 0 },
+   { "q": 0, "r": 17 }
+  ]
+ },
+ "pairings": [
+  {
+   "allied": "person",
+   "japanese": "engine",
+   "engine": "absent",
+   "file": "data/scenarios/ladder/139_two_mouths.toml"
+  }
+ ]
+}
+```
+
+- **The card is short,** as the designer cut rung 1's. Its third line is the line rungs 1 and 3 now carry, letter for letter. `sides.allied` is rung 1's "Keep both garrisons fed.", the mission in brief, and the directive's mission begins with it.
+- **The measure is `every_night_fed`, as it stands.** `missionLines` reads the hexes of `places` whatever they are, and joins two as "at A and at B": "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow." No new measure, and no change to the verdict or to `readEnd`. Saltmere is not a place of the mission: it has no men.
+- **`places`** are Thornwick and then Dunmarrow, the order the mission's words name them in, and so the order a verdict with both unfed speaks of them.
+- **`look`** is rung 3's key, for the eye only: Saltmere, Thornwick, and a hex of open sea three rows south of Dunmarrow, so that all three places stand clear of the chart's buttons (trial 2). `openOnMission` reads it as it stands.
+- **The note** at the head of the file is unchanged.
+
+### The directive
+
+`table/directives/ladder_2_allied.json`:
+
+```json
+{
+ "note": "The directive for the Allied seat of rung 2 of the ladder (decision 0237). A placeholder: the command, the places, the ships and the men are invented, and every name in it is invented (decision 0241). Written for the game in its own words. The mission is the record's, with the day the designer gave it on Nov 28, 2026.",
+ "directives": [
+  {
+   "number": 1,
+   "when": "start",
+   "from": "Area Commander",
+   "to": "Commander, Saltmere",
+   "subject": "Two garrisons, two ships",
+   "parts": [
+    {
+     "heading": "1. Situation",
+     "text": [
+      "Welcome, Commander. This command has two garrisons forward, and two ships that are not alike. Saltmere is yours, with its stock and both ships, and has no garrison of its own. Thornwick, 200 miles away, has 1,000 men, who eat 5 t a day. Dunmarrow, 560 miles away, has 400 men, who eat 2 t a day. The freighter Halberry makes 10 knots and the fast transport Merrowdale 16. There is no enemy within reach."
+     ]
+    },
+    {
+     "heading": "2. Mission",
+     "text": [
+      "Keep both garrisons fed. Every man at Thornwick and at Dunmarrow is to be fed every night to the end of day 8. Thornwick holds five days of food and Dunmarrow three. The freighter Halberry carries all that either place can need and is slow; the fast transport Merrowdale is quick and small, and carries fifteen days of Dunmarrow's food or six of Thornwick's. Saltmere has stock to spare and both ships have the fuel they need."
+     ]
+    },
+    {
+     "heading": "3. Guidance",
+     "text": [
+      "One thing is yours to decide: which ship feeds which place.",
+      "Give your staff two orders: keep Thornwick supplied, and keep Dunmarrow supplied. On each, name one ship, and Saltmere as its source, and set its two numbers: the days of food the place is never to fall below, and the days more that each run brings. Be generous with them: on each order the two together should come to six days or more, for a ship takes days to come again. Name one ship to each order, and not the same ship to both: name them otherwise and the choice is the staff's and no longer yours. An order only to hold a place will not do here.",
+      "Count before you choose. The orders you give this evening are for day 1: a run ordered now is loaded during day 1 and sails at the start of day 2. A day begins in the evening, and its first act is the night's meal, which is eaten before anything is landed that day.",
+      "Give both orders this evening, before the clock runs: Dunmarrow has no day to spare, and the right ship ordered a day late is too late. Your staff has my leave to launch its plans as soon as they are ready, so sign the two orders and carry on.",
+      "The staff may stop the clock to say that it cannot meet an order, for a ship cannot always come as often as an order asks. That notice does not by itself mean the mission is lost: carry on.",
+      "When day 8 is fought you are told whether the mission was met and, if it was not, which garrison went unfed and on which nights. A choice of ships cannot be mended once they have sailed, so if it goes badly, begin again. Good luck."
+     ]
+    }
+   ]
+  }
+ ]
+}
+```
+
+- **The mission** is "The mission's words" of rung 2's section above, letter for letter.
+- **The situation** gives the miles and the knots, and the guidance's third paragraph gives the two facts that make the sum come out, in the page's own days: the orders of the first evening are for day 1, a run ordered then is loaded during day 1 and sails at the start of day 2, and a day begins in the evening with the night's meal, eaten before anything is landed that day. The landing days are the answer and are not given: the directive names day 1, day 2 and day 8 and no other.
+- **The fourth paragraph** is the designer's third answer as the trial left it. Both orders are given on the first evening, in plain words, since the right ships a day late lose (case I). The staff has leave to launch, since the file gives it; the directive does not send him to the switch and does not name it.
+- **The second paragraph** is his second answer: one ship to each order, and not the same ship to both, with the reason in a clause. It also says what the two numbers should come to, six days or more on each order, so that a player who has not won rung 1 is not lost on the numbers with the right ships: by the wider trial of rung 2's section the right ships feed every night wherever the two sum to 6 or more and fail below it. That sentence rests on a trial and not on the hand calculation, which proves the nine pairs of rung 1's band. Its last sentence is finding 3: a place's card offers the hold first, and two holds lose by a day (case H).
+- **The fifth paragraph** says of "cannot meet" only that the notice does not by itself mean the mission is lost. It comes in a lost game too (the exchanged ships, after day 7), so the directive does not say the mission is safe.
+- **The last paragraph** is finding 7: a wrong choice cannot be mended in the game, and a lost game is begun again.
+- **The voice** is the Area Commander's, friendly as rung 1's became at the designer's asking. It does not assume that rung 1 was played: the list lets him open any rung.
+
+### The verdict
+
+Rung 1's, unchanged: the same measure, the same reading of the seat's `events` for days 1 to 8, the same paper and stamp. The cases of the hand calculation in its words:
+
+| Case | The lines |
+| --- | --- |
+| A, B, C, E2 | "Mission met." / "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow." |
+| D, E3, H, I | "Mission not met." / "400 men at Dunmarrow went unfed on the night of day 4." |
+| E1 | "Mission not met." / "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8." / "400 men at Dunmarrow went unfed on the night of day 4." |
+| G | "Mission not met." / "1,000 men at Thornwick went unfed on the nights of days 6, 7 and 8." / "400 men at Dunmarrow went unfed on the nights of days 4, 5, 6, 7 and 8." |
+
+### The screen check
+
+Two functions in `table/check_screen.py`, above `main()`, each with its statements in its doc comment, and the constants `RUNG_TWO`, `RUNG_TWO_MISSION`, `RUNG_TWO_MISSION_WORDS`, `RUNG_TWO_LEAVE_WORDS`, `RUNG_TWO_MET`, `RUNG_TWO_FAR_UNFED` and the helper `rung_two_order`, which are written:
+
+| Function | Holds |
+| --- | --- |
+| `rung_two_on_the_list(bridge)` | T1 to T9: the entry, the directive, the scenario's names and its one command, where the game opens, that nothing at the start gives or withholds a leave, the game begun with leave to launch given, and rungs 1 and 3 with theirs withheld |
+| `rung_two_played_six_ways(bridge)` | Z1 to Z8: cases A, D, C, E1, G and I, each to its end with no leave sent, the stops, and SIGNED for the two orders |
+
+The expected verdicts of Z1 to Z6 are statements 2 to 4, 7, 6, 8, 11 and 13 of `tests/scenario_139_two_mouths.rs`, said in the verdict's words. Cases B, E2, E3 and H are left to their tests: B and E2 read as A, E3 and H as D. No statement runs `missionLines` on made-up events: rung 1's W1 to W9 hold the measure, and it is not changed.
+
+**Five expectations of the checks that stand today move, on the architect's word, and no other:**
+
+1. In `the_screen`, the list of ids gains `ladder-2-two-mouths` second.
+2. In `the_screen`, the counts of games gain 1 second: 1, 1, 1, 4, 7, 7, 7, 7.
+3. L2 of `rung_one_on_the_list` holds of every entry but the first three (`entries[3:]`).
+4. K1 and K2 of `rung_three_on_the_list`: rung 3's entry is the third (`entries[2]`), the Eastern Solomons' the fourth (`entries[3]`), and "every entry but the first two" is every entry but the first three. T2 restates them.
+5. K6 of the same: the screen's list has rung 3 third (`listed[2]`).
+
+The words of those doc comments and of those checks' own messages change with them ("second" to "third", "first two" to "first three", the list of names in `the_screen`'s two messages) and nothing else of them does. `PAGE_LOAD_CALLS` is unchanged. `check_watch.py` reads no list and does not change.
+
+### The pin of offered files, the browser's check and the pack
+
+As rungs 1 and 3 moved them.
+
+- **`crates/sim-cli/tests/pack_from_source.rs`.** `OFFERED` becomes thirteen (its type `[&str; 13]`), with `data/scenarios/ladder/139_two_mouths.toml` added last, so that `OFFERED[4]` is still Midway's. The comments that say "twelve" say "thirteen". Nothing else in the file changes, and its three tests pass.
+- **`web/games/139_two_mouths.mjs`:** the plain game: the file, the seat `allied`, `toTheEnd`. Statement 10's words in the head of `web/check.mjs` become "Each of the thirteen offered files".
+- **`web/games/orders-ladder-two-mouths.mjs`,** and a statement 19 in the head of `web/check.mjs`, copied word for word, with its number in the table of statements by name: "19. Rung 2, the Allied seat: the reads of a page's load, then the supply order for base 2 at a floor of 2 days and an interval of 5, with ship 1 and base 1 as its forces, previewed and then signed, then the supply order for base 3 at the same floor and interval, with ship 2 and base 1 as its forces, previewed and then signed, no leave given, then `run` to the end with whatever stops it answered by `run` again, then `events` of each day from 1 to 8 as the verdict asks them. Every answer and the saved game are the native door's, byte for byte." Its `run` asks 8 days (`run` {days 8}), as rung 1's asks 14, and its name is added to the map of statements by name in `web/check.mjs` (`'orders-ladder-two-mouths': '19'`): a name missing from that map is reported as statement 10 and nothing fails. No expected value is written in the game: the check compares the two builds. The fourth of the reads of a page's load is `command_state`, so the module's answer on the leave is held to the native door's by this statement.
+- **The pack.** `node web/offered.mjs` prints thirteen files, with `139_two_mouths.toml` second, after rung 1's. `sh scripts/web/build.sh` packs them and copies the directive; no line of the script changes.
+- **The equality the architect is shown:** `node web/check.mjs` ends "Every check held", with the lines of statement 19, of statement 10 for `139_two_mouths`, and "web/games holds one game of the check for each of the 13 scenario files the list offers, and no other plain one".
+
+### What must not change
+
+- `table/index.html`, `table/serve.py`, `web/door.js`, `web/worker.js`, `web/support.mjs`, `scripts/web/build.sh`: no line.
+- No crate's `src`, no `Cargo.toml`, nothing under `data/`, nothing under `tests/`, no rule, nothing in `docs/rules/` or the glossary. Scenario 139, the map and the test are as merged with the mend. Of `crates/`, the one list in `pack_from_source.rs` and its comments.
+- Every other entry of `table/scenarios.json`, rungs 1 and 3 among them, and every other directive, byte for byte.
+- Every expectation of `check_screen.py` and `check_watch.py` but the five named above, and every statement of `web/check.mjs` but the count in statement 10 and the new statement 19.
+- No agent's pairing, no dry run, no points, no date. No `japanese` under `sides` or `directives`.
+- `table/README.md` is amended in three places that become untrue, and gains a paragraph. The paragraph "Rung 1 of the ladder", where it says a game begins with leave to launch withheld: that is so unless the scenario's own file gives it, as rung 2's does. The paragraph "Rung 3 of the ladder", which calls rung 3 "the second entry of the list": it is the third. The paragraph "The wide sea", which says the list's checks hold for "every entry after the two rungs" and names `L1`, `L2`, `K1` and `K2`: three rungs, and `T1` and `T2` with them. The new paragraph, "Rung 2 of the ladder", between the other two: the entry, that its measure and `look` are the keys rungs 1 and 3 brought, and that its file gives leave to launch, so its game begins with "Plans launch: when ready".
+
+### What the architect is shown
+
+The pull request's diff, and the output of: `python3 table/check_screen.py` (the lines of the two functions, and "all held"); `node web/check.mjs`; `cargo test -p sim-cli --test pack_from_source`; `node web/offered.mjs`; `git diff --stat` against `main`, which names `table/scenarios.json`, `table/directives/ladder_2_allied.json`, `table/check_screen.py`, `table/README.md`, `crates/sim-cli/tests/pack_from_source.rs`, `web/check.mjs` and the two new games, and nothing else. And, from the page in a browser, as text or as pictures: the first evening with YOUR ORDERS reading "Plans launch: when ready"; SIGNED after both orders are signed; the game as it opens, with the three places in view (T5 holds `openOnMission`'s arithmetic with a stand-in for `placeOf`, as K5 does, and not the view); a place's card, which offers the hold first; the stop on the evening after day 6 of case A, with its slip (the check holds `fired` and not the slip's words); and HOW IT ENDED of the games of Z1 and Z2.
+
+### The brief for rung 2 on the table (class 2)
+
+For one developer, once pull request 814 is merged. Work in a worktree on a branch from `main` with this section merged in; one pull request, "rung 2 on the table".
+
+- **Read first:** `docs/engineering/roles-and-tests.md`; this section, whole, and rung 1's and rung 3's table sections, which it builds on; "Rung 2 on the table: the trial of the stop" above, for why no leave is sent; `table/README.md`; the two functions under "Rung 2 on the table" in `table/check_screen.py`, and `rung_one_on_the_list`, `rung_three_on_the_list`, `rung_one_played_three_ways` and `a_ship_in_port_is_named`, which are the model for every helper.
+- **Make the files:** the entry, second in `table/scenarios.json`, in the file's own layout, and `table/directives/ladder_2_allied.json`, each as written above, letter for letter.
+- **Change nothing in the page, the bridge or the door.** If something seems to need it, stop and ask.
+- **Fill the two functions,** each asserting its statements exactly, call them from `main()` after `rung_one_played_three_ways` and before `rung_three_on_the_list` (`rung_two_on_the_list`, then `rung_two_played_six_ways`), and move the five expectations named above and no other.
+- **The pin, the two games of the browser's check and statement 19,** as written above, with the game's name in the map of statements by name. `sh scripts/web/build.sh` needs `wasm-bindgen-cli` at the version `crates/sim-web/Cargo.toml` pins; on the designer's machine it is installed in `~/.cargo/bin`, which is not on the shell's path there, so the build is run as `PATH="$HOME/.cargo/bin:$PATH" sh scripts/web/build.sh`.
+- **Amend `table/README.md`** as "What must not change" says.
+- **Try it on the page in a browser** before the pull request: case A from the new game screen to HOW IT ENDED, by Carry on, and say in the pull request what was seen. Where there is no browser, say so.
+- **Not to be changed:** everything under "What must not change"; any statement, expected value or word of the directive, the verdict or the entry. A sentence that reads badly on the page goes back to the architect with the picture.
+- **If a statement cannot be met,** stop and send the architect the statement, what the build gave and why. Do not change the statement, the words or the game to pass.
+- **Before the commit:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p sim-cli --test pack_from_source`, `cargo test -p scenario-tests -- scenario_139`, `python3 table/check_screen.py` with `sim-cli` built for release, `sh scripts/web/build.sh` and `node web/check.mjs`. CI runs the whole suite on the pushed commit and is its check of record.
+- **Not renamed here:** the test function `no_command_and_two_holds` in `tests/scenario_139_two_mouths.rs` keeps a name its words outgrew ("no order"), as the independent reading of pull request 814 noted. This pull request touches nothing under `tests/`; the name is left for a clean-up.
+- **The architect is shown** what "What the architect is shown" lists.
+
+### Amended on review (Nov 29, 2026)
+
+An independent review read the plan at commit `3329aac3` and found it sound to build. It ran cases A, D, E1, G and I, and Merrowdale named to both orders, through the bridge with no leave sent: each matched its statement, `leaves.launch` was true before day 1 and at the end, and no stop was for leave. Its findings, each ruled by the architect:
+
+| | The finding | Ruling | What changed |
+| --- | --- | --- | --- |
+| 1 | "A run ordered this evening is loaded tomorrow and sails the morning after" is not literally true: a day begins at 1800, so a run ordered for day 1 loads in day 1's night and sails at the start of day 2, the next evening | Accepted, from the hand calculation: a day is the night pulse, the morning and the afternoon, a run loads on day d and sails at the start of day d + 1, and the ships halt at Dunmarrow 11 and 8 hours into days 3 and 4 (`tests/scenario_139_two_mouths.rs`, "What every case shares" and cases D and I). The days he counts came out right before and the words were wrong. The paragraph now speaks in the page's days | The guidance's third paragraph; T3; the constant `RUNG_TWO_COUNT_WORDS`. Rung 3's second directive has the same words ("loaded tomorrow and lands the morning after") and is built: a mend of its own if the manager wants one |
+| 2 | "Set its two numbers as you did on your first command" gives no numbers, and the right ships fail where the two sum to less than 6; the list lets him open rung 2 first; "Welcome back. You have fed one garrison with one ship" assumes rung 1, where he fed two | Accepted. The directive stands by itself: it says the two numbers of each order should come to six days or more, and its opening assumes nothing. No pair is given outright, since 2 and 5 is an answer of rung 1. No part is the designer's to answer; the words are his to read when he plays | The situation's first sentences; the guidance's second paragraph; T3 |
+| 3 | T4 reads "any file of `data/oob`", which has a `README.md`; no check reads Markdown | Accepted: the `.csv` and `.toml` files, as K4 reads | T4 |
+| 4 | The brief should name the three places of `table/README.md` that become untrue | Accepted | "What must not change", and the brief |
+| 5 | The browser's game gives no `days`; a game missing from the map of statements by name reports as statement 10; `[&str; 12]`; the checks' messages move as well as their doc comments; T5 holds arithmetic and not the view | Accepted, all five | The pin and the browser's check; the expectations that move; T5; what the architect is shown |
+| 6 | No statement holds the card offering the hold first, or the stop slip's words; in E1 and with Merrowdale named to both the clock stops after day 3 in a game already lost, and the directive says "carry on" | Noted. The card and the slip are shown to the architect as pictures. "Carry on" stands: the directive says the notice does not by itself mean the mission is lost, which is true of a lost game as well, and nothing in the game mends it | What the architect is shown |
+
+### The architect's reading of pull request 818 (Nov 29, 2026)
+
+Rung 2 on the table as built, read at commit `cab0d4ae`: the developer's commit `3422efd9` on the plan, with `main` merged in.
+
+- **The entry and the directive** are the ones written above, letter for letter, compared by a script: the second entry of `table/scenarios.json` and the whole of `table/directives/ladder_2_allied.json` equal the two blocks of this section as data. No other entry changed.
+- **Each check against its statement.** T1 to T9 and Z1 to Z8 were read against their words and none is filled short. No doc comment of the two functions was changed by the build. T3 holds the third and fourth paragraphs letter for letter, the days named in the guidance, and that "day 3" and "day 4" are nowhere in the directive; T4 reads the `.csv` and `.toml` files of `data/oob` and the six lines of the file's one command; T7 reads the hex (0,17) from the bridge's own map; T9 begins rung 1 and rung 3 and reads each one's leave. Z1 and Z2 hold the eight runs and the one stop of each, by its day, its standing and its plan; Z6 holds the day fought first and `for_day` 2 on both approvals; Z7's six things are held in every game; Z8 reads `queued` and runs the page's own `signedLine` with the names learned through `learnNamed` from what the seat's `get_entity` answered. No `set_leave` is sent in either function.
+- **The expectations that moved** are the five named and no other: every line the build took out of `check_screen.py` is one of them or one of the two stubs. The two functions are called from `main()` after `rung_one_played_three_ways` and before `rung_three_on_the_list`.
+- **K2's message, ruled and mended by the architect.** The developer noted that K2's message still said "no other entry has a mission", untrue now of rung 2, and left it, since the brief let only "second", "third" and "first two" move. Right to leave and right to say. It now reads "no entry after the first three has a mission, a placeholder or an absent engine", which is what the check holds. No expectation moves.
+- **The rest of the build:** `OFFERED` is `[&str; 13]` with scenario 139 last; the two games of the browser's check, statement 19 word for word, its entry in the map of statements by name, and `run` {days 8}; `table/README.md`'s three paragraphs mended and the new one between them. Nothing outside the brief's list is touched: the page, the bridge, the door, the worker, `data/`, `tests/` and every crate's `src` are as they were.
+- **What was run by the architect.** `python3.12 table/check_screen.py`: all held, 1676 checks, with the 124 lines of T and Z and K2's new message. `node web/check.mjs`, on the developer's build of the site: every check held, with statement 19 (21 calls) and statement 10 for `139_two_mouths` (17 calls) the native door's byte for byte, and "one game of the check for each of the 13 scenario files". `node web/offered.mjs` prints thirteen files, rung 2's second. `cargo test -p sim-cli --test integration pack_from_source`: 4 passed. The brief's `--test pack_from_source` names no test target: the file is a module of `integration`, here as in rung 1's and rung 3's briefs. Not run: the whole suite, which CI runs on the pushed commit, and `sh scripts/web/build.sh`, which the developer ran.
+- **Case A on the page, in a browser, which the developer had not seen.** From the new game screen, where the rung is second, "An invented sea · 8 days", with its three lines and "Keep both garrisons fed."
+  - **The opening.** The directive opens of itself, every paragraph as written. Closed, the chart shows Saltmere and Thornwick across the upper part and Dunmarrow lower right, all three clear of the buttons. YOUR ORDERS reads "Plans launch: when ready", with ON MY WORD.
+  - **The card.** Thornwick's card says "Days of supply 5 days at 5 t a day" and offers "Hold Thornwick" first, with "Keep it supplied" and "Cover it from the air" under "OR ONLY".
+  - **The papers.** Thornwick's, with 2 and 5, Halberry and Saltmere, reads "No run is needed yet. The first, of 25 t, would load on day 3 and be due on day 4." Dunmarrow's, with Merrowdale, reads "Saltmere · form a force of 1 ship" and "The new force · load 12 t of supply", and Halberry is still offered on it.
+  - **SIGNED** reads "Order: Keep Thornwick supplied · Ships and forces: Halberry · Supplied from: Saltmere" and "Order: Keep Dunmarrow supplied · Ships and forces: Merrowdale · Supplied from: Saltmere".
+  - **The stop.** Carry on runs to "ORDERS FOR DAY 7 OF 8 · THE CLOCK IS STOPPED", with the slip "FROM STAFF · DAY 6", "Plan 2 cannot meet its order", and the buttons WHY and DO NOT STOP ME FOR THIS. No stop was for leave.
+  - **The end.** Carried on, it runs to the end. HOW IT ENDED is stamped MISSION MET, with "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow." and "Day 8 of 8 is fought."
+- **Noted, and not this pull request's:** the Thornwick paper's reading names a day for a run of the staff's own, "would load on day 3 and be due on day 4", which is Thornwick's own first run and not Dunmarrow's landing; it gives no answer away. The slip names the plan by its number and not by its place; that is the table's wording in every game.
+- **Sound to merge** once CI reports success on the pushed commit. Nothing to mend by the developer.
+
+### Nothing for the designer to answer
+
+Nothing new is put to him. His three answers bind this section as written: 8 days; one ship to each order, said by the directive and nothing built; both orders on the first evening said plainly, with the leave given by the file as his third answer's own term had it. Two things are his to read when he plays it, and neither holds the build: the card's two lines and the directive's words, which are the architect's; and where the game opens.
+
+### How to start it
+
+As rung 1: `cargo build --release -p sim-cli`, then `python3 table/serve.py`. The new game screen lists "Rung 2: Two mouths, two ships" second: pick it, and BEGIN.
