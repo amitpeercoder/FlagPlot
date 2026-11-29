@@ -1157,7 +1157,7 @@ Rung 2 on the table as built, read at commit `cab0d4ae`: the developer's commit 
   - **SIGNED** reads "Order: Keep Thornwick supplied · Ships and forces: Halberry · Supplied from: Saltmere" and "Order: Keep Dunmarrow supplied · Ships and forces: Merrowdale · Supplied from: Saltmere".
   - **The stop.** Carry on runs to "ORDERS FOR DAY 7 OF 8 · THE CLOCK IS STOPPED", with the slip "FROM STAFF · DAY 6", "Plan 2 cannot meet its order", and the buttons WHY and DO NOT STOP ME FOR THIS. No stop was for leave.
   - **The end.** Carried on, it runs to the end. HOW IT ENDED is stamped MISSION MET, with "Every man was fed every night to the end of day 8, at Thornwick and at Dunmarrow." and "Day 8 of 8 is fought."
-- **Noted, and not this pull request's:** the Thornwick paper's reading names a day for a run of the staff's own, "would load on day 3 and be due on day 4", which is Thornwick's second need and not Dunmarrow's landing; it gives no answer away. The slip names the plan by its number and not by its place; that is the table's wording in every game.
+- **Noted, and not this pull request's:** the Thornwick paper's reading names a day for a run of the staff's own, "would load on day 3 and be due on day 4", which is Thornwick's own first run and not Dunmarrow's landing; it gives no answer away. The slip names the plan by its number and not by its place; that is the table's wording in every game.
 - **Sound to merge** once CI reports success on the pushed commit. Nothing to mend by the developer.
 
 ### Nothing for the designer to answer
