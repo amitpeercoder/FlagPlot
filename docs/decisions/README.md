@@ -261,6 +261,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0244 | Distances by sea are kept once worked | A plan by the architect, Nov 28, 2026; amended on an independent review the same day; built and read by the architect, step 2 not needed |
 | 0245 | Every limit is the commander's to name | Decided by the designer; amended on review (rules 1 to 3, 5, 6, 6a, 7 and 11); amends decision 0222, rule 1 ("each at the staff's choice until set") and its ruling on the fold, decision 0228 as the table presents the staff's choice of a source, decision 0232 as a landing's lines start, and decision 0240, rules F and N (the face of the paper); built for the table (rule 10's "can do the job" for kinds other than a supply order is still to settle) |
 | 0246 | Two seas, six weeks: the Coral Sea and Midway as one game | A plan by the architect, Nov 28, 2026; rewritten on an independent review and answered by the designer the same day; approved by the designer with the review's four changes, Nov 28, 2026; nothing built |
+| 0247 | The staff steams as fast as its fuel allows | A plan by the architect, Nov 29, 2026; amended on an independent review the same day; needs the designer's word; nothing built |
 
 <!-- End of the generated table. -->
 
