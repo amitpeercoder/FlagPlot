@@ -401,8 +401,12 @@ jobs:
   deploy:
     name: Deploy the site to flagplot.lazyjack.app
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success'
+    # `!cancelled()` and not the implicit `success()`: on a push the heavy
+    # jobs are often skipped, and a skipped job anywhere up the chain of
+    # `needs` would skip this one too. `check` passing is the gate.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     concurrency:
       group: deploy-flagplot
       cancel-in-progress: false
@@ -444,6 +448,7 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.FLAGPLOT_DEPLOY_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
@@ -451,7 +456,6 @@ jobs:
           rsync -rlz --delete --chmod=D755,F644 \
             -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             target/web/site/ "flagplot-deploy@$DEPLOY_HOST:./"
-          rm -f ~/.ssh/deploy_key
 
       - name: Check the site answers
         run: curl -fsS -o /dev/null -w '%{http_code}\n' https://flagplot.lazyjack.app/
