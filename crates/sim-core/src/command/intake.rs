@@ -1493,6 +1493,16 @@ impl World {
                         } else if plan_state.ended() {
                             let plan = draft_plan(state, *intent);
                             state.intents.get_mut(intent).expect("intent exists").plan = plan;
+                            // Every intent in force beneath it that served the
+                            // plan that ended serves the new one; one that owns
+                            // a plan of its own keeps it (decision 0117, 9;
+                            // decision 0248, ruling 7).
+                            for below in state.descendants_in_force(*intent) {
+                                let found = state.intents.get_mut(&below).expect("intent exists");
+                                if found.plan == plan_id {
+                                    found.plan = plan;
+                                }
+                            }
                             follow_ups.push(EventKind::PlanDrafted {
                                 side,
                                 plan,

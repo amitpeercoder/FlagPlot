@@ -84,7 +84,7 @@ Preparing and released are together **approved**. Complete, failed and cancelled
 - An approved plan to complete or to failed, by a `mark_plan` command, which only the staff gives.
 - A plan that is not ended, when the intent that owns it is withdrawn, its root or an intent beneath the island that has a plan of its own (above): a released plan becomes complete and a draft or preparing one becomes cancelled. A take under an island whose plan its own doctrine has marked complete is ended already. [0107 items 22 to 24; 0151 item 9]
 
-Setting again an intent that is in force whose plan has ended drafts a new plan for it, with the next number, and the intent serves from then on. A plan that has ended with its intent still in force does not withdraw the intent. [0107]
+Setting again an intent that is in force whose plan has ended drafts a new plan for it, with the next number, and the intent serves from then on; so does every intent in force beneath it that served the plan that ended (one that owns a plan of its own, as under an island, keeps it), so that no intent of the tree names a plan that has ended. A plan that has ended with its intent still in force does not withdraw the intent. [0107]
 
 Limit: decision 0107, item 23, says a plan's phase begins when it is released and ends when the intent is withdrawn. The code has no phase state. A plan's runs are tasks held in the plan, and its state is the one of the six above (differences.md row 42). [0107 item 23]
 
