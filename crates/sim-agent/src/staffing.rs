@@ -3309,6 +3309,21 @@ pub(crate) fn withdrawn_by(kind: &CommandKind) -> Option<IntentId> {
     }
 }
 
+/// The decisions with the amendment each reason was made under taken out,
+/// so that two readings are compared on what the staff would do.
+fn without_amendments(mut decisions: StaffDecisions) -> StaffDecisions {
+    for order in &mut decisions.orders {
+        order.reason.serves.amendment = None;
+    }
+    for command in &mut decisions.commands {
+        command.reason.serves.amendment = None;
+    }
+    for reason in &mut decisions.no_orders {
+        reason.serves.amendment = None;
+    }
+    decisions
+}
+
 /// The staff's decisions that serve `intent`; all of them where none.
 fn decisions_for(decisions: &StaffDecisions, intent: Option<IntentId>) -> StaffDecisions {
     let Some(intent) = intent else {
@@ -3573,9 +3588,13 @@ fn other_plans_give_up(
         if Some(other.id) == intent {
             continue;
         }
+        // The amendment a reason was made under counts the changes made to
+        // the plan, the one asked about among them: a change that alters
+        // nothing the staff does for the other intent still raises it. It is
+        // not what the staff would do, so it is left out of the comparison.
         let (a, b) = (
-            decisions_for(&all_before, Some(other.id)),
-            decisions_for(&all_after, Some(other.id)),
+            without_amendments(decisions_for(&all_before, Some(other.id))),
+            without_amendments(decisions_for(&all_after, Some(other.id))),
         );
         if a != b {
             if words
