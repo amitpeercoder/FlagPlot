@@ -2194,7 +2194,7 @@ agreed = "2026-11-30"
 entity = "us-portland-class"
 fact = "torpedo_tubes"
 row = 14323
-reason = "No torpedo tubes: historyofwar says the class was built without them and naval-encyclopedia says the planned tubes were eliminated well before completion (ship_class_facts 1258 to 1261, both grade C); the row restates them in the slot the derivation reads, and the exception reads it as exception 83 reads Brooklyn's absence row (the architect, Nov 30, 2026, for decision 0246; this exception is the developer's, for the architect to confirm)."
+reason = "No torpedo tubes: historyofwar says the class was built without them and naval-encyclopedia says the planned tubes were eliminated well before completion (ship_class_facts 1258 to 1261, both grade C); the row restates them in the slot the derivation reads, and the exception reads it as exception 83 reads Brooklyn's absence row (the architect, Nov 30, 2026, for decision 0246)."
 agreed = "2026-11-30"
 
 [[exception]]
