@@ -256,3 +256,27 @@ Seen by the architect at 1440 on the 39 days: the hold unanswered; its list by f
 For stage 4b: a line's head is still five lines tall with nothing named (its name, the two choices, what is not named, the count, the button); the count and CHOOSE FROM THE LIST could share a line. The list's DONE is at the top of the window at 400 px, out of a thumb's reach; the foot is in reach and could carry it while the list is open.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with the rulings in: "all held (1825 checks)".
+
+## Stage 4b: every line that names a unit, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are G1 to G13 in `every_line_that_names_a_unit` in `table/check_screen.py`, with notes of that day in `every_limit_is_the_commanders` (E8) and `choosing_from_a_list` (F3, F8). A check that quotes a line of the page this stage rewrites is restated in its quotation only and listed here by the developer.
+
+**In the stage:** Protected ships; Wait for, in LIMITS and on a landing; a written landing's Ships and forces, Land units and Supplied from, in YOUR PLAN and on its own paper; one registry of lines for the one list; `draftSet`, the one function that changes a draft; the count and the buttons of a line on one line; DONE in the paper's foot while the list is open; and the hook `window.flagplotTrial` with `trialModel`.
+
+**Planned for it and not in it, with the reason:**
+
+1. **A direct order's Detach, Join and Fuel from keep their ticks and choices.** Each names within one force or one hex: the ships of the force ordered, the forces lying with it, the forces that have an oiler. None of them grows with the side as the forces lines do, a list would add a touch and take none away, and the force's draft reads its choices from the page's controls, so the change would be a rewriting of how a force's order is drafted for nothing a player gains. The record's rule 3 names them; this is where the build parts from it. If the designer finds the force's paper unlike the rest it is taken up as a mend of its own.
+2. **A row does not say the miles by sea.** A call of `measure` gives one distance, so a list costs a call for each place a unit lies: about a dozen on the 39 days and eighty on the trial's side of 60 ports and 20 forces at sea, each time a paper opens on a new place. The record that follows this one, "what can serve an order", gives every unit's miles in one answer; the rows take them from it. Until then the strip says the miles from the source, which is the distance the order turns on.
+3. **A ship's class on her row** waits with the miles, for the same reason: it needs her entity read.
+
+**The two things stage 4a showed, both in:** the count and CHOOSE FROM THE LIST share a line (G9); DONE is in the foot while the list is open, in a thumb's reach at 400 px, and an order cannot be signed from the list (G10).
+
+**The hook is in the page that the public site ships.** It is three functions that send nothing and are called from nowhere; `web/check.mjs`'s statement 15 holds the shipped page as it did.
+
+### What is judged by eye in stage 4b, at 1440, 1160, 760 and 400 px wide
+
+- **First, before any code, what nobody has tried since the architect's mends to stage 4a,** each reported as seen and a fault reported at once and not mended inside this stage: rung 2's supply order at 1440 and 400; a paper at 1160 and 760 on the 39 days; Escape on a list over the plan's paper (`listOver()`); a boat's list; "and N more" with more than six named; "Nothing offered matches."; and rung 3's order to take a place, where a new player opens the list to name his one force and his one unit: what he sees, and whether rung 3's directive still reads true of the paper.
+- **A supply order on the 39 days:** Protected ships not set, its list by force with a transport force's ships each with her tick and "All here", a ship named, CLEAR IT.
+- **An order to seize an island with a landing written:** the landing's four lines in YOUR PLAN, each "As the order above" with its count and button on one line; a force and a unit named from the list; a source and a Wait for named, one at a time; AS THE ORDER ABOVE. The same on a landing written under an order in force, on its own paper.
+- **The foot while a list is open:** the count and DONE alone, at each width; DONE under a thumb at 400.
+- **The trial at size,** through `flagplotTrial()` in the browser's own tools, with a picture of each: the paper of the hold at 1440 and at 400; the list of ships and forces by force, by port and as one list, 160 offered; a port's name in the filter; "All here" on a port; forty forces named and "and 34 more" on the paper; the list of 120 air groups by place; of 80 land units; of 40 boats; of 60 bases for the source. How long each list takes to open and to answer a tick, as it feels and in milliseconds; that nothing is sent (the browser's network panel), and that a reload ends it.

@@ -706,6 +706,9 @@ def every_limit_is_the_commanders():
         on every kind but a supply order. What starts unanswered, what is said and what is sent are as E7 has them.)
     E8. A landing (`landingLim`) and a paper opened under an order above it: every line starts "As the order above", nothing is missing,
         nothing is sent for a line left so, and `landingLim` never sends `none_of`.
+        (Amended Nov 30, 2026, decision 0252, stage 4b: a landing's Ships and forces and its Land units have no choice "Use only these" and draw no unit
+        until one is named: each takes the form of G4 of `every_line_that_names_a_unit`, and naming a unit is what narrows the
+        line. Every line still starts "As the order above", nothing is missing, and what is sent is as E8 has it.)
     E9. In the fold an unset narrowing limit says "Not set"; "The staff’s choice" is drawn nowhere; STAFF_ALL is "Left to the staff in all.";
         the plan paper's way back is LEAVE TO THE STAFF and sends `cleared` for the forces limit whole.
         (Amended Nov 30, 2026, decision 0252, stage 1: "In the fold" reads "In LIMITS": the part has no fold. The words are as they were. For E3 and E4 the
@@ -1720,7 +1723,8 @@ def choosing_from_a_list():
         on every paper; what differs is whether the order can go without the line, which the paper already marks.) Over items a to h in that order: named [] gives rows [a, b, c], more 0; named [e] gives [e, a, b]; named [e, b] gives
         [b, e, a]; named [a, b, c, d] gives those four; named all eight gives the first six and more 2; two items and none named
         gives both; no item gives none. Each row is a tick (`limCheck`) with the id `lim-KEY-HANDLE`, the handle with its colon
-        made a hyphen (`lim-ships-ship-1`, `lim-ships-task_force-17`, `lim-source-base-1`), ticked where it is named. Where `more`
+        made a hyphen (`lim-ships-ship-1`, `lim-ships-task_force-17`, `lim-source-base-1`), ticked where it is named. (Amended Nov 30, 2026, decision 0252, stage 4b:
+        the count and the buttons under the rows stand on one line, the count first: G9 of `every_line_that_names_a_unit`.) Where `more`
         is above 0 a quiet button under the rows says "and 2 more" (`lim-KEY-more`) and opens the list. Under them a quiet button,
         CHOOSE FROM THE LIST (`lim-KEY-list`), on every one of the six lines whatever the count. CHOOSE ON THE CHART is on the
         source alone, as now, until stage 5; the other lines have nothing in its place.
@@ -1747,6 +1751,8 @@ def choosing_from_a_list():
         takes the class off, brings the line into view and puts the focus on its CHOOSE FROM THE LIST. Its first row holds the
         line's name as its paper has it, the count of F4 (`id="p-list-count"`, said again at every tick) and the button DONE
         (`id="p-list-done"`), and is held at the top of the list while it scrolls. `dropPaper` closes it.
+        (Amended Nov 30, 2026, decision 0252, stage 4b: DONE is in the paper's foot while the list is open, and not in the list's first row: G10 of
+        `every_line_that_names_a_unit`. The first row keeps the line's name and the count.)
     F9. Under that, `<label for="p-list-filter">Filter</label>` and `<input type="search" id="p-list-filter">`. `listFilter(items,
         text)`, a new pure function, keeps an item where the text, with its case and the spaces at its ends put by, is in its
         label, in one of its facts, or, for a task force, in the name of one of its ships (`it.ships`, the names the page has
@@ -1966,6 +1972,110 @@ function sourceLineFor() { return sourceLine(LINE_NAME.source, 'hold', false); }
     # F15: what stands
     check("var LIMITS_OFFERED" in text and "var LINES = " in text and "var FACE_ORDER" in text and all(f"  function {fn}(" in text for fn in ("limShips", "limSupplyShips", "limAir", "limUnits", "limBoats", "sourceChoices", "limitBodies", "limitPlan", "missing", "limFromBodies")),
           "F15: the model's names and the five list functions are still the page's own")
+
+
+def every_line_that_names_a_unit():
+    """Decision 0252, stage 4b: every line of an order to the staff that names a unit takes the form stage 4a gave the forces
+    lines and the source, and opens the same list; one function changes a draft; and the page has a hook for a trial at size. By
+    the page's text and by the page's own functions run in node. Written by the architect before the build; the words and figures
+    here are his and are changed by nobody else. (The page as drawn is tried in a browser, not here.)
+
+    The lines this stage brings to the form: Protected ships, on a supply order's LIMITS; Wait for, on a landing's LIMITS; and, on a
+    landing a commander writes (in YOUR PLAN on a draft and on the landing's own paper), its Ships and forces, its Land units, its
+    Supplied from and its Wait for.
+
+    Three things the plan had for this stage are not in it, and the as-built file says why: a direct order's Detach, Join and
+    Fuel from keep the ticks and choices they have; a row does not say the miles by sea; and nothing else is asked of any tool.
+
+    Every word a player reads that this stage adds: none. Words that go: "These ships" (Protected ships) and "Use only these" (a
+    landing's ships and land units); each line is narrowed by naming a unit. "Not set", "As the order above", CLEAR IT, AS THE ORDER
+    ABOVE, CHOOSE FROM THE LIST, DONE, the count and "and N more" are the words they were.
+
+    One list for every line.
+    G1. A line that names units registers itself for the list as the forces lines do: `listLine[id]` is {name, items, has, apply,
+        set, one, bys}. `items()` gives the line's units in the list's order, each {h, label, facts}; `has(h)` whether one is named;
+        `apply(h, on)` names it or takes it off in the draft; `set(change, focusId)` is the one way the draft is changed for that
+        line (G7); `one` is true where the line takes one unit; `bys` is the ways to group, as `listBys` gave them. `openList(id)`,
+        `listBody`, `listCount`, `listSync` and `closeList` read these and nothing of the limits model by name: the page's text of
+        those five functions holds neither `limKind()` nor `lineItems(`. The five lines of stage 4a register so too, and what they
+        draw and send is as it was.
+    G2. Where `one` is true, a tick in the list names that unit and unticks any other, and unticking leaves none named; the list
+        stays open until DONE, as F13 has it.
+
+    The lines.
+    G3. Protected ships (`lim-protected`). Its units are `limTransportShips()`'s, as now: the single ships of the transport forces
+        and the ships in port, by name; each item of a force's ship has `of`, the force's name, and a ship in port `at`, her port.
+        Nothing named, the row says "Not set", the count and CHOOSE FROM THE LIST (`lim-protected-list`), and has the class of an
+        unset row (L5); with a ship named it shows her row with its tick, the count, the buttons and CLEAR IT, and has the class
+        `isset`. `lim.protected` is null while no ship is named and the list of their numbers otherwise: taking the last one off
+        makes it null. What is sent for the same ships named is what was sent. Its list is grouped "By force" (chosen) or "As one
+        list": `listGroups(items, 'of')`, a new case of the pure function, gives a group for each force, head the force's name, all
+        true, its ships each a row with her own tick, and then the ports' groups as 'port' gives them. So a transport force's
+        ships are named singly here, and "All here" on the force's group names them all.
+    G4. A landing's Ships and forces and Land units (`pl-HEX-ships`, `pl-HEX-land_units`, HEX as `hexId` gives it). Nothing named, the
+        row says "As the order above", the count and CHOOSE FROM THE LIST (`pl-HEX-ships-list`); with units named it shows their
+        rows, the count, the buttons and AS THE ORDER ABOVE, which takes them all off. Naming the first unit sets the line's mode
+        'only' and taking the last off sets it 'staff'. The units offered are what `landingRows` offers now (the task forces not
+        away at the yard, by name; the land units, by name), each with the facts `itemFacts` gives a force or a land unit. Their
+        lists are grouped as the forces lines' are (F10).
+    G5. A landing's Supplied from and its Wait for (`pl-HEX-source`, `pl-HEX-wait_for`), and Wait for in LIMITS (`lim-wait_for`): each
+        takes one. Nothing named, the row says "As the order above" on a landing and "Not set" in LIMITS, the count and CHOOSE FROM
+        THE LIST; with one named, its row with its tick, the count, the buttons and the way back the line has now. The units
+        offered are what each offers now: the side's bases; and the task forces and then the land units, by name. No list of these
+        three has a way to group. The lists that drop down for these lines are gone from the page: `planChoose` and `chooseLine`
+        draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of.
+    G6. Each of those lines shows no row until a unit is named (`lineRows` with least 0), to six rows and "and N more", as F3 has
+        it; the list of each opens in the paper's body, as F8 has it, from YOUR PLAN and from the landing's paper as from FORCES and
+        LIMITS.
+
+    One function for every change to a draft.
+    G7. `draftSet(scope, change, focusId)` is the one function through which a line changes a draft. It makes the change, then for
+        scope 'limit' does what `limSet` did (marks the limits touched, draws FORCES and LIMITS, says the limits' line, draws the
+        strip, asks the staff), for scope 'plan' what `planSet` did (draws YOUR PLAN or the landing's paper, asks the staff), and
+        in every case calls `listSync()` where the list is open. `limSet` and `planSet` are each one call of it. Every `set` of
+        G1 is a call of `limSet` or of `planSet`. The page's text holds no other place that changes `lim` or a written landing's
+        limits from a row or from the list.
+
+    The paper and the list, tightened.
+    G8. What does not change on the paper: a line's head (its name, its choices, what is not named yet) and its rows.
+    G9. The count and the buttons under a line's rows stand on one line: one `div` of the class `limfoot` holds `lim-KEY-count`,
+        then "and N more" where there is one, then CHOOSE FROM THE LIST, then for the source CHOOSE ON THE CHART is where it was, in
+        the head. The style holds `.limfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }`. A line with
+        nothing named is so one line shorter than stage 4a left it.
+    G10. While the list is open the paper's foot shows the list's count and DONE and nothing else. The foot gains
+        `<div id="p-list-foot" hidden><span id="p-list-count-foot"></span><button type="button" id="p-list-done">DONE</button></div>`
+        as its last child; the style holds `#paper.listing .pfoot > :not(#p-list-foot) { display: none; }`; `openList` shows
+        `p-list-foot` and `shutList` hides it; `listCount` says the count in both places. The list's first row holds the line's
+        name and the count and no button. So DONE is at the bottom of the paper, which at 400 px is the bottom of the window, and
+        an order cannot be signed from the list.
+
+    A trial at size.
+    G11. `trialModel(counts)`, a new pure function, makes a side of the size asked, with no game: for counts {ships: 400, forces:
+        60, ports: 60, air: 120, units: 80, boats: 40} it gives 60 bases named "Trial port 1" to "Trial port 60", each at a hex of
+        its own; 60 task forces named "Trial force 1" to "Trial force 60" with five ships each, the first 40 lying one at each of
+        the first 40 ports and the last 20 at sea, each at a hex of its own that is no port's; 100 single ships in port, spread
+        over the 60 ports in turn; 120 air groups, four at each of the first 30 ports; 80 land units, 70 ashore over the first 20
+        ports in turn and 10 aboard; 40 boats on station at hexes of their own. Every ship is named "Trial ship N", every air
+        group "Trial group N", every land unit "Trial unit N", every boat "Trial boat N". It gives {forces, bases, air, units,
+        boats, entities}, each line in the shape `list_forces` and `list_bases` give and `entities` the answers `get_entity` would
+        give for each force, base and single ship (a force's ships, a base's ships in port, a ship's cargo capacity). Run in node:
+        the counts above, 400 ships in all and none twice, every handle its own.
+    G12. `window.flagplotTrial(counts)` is the hook, beside `flagplotLayout` and `flagplotChartHash`: with no argument the counts
+        of G11. It sets `TRIAL` true, hands the page the model as what it holds of its side (`M.forces`, `M.bases`, `M.air`,
+        `M.units`, `M.boats` and their names), draws the chart again, and opens the order paper for an order to hold the first
+        trial port. While `TRIAL` is true `reach` asks nothing of the bridge or the door: its first line is `if (TRIAL) return
+        trialAnswer(path, body);`, and `trialAnswer` answers `get_entity` from the model's `entities`, `preview` with a refusal
+        whose reason is "This is a trial at size: nothing is asked of the staff.", `measure` with no route, and anything else with
+        a refusal; its text holds no `fetch(`, no `XMLHttpRequest` and no name of the door. So nothing is sent, and SIGN AND SEND
+        waits. A reload ends the trial. The hook is called by hand from the browser's own tools and by nothing in the page.
+
+    What does not change.
+    G13. What any order sends for the same units named; `LIMITS_OFFERED`, `LANDING_LINES` and the written plan's model; Not before,
+        After, Knowledge, Risk and By the end of; Keep within and Strike first; the row of rank; the forces lines and the source
+        as stage 4a left them, but for G9 and G10; a direct order's paper, whole; the paper's sizes; the foot when no list is open;
+        the plan's paper of an order in force."""
+    print("-- every line that names a unit: Protected ships, Wait for and a landing's lines in the one form; one function for a draft; a trial at size", flush=True)
+    check(False, "every_line_that_names_a_unit: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -7796,6 +7906,7 @@ def main():
     one_paper_for_every_order()
     the_paper_at_three_sizes()
     choosing_from_a_list()
+    every_line_that_names_a_unit()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
