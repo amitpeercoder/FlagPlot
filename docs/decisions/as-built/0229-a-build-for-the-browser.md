@@ -90,3 +90,73 @@ Built by a developer; the architect reads it (class 2). Where it differs from th
 - **Copies use `--checksum`,** since a page replaced in place may keep its size and, to the second, its time.
 - **`door.js?v=<commit>`.** The page names the door by the commit, and the door puts the same query on the worker and on every file it fetches (ruling 34).
 - **Not done here:** the compiler's settings that make the module smaller (they need the wasm toolchain); the measure of statement 23 and statement 24 on the site itself, which are read after the first merges.
+
+
+## Stage 5 as built (Nov 30, 2026)
+
+Built by a developer; the architect reads it (class 2). The record is followed; where it left a gap or was not followed, the words are below.
+
+### What was built, and where
+
+- **`crates/sim-web/src/lib.rs`, `crates/sim-cli/src/game_file.rs`, `play.rs`.** `begin` reads one more key, `build`: a name, as text, or null or left out; any other value is refused in one sentence. `Header` gains `build: Option<String>`, read by `from_line`, written by `to_line` only when it is there, so a file made natively is as it was and a resumed door gives its file with the key (statement 19a). `play` leaves the first line as it finds it. Tests: three in `crates/sim-cli/tests/door.rs` (statement 19a, in the file's own words) and the same in `web/check.mjs`, against the native `door` and the module: every answer and the saved game are those of a door begun without the key, the header differs in that key alone, `sim-cli play --export-save` gives the same saved game, and a door that resumed the file gives it again.
+- **`web/door.js`.** The record (IndexedDB `flagplot`, version 1, the store `games` keyed by `name`, no index; written by `store.write`, which sets the fields it knows and leaves the rest), the lock (`flagplot-game-<name>`, taken with `ifAvailable` and held until the game is let go or the page goes), keeping (after every call the worker is asked for the game file and the record is written where its text is not the text last kept, one write after another; the answer is given after), taking up (`resume` of the record's file, announced as "being laid out again"), the engine and the list (`build.json` and `builds.json`, both fetched with `cache: 'no-store'`; a 404 for the list is told from any other failure), and the paths `/kept`, `/take`, `/remove`, `/file`, `/put` and `/day`. The worker is made after the lock is had, so a game another window plays makes none.
+- **`table/index.html`.** The new game screen lists the games in hand (each with its words, TAKE UP, TAKE OUT and REMOVE, the last asked twice), a place to put a file in, the words that say games are not kept here, and the line that names the build (ruling 45). A GAME-menu button, "Game file", takes out the file of the game in hand. A full-screen notice says a game is being laid out again; another gives the fixed sentence when the module has ended, with a button that takes the game up again from its file (a reload) where it is kept, and one for a new game. The page's keys for a game are those of its name. The page reports its day to the door (`/day`), for the list. Under the bridge none of this is reached: every addition is behind `window.flagplotDoor`.
+- **`web/kept.mjs`,** called by `web/check.mjs`: statements 17 (the part that needs no module), 18, 19, 19b to 19f, and ruling 27's taking up again, with stand-ins for the worker, IndexedDB, Web Locks and the host's two lists. The existing `ensure` checks (no worker for a game whose seat has stopped; a new game makes a new worker) are held there.
+
+### Where it differs from the record, or fills a gap
+
+- **The page reads `scenario` and `seat` of a file put in, as well as `build`.** Ruling 35 says "of a file the page reads the header's `build` and nothing else". A record for the list needs the scenario's name and the seat, and a game must be matched to a game of the list to be given its map and its directives; the module has no function to say which (the seven are fixed). `door.js` reads the three keys and nothing more; the pin, the doctrine and every call are the module's to judge when the game is taken up. A file whose scenario is not one the list offers for that seat is refused in one sentence.
+- **The build's name is `<engine>-<commit>`,** the engine's sixteen digits, a hyphen, and the full commit that first made it (the list's `first_commit`; a folder the list does not hold, such as one on one's own machine, names its own commit). The date on the record is the list's `first_date` in the same way.
+- **A game's name** is `g`, the time in base 36 and four random digits, made in JavaScript: the record's "the game's own name". It names the record, the lock and what the page keeps (`home.number`, which the page's keys use, is the name and not a count). `flagplot-games-begun` is no longer written.
+- **`/new` leaves the game kept; `/restart` replaces it.** Ruling 34 gives the screen a list of games "in hand"; ending a game by "New game" would otherwise remove what the list is for. The page's two confirmations say so where the door keeps games ("It stays in the games kept." and "The game kept is replaced."); under the bridge they are as they were. The page's keys for a game are forgotten by restart, by removal and (through the bridge) by new game, not by new game on a kept game.
+- **A file put in that the module refuses is removed,** and the choice forgotten, so no game is left listed that cannot be taken up. A game kept that the module refuses when taken up (its pin is not the pack's) stays listed and its choice is forgotten; the words are shown once.
+- **Words of the page's own,** which the designer may change: "This game is open in another window."; "This game is not being kept: the browser will not store it, so closing the page ends the game." and the two like it for a page not served securely and for a build that cannot be named; "The game is being laid out again from its first evening. A long game takes a while."; "Its build cannot be reached just now." (the list could not be fetched); "Build of 30 November 2026, commit 1a2b3c4d, engine 0123456789abcdef." (ruling 45's line); the refusals of a file put in ("That is not a game file.", "This game file does not say which build it was begun on, so it cannot be taken up here.", "This game was begun on the build 1a2b3c4d, which this site no longer keeps. It cannot be taken up."). The two sentences of question 9 are the record's, word for word.
+- **The date** is worked out as ruling 34 and question 9 say: the deploy keeps a replaced folder through the UTC date 7 days after the one it was replaced on, so it is there until that day ends in UTC at the least, and the date shown is the last day of the player's own that ends by then (`lastDay` in `door.js`; checked in six time zones in `web/kept.mjs`). For a game of the engine this folder holds, the sentence about the date is told only once the list says the engine is replaced.
+- **Not done here:** the browsers' behaviour (below); the timing of a taking up (stage 6).
+
+### What each browser does with a site's storage
+
+Not yet read. It is owed to the run by hand in Chrome, Safari and Firefox (statement 16, and ruling 32's last paragraph), which this developer could not make. The record's own account stands until it is: Safari is documented to clear the storage of a site not opened for seven days of use; Firefox asks the player's leave when the page asks to keep its storage; a private window may refuse the database, which the page then says.
+
+### What must be checked by hand in a browser (Chrome, Safari, Firefox)
+
+1. A game of the 39 days begun, kept at day 10 (a few orders signed), the tab closed and the site opened again: the game is in the list on the new game screen; TAKE UP lays it out again (the notice shows), and its briefing and orders are as they were (statement 17).
+2. The page reloaded at once after an order is signed: the order is in force (statement 19b).
+3. The same game opened in a second window: the second is told "This game is open in another window." and the first plays on (19c).
+4. A game file taken out ("Game file", and TAKE OUT in the list) and put in on the same site; one with the build's key taken off, which is refused; one begun on `sim-cli play`, which is refused (19d).
+5. A private window, or a page served over plain HTTP from another machine: the page says the game is not being kept, and the game plays (19e).
+6. On a site laid out by `scripts/web/layout.py` with two engines in the list and a game begun on the older: it is taken up in the older folder; with the older left out of the list it is listed with "no longer kept" and can be taken out and removed (statement 18). With `builds.json` made unreachable (the network panel's blocking), the game of another engine is listed as not to be reached and has no REMOVE (19f).
+7. The date in the list in a time zone east of UTC and one west: never later than the folder lasts.
+8. Firefox: the leave to keep storage is asked when the first game is kept, and the page plays whichever the answer.
+9. A module that has ended (a panic cannot be forced; a worker that is killed from the browser's task manager does the same): the notice, the button that takes the game up again, and the game's last kept call in force.
+
+## The architect's rulings on pull request 849 (stage 5, Nov 30, 2026)
+
+Class 2, as the amendment said: no rule, no state, no draw, no event, no figure, no scenario. CI held on the pushed commit, every shard of the tests and the timing test among them; the two tests the developer saw fail on a loaded machine (`play_and_the_held_open_server_agree_over_the_thirty_nine_days_of_the_full_slice` and `time_reports_its_sections_and_changes_nothing`) passed there, and nothing in this change reaches either: no recorded game carries `build`, and `play` writes a header with none. Read: `door.js` whole, the diff of `crates/sim-web`, `game_file.rs` and `play.rs`, the page's diff, and `web/kept.mjs` as printed (66 checks).
+
+### The developer's choices
+
+- **`door.js` reads `scenario` and `seat` of a file put in, as well as `build`: accepted, and ruling 35 is amended to say so.** The ruling's reason was that the page never rewrites the file and never reads a number of it, where a seed would lose its digits. Two more strings of the header touch neither, and without them a file put in cannot be given its map or its directives, since the seven words of the module's door say nothing of which game a file is. One limit follows and is accepted: the file is matched against the list of the folder the player is in, so a file of an older engine whose game the newest build no longer offers is refused there in one sentence, though its own folder would play it. The file stays the player's.
+- **`/new` leaves the game kept; `/restart` replaces it: accepted.** The record was silent. A list of games in hand that "New game" emptied would be no list; and beginning again is the one act that says the game before it is not wanted. The two confirmations say which, and under the bridge they are as they were.
+- **The build's name is `<engine>-<full commit that first made it>`: accepted.** It is ruling 35's own two things, with a hyphen. Where the list could not be fetched when a game is begun, the name carries the commit of the page in the folder and not the engine's first; that commit builds the same engine, so `sim-cli play` on it replays the game all the same. Only the engine's sixteen digits are ever read back.
+- **A file put in that the module refuses is removed: accepted, and narrowed** (mended here): only the module's own refusal of the file removes it. As built, a file of the page's that could not be fetched (the directives) while a file put in was being laid out removed the record too.
+- **The words of the page's own: accepted as a developer's draft,** and they are the designer's to change (questions 5 and 9). None explains a rule of the game. The two sentences of question 9 are the record's, word for word, and are checked so in `web/kept.mjs`.
+
+### The record's fields, fixed from here
+
+The shape of ruling 32 is as built: the database `flagplot` at version 1, the store `games` keyed by `name`, no index. The fields a record carries from this build on, which a later page may add to and never changes or takes away: `name`, `file`, `scenario` (the id on the build's list), `title` (the scenario's name), `seat`, `allied` and `japanese` (who plays each side, `person` or `engine`, as the list's pairing has it), `day`, `engine`, `build` (the build's name), `built` (that build's date), `calls`, `kept`, and `fresh` (true for a file put in until it is first taken up). `scenario`, `allied`, `japanese`, `build` and `fresh` are beyond the list ruling 32 gave and are accepted: each is the page's own choice or the header's own text, and none is anything of the other side (statement 19).
+
+### Truth and belief, and the bridge
+
+Nothing new reads enemy truth. The door is handed a seat's answers and the seat's own game file, and what it keeps is that file and the fields above. The time on a record and a game's name are made in JavaScript and reach no part of the game: `begin` is given the scenario, the seat and the build's name. Under the bridge nothing changes: every addition to the page is behind `window.flagplotDoor` or reads `config.kept`, which the bridge does not give, and the table's screen check held in CI.
+
+### Mended by the architect on the branch
+
+- **The removal of a file put in,** as above.
+- **A game let go is kept no further.** `endGame` now ends the keeping of the game it lets go, so a write still waiting (the page's day, say) cannot follow `/restart`'s removal of the record and leave a record with no game file, which no list shows and nothing removes.
+
+### Noted, and not owed before the merge
+
+- **A kept game whose record cannot be read when it is taken up** (the database opened a moment before and now refused) is begun again from its first evening, unkept, with the sentence that it is not being kept; the record is untouched. It should be refused and not begun. Rare; a developer's small job.
+- **A lock the browser refuses outright** (not one held elsewhere) is told as "open in another window". It does not arise on a page served as the site is.
+- The by-hand checks below are still owed, and "What each browser does with a site's storage" is still to be written from them.
