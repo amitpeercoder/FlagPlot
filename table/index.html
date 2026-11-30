@@ -5853,9 +5853,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     $('f-yard').checked = false; $('f-yardrow').hidden = true; force.yard = null;
     api('get_entity', { handle: h }).then(function (a) {
       var home = a.entity && a.entity.home_port ? a.entity.home_port.handle : null;
-      var ports = M.bases.filter(function (b) { return +b.port_size > 0 && b.base.handle !== home; });
+      var ports = M.bases.filter(function (b) { return b.base.handle !== home; });
       return Promise.all(ports.map(function (b) {
-        var way = { question: 'sea_route', from: h, to: b.base.handle }; return api('measure', way).then(function (m) { return { b: b, nm: m && m.route_found && m.distance_nm != null ? +m.distance_nm : null }; }).catch(function () { return { b: b, nm: null }; });
+        return api('measure', { question: 'sea_route', from: h, to: b.base.handle }).then(function (m) { return { b: b, nm: m && m.route_found && m.distance_nm != null ? +m.distance_nm : null }; }).catch(function () { return { b: b, nm: null }; });
       }));
     }).then(function (rows) {
       if (!still() || !rows.length) return;
