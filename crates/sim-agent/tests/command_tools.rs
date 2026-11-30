@@ -964,3 +964,64 @@ fn a_forces_limit_is_cleared_by_the_tools() {
         );
     }
 }
+
+/// The note that an intent "has no forces limit" is given where the staff
+/// gives no order for want of one, a supply intent (`doctrine::setup`), and
+/// not for a deny, which the staff plans with none, nor for an
+/// `operate_carriers`, which names its force.
+#[test]
+fn the_no_forces_limit_note_is_given_only_for_a_supply_intent() {
+    let scenario = load("05_eastern_solomons.toml", 1942);
+    let view = scenario.world.side_view(Side::Allied);
+    let base = view.bases().next().expect("the Allied side has a base");
+    let (base_number, base_hex) = (base.id.raw(), [base.hex.q, base.hex.r]);
+    let force = view
+        .task_forces()
+        .next()
+        .expect("the Allied side has a task force");
+    let force_number = force.id.raw();
+    let (mut session, _) = support::play::session_of(scenario, &[Side::Allied]);
+    session = session.with_staffs(sim_staff::staffs());
+    let mut call = |tool: &str, args: Value| -> Value {
+        session.call(Side::Allied, tool, &args).expect("answered")
+    };
+    let has_note = |answer: &Value| -> bool {
+        answer["notes"]
+            .as_array()
+            .expect("notes")
+            .iter()
+            .any(|n| n.as_str().unwrap().contains("no forces limit"))
+    };
+    let supply = call(
+        "set_intent",
+        json!({"intent": 1, "base": base_number, "floor_days": 30}),
+    );
+    assert_eq!(supply["status"], "queued", "{supply}");
+    assert!(has_note(&supply), "{supply}");
+    let deny = call(
+        "set_intent",
+        json!({"intent": 2, "intent_kind": "deny", "hex": base_hex, "distance": 3}),
+    );
+    assert_eq!(deny["status"], "queued", "{deny}");
+    assert!(!has_note(&deny), "{deny}");
+    let carriers = call(
+        "set_intent",
+        json!({"intent": 3, "intent_kind": "operate_carriers", "task_force": force_number, "hex": base_hex}),
+    );
+    assert_eq!(carriers["status"], "queued", "{carriers}");
+    assert!(!has_note(&carriers), "{carriers}");
+    // The command state notes it for intent 1 alone.
+    let state = call("command_state", json!({}));
+    let notes: Vec<&str> = state["notes"]
+        .as_array()
+        .expect("notes")
+        .iter()
+        .map(|n| n.as_str().unwrap())
+        .filter(|n| n.contains("no forces limit"))
+        .collect();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(
+        notes[0].starts_with("intent:1 has no forces limit"),
+        "{notes:?}"
+    );
+}
