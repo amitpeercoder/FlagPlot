@@ -51,6 +51,11 @@
 #   us-gato-class max_speed_kn: ship_class_facts.csv row 16105 (disputed); reason: 20 knots, DANFS for Finback, over DANFS's 20.25 for Gato (row 16100): the lower of two rows of one source, as decision 0207's first use read the lower of two speeds; it agrees with the Sargo and Tambor classes' 20. Settled by the architect, Nov 22, 2026 (decision 0218, stage 1); agreed 2026-11-22
 #   us-s-boat-s-1-group torpedo_tubes_bow: ship_class_facts.csv row 16131 (unconfirmed); reason: 4 bow tubes, HyperWar's S-38 page; a lone weak row, no row against it, read and marked; it gives way to a better row when one is filed; FM 30-50's 4 tubes in all (row 16128) and DANFS's 4 21-inch tubes (row 16076) agree. Settled by the architect, Nov 22, 2026 (decision 0218, stage 1); agreed 2026-11-22
 #   us-s-boat-s-42-group torpedo_tubes_bow: ship_class_facts.csv row 16135 (unconfirmed); reason: 4 bow tubes, HyperWar's S-44 page; a lone weak row, no row against it, read and marked; it gives way to a better row when one is filed; FM 30-50's 4 tubes in all (row 16130) and DANFS's 4 21-inch tubes (row 16082) agree. Settled by the architect, Nov 22, 2026 (decision 0218, stage 1); agreed 2026-11-22
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-07
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-07
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-07
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-07
 # Estimated or taken from like boats, not read (decision 0207; decision 0218, rule 29): a figure worked by a written rule from the rows of like boats, or a torpedo taken from the boats of her group, where no row of the class states it. It is never evidence:
 #   us-sargo-class torpedo_id: taken from the group nearest in date, us-fleet-type-submarine: us-21in-torpedo-mk14 (ship_class_facts.csv:16184)
 #   us-tambor-class torpedo_id: taken from the group nearest in date, us-fleet-type-submarine: us-21in-torpedo-mk14 (ship_class_facts.csv:16184, ship_class_facts.csv:16185)
