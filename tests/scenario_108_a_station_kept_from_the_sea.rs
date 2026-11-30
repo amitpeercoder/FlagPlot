@@ -1152,10 +1152,11 @@ fn property_more_fuel_aboard_never_stops_a_force_going_at_cruise() {
     assert_eq!(turned, 2, "a no-go turns into a go once at each risk");
 }
 
-/// Property 4 across the station's distance. At 8 and 12 hexes cruise does
-/// not reach X within the night, so the speed is full whatever the fuel
-/// aboard, and the fuel is weighed at full speed: a ship turns from a no-go
-/// into a go once, as its fuel rises past the need at full speed.
+/// Property 4 across the station's distance. At 8 hexes cruise does not reach
+/// X within the night and full speed does: the force goes at full speed where
+/// its fuel covers the passage at full speed, and at cruise where it does not.
+/// At 12 hexes neither speed arrives within the night and it goes at cruise.
+/// Whatever the speed, more fuel aboard never turns a go into a no-go.
 #[test]
 fn property_more_fuel_aboard_never_stops_a_force_going() {
     for q in [4, 8, 12] {

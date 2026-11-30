@@ -166,6 +166,9 @@
 //!     (-2,0), each 15 hexes from E; by night seven, (9,0), (8,0), (7,0)
 //!     and (-3,0) to (-6,0). It may arrive no later than the morning of
 //!     day 2.
+//!     Since decision 0247 the staff takes this passage at cruise at every
+//!     risk (statement 16); the forecast at full speed stands as a test of
+//!     the forecast alone.
 //! 16. **At balanced, the way taken.** C is given the route (9,1), (-3,1),
 //!     (-7,0) and no order for speed (cruise): the way of statement 18.
 //!     Legs 262, 480 and 183 nm: 925 nm, 5 more than the shortest. It
@@ -899,7 +902,9 @@ fn statement_14_at_press() {
     assert_eq!(played.position(3), hex(-7, 0));
 }
 
-/// Statement 15.
+/// Statement 15. Since decision 0247 the staff takes this passage at cruise at
+/// every risk (statement 16); the forecast at full speed stands as a test of
+/// the forecast alone.
 #[test]
 fn statement_15_at_balanced_the_shortest_way() {
     let f = forecast(&with_e("balanced"), &[hex(-7, 0)], SpeedSetting::Full);

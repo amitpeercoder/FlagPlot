@@ -1,4 +1,4 @@
-//! Scenario 141: the staff cruises unless it chases.
+//! Scenario 143: the staff cruises unless it chases.
 //!
 //! Proves decision 0247. The statements and every number here are the
 //! architect's, written on Nov 29, 2026 before any code. A mismatch goes back
@@ -8,7 +8,7 @@
 //!
 //! A placeholder scenario made for the test, on a placeholder map of open
 //! sea with no real ship: `data/scenarios/the-staff-cruises/
-//! 141_the_staff_cruises.toml`, in a folder of its own (decision 0072). The
+//! 143_the_staff_cruises.toml`, in a folder of its own (decision 0072). The
 //! test builds its variants from the text of that file. It runs on the
 //! frozen step 1 figures, with the fuelling figures and the two classes of
 //! scenario 108.
@@ -127,7 +127,8 @@
 //!    At 245 t she closes at full speed; at 244 t she does not close, the
 //!    reason names her, and she is given no route toward the contact. The
 //!    carrier's figure is 200 x 1.171875 x 1.2 = 281.25 t plus a quarter of
-//!    3,000 t, 750 t: 1,031.25 t (the engine's fixed-point figure is 1031.249996).
+//!    3,000 t, 750 t: 1,031.25 t by hand; the engine's fixed-point figure is
+//!    1,031.249996.
 //!
 //! ## A force with no home port
 //!
@@ -213,7 +214,7 @@ use crate::common::replace_once as changed;
 use crate::common::values::{at, force, hex, n, ship};
 
 fn path() -> PathBuf {
-    common::data_dir().join("scenarios/the-staff-cruises/141_the_staff_cruises.toml")
+    common::data_dir().join("scenarios/the-staff-cruises/143_the_staff_cruises.toml")
 }
 
 fn text() -> String {
@@ -994,7 +995,7 @@ fn property_nothing_stops_at_sea_for_want_of_fuel() {
 /// 115 added to the surface combat figures, which the frozen figures do not
 /// have.
 fn oiler_options() -> sim_data::LoadOptions {
-    common::altered_reference("s141", |root| {
+    common::altered_reference("s143", |root| {
         common::edit_file(root, "surface_combat.toml", |text| {
             text + "\n[fuelling_at_sea]\nspeed_kn = 8\nline_rate_t_per_h = 250\nalongside_hours = 1\nlines = 2\n"
         })

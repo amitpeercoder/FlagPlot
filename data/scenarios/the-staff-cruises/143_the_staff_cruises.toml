@@ -1,4 +1,4 @@
-# Scenario 141: the staff cruises unless it chases.
+# Scenario 143: the staff cruises unless it chases.
 #
 # Decision 0247. Side A, the Allied side, has two forces.
 #
@@ -16,7 +16,7 @@
 #
 # Both leaves are given. There is no enemy and the side holds no contact: a
 # variant of the test gives it one. The hand calculation is in
-# tests/scenario_141_the_staff_cruises.rs.
+# tests/scenario_143_the_staff_cruises.rs.
 #
 # The test builds its variants from the text of this file, at the marked
 # lines below: H at 30 hexes, C beginning at sea at (6,0), a destroyer's fuel
@@ -33,7 +33,7 @@
 # PLACEHOLDER DATA. The bases, ships, figures and map are invented. Every
 # name below says "Placeholder".
 
-name = "Placeholder scenario 141: The staff cruises unless it chases"
+name = "Placeholder scenario 143: The staff cruises unless it chases"
 placeholder = true
 seed = 1942
 days = 6

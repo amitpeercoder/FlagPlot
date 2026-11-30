@@ -68,7 +68,7 @@ It reads, through the side's view: the force's ships and their fuel and capacity
 
 ## The case and its test
 
-14. **A scenario of its own,** scenario 141, on placeholder ships with speeds and fuel chosen so that the hand calculation is short, in a folder of its own (decision 0072), and its test `tests/scenario_141_the_staff_cruises.rs`. The architect writes the statements and the hand calculation in the test's doc comment before any code: each ship's burn at cruise, the charged miles, and each passage traced day by day. The statements:
+14. **A scenario of its own,** scenario 143, on placeholder ships with speeds and fuel chosen so that the hand calculation is short, in a folder of its own (decision 0072), and its test `tests/scenario_143_the_staff_cruises.rs`. The architect writes the statements and the hand calculation in the test's doc comment before any code: each ship's burn at cruise, the charged miles, and each passage traced day by day. The statements:
    - A carrier force at its home port and a hex more than a night's cruise away: it sails at cruise and arrives on the day worked, with the fuel worked, where today it sails at full speed.
    - The morning after it arrives it is on its hex and is not sent home.
    - With fuel short of the passage out and home times the margin: it does not sail.
