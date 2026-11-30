@@ -1,6 +1,6 @@
 # History on the objectives scale: the 39 days, 7 August to 14 September 1942
 
-Status: a fact sheet for decision 0250, rule 8a ("History's line comes before the freeze"), and its "Research wanted", item 1. Gathered Nov 30, 2026, from the rows on file in `data/oob/`. It proposes no weight, level or figure and judges nothing. A dispute is shown as a range with each row. A missing fact is a named gap. No row was added and no data file changed. Nothing from `references/` was read, and no game, batch or baseline was read or cited: this is the record only. The scenario's ship list was read with `sim-cli resolve data/scenarios/07_full_slice.toml`, which prints the file and runs no game.
+Status: a fact sheet for decision 0250, rule 8a ("History's line comes before the freeze"), and its "Research wanted", item 1. Gathered Nov 30, 2026, from the rows on file in `data/oob/`. It proposes no weight, level or figure and judges nothing. A dispute is shown as a range with each row. A missing fact is a named gap. No row was added and no data file changed. Nothing from `references/` was read, and no game, batch or baseline was read or cited: this is the record only. The scenario's ship list was read with `sim-cli resolve data/scenarios/07_full_slice.toml`, which prints the file and runs no game. Read against the rows by the architect on Nov 30, 2026, who worked section 7 again on the scale as the designer's second word of that day left it (every weight but men's doubled), added section 7e, and ruled on the three notes at the end; the rulings are in decision 0250, "History's line, read".
 
 The scale is the one in decision 0250: rule 5 with rule 5a, the horizon of rule 4 (184 days), and rule 3 (a damaged ship is counted by the days she is away). The weights used below, as that record states them:
 
@@ -8,11 +8,11 @@ The scale is the one in decision 0250: rule 5 with rule 5a, the horizon of rule 
 | --- | --- |
 | `ships_sunk` | carrier 20, battleship 16, cruiser 8, destroyer 2, transport 4, auxiliary 2 |
 | `ships_out_of_action` | half of sunk for a ship away the whole horizon: carrier 10, battleship 8, cruiser 4, destroyer 1, transport 2, auxiliary 1, times the days away (never more than 184) over 184 |
-| `aircraft_destroyed` | 0.05 for one aircraft |
+| `aircraft_destroyed` | 0.1 for one aircraft |
 | `men_lost` | 1 for each 100 men |
-| `base_held` | Lunga 10, Tulagi 5, for each side |
-| `base_open` | Lunga 10, to the Allied side for the share of the 39 days it is open, to the Japanese side for the share it is shut |
-| `cargo_landed` | 0.005 a ton at Lunga, the Allied side only |
+| `base_held` | Lunga 20, Tulagi 10, for each side |
+| `base_open` | Lunga 20, to the Allied side for the share of the 39 days it is open, to the Japanese side for the share it is shut |
+| `cargo_landed` | 0.01 a ton at Lunga, the Allied side only |
 
 How to read the citations, as in `history-on-the-scale.md`:
 
@@ -332,11 +332,11 @@ The Allied side held both.
 | Tulagi | EO 1897 | 13 Sep: "estimated 45 days ration on hand", the Tulagi stock under the Allied command (the place is not named in the row, "most likely Tulagi's") |
 | After the window | PF 14470; EO 1903 | End of September: 19,251 men on Guadalcanal and 3,260 on Tulagi; the 7th Marines landed on 18 Sep |
 
-No row has the Japanese side holding any part of either place on 14 September. So each side's `base_held`: Allied Lunga 10 and Tulagi 5, Japanese 0 and 0.
+No row has the Japanese side holding any part of either place on 14 September. So each side's `base_held`: Allied Lunga 20 and Tulagi 10, Japanese 0 and 0.
 
 ## 7. The arithmetic
 
-Each count times the weight, line by line, the Allied side first. "Low" and "high" are the ends of the ranges above, each cut to six places. Where a column has one figure the rows give no range.
+Each count times the weight, line by line, the Allied side first, as `objectives::score` works it: a ship's share of the horizon is her days away over 184, cut to six places, and then times her points; the field's points are times the days and then over 39, cut to six places. "Low" and "high" are the ends of the ranges above. Where a column has one figure the rows give no range. Sections 7a to 7d are on the scenario's own list of ships and the rows' whole range for the field; section 7e is the line as the architect ruled it is read.
 
 ### 7a. The Allied side (scores the Japanese losses)
 
@@ -344,28 +344,28 @@ Each count times the weight, line by line, the Allied side first. "Low" and "hig
 | --- | --- | --- | --- | --- |
 | `ships_sunk` | Ryujo, a carrier | 20 | 20.000000 | 20.000000 |
 | `ships_out_of_action` | Shokaku, Kumano: days a gap, counted 0 | Shokaku 10 x days / 184, Kumano 4 x days / 184 | 0.000000 | 0.000000 |
-| `aircraft_destroyed` | 58 to 82 Japanese aircraft | 0.05 | 2.900000 | 4.100000 |
-| `cargo_landed` at Lunga | 1,620 to 2,657 tons | 0.005 | 8.100000 | 13.285000 |
-| `base_open` at Lunga | 25 to 34 of 39 days | 10 x days / 39 | 6.410256 | 8.717948 |
-| `base_held` | Lunga 10 and Tulagi 5 | | 15.000000 | 15.000000 |
+| `aircraft_destroyed` | 58 to 82 Japanese aircraft | 0.1 | 5.800000 | 8.200000 |
+| `cargo_landed` at Lunga | 1,620 to 2,657 tons | 0.01 | 16.200000 | 26.570000 |
+| `base_open` at Lunga | 25 to 34 of 39 days | 20 x days / 39 | 12.820512 | 17.435897 |
+| `base_held` | Lunga 20 and Tulagi 10 | | 30.000000 | 30.000000 |
 | `men_lost`, Japanese | 1,770 to 3,522 | 1 for each 100 | 17.700000 | 35.220000 |
-| **Total** | | | **70.110256** | **96.322948** |
+| **Total** | | | **102.520512** | **137.425897** |
 
-With the counted high for men lost (1,984, 19.84) the high total is 80.942948.
+With the counted high for men lost (1,984, 19.84) the high total is 122.045897.
 
 ### 7b. The Japanese side (scores the Allied losses)
 
 | Objective | Count | Weight | Low | High |
 | --- | --- | --- | --- | --- |
 | `ships_sunk` | none of the scenario's list | | 0.000000 | 0.000000 |
-| `ships_out_of_action`, Enterprise | carrier, 53 days: 10 x 53 / 184 | | 2.880434 | 2.880434 |
-| `ships_out_of_action`, Saratoga | carrier, 71 to 74 days: 10 x 71 / 184, 10 x 74 / 184 | | 3.858695 | 4.021739 |
-| `aircraft_destroyed` | 49 to 72 Allied aircraft | 0.05 | 2.450000 | 3.600000 |
+| `ships_out_of_action`, Enterprise | carrier, 53 days: 53 / 184 = 0.288043, times 10 | | 2.880430 | 2.880430 |
+| `ships_out_of_action`, Saratoga | carrier, 71 to 74 days: 0.385869 and 0.402173, times 10 | | 3.858690 | 4.021730 |
+| `aircraft_destroyed` | 49 to 72 Allied aircraft | 0.1 | 4.900000 | 7.200000 |
 | `cargo_landed` | none (the Allied side only) | | 0.000000 | 0.000000 |
-| `base_open` at Lunga | shut 5 to 14 of 39 days | 10 x days / 39 | 1.282051 | 3.589743 |
+| `base_open` at Lunga | shut 5 to 14 of 39 days | 20 x days / 39 | 2.564102 | 7.179487 |
 | `base_held` | none | | 0.000000 | 0.000000 |
 | `men_lost`, Allied | 228 to 336 | 1 for each 100 | 2.280000 | 3.360000 |
-| **Total** | | | **12.751180** | **17.451916** |
+| **Total** | | | **16.483222** | **24.641647** |
 
 The low and the high of `base_open` are one reading each: the Allied low (25 open days) goes with the Japanese high (14 shut), and the Allied high (34) with the Japanese low (5).
 
@@ -375,23 +375,57 @@ The Allied margin is the Allied total minus the Japanese total, taken as a range
 
 | | Allied | Japanese | Margin |
 | --- | --- | --- | --- |
-| Lowest (the Allied low against the Japanese high) | 70.110256 | 17.451916 | **52.658340** |
-| Highest (the Allied high against the Japanese low) | 96.322948 | 12.751180 | **83.571768** |
-| Highest, counted high for men lost | 80.942948 | 12.751180 | 68.191768 |
+| Lowest (the Allied low against the Japanese high) | 102.520512 | 24.641647 | **77.878865** |
+| Highest (the Allied high against the Japanese low) | 137.425897 | 16.483222 | **120.942675** |
+| Highest, counted high for men lost | 122.045897 | 16.483222 | 105.562675 |
 
-So history's line on the scale, for the scenario's own ships, is an Allied margin of **52.658340 to 83.571768**. At the levels of rule 7 (minor 10, major 20, decisive 30) both ends are above the decisive level.
+So history's line on the scale, for the scenario's own ships, is an Allied margin of **77.878865 to 120.942675**. At the levels of rule 7 (minor 20, major 40, decisive 60) both ends are above the decisive level.
 
 ### 7d. What the gaps would move, shown and not added
 
 | Item | Effect on the side that scores it |
 | --- | --- |
-| Shokaku, per day away | 10 / 184 = 0.054347 a day to the Allied side |
-| Shokaku, if away to 26 Oct (63 days, the ceiling in 1b) | 10 x 63 / 184 = 3.423913 to the Allied side |
-| Kumano, per day away | 4 / 184 = 0.021739 a day to the Allied side |
+| Shokaku, per day away | 10 x 0.005434 = 0.054340 a day to the Allied side |
+| Shokaku, if away to 26 Oct (63 days, the ceiling in 1b) | 10 x 0.342391 = 3.423910 to the Allied side |
+| Kumano, per day away | 4 x 0.005434 = 0.021736 a day to the Allied side |
 | The ridge's Japanese dead at 2,000 (EO 2025, low) in place of 800 | + 12.000000 to the Allied side |
 | The 17th Army's 1,200 to the end of September (EO 1964) in place of the fights after 18 Aug | 14.17 in place of 17.70 at the low, 3.53 less to the Allied side |
 | Japanese deaths from hunger or sickness in the window (no row) | 1 point to the Allied side for each 100, none counted |
-| Colhoun's 17 tons | 0.085 to the Allied side |
+| Colhoun's 17 tons | 0.17 to the Allied side |
+
+### 7e. The line as the architect ruled it is read: the whole record's ships, and the field by the objective's own meaning
+
+Added by the architect on Nov 30, 2026 (decision 0250, "History's line, read", rulings 1 and 3). Two things differ from 7a to 7c, and nothing else.
+
+**The ships are the whole record's** (section 1e), each at the engine's kind. The scenario's invented ships stand where these ships stood, and a game can sink them, so a line of the list's 40 named ships alone would call a game that repeats Savo 32 points worse than history. The kinds, by the architect's ruling: a heavy or a light cruiser is the engine's cruiser; a destroyer-transport is a destroyer, as the scenario's own fast transports are; a seaplane carrier is an auxiliary. Left out: South Dakota's grounding and William Ward Burrows aground, which the enemy did not do and no game can; the ships with no days found. In a range: George F. Elliott (her loss is disputed, SF 1940), Yayoi (sunk off Vakuta Island in the operation against Milne Bay, which the scenario does not play), and the ships whose return rests on a row that is low and unconfirmed (Aoba, Kinugasa, Hagikaze, Shirakumo), each 0 at the low.
+
+| Line | Ships | Low | High |
+| --- | --- | --- | --- |
+| `ships_sunk`, to the Allied side | Ryujo 20, Kako 8, Kinryu Maru 4, Mutsuki 2, Asagiri 2; Yayoi 2 at the high | 36.000000 | 38.000000 |
+| `ships_out_of_action`, to the Allied side | Chokai 8 days, 4 x 0.043478 = 0.173912; Chitose 21 to 25 days, 0.114130 to 0.135869; Jintsu 137 days, 4 x 0.744565 = 2.978260; Yugiri 140 days, 0.760869; at the high also Aoba and Kinugasa 8 days, 0.173912 each, Hagikaze 20 days, 0.108695, Shirakumo 33 days, 0.179347. Shokaku and Kumano a gap, 0 | 4.027171 | 4.684776 |
+| `ships_sunk`, to the Japanese side | Canberra, Vincennes, Quincy and Astoria 4 x 8 = 32, Jarvis 2, Blue 2, Colhoun, Gregory and Little 3 x 2 = 6; George F. Elliott 4 at the high | 42.000000 | 46.000000 |
+| `ships_out_of_action`, to the Japanese side | Enterprise 2.880430; Saratoga 3.858690 to 4.021730; Chicago 145 to 175 days, 4 x 0.788043 = 3.152172 to 4 x 0.951086 = 3.804344; Ralph Talbot 94 days, 0.510869 | 10.402161 | 11.217373 |
+
+**The field is open from 20 August.** `base_open` counts a day on which the base ended with supply and with a ready aircraft of an air group at it. No air group was at the field before 20 August (PF 47, 53); the PBY of 12 August was a visitor and the announcement of 10 August found no ground crews. So by the objective's own meaning the field is open 25 or 26 of the 39 days, as 9 September is counted shut or not, and shut 14 or 13.
+
+| Objective | Allied, low | Allied, high | Japanese, low | Japanese, high |
+| --- | --- | --- | --- | --- |
+| `ships_sunk` | 36.000000 | 38.000000 | 42.000000 | 46.000000 |
+| `ships_out_of_action` | 4.027171 | 4.684776 | 10.402161 | 11.217373 |
+| `aircraft_destroyed` | 5.800000 | 8.200000 | 4.900000 | 7.200000 |
+| `cargo_landed` at Lunga | 16.200000 | 26.570000 | | |
+| `base_open` at Lunga | 25 days: 12.820512 | 26 days: 13.333333 | shut 13 days: 6.666666 | shut 14 days: 7.179487 |
+| `base_held` | 30.000000 | 30.000000 | 0.000000 | 0.000000 |
+| `men_lost` | 17.700000 | 35.220000 | 2.280000 | 3.360000 |
+| **Total** | **122.547683** | **156.008109** | **66.248827** | **74.956860** |
+
+| | Allied | Japanese | Margin |
+| --- | --- | --- | --- |
+| Lowest (the Allied low against the Japanese high) | 122.547683 | 74.956860 | **47.590823** |
+| Highest (the Allied high against the Japanese low) | 156.008109 | 66.248827 | **89.759282** |
+| Highest, counted high for men lost (19.84) | 140.628109 | 66.248827 | 74.379282 |
+
+So history's line, as it is printed beside a result of the 39 days, is an Allied margin of **47.590823 to 89.759282**: from above the major level of rule 7 (40) to above the decisive (60). The widest single cause of the range is the Japanese men lost (17.52 points between its ends), then the tons (10.37).
 
 ## 8. Gaps, each with what would close it
 
@@ -417,7 +451,7 @@ Each is a named gap in the rows. The count is 14.
 Three lines of the arithmetic sit awkwardly against the record. None is a proposal to change a weight.
 
 1. **`ships_sunk`, on the scenario's own list.** The list holds one ship sunk in the window, Ryujo, and no Allied one, so the line is 20 to 0 for the Allied side. The record's window has more ships sunk than the list holds (section 1e). By the kinds the rows give and the weights of rule 5a, the Allied side's would be Ryujo 20, Kako 8, Kinryu Maru 4 (a transport), Mutsuki 2, Asagiri 2 and Yayoi 2, which is 38. The Japanese side's would be Canberra, Vincennes, Quincy and Astoria 4 x 8 = 32, Jarvis 2, Blue 2 and George F. Elliott 4 (a transport; her loss is disputed, SF 1940), which is 40, and Colhoun, Gregory and Little besides, whose engine kind the scenario does not give. So the whole-record ship line is 38 to 40 or more where the scenario's list gives 20 to 0. The list's omission of Savo's ships (decision 0024) is what moves it, not a weight. The same is true of the damaged ships: Chicago, Ralph Talbot and South Dakota are Allied ships away in the window that the list does not hold.
-2. **`men_lost`, Japanese, is the largest line on the Allied side** (17.70 to 35.22 of 70.11 to 96.32), and the rows put no part of it on hunger or sickness: they give no Japanese death from either in the window (gap 3). What they do give is the Tenaru and the ridge, 1,410 to 1,600 of the 1,770 to 1,984 counted men. A line of the scenario's arithmetic that treats unfed men as lost has no row in the window to be laid beside.
-3. **`base_open` takes its day count from five dates for the field's opening** (10 to 20 August) that no row prefers, so the line spans 6.410256 to 8.717948 for the Allied side and 1.282051 to 3.589743 for the Japanese. It is a gap in the rows, and not a conflict with a weight.
+2. **`men_lost`, Japanese, was the largest line on the Allied side on the figures this sheet was first worked on** (17.70 to 35.22 of 70.11 to 96.32). On the scale as it now stands it is the largest only at its outer high (35.22 of 137.43); at the low the two places (30) and Ryujo (20) are above it (17.70 of 102.52). The rows put no part of it on hunger or sickness: they give no Japanese death from either in the window (gap 3). What they do give is the Tenaru and the ridge, 1,410 to 1,600 of the 1,770 to 1,984 counted men. A line of the scenario's arithmetic that treats unfed men as lost has no row in the window to be laid beside.
+3. **`base_open` takes its day count from five dates for the field's opening** (10 to 20 August) that no row prefers, so the line spans 12.820512 to 17.435897 for the Allied side and 2.564102 to 7.179487 for the Japanese. It is a gap in the rows, and not a conflict with a weight.
 
-One more reading, only so that it is not found later: both ends of the margin, 52.658340 and 83.571768, are above the decisive level of 30 in rule 7, as that rule said nearly every game would be. The record's line therefore does not separate a decisive Allied victory from a lesser one at those levels.
+One more reading, only so that it is not found later: on the scenario's own list both ends of the margin, 77.878865 and 120.942675, are above the decisive level of 60 in rule 7, as that rule said nearly every game would be. With the whole record's ships (7e) the line is 47.590823 to 89.759282 and its low end is a major victory, not a decisive one.
