@@ -38,36 +38,42 @@
 # its surface weapons is rounds a gun, named ship by ship in
 # main_gun_ammunition_not_limiting: the Modified Leander (Hobart), Mahan
 # (Perkins, Conyngham), Sims (Walke, Morris, Anderson, Hammann, Russell, Sims,
-# Hughes), Atlanta, Sendai (Jintsu) and Mutsuki (Mikazuki, Kikuzuki, Yuzuki)
+# Hughes), Atlanta, Portland, Sendai (Jintsu) and Mutsuki (Mikazuki, Kikuzuki, Yuzuki)
 # classes and Yubari. A class that also lacks a gun, tube or warhead row, or
 # rests on an unconfirmed row with no exception, stays unmodelled.
 #
-# BLOCKED, with what is missing (a "no rows" is a missing row in the facts;
+# READ BY EXCEPTION (the architect's rulings of Nov 30, 2026, rules.toml, "Decision
+# 0246, stage A ... guns"): the New Orleans class (Minneapolis, New Orleans,
+# Astoria, Vincennes) and the Portland class read their nine 8-inch guns from
+# fits 246 and 266, as Northampton's row 254 is read by exception 8; the
+# Portland class carries no tubes (fits 14323, new, restating ship_class_facts
+# 1258 to 1261: historyofwar "built without the torpedo tubes installed on the
+# earlier cruisers", naval-encyclopedia "eliminated well before completion",
+# both grade C, so unconfirmed and read by an exception) and her rounds are
+# the ammunition-not-limiting marker; the Yugumo class (Kazagumo, Makigumo,
+# Yugumo) reads its 150 rounds a gun from ship_class_facts 13106, as the
+# Kagero, Shiratsuyu, Hatsuharu and Asashio classes read theirs.
+#
+# BLOCKED, with what each needs (a "no rows" is a missing row in the facts;
 # gaps.csv lines are given where it has one):
-# - Lexington: main battery (fits 1202 cannot be read on 1 May: its date is
-#   "1942.." and it says 0 guns), rounds per gun, torpedo tubes: no rows.
-# - Yorktown class (Yorktown, Enterprise, Hornet): main battery, rounds per
-#   gun and torpedo tubes: no rows. Gaps lines 159, 493 and 497 are for other
-#   figures.
-# - New Orleans class (Minneapolis, New Orleans, Astoria, Vincennes): main
-#   battery is one unconfirmed row (fits 246) and no exception names it
-#   (gaps.csv 154, 212, 318 and 319). Portland: the same (fits 266), and no
-#   tubes row (gaps.csv 153, 154).
 # - Porter (Phelps, Balch), Farragut (Dewey, Farragut, Aylwin, Monaghan,
-#   Worden), Gridley (Maury): torpedo tubes one unconfirmed row each (fits
-#   263, 226 and 234; gaps.csv 149, 209 and 512). Gleaves (Gwin): tubes one
-#   unconfirmed row (fits 230; gaps.csv 149, 512, 855 and 1102).
-# - Shokaku class, Zuiho class (Shoho, Zuiho), Soryu, Hiryu: main battery,
-#   rounds and tubes, no rows and no gaps.csv line. Akagi and Kaga: torpedo
-#   tubes, no rows (gaps.csv 1949 and 1950).
-# - Tone class (Tone, Chikuma) and Mogami class (Kumano, Suzuya, Mikuma,
-#   Mogami): the torpedo's warhead, no row for the generic jp-61cm-torpedo they
-#   are tied to, because no row names the model they carried (gaps.csv 1952
-#   and 1956; 1954 for the outfit).
-# - Nagara class (Nagara, Yura): the torpedo warhead as above (gaps.csv 1952),
-#   besides rounds (1947 and 1958).
-# - Yugumo class (Kazagumo, Makigumo, Yugumo): rounds per gun is one
-#   unconfirmed row (ship_class_facts 13106, 150) and no exception names it.
+#   Worden), Gridley (Maury) and Gleaves (Gwin): a row naming the torpedo model
+#   (their one tubes row each, fits 263, 226, 234 and 230, is unconfirmed and
+#   names the generic us-21in-torpedo, which has no warhead row), and, for
+#   Porter, Farragut and Gridley, rounds per gun as well (no rows). Gaps.csv
+#   149, 209, 512, 855 and 1102.
+# - Tone class (Tone, Chikuma), Mogami class (Kumano, Suzuya, Mikuma, Mogami),
+#   Nagara class (Nagara, Yura): the torpedo model on 1 May 1942; their rows
+#   name the generic jp-61cm-torpedo, which has no warhead row, and the rows
+#   that name a model are of one day (Mogami 1 March 1942) or of 1944 or
+#   December 1941 (gaps.csv 1952, 1954, 1956). Nagara and Yura lack rounds as
+#   well (gaps.csv 1947 and 1958).
+# - The carriers (Lexington, Yorktown, Enterprise, Hornet, Shokaku, Zuikaku,
+#   Shoho, Zuiho, Akagi, Kaga, Soryu, Hiryu): no list models a carrier's
+#   surface weapons (decision 0188, ruling 5), and the rows are missing: main
+#   battery, rounds and tubes for all but Akagi and Kaga, whose tubes alone are
+#   missing (gaps.csv 1949 and 1950); Lexington's fits 1202 cannot be read on 1
+#   May.
 #
 # CHOKAI carries her 25 mm of 3 May 1942 (fits 70) for the whole game,
 # anti-aircraft 6 as Midway's list has her, by a later-dated exception in
@@ -151,18 +157,18 @@ ships = [
 # weapons are written as 0. Every other ship's are read from the rows.
 surface_weapons_not_modelled = [
     # Task Force 17, the Coral Sea's: the carriers and their screen, the attack group.
-    "cv-2-lexington", "cv-5-yorktown", "ca-36-minneapolis", "ca-32-new-orleans", "ca-34-astoria",
-    "ca-33-portland", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin", "dd-354-monaghan",
+    "cv-2-lexington", "cv-5-yorktown", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin",
+    "dd-354-monaghan",
     # The fuelling group.
     "dd-352-worden",
     # Task Force 16, Midway's, not named above.
-    "cv-6-enterprise", "cv-8-hornet", "ca-44-vincennes", "dd-363-balch", "dd-401-maury", "dd-433-gwin",
+    "cv-6-enterprise", "cv-8-hornet", "dd-363-balch", "dd-401-maury", "dd-433-gwin",
     # The Striking Force of the Coral Sea.
     "shokaku", "zuikaku",
     # The Main Force of the Coral Sea, and the invasion force's escort.
     "shoho",
     # The First Carrier Striking Force of Midway.
-    "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "nagara", "kazagumo", "makigumo", "yugumo",
+    "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "nagara",
     # The Close Support Group.
     "kumano", "suzuya", "mikuma", "mogami",
     # The Second Fleet's main body, with Zuiho.
@@ -176,7 +182,7 @@ surface_weapons_not_modelled = [
 main_gun_ammunition_not_limiting = [
     "hmas-hobart", "dd-377-perkins", "dd-416-walke", "yubari",
     "dd-417-morris", "dd-411-anderson", "dd-412-hammann", "dd-414-russell", "dd-409-sims", "dd-410-hughes",
-    "dd-371-conyngham", "cl-51-atlanta", "jintsu", "mikazuki", "kikuzuki", "yuzuki",
+    "dd-371-conyngham", "cl-51-atlanta", "ca-33-portland", "jintsu", "mikazuki", "kikuzuki", "yuzuki",
 ]
 
 # Working assumption, not a fact (decision 0019, 5): no row says whether these

@@ -2170,3 +2170,36 @@ row = 70
 later = true
 reason = "Her refit begins on 3 May 1942 and she enters this game in June; one state stands for the whole game (decision 0246's stage A, ruling 6). Eight 25 mm in four twin mounts (fits 70)."
 agreed = "2026-11-30"
+
+# Decision 0246, stage A, the architect's rulings on the guns of the two seas
+# list (two_seas.toml), Nov 30, 2026: the New Orleans and Portland classes'
+# main battery, the Portland class's absence of tubes, and the Yugumo class's
+# rounds.
+
+[[exception]]
+entity = "us-new-orleans-class"
+fact = "main_battery"
+row = 246
+reason = "Nine 8-inch guns in three triple turrets is not in doubt for the class; the row is the same source, standing and note as Northampton's row 254, which exception 8 reads (the architect, Nov 30, 2026, for decision 0246)."
+agreed = "2026-11-30"
+
+[[exception]]
+entity = "us-portland-class"
+fact = "main_battery"
+row = 266
+reason = "Nine 8-inch guns in three triple turrets is not in doubt for the Portland class; the row is the same source, standing and note as Northampton's row 254, which exception 8 reads (the architect, Nov 30, 2026, for decision 0246)."
+agreed = "2026-11-30"
+
+[[exception]]
+entity = "us-portland-class"
+fact = "torpedo_tubes"
+row = 14323
+reason = "No torpedo tubes: historyofwar says the class was built without them and naval-encyclopedia says the planned tubes were eliminated well before completion (ship_class_facts 1258 to 1261, both grade C); the row restates them in the slot the derivation reads, and the exception reads it as exception 83 reads Brooklyn's absence row (the architect, Nov 30, 2026, for decision 0246; this exception is the developer's, for the architect to confirm)."
+agreed = "2026-11-30"
+
+[[exception]]
+entity = "jp-yugumo-class"
+fact = "main_rounds_per_gun"
+row = 13106
+reason = "150 rounds a gun, the figure given for the 12.7 cm/50 gun, not for a class. It follows the exceptions already made for the Kagero, Shiratsuyu, Hatsuharu and Asashio classes (rows 2450 to 2452 and 13107): a gun's stated outfit is read for a class that mounts it where nothing nearer exists. Decision 0246, stage A."
+agreed = "2026-11-30"
