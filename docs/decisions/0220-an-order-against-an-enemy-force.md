@@ -341,6 +341,10 @@ Read from the tables above; the counter's check gave the hand calculation's numb
 7. **Owed.** The review's sentence in "What the review found" is left as written, being the review's; this reading is the record of what the count found against it. No game here has a surface force running by night, the case the order says plainly it does not meet; the count says nothing of it.
 
 
+### The count made again after the `with_seed` mend (Nov 30, 2026)
+
+The count plays every game with `--seed`, and until pull request 837 that dropped the keys of a file's `[side.*]` tables (each navy's submarine pattern, `expects_boats_off_own_bases` and `staff_chooses_supply_sources`). Nine of the fifteen files, those of `table-boats`, have such tables. The count was made again on main at `6c773c5c` by `scripts/0220-count/run.sh` as it stands, on the same seeds (`docs/validation/rerun-after-with-seed-mend.md`, measure 2). Every figure is the same: the 12 rows of the nine files, the six files without a `[side]` table, the totals (11,755 later sightings, 8,151 refreshed, 3,604 new, 848 with the old contact held, all within the distance, 40.00 knots at worst, nine in ten at or below 6.67) and the tables by the days between a pair. The architect's reading of the count stands as written, each item of it.
+
 ## As built (Nov 23, 2026)
 
 Built on the branch `destroy-shadow`, in three commits, to the statements of scenario 133 as written. Five points the build left to the architect are at the end.
