@@ -178,6 +178,31 @@ check "a call past call_seconds is stopped: the message on standard error, exit 
 [ ! -e "$WORK/c-settings/game.jsonl" ]
 check "a stopped first call leaves no game file" $?
 
+# a call stopped after the game kept it: the seat says it was made
+cat > "$WORK/keeps-then-hangs" <<'SH'
+#!/bin/sh
+# Stands for `sim-cli play` stopped in its last moments: it appends the call
+# and does not exit.
+while [ $# -gt 0 ]; do
+    if [ "$1" = "--game" ]; then game=$2; fi
+    shift
+done
+echo '{"tool": "end_day", "arguments": {}}' >> "$game"
+sleep 30
+SH
+chmod +x "$WORK/keeps-then-hangs"
+python3 -I "$HERE/new-game" --way intent --scenario "$SCENARIO" --seed $SEED --sim-cli "$WORK/keeps-then-hangs" \
+    --repo "$REPO" --budget 5 --call-seconds 1 --warn-at 3 "$WORK/f-player" "$WORK/f-settings" > /dev/null
+# The game exists already (a header and one call), so that the first call's
+# check of the tools is not asked of the stub.
+printf '{"header": true}\n{"tool": "get_briefing", "arguments": {}}\n' > "$WORK/f-settings/game.jsonl"
+cd "$WORK/f-player"
+msg=$(./seat end_day 2> "$WORK/f.err"); code=$?
+[ $code -eq 1 ] && [ "$(cat "$WORK/f.err")" = "seat: the call ran out of time, but the game had kept it: it was made, and its answer is lost. Do not repeat it." ]
+check "a call stopped after the game kept it: the seat says it was made, exit 1" $?
+[ "$(lines_of "$WORK/f-settings/game.jsonl")" -eq 3 ] && [ "$msg" = "seat: 3 calls left." ]
+check "it is in the count (two calls kept of five), and the warning it owed is printed" $?
+
 # a stopped call on a real game leaves the file as it was
 cd "$WORK/a-player"
 python3 -I - "$WORK/a-settings/settings.json" "$WORK/d-settings" <<'PY'

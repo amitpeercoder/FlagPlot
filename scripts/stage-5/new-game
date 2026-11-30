@@ -3,7 +3,7 @@
 Python 3, standard library only.
 
     new-game --way intent|orders --scenario FILE --seed N --sim-cli PATH
-             --repo PATH [--seat allied] [--budget 1500] [--call-seconds 120]
+             --repo PATH [--seat allied] [--budget 1500] [--call-seconds 100]
              [--warn-at 150] PLAYER_DIR SETTINGS_DIR
 
 Writes `settings.json` and `client-settings.json` (what the client is given
@@ -30,8 +30,8 @@ GUARD = os.path.join(HERE, 'guard')
 def client_folder(player):
     """Where the client keeps what it saves of the sessions started in the
     player's folder: ~/.claude/projects/ and the folder's real path with each
-    character that is not a letter or a digit written as `-` (what `session`
-    passes with --add-dir)."""
+    character that is not a letter or a digit written as `-` (the folder
+    `session` empties before each session)."""
     encoded = re.sub(r'[^A-Za-z0-9]', '-', os.path.realpath(player))
     return os.path.join(os.path.expanduser('~'), '.claude', 'projects', encoded)
 
@@ -49,7 +49,7 @@ def main():
     ap.add_argument('--sim-cli', required=True)
     ap.add_argument('--repo', required=True)
     ap.add_argument('--budget', type=int, default=1500)
-    ap.add_argument('--call-seconds', type=float, default=120)
+    ap.add_argument('--call-seconds', type=float, default=100)
     ap.add_argument('--warn-at', type=int, default=150)
     ap.add_argument('player_dir')
     ap.add_argument('settings_dir')
@@ -93,12 +93,15 @@ def main():
     with open(os.path.join(settings, 'client-settings.json'), 'w') as f:
         json.dump({
             # The client keeps a session's saved copy of any answer too large
-            # to show in a folder it names, which the session is given leave
-            # to read (`session`'s --add-dir); the record of the sessions
-            # themselves, in the same folder, is not for the player.
+            # to show in a folder it names, and lets the session read it with
+            # no leave given; the record of the session itself, in the same
+            # folder, is not for the player.
             'permissions': {'allow': ['Bash(./seat:*)', 'Read(./notes.md)', 'Write(./notes.md)',
                                       'Edit(./notes.md)'],
-                            'deny': [f'Read(/{client_folder(player)}/*.jsonl)']},
+                            # The launcher names the settings folder and the
+                            # checkout: it is run, not read.
+                            'deny': [f'Read(/{client_folder(player)}/*.jsonl)', 'Read(./seat)',
+                                     'Edit(./seat)', 'Write(./seat)']},
             'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': [
                 {'type': 'command', 'command': f'python3 -I "{GUARD}"'}]}]},
             'env': {'BASH_DEFAULT_TIMEOUT_MS': str(int((a.call_seconds + 60) * 1000)),

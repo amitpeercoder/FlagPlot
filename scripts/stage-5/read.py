@@ -247,6 +247,10 @@ def read_game(way, calls_path, transcript_path=None, export_path=None, finished=
         result = game_over_result(transcript_path)
         if result is not None:
             game['result_line'] = result_line('allied', result['allied'])
+            # The other side's line holds the Allied side's own losses as
+            # the engine counts them (the architect's ruling on pull request
+            # 868): it is printed, and read by no mark.
+            game['other_line'] = result_line('japanese', result['japanese'])
             game['margin'] = Decimal(result['allied']['margin'])
             if export_path:
                 with open(export_path) as f:
@@ -342,6 +346,7 @@ def print_game(g):
         print('  no result: the game is not over')
         return
     print(f"  {g['result_line']}")
+    print(f"  {g['other_line']}")
     print(f"  Allied margin {show(g['margin'])}")
     f = g.get('failures')
     if f:

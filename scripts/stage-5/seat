@@ -16,7 +16,7 @@ SETTINGS_DIR holds `settings.json` and the game's own file of calls,
     repo          the checkout `sim-cli` is run in (the scenario's path and
                   the data it reads are found from there)
     budget        the calls the game keeps (1500)
-    call_seconds  the time allowed one call (120)
+    call_seconds  the time allowed one call (100)
     warn_at       optional: the calls left at which the seat says so (150)
 
 A player's call is passed to `sim-cli play --game SETTINGS_DIR/game.jsonl`,
@@ -24,8 +24,15 @@ with `--scenario`, `--seat` and `--seed` added on the first call only, and
 `sim-cli`'s standard output and standard error are printed unchanged, with
 its exit code. No argument is changed. The seat adds one line on standard
 output, after the answer of the call that leaves `warn_at` calls, and
-refuses (calling nothing) a tool not of the way, a call past the budget, and
-a call that runs out of time.
+refuses (calling nothing) a tool not of the way and a call past the budget.
+
+A call that runs past `call_seconds` is stopped. `sim-cli play` keeps a call
+in one append at its end, after the game has answered, so a call stopped
+before that leaves the file as it was; one stopped after it (the process had
+appended and not yet exited) is in the file and was made. The seat tells the
+two apart by the file's lines before and after, once the process is dead, and
+says which (the architect's ruling on pull request 868: a player told "not
+made" of a kept `end_day` would play the day twice).
 
 The count is the lines of `game.jsonl` less its header: what `sim-cli play`
 keeps. A call the game refuses is kept; a mistake in the command line is not.
@@ -35,6 +42,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 # The record's table, "The two ways", word for word.
 READS = ['get_briefing', 'list_forces', 'list_contacts', 'list_bases', 'get_entity',
@@ -88,9 +96,8 @@ def kept_calls(game_file):
 
 def run_sim_cli(settings, arguments, seconds):
     """Runs `sim-cli play` with the arguments; returns (stdout, stderr, code)
-    as bytes and an int, or None when it ran out of time (it is then killed:
-    `play` keeps a call only when the game has answered it, in one append at
-    its end, so a call stopped before that leaves the file as it was)."""
+    as bytes and an int, or None when it ran out of time. It is then killed
+    and waited for, so the game's file does not change after this returns."""
     command = [settings['sim_cli'], 'play'] + arguments
     process = subprocess.Popen(command, cwd=settings['repo'], stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -104,6 +111,13 @@ def run_sim_cli(settings, arguments, seconds):
             process.kill()
         process.communicate()
         return None
+    except BaseException:
+        # The seat itself is being stopped: take the call down with it.
+        try:
+            os.killpg(process.pid, 9)
+        except OSError:
+            process.kill()
+        raise
     return out, err, process.returncode
 
 
@@ -129,15 +143,21 @@ def tool_blocks(text):
     return blocks
 
 
-def listed_tools(settings, game_file):
+NOT_MADE = 'seat: the call ran out of time and was not made.'
+MADE = ('seat: the call ran out of time, but the game had kept it: it was made, and its '
+        'answer is lost. Do not repeat it.')
+
+
+def listed_tools(settings, game_file, seconds):
     """The output of `sim-cli play --tools` for this seat, as blocks; stops
-    the seat if it lists a tool that is in neither list."""
+    the seat if it lists a tool that is in neither list. `--tools` keeps
+    nothing, so one that runs out of time was not made."""
     arguments = ['--game', game_file, '--tools']
     if not os.path.exists(game_file):
         arguments += first_call_arguments(settings)
-    result = run_sim_cli(settings, arguments, settings['call_seconds'])
+    result = run_sim_cli(settings, arguments, seconds)
     if result is None:
-        fail('seat: the call ran out of time and was not made.')
+        fail(NOT_MADE)
     out, err, code = result
     if code != 0:
         sys.stderr.buffer.write(err)
@@ -153,7 +173,8 @@ def listed_tools(settings, game_file):
 
 def show_tools(settings, game_file):
     allowed = set(WAYS[settings['way']])
-    text = ''.join(block for name, block in listed_tools(settings, game_file) if name in allowed)
+    blocks = listed_tools(settings, game_file, settings['call_seconds'])
+    text = ''.join(block for name, block in blocks if name in allowed)
     sys.stdout.write(text)
     sys.stdout.flush()
 
@@ -178,24 +199,36 @@ def main(argv):
     if before >= settings['budget']:
         fail(f'seat: you have used all {settings["budget"]} calls.')
 
+    # One time for the whole of a call, the first one's check of the tools
+    # included: the seat's stop must come before the client's own.
+    deadline = time.monotonic() + settings['call_seconds']
     arguments = ['--game', game_file]
     if not os.path.exists(game_file):
         # The first call begins the game; the tools it lists are checked
         # against the two lists once, here.
-        listed_tools(settings, game_file)
+        listed_tools(settings, game_file, settings['call_seconds'])
         arguments += first_call_arguments(settings)
     arguments += argv[2:]
 
-    result = run_sim_cli(settings, arguments, settings['call_seconds'])
+    result = run_sim_cli(settings, arguments, max(deadline - time.monotonic(), 0))
+    # The process has exited or is dead: the file says whether the call was kept.
+    after = kept_calls(game_file)
+    warn = after > before and settings['budget'] - after == settings['warn_at']
     if result is None:
-        fail('seat: the call ran out of time and was not made.')
+        if after == before:
+            fail(NOT_MADE)
+        # Kept and then stopped. The warning is owed all the same, where the
+        # player reads it: there is no answer to follow.
+        sys.stderr.write(MADE + '\n')
+        if warn:
+            sys.stdout.write(f'seat: {settings["warn_at"]} calls left.\n')
+        return 1
     out, err, code = result
     sys.stdout.buffer.write(out)
     sys.stdout.buffer.flush()
     sys.stderr.buffer.write(err)
     sys.stderr.buffer.flush()
-    after = kept_calls(game_file)
-    if after > before and settings['budget'] - after == settings['warn_at']:
+    if warn:
         sys.stdout.write(f'seat: {settings["warn_at"]} calls left.\n')
         sys.stdout.flush()
     return code
