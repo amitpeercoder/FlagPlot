@@ -42,3 +42,41 @@ Written by the architect with the statements, before any code. The statements ar
 One label is new and was not in the record: WHAT IT DOES, over what a direct order would do as drafted and its costs, which had no label. The label THE ORDER, which decision 0240's stage A took off the paper, is on it again, as rule 1 has it.
 
 The row decision 0240 owed to `docs/rules/differences.md` for a deny's two wordings is written as row 88.
+
+## Stage 2: the seven parts in one order, as built (Nov 30, 2026)
+
+What the pull request "order paper, stage 2" makes, in `table/index.html` alone among the page's files; no rule and no tool changes, and what any order sends is as it was. It is held to Q1 to Q14 in `one_paper_for_every_order`, with the dated notes in `the_paper_reads_as_the_order` (A2), `the_face_and_the_fold` (B1, B12, B13), `limits_stand_open` (L1, L8), `your_plan_on_the_order_paper` (P1) and `the_empty_floor` (C7, C8).
+
+- **The parts** stand in Q1's order for all eight kinds of paper. `p-the` has its label THE ORDER; `p-face` is the body of the new part `p-forces` (FORCES); `p-summary` and `p-costs` are in the new part `p-does` (WHAT IT DOES); YOUR PLAN and LIMITS stand above the reading. `showParts()` hides a part with nothing in it and is called by `paperShow`, at the end of `drawLimits`, by `showPatrol` and by `showSupply`. It asks of THE ORDER's staff blanks only while `p-staff` is itself shown, so a patrol's hexes left drawn by an earlier paper cannot show the part on a paper that has none.
+- **The strip** is `stripWords(t)` (pure) and `drawStrip()`. A new order to the staff reads the draft's place: for a base of ours its men ashore (the sum the card's MEN ASHORE counts), `supply_t` and `days_of_supply` from the page's own copy of the base, for an enemy place the estimate in `M.estimates`. The miles are one `measure` `sea_route` from the source's handle (`base:N`) to the place's hex, made again when the source changes, dropped when the source has since changed and left out where no route is found; for waters the base is the nearest of ours by `hexDist`. The tool takes a base's handle as `from` and a hex as `to`, for an enemy base's hex too, as tried on the 39 days (538 miles from Espiritu Santo to Tulagi). On the other papers the strip is a link by `placeLink`: for a change of limits the order's place, for a give-back the order's place or, where the order has none (an island's), the landing's, for a written landing the landing's, for a direct order where the unit lies (a force's, a land unit's and a boat's `place`, an air group's `airPlace`, or its location's link where it has none, or "aboard ship" for a land unit). No other call is made. `holdsLine` and `o-holds` are gone.
+- **The change-of-limits paper** draws a key of `FORCES_LINES` into `p-face` and any other into `p-limits-body`; `openLimitPaper` shows LIMITS where the line is not a forces line (`$('p-limits').hidden = group === 'forces'`); a limit refused is looked for where it is drawn; it has no row of rank and no foot line of limits.
+- **The foot** holds `p-reading-line` (`sayReading`, `footReading`), `p-limits-line`, `p-needs` (`limNeeds`, `needsWords`, the last inside the limits model), `p-acts-t` and the buttons, and is held at the bottom of the paper at every width. `sayReading` is called wherever the reading's place is written or emptied: `readingView`, `limAsk`, `askPreview`, `askLimitPreview`, `askGiveBack`, `askLanding` and `endChanged`.
+- **Comments:** the four of the page that spoke of a fold and the one in `limits_stand_open` that spoke of `limitBodies` are mended.
+
+`python3.12 table/check_screen.py --port 8850` with the release `sim-cli` built on the branch: "all held (1753 checks)".
+
+### Checks touched, and why
+
+Mechanics (the statement stands as written; only the page's text the body quotes or the page's functions it cuts changed):
+
+- `limits_stand_open`: L1's order of parts is Q1's (the check now holds YOUR PLAN before LIMITS and both above the reading); L3's second check quotes `$('p-limits').hidden = group === 'forces'` (the statement defers to B12, which is amended); L6's second check expects the change-of-limits paper's risk in `p-limits-body` (`[["risk"], []]` where it was `[0, ["risk"]]`: Q9 draws the risk there and the statement's "no rank" holds as it did); L8's order of the foot's children has `p-reading-line` first; the node code stubs `showParts`, which `drawLimits` now calls.
+- `the_face_and_the_fold`: B1's check holds that `p-face` is in `p-forces` and `p-summary` and `p-costs` in `p-does`, none in `p-the`; B12 quotes `group === 'forces'`.
+- `the_empty_floor`: C7 and C8 are ended, as their note says. C7's check holds that `holdsLine` and `o-holds` are gone and that the strip reads the same `days_of_supply` as the card's row; C8's that the first thing in `o-supply` is the floor's row.
+- `your_plan_on_the_order_paper`: P1's order is `p-forces`, `p-plan`, `p-limits`, `p-acts-t`.
+- `the_paper_reads_as_the_order`: A13's body (see the next section).
+
+### Where the statements and the page disagreed
+
+1. **A13 was not amended and cannot stand beside Q12.** A13 holds that the foot is sticky inside `@media (min-width: 760px)` and not outside it; Q12 holds the opposite, and the decision's stage 2 names "the foot below 760 px" among what is restated. The page follows Q12 and A13's body now holds Q12's rule (outside every `@media`). A13's doc comment has no dated note: the architect should add one.
+2. **L3's and L6's bodies were stricter than their notes.** Neither statement was amended, and each had a body that quoted what B12 and Q9 change. The bodies were restated as above; the statements' words hold.
+3. **A1 passes as it stands**, since its parts keep their relative order; B1's note says it holds nothing of the order and its body no longer does.
+
+### Found on the way
+
+- **A band of the paper shows through under the foot.** With Q12's rule as written (`bottom: 0`, `margin-bottom: -14px`) the foot sticks 14 px above the paper's bottom edge in Chrome, where the paper's padding is, and the reading shows through that band under the buttons at 1440, 1100 and 760 px (it did at 760 px and over before this stage). A `bottom: -14px` would close it. Not changed: Q12 gives the rule exactly.
+- **At 400 px the chart's controls cover the foot** when the paper is at its end, as before this stage: the paper is a short card under the stop paper's head. The foot is held, and 265 to 275 px of the paper show above it in a window 400 by 800 (the foot is about 160 px: the reading's sentence, the limits' line, the sentence of what is not given, when it acts and the buttons). Stage 3 gives the paper the window.
+- **A change-of-limits paper on an order with no place** (an island's) has no strip, as Q5 says; the give-back falls back to the landing's place, which the table's "the order's place" does not say.
+
+### Not tried by hand in this stage
+
+The strip's link on a change-of-limits paper for an order with a place (a hold or a supply order in force): held by the check in node and not drawn. The strip for waters where `measure` finds no route.
