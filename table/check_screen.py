@@ -529,6 +529,8 @@ def the_face_and_the_fold():
         "None" or a way back (CLEAR IT). Beside an empty one the paper says "No ship named yet." or "No source named yet."
         (`id="need-ships"`, `id="need-source"`), in the paper's plain ink (not the class `bad` or `notsent`). The page's text holds
         both sentences once.
+        (Amended Nov 30, 2026, decision 0252, stage 4a: the two headings and the two sentences stand. The ships are the rows of F3 and not every ship as
+        a tick, and the source is rows and not a list that drops down; neither offers "None", "Leave to the staff" or "None named".)
     B11. `askPreview` asks nothing while the order needs something: before `api('preview'` it tests `missing(kind, lim, 30).length` (stage C: `supplyFloor()` for the 30), and
         then the reading's place is empty (`$('o-preview').textContent = ''`), `p-sign` and `p-dry` are disabled, and no call is
         made. `signStaff` is not reached with a need unmet.
@@ -690,9 +692,15 @@ def every_limit_is_the_commanders():
     E5. A forces line draws its ticks (shown while open), a "None" choice and a "Leave to the staff" choice; chosen, the line says "None" or
         "Left to the staff" with a way back to the ticks (CHOOSE UNITS). Beside an open line the paper says what is not named yet, each
         sentence once in the page.
+        (Amended Nov 30, 2026, decision 0252, stage 4a: a forces line no longer draws every unit as a tick. It draws the rows of F3 of
+        `choosing_from_a_list`, the count and CHOOSE FROM THE LIST; "None", "Leave to the staff", what is not named yet and CHOOSE
+        UNITS are as E5 has them.)
     E6. On `take_place` with no island above it the air groups line offers no "Leave to the staff"; with an order above it, it does.
     E7. The source of a hold, a take and an island starts unanswered, offers the bases and "None named", says "No source named yet." while
         unanswered; "None named" sends no source; CHOOSE ON THE CHART stays.
+        (Amended Nov 30, 2026, decision 0252, stage 4a: the source is no longer a list that drops down. Its bases are rows with a tick, of which one may be
+        ticked, by F3 and F5 of `choosing_from_a_list`; "None named" is a choice in the line's head, as "None" is on a forces line,
+        on every kind but a supply order. What starts unanswered, what is said and what is sent are as E7 has them.)
     E8. A landing (`landingLim`) and a paper opened under an order above it: every line starts "As the order above", nothing is missing,
         nothing is sent for a line left so, and `landingLim` never sends `none_of`.
     E9. In the fold an unset narrowing limit says "Not set"; "The staff’s choice" is drawn nowhere; STAFF_ALL is "Left to the staff in all.";
@@ -700,6 +708,8 @@ def every_limit_is_the_commanders():
         (Amended Nov 30, 2026, decision 0252, stage 1: "In the fold" reads "In LIMITS": the part has no fold. The words are as they were. For E3 and E4 the
         table of `faceKeys` is B3's as amended that day: no kind has the risk on its face.)
     E10. Lists for kinds other than a supply order are ordered by hex distance from the order's place, then by name.
+        (Amended Nov 30, 2026, decision 0252, stage 4a: stands, and is the order of the rows on the paper and in the list. The source's bases, which had
+        no order of their own but their numbers, are ordered so too: by hex distance from the order's place, then by name.)
     E11. An order in force on the plan's paper shows 'none' as "None", unbound as "Left to the staff", named units ticked.
     E12. Risk starts at 'balanced'."""
     import re
@@ -1646,6 +1656,125 @@ function main() { return [show(820, 0), show(400, 0), show(0, 400), show(0, 0), 
     check("$('paper').hidden = false; $('paper').scrollTop = 0;" in cut_function(text, "  function openPaper(kind, o) {"), "T12: a paper opens at its top")
 
 
+def choosing_from_a_list():
+    """Decision 0252, stage 4a: the form of a line, and the list, for the forces lines and the source (rule 3 but for the chart, and
+    rule 4 for what the page already holds). A line that names units has one form at every count: the rows of what is named and of
+    the likeliest, the count, and CHOOSE FROM THE LIST, which opens the list in the paper's body. By the page's text and by the
+    page's own pure functions run in node, over the small lists the other checks use and over a list the check makes at size.
+    Written by the architect before the build; the words and figures here are his and are changed by nobody else. (The page as
+    drawn is tried in a browser, not here.)
+
+    The stage is cut in two, and this is the first part. Stage 4b has: Protected ships, Wait for, the lines of a landing in YOUR
+    PLAN and on its own paper, a direct order's Detach, Join and Fuel from; the miles by sea on a row; one function for every
+    change to a draft; and the hook for a trial at size in the browser. Nothing of those is built or changed here.
+
+    The lines this stage gives the form to are six, on a new order to the staff and on a change of limits: `ships`, `air_groups`,
+    `land_units`, `submarines` (each takes many) and `source` (takes one). `in_place` is not one: it names nothing.
+
+    Every word a player reads that this stage adds: the count, "2 named of 41 offered" (F4); "and 14 more" (F3); CHOOSE FROM THE
+    LIST and DONE (F3, F8); the list's "Filter", "By force", "By port", "By place", "As one list", "All here", "At sea" and "Nothing
+    offered matches." (F9 to F12); and a row's facts (F2). The words "None", "Leave to the staff", "None named", CHOOSE UNITS, CHOOSE
+    ON THE CHART and the five sentences of what is not named yet stand as they were.
+
+    What a line offers.
+    F1. One function, `lineItems(key, kind)`, gives a line's units in the list's order, and is the only thing the paper's rows and
+        the list are drawn from. For `ships` it is `limSupplyShips()` where the kind is 'keep_supplied' and `limShips()` otherwise;
+        for `air_groups` `limAir(kind)`; for `land_units` `limUnits()`; for `submarines` `limBoats()`; for `source` the bases of
+        `sourceChoices`, each {h: 'base:N', label: its name}, by hex distance from the order's place and then by name. What each
+        of the five gives and its order are as they were (decision 0245, rules 9 and 10): this stage offers nothing more and
+        nothing less, and each item keeps its `h` and its `label`.
+    F2. Each item also has `facts`, a list of strings, from `itemFacts(key, x)`, a new pure function run in node with the page's own
+        `commas`, `shortType` and `cleanName` beside it, `x` being what the page already holds of the unit (a line of `list_forces`
+        or `list_bases`, with `at` the name of the base of ours in its hex where there is one, and `where` its position in the
+        chart's words where there is none). No tool is called for a fact.
+        - ('ships', a task force {ships_afloat: 3, at: 'Saltmere'}) is ["3 ships", "at Saltmere"]; with ships_afloat 1 and no `at`
+          and where '9°26′S 160°02′E' it is ["1 ship", "9°26′S 160°02′E"]. A single ship in port has [] (its label has its port).
+        - ('air_groups', {aircraft_type: 'Placeholder F4F Wildcat', ready: 18, base: 'Lunga'}) is [shortType of the type, "18
+          ready", "at Lunga"]; with ship: 'Enterprise' in place of the base its last is "aboard Enterprise".
+        - ('land_units', {men_ashore: 1200, at: 'Lunga'}) is ["1,200 men", "at Lunga"]; ({men_ashore: 0, men_aboard: 800}) is
+          ["800 men", "aboard ship"].
+        - ('submarines', {state: 'on station', where: '8°32′S 161°22′E'}) is ["on station", "8°32′S 161°22′E"].
+        - ('source', {supply_t: '2120'}) is ["2,120 t of supply"].
+        A row says the item's `label`, then its facts joined by " · " in the paper's dim ink.
+
+    The form of a line.
+    F3. `lineRows(items, named, most, least)`, a new pure function, gives the rows a line shows on the paper: the named, in the
+        list's order, the first `most` of them; then, where fewer than `least` rows are named, the first of those not named, in the
+        list's order, until `least` rows show; and `more`, how many named are not shown. The paper calls it with most 6 and least
+        3. Over items a to h in that order: named [] gives rows [a, b, c], more 0; named [e] gives [e, a, b]; named [e, b] gives
+        [b, e, a]; named [a, b, c, d] gives those four; named all eight gives the first six and more 2; two items and none named
+        gives both; no item gives none. Each row is a tick (`limCheck`) with the id `lim-KEY-HANDLE`, the handle with its colon
+        made a hyphen (`lim-ships-ship-1`, `lim-ships-task_force-17`, `lim-source-base-1`), ticked where it is named. Where `more`
+        is above 0 a quiet button under the rows says "and 2 more" (`lim-KEY-more`) and opens the list. Under them a quiet button,
+        CHOOSE FROM THE LIST (`lim-KEY-list`), on every one of the six lines whatever the count. CHOOSE ON THE CHART is on the
+        source alone, as now, until stage 5; the other lines have nothing in its place.
+    F4. Under the rows, before the buttons, the count: `countWords(named, offered)`, a new pure function: (2, 41) is "2 named of 41
+        offered"; (0, 2) is "0 named of 2 offered"; (1, 1) is "1 named of 1 offered". It is `id="lim-KEY-count"`, in the dim ink.
+    F5. A forces line answered "None" or "Leave to the staff" shows that word and CHOOSE UNITS and no row, count or button, as now
+        (E5). Ticking a row of an unanswered line makes it "use only these", as ticking did (E5). The source takes one: ticking a
+        base names it and unticks any other; unticking it leaves the source unanswered; "None named", where the kind offers it, is
+        a choice in the head as "None" is. A supply order's ships and source offer neither "None", "Leave to the staff" nor "None
+        named", as B10 has it.
+    F6. The rows are not in a box that scrolls: the page's style no longer gives `.limlist` a `max-height` or `overflow-y` in
+        `p-face`. A new order to hold a place, with three forces lines and a source unanswered and many units of each, shows three
+        rows on each of the four.
+    F7. What is sent is what was sent, key for key, for the same units named. Run in node as `the_limits_on_the_paper` runs the
+        model: nothing of `limitBodies`, `limitPlan`, `missing`, `sentLimits` or `limFromBodies` is changed.
+
+    The list.
+    F8. The list is one new part of the paper, `<div id="p-list" hidden></div>`, a child of the paper after `o-dry-says` and before
+        `p-says`. While it is open the paper has the class `listing`, and the style holds
+        `#paper.listing > :not(.cardnav):not(.phead):not(#p-list):not(#p-foot) { display: none; }`
+        so that the head and the foot stand and the list has the paper's body, in both columns' room where the paper has two.
+        `openList(key)` opens it for one line and puts the paper at its top (`$('paper').scrollTop = 0`); `closeList()` hides it,
+        takes the class off, brings the line into view and puts the focus on its CHOOSE FROM THE LIST. Its first row holds the
+        line's name as its paper has it, the count of F4 (`id="p-list-count"`, said again at every tick) and the button DONE
+        (`id="p-list-done"`), and is held at the top of the list while it scrolls. `dropPaper` closes it.
+    F9. Under that, `<label for="p-list-filter">Filter</label>` and `<input type="search" id="p-list-filter">`. `listFilter(items,
+        text)`, a new pure function, keeps an item where the text, with its case and the spaces at its ends put by, is in its
+        label, in one of its facts, or, for a task force, in the name of one of its ships (`it.ships`, the names the page has
+        read of the force); an empty text keeps all. Where none is kept the list says "Nothing offered matches." The count is of
+        the whole line and does not change with the filter.
+    F10. The ways to group, a row of choices of which one is chosen: for `ships`, "By force" (chosen when the list opens), "By
+        port" and "As one list"; for `air_groups` and `land_units`, "By place" (chosen) and "As one list"; `submarines` and `source`
+        have no such row and are one list. `listGroups(items, by)`, a new pure function, gives the groups in order, each {head, all,
+        items}; a group comes where its first item comes in the list's order, and within a group the items keep that order.
+        - 'none': one group, head null, all false.
+        - 'force', for ships: each task force is a group of itself, head null, and its ships' names are said under its row, to
+          read and with no tick; the single ships are grouped by their port, head "At Saltmere", all true.
+        - 'port', for ships, and 'place' for air groups and land units: a group for each place that has a name (`it.at`), head "At
+          Saltmere", all true, holding everything offered there, forces and single ships alike; and one last group, head "At sea"
+          for ships and "Elsewhere" for air groups and land units, all false, for what lies at no named place. (The record has
+          the forces at sea grouped by the place each is nearest. One group is built: nearness is the list's order already.)
+    F11. A group whose `all` is true has in its head a tick, "All here" (`p-list-all-N`, N its place among the groups), which names
+        every item of the group that the filter keeps, or takes them all off where all are named. A task force is one row and is
+        named whole: its tick sends it as a task force, and no ship of it has a tick.
+    F12. The keys, in the list: Down and Up move the focus to the next and the last tick; Space ticks, as a tick does; Escape
+        closes the list and no more (the draft stands). The one listener of Escape answers the list after a paper for reading and
+        before a draft (`the_fold_and_the_keys` holds the order, as amended).
+    F13. A tick in the list is the tick on the paper: both change the draft's limits through `limSet`, and when the list closes the
+        line's rows are F3's of what is then named. A line that takes one closes nothing at a tick: DONE does.
+
+    At size.
+    F14. The pure functions are run in node over a list the check makes, with no game: for `ships`, 400 ships in 60 task forces
+        (300 of them, five to a force) and 100 single ships in 60 ports, the forces lying 40 in port and 20 at sea; for
+        `air_groups` 120 at 30 places; for `land_units` 80 at 20 places and 10 aboard; for `submarines` 40; for `source` 60 bases.
+        Each item has a `far` of its own, so that the order is told. Held: `lineRows` shows 3 rows with none named and 6 and "and 34
+        more" with 40 named; `countWords` (40, 160) for the ships (60 forces and 100 single ships offered); `listGroups` by force
+        gives 60 groups of one force and then the ports' groups, 160 items in all and none twice; by port gives a group for each
+        of the 60 ports and "At sea" last with 20 forces; `listFilter` by a port's name keeps what lies there and by a ship's name
+        the one force that has her; "All here" on a port names every single ship and force there and no other. Each call returns
+        in under 50 ms.
+
+    What does not change.
+    F15. `LIMITS_OFFERED`, `LINES`, `FACE_ORDER`, the limits model's functions and what any order sends; what each of `limShips`,
+        `limSupplyShips`, `limAir`, `limUnits`, `limBoats` and `sourceChoices` offers; the labels of the items; `in_place`, the rows
+        of LIMITS, the row of rank; Protected ships, Wait for, a landing's lines and a direct order's (stage 4b); the foot; the
+        paper's sizes; the source's pick on the chart."""
+    print("-- choosing from a list: the form of a line at every count, the rows, the count, the list in the paper's body", flush=True)
+    check(False, "choosing_from_a_list: the statements are written by the architect; the body is the developer's and is not written yet")
+
+
 def the_readings_mends():
     """Four mends to the order paper's reading, found when stages A and B of decision 0240 were tried by hand and asked for by the
     designer on Nov 28, 2026 ("Fix the flaws then start stage C"). By the page's text and its own functions run in node. Written by
@@ -1832,7 +1961,11 @@ def the_fold_and_the_keys():
     """What stops the clock and the keys (decision 0221, stage 4), by the page's text: the fold in the foot with the
     table's ticks and the staff's standing interrupts; the ticks kept in the browser for the game, keyed as the directives
     are, and forgotten by New game and Restart; why the clock stopped kept across a reload; one Escape, in its order;
-    the focus at a stop; SINCE's count while the clock runs; a card that is not a live region."""
+    the focus at a stop; SINCE's count while the clock runs; a card that is not a live region.
+
+    (Amended Nov 30, 2026, decision 0252, stage 4a: Escape answers, in order: a place being picked, a paper for reading, the list
+    of the order paper where it is open (`$('p-list').hidden`; it closes the list and the draft stands), a draft, a card, a menu,
+    the fold, the drawer.)"""
     import re
     with open(os.path.join(HERE, "index.html"), encoding="utf-8") as page:
         text = page.read()
@@ -7227,6 +7360,7 @@ def main():
     limits_stand_open()
     one_paper_for_every_order()
     the_paper_at_three_sizes()
+    choosing_from_a_list()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()

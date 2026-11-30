@@ -178,3 +178,27 @@ Read on Nov 30, 2026, before the pull request was opened: the developer's commit
 Not seen by the architect: a pick at any width, a boat's station, a give-back or a written landing over the plan's paper, the prompt beside a wide paper, rung 2's order. The developer's account above has those he tried.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every ruling in: "all held (1773 checks)".
+
+## Stage 4: the form of a line and the list, as planned, in two parts (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The record's stage 4 is cut in two, since it is too much to be read well as one pull request: it changes how every unit is named on every paper.
+
+**Stage 4a, the forces lines and the source.** The statements are F1 to F15 in `choosing_from_a_list` in `table/check_screen.py`, with notes of that day in `every_limit_is_the_commanders` (E5, E7, E10), `the_face_and_the_fold` (B10) and `the_fold_and_the_keys` (Escape's order). The five lines a new order to the staff and a change of limits name units on (ships and forces, air groups, land units, boats, the source) take the one form: rows, the count, CHOOSE FROM THE LIST, and the list in the paper's body with its filter, its groups, "All here" and its keys. A row says the facts the page already holds. `the_limits_on_the_paper`, `your_plan_on_the_order_paper` and `a_ship_in_port_is_named` are not restated: nothing they say changes in this part. The helpers `rung_one_order`, `rung_two_order`, `rung_three_take` and `rung_three_supply` name a ship by her number in the command they send and tick nothing on the page, so they need nothing; the record named them wrongly.
+
+What is settled for it, where the record left room or is departed from:
+
+1. **Three rows, not six.** A line shows what is named, to six, and the likeliest not named until three rows show. Stage 3 showed a hold's left column at 910 px with three lists of 190 px; six rows of facts would be no shorter. With three, rung 2's two ships are both on the paper and the 39 days shows three and the count.
+2. **The source is rows with a tick,** one of which may be ticked, and not a list that drops down: one form for every line that names something.
+3. **CHOOSE FROM THE LIST is on every line, whatever the count,** so that the form does not change with the game. CHOOSE ON THE CHART stays on the source alone until stage 5 and the other lines have nothing in its place.
+4. **Forces at sea are one group, "At sea",** when the list is by port. The record has them by the place each is nearest; the list's order within the group is nearness already.
+5. **No new call for a fact.** The miles by sea of rule 4 need a call of `measure` for each place a unit lies at, and go to stage 4b with the count of what that costs; a ship's class needs her entity read, and waits with them.
+
+**Stage 4b, the rest.** Protected ships (single ships, those of a transport force each with her own tick); Wait for (one, a force or a land unit); a landing's lines in YOUR PLAN and on its paper; a direct order's Detach, Join and Fuel from; the miles by sea on a row; one function for every change to a draft; and the page's hook for a trial at size, which opens the list on a made list of 400 ships in 60 forces and 60 ports, 120 air groups, 80 land units and 40 boats and sends nothing. Its statements are written when 4a is read.
+
+### What is judged by eye in stage 4a, at 1440, 1160, 760 and 400 px wide
+
+- **Rung 2's supply order:** both ships as rows with what each carries, "0 named of 2 offered", the source as rows; that the paper is no longer and no busier than before for a new player.
+- **The 39 days:** a hold at Espiritu Santo unanswered (how long the left column is now, against LIMITS, said in pixels), an order to seize an island, a cover, a patrol, a change of the forces of an order in force.
+- **The list** on ships and forces, on air groups and on the source: that it has the paper's body and the head and the foot stand; by force, by port and as one list; the filter on a ship's name, a port's and nothing; "All here"; a force ticked whole; the count as ticks change; DONE and Escape; that the paper comes back at the line with its rows as ticked; the keys.
+- **At 400 px:** the list in the whole window, the filter and DONE in reach of a thumb, the rows tall enough to touch.
+- **At size, in this part,** the check alone tries the list (F14). By eye it is tried in stage 4b, through the hook.
