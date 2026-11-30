@@ -1259,8 +1259,9 @@ def one_paper_for_every_order():
     check(re.search(r"showParts\(\)", cut_function(text, "  function drawLimits(focusId) {").rstrip().rsplit("\n", 2)[-2]) is not None, "Q3: drawLimits calls showParts() at its end")
     parts_code = cut_function(text, "  function showParts() {") + r"""
 Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
+Object.defineProperty(Node.prototype, 'classList', { get() { return { toggle: () => {} }; } });
 let paper = null;
-const IDS = ['p-the', 'p-forces', 'p-does', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
+const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
 function paperOf(kind, shown, face) { IDS.forEach(i => { $(i).hidden = true; $(i).kids = []; }); shown.forEach(i => { $(i).hidden = false; }); if (face) $('p-face').appendChild(new Node('div')); paper = { kind }; showParts(); return IDS.slice(0, 3).filter(i => !$(i).hidden).map(i => i.slice(2)); }
 function main() {
   return { patrol: paperOf('staff', ['p-staff', 'o-patrol'], true), supply: paperOf('staff', ['p-staff', 'o-supply'], true), hold: paperOf('staff', ['p-staff'], true), station: paperOf('staff', ['p-staff'], false), cover: paperOf('staff', ['p-staff'], true),
@@ -1352,7 +1353,7 @@ async function main() {
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var SET_LINES = .*$", text, re.M).group(0) + "\n" + re.search(r"^  var LINES = .*$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
-Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { add: c => { n.className = (n.className + ' ' + c).trim(); }, contains: c => n.className.split(' ').indexOf(c) >= 0 }; } });
+Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { add: c => { n.className = (n.className + ' ' + c).trim(); }, contains: c => n.className.split(' ').indexOf(c) >= 0, toggle: () => {} }; } });
 Node.prototype.addEventListener = function () {}; Node.prototype.contains = function () { return false; }; Node.prototype.querySelector = function () { return null; }; Node.prototype.focus = function () {};
 document.activeElement = null; document.createElement = tag => new Node(tag);
 let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, picking = false;
@@ -1512,7 +1513,126 @@ def the_paper_at_three_sizes():
     T12. Nothing of the page's script but `showParts`, `dropPaper` and `coverRight` (T4, T10), and nothing of what any paper says or
         sends. The markup gains the two wrappers and no other element."""
     print("-- the paper at three sizes: two columns from 1128 px, one column as now, the whole window under 760 px", flush=True)
-    check(False, "the_paper_at_three_sizes: the statements are written by the architect; the body is the developer's and is not written yet")
+    import re
+    from html.parser import HTMLParser
+    text = page_text()
+    start = text.index('<form class="order gives" id="paper"')
+    form = text[start:text.index("</form>", start)]
+    css = text[:text.index("</style>")]
+
+    def block(header):
+        """The text inside the one block that opens with `header` (an @media line), and how many such blocks there are."""
+        at = css.find(header)
+        depth, i = 1, at + len(header)
+        while depth and i < len(css):
+            depth += {"{": 1, "}": -1}.get(css[i], 0)
+            i += 1
+        return css[at + len(header):i - 1], css.count(header)
+
+    def rules_of(inside):
+        return [re.sub(r"\s+", " ", r).strip() for r in re.findall(r"[^{}]+\{[^{}]*\}", inside)]
+
+    def outside_media(rule):
+        return css.count(rule) == 1 and css[:css.index(rule)].count("{") == css[:css.index(rule)].count("}")
+
+    # T1: which part is the child of which, by the page's own markup
+    class Tree(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.stack, self.parent, self.order, self.attrs = [], {}, [], {}
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if a.get("id"):
+                self.parent[a["id"]] = self.stack[-1] if self.stack else None
+                self.order.append(a["id"])
+                self.attrs[a["id"]] = a
+            if tag not in ("input", "br", "img", "hr"):
+                self.stack.append(a.get("id") or "")
+        def handle_endtag(self, tag):
+            if self.stack:
+                self.stack.pop()
+    tree = Tree()
+    tree.feed(form)
+    kids_of = lambda p: [i for i in tree.order if tree.parent.get(i) == p]
+    top = kids_of("paper")
+    check(kids_of("p-col-a") == ["p-the", "p-forces", "p-plan"] and kids_of("p-col-b") == ["p-limits", "p-does", "p-hands", "o-pv", "o-dry-says"] and top == ["p-strip", "p-col-a", "p-col-b", "p-says", "p-foot"]
+          and tree.parent["p-back"] == "" and tree.parent["p-head"] == "" and tree.parent["p-title"] == "",
+          f"T1: p-col-a holds p-the, p-forces and p-plan and nothing else; p-col-b holds p-limits, p-does, p-hands, o-pv and o-dry-says and nothing else; the way back, the head, the strip, p-says and p-foot are the paper's own ({kids_of('p-col-a')}, {kids_of('p-col-b')}, {top})")
+    check(tree.order.index("p-col-a") < tree.order.index("p-the") and tree.order.index("p-plan") < tree.order.index("p-col-b") < tree.order.index("p-limits") and tree.order.index("o-dry-says") < tree.order.index("p-says")
+          and len([i for i in tree.order if i.startswith("p-col-")]) == 2 and form.count("<div id=\"p-col-a\">") == 1 and form.count("<div id=\"p-col-b\">") == 1,
+          "T1: the two wrappers are plain divisions with an id and no class, and the ids of the parts keep Q1's order")
+    # T2
+    wrap1 = "#p-col-a, #p-col-b { display: flex; flex-direction: column; gap: 10px; min-width: 0; }"
+    wrap2 = "#p-col-a:not(:has(> :not([hidden]))), #p-col-b:not(:has(> :not([hidden]))) { display: none; }"
+    check(outside_media(wrap1) and outside_media(wrap2) and ".order { position: fixed;" in css and "display: flex; flex-direction: column; gap: 10px; }" in css[css.index(".order { position: fixed;"):][:700],
+          "T2: the wrappers are columns 10 px apart, outside any @media, and a wrapper with nothing shown takes no room")
+    # T3
+    two, n_two = block("@media (min-width: 1128px) {")
+    pick = "body:not(:has(#scene.picking)) #paper:not(.single)"
+    five = [pick + " { width: min(820px, calc(100% - var(--sp-w) - 48px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }",
+            pick + " > * { grid-column: 1 / -1; }", pick + " > #p-col-a { grid-column: 1; }", pick + " > #p-col-b { grid-column: 2; }", "body.papered #prompt { right: 200px; }"]
+    check(n_two == 1 and rules_of(two) == five, f"T3: one block @media (min-width: 1128px) holds these five rules and no other ({rules_of(two)})")
+    # T4
+    sp = cut_function(text, "  function showParts() {")
+    check("$('paper').classList.toggle('single'" in sp and "$('p-the').hidden" in sp.split("classList.toggle('single'")[1].split(";")[0] and "$('p-forces').hidden" in sp.split("classList.toggle('single'")[1].split(";")[0]
+          and "$('p-plan').hidden" in sp.split("classList.toggle('single'")[1].split(";")[0] and "classList.remove('single')" in cut_function(text, "  function dropPaper() {"),
+          "T4: showParts toggles the class single on the paper by whether p-the, p-forces and p-plan are all hidden; dropPaper takes it off")
+    parts_code = sp + r"""
+Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
+Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { toggle: (c, on) => { const l = n.className.split(' ').filter(x => x && x !== c); if (on) l.push(c); n.className = l.join(' '); } }; } });
+let paper = null;
+const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
+function paperOf(kind, shown, face) { IDS.forEach(i => { $(i).hidden = true; $(i).kids = []; }); shown.forEach(i => { $(i).hidden = false; }); if (face) $('p-face').appendChild(new Node('div')); paper = { kind }; showParts(); return /(^| )single( |$)/.test($('paper').className); }
+function main() {
+  return { patrol: paperOf('staff', ['p-staff', 'o-patrol'], true), supply: paperOf('staff', ['p-staff', 'o-supply'], true), hold: paperOf('staff', ['p-staff'], true), station: paperOf('staff', ['p-staff'], false), cover: paperOf('staff', ['p-staff'], true),
+           limitForces: paperOf('limit', ['p-unit'], true), limitOther: paperOf('limit', ['p-unit'], false), giveback: paperOf('giveback', ['p-unit'], false), landing: paperOf('landing', ['p-unit'], false),
+           force: paperOf('force', ['p-force'], false), air: paperOf('air', ['p-unit'], false), land: paperOf('land', ['p-unit'], false), boat: paperOf('boat', ['p-unit'], false),
+           staleStation: paperOf('staff', ['p-staff'], false) };
+}
+"""
+    one = run_in_node(parts_code, None)
+    check(one == {"patrol": False, "supply": False, "hold": False, "station": True, "cover": False, "limitForces": False, "limitOther": False, "giveback": False, "landing": False, "force": False, "air": False, "land": False, "boat": False, "staleStation": True},
+          f"T4: run in node, a station order is single, and a supply order, a hold, a patrol, a change of limits, a give-back, a written landing and each direct order are not, and a paper that comes after a single one is not left single ({one})")
+    # T5: nothing of this stage reaches a paper between 760 and 1127 px, or a single one
+    check(css.count("@media (min-width: 1128px)") == 1 and all(r.startswith(pick) or r.startswith("body.papered #prompt") for r in rules_of(two)) and ":not(.single)" in two
+          and css.count(".order { position: fixed;") == 1 and "width: min(400px, calc(100% - var(--sp-w) - 48px));" in css[css.index(".order { position: fixed;"):][:300],
+          "T5: every rule of the 1128 px block needs a paper that is not single (or is the prompt's), and the one-column paper keeps .order's own width")
+    # T6
+    whole, n_whole = block("@media (max-width: 759px) {")
+    two_w = ["body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }", "#paper.abovesheet { z-index: 45; }"]
+    check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 759px) holds these two rules and no other ({rules_of(whole)})")
+    check(outside_media(wrap1) and ".sheetwrap { z-index: 40;" in css and "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }" in css,
+          "T6: a paper that is read is at 40 and the foot is held by Q12's rule, which this stage leaves as it is")
+    # T7
+    sizing = [r for r in rules_of(two) + rules_of(whole) if "#prompt" not in r and not r.startswith("#paper.abovesheet")]
+    check(len(sizing) == 5 and all(r.startswith("body:not(:has(#scene.picking))") for r in sizing) and 'id="scene"' in text and "canvas.classList.add('picking')" in text and "canvas.classList.remove('picking')" in text
+          and "classList.add('wide')" not in text and "classList.add('narrow')" not in text,
+          f"T7: every rule of T3 and T6 that sizes the paper is under body:not(:has(#scene.picking)), and the class picking is the one the page already sets ({len(sizing)} rules)")
+    # T8
+    check(rules_of(two)[-1] == "body.papered #prompt { right: 200px; }" and "body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px); }" in css
+          and css.index("body.papered #prompt { right: calc(") < css.index("@media (min-width: 1128px)") and "#prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 8px)" in css,
+          "T8: from 1128 px the prompt keeps the place it has with no paper, after the rule that gives it the paper's width; under 1128 px it is as A14 has it")
+    # T9
+    sheet_rule = "body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }"
+    check(outside_media(sheet_rule) and ".order.abovesheet { z-index: 45; }" in css, "T9: a paper that is read puts the order paper by at every width, and a paper opened from it lies over it as now")
+    # T10
+    cr = cut_function(text, "  function coverRight() {")
+    cover_code = cr + r"""
+function show(paper, card) { made['card'] = Object.assign(new Node('aside'), card ? { hidden: false, offsetWidth: card } : { hidden: true, offsetWidth: 0 }); made['paper'] = Object.assign(new Node('form'), paper ? { hidden: false, offsetWidth: paper } : { hidden: true, offsetWidth: 0 }); return coverRight(); }
+function main() { return [show(820, 0), show(400, 0), show(0, 400), show(0, 0), show(820, 400)]; }
+"""
+    cv = run_in_node(cover_code, None)
+    check("Math.min(n.offsetWidth, 400)" in cr and cv == [416, 416, 416, 0, 416], f"T10: coverRight counts a paper as at most 400 px and a card as it is: a paper 820 wide, a paper 400 wide, a card 400 wide, neither, both ({cv})")
+    # T11
+    order_rule = ".order { position: fixed; right: 16px; left: auto; top: 60px; bottom: auto; width: min(400px, calc(100% - var(--sp-w) - 48px)); max-height: calc(100% - 60px - 124px);"
+    check(css.count(order_rule) == 1 and "  .order { width: min(400px, calc(100% - 32px)); }" in css and "  .order { top: 256px; max-height: calc(100% - 256px - 124px); }" in css and "body.prompting .order { top: calc(var(--sp-h, 190px) + 56px + var(--pr-h, 60px) + 8px);" in css
+          and "@media (max-width: 1099px) {\n  :root { --sp-w: 0px; }" in css and "@media (max-width: 760px) {\n  .menus { top: 208px; }" in css and css.count("@media (min-width: 1440px) { :root { --sp-w: 400px; } }") == 1
+          and "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }" in css and ".sheetwrap { z-index: 40; position: fixed; left: calc(var(--sp-w) + (100% - var(--sp-w)) / 2);" in css
+          and 'id="card"' in text and 'class="order card" id="card"' in text and "#card { width" not in css,
+          "T11: .order's own rule and the card's 400 px, the rules at 1099 px and 760 px, the foot's rule, .sheetwrap and the stop column are as they were")
+    # T12
+    check(len(re.findall(r"<div id=\"p-col-[ab]\">", form)) == 2 and len(re.findall(r"function dropPaper\(|function showParts\(|function coverRight\(", text)) == 3 and sp.count("classList") == 1,
+          "T12: the markup gains the two wrappers and no other element, and showParts holds the one new line")
 
 
 def the_readings_mends():

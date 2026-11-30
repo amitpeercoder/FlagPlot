@@ -96,6 +96,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper .pp { display: flex; flex-direction: column; gap: 4px; }
 #paper fieldset { border-top: 0; padding-top: 0; }
 #paper .pv { border-top: 0; padding-top: 0; }
+#p-col-a, #p-col-b { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#p-col-a:not(:has(> :not([hidden]))), #p-col-b:not(:has(> :not([hidden]))) { display: none; }
 #paper .phead { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid #8d8672; padding-bottom: 8px; }
 #paper #p-head { font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); }
 #paper #p-title { font-size: 19px; letter-spacing: 0.02em; line-height: 1.25; overflow-wrap: anywhere; }
@@ -582,6 +584,18 @@ body.watched .gives { display: none !important; }
 body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px); }
 @media (max-width: 1099px) { #prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 8px); left: 16px; right: auto; margin: 0; max-width: min(340px, calc(100% - 32px)); } body.drawer-open #prompt { left: 416px; } }
 @media (max-width: 760px) { #prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 56px); } body.prompting .order { top: calc(var(--sp-h, 190px) + 56px + var(--pr-h, 60px) + 8px); max-height: calc(100% - var(--sp-h, 190px) - 56px - var(--pr-h, 60px) - 8px - 124px); } }
+@media (min-width: 1128px) {
+  body:not(:has(#scene.picking)) #paper:not(.single) { width: min(820px, calc(100% - var(--sp-w) - 48px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > * { grid-column: 1 / -1; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-a { grid-column: 1; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-b { grid-column: 2; }
+  body.papered #prompt { right: 200px; }
+}
+@media (max-width: 759px) {
+  body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }
+  #paper.abovesheet { z-index: 45; }
+}
+body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
 #game-says { font-family: var(--f-type); font-size: 13px; line-height: 1.4; color: var(--ink); }
 #game-says:empty { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -659,6 +673,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   <div class="cardnav"><button type="button" id="p-back" hidden></button></div>
   <div class="phead"><div id="p-head"></div><h2 id="p-title"></h2></div>
   <div id="p-strip" hidden></div>
+<div id="p-col-a">
   <div class="pp" id="p-the"><span class="pl" id="p-the-l">THE ORDER</span>
     <div id="p-staff" hidden>
       <div class="frow" id="o-patrol" hidden><label class="fl" for="o-dist">Patrol these waters,</label><input type="number" id="o-dist" min="1" max="6" step="1" value="2" aria-label="Hexes round the place"><span class="sval" id="o-dist-out"></span></div>
@@ -699,11 +714,14 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   </div>
   <div class="pp" id="p-forces" hidden><span class="pl" id="p-forces-l">FORCES</span><div id="p-face"></div></div>
   <div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>
+</div>
+<div id="p-col-b">
   <div class="pp" id="p-limits" hidden><span class="pl" id="p-limits-sum">LIMITS</span><div id="p-limits-body"></div></div>
   <div class="pp" id="p-does" hidden><span class="pl" id="p-does-l">WHAT IT DOES</span><div id="p-summary" class="asum"></div><div id="p-costs" class="costs"></div></div>
   <div class="pp" id="p-hands" hidden><span class="pl">IN WHOSE HANDS</span><span id="p-hands-t"></span></div>
   <details class="pv" id="o-pv" open hidden><summary id="o-pv-sum">THE STAFF'S READING</summary><div id="o-preview" aria-live="polite">Asking the staff.</div></details>
   <div id="o-dry-says" class="pv" aria-live="polite"></div>
+</div>
   <div id="p-says" aria-live="polite"></div>
   <div class="pfoot" id="p-foot">
     <button type="button" class="quiet" id="p-reading-line" hidden></button>
@@ -5652,11 +5670,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     $('p-the').hidden = !(staff || !$('p-force').hidden || !$('p-unit').hidden);
     $('p-forces').hidden = !$('p-face').firstChild;
     $('p-does').hidden = !direct;
+    $('paper').classList.toggle('single', $('p-the').hidden && $('p-forces').hidden && $('p-plan').hidden);
   }
   function dropPaper() {
     if (!paper) return;
     paper = null; previewIntent = null; force = null; draft = null; endMarch(); arcDraft = null; previewSeq += 1; document.body.classList.remove('papered');
-    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
+    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); $('paper').classList.remove('single'); limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
     stripClear(); sayReading(''); sayNeeds('');
     $('p-plan').hidden = true; $('p-plan-body').textContent = ''; planReset();
     if (picking === 'route' || picking === 'station' || picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); }
@@ -7015,7 +7034,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var viewX = null;
   function applyView() { var w = window.innerWidth, h = window.innerHeight; camera.setViewOffset(w, h, viewX || 0, 0, w, h); camera.updateProjectionMatrix(); }
   function coverLeft() { return window.innerWidth >= 1100 && !$('stop').hidden ? $('stop').offsetWidth : 0; }
-  function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden) r = Math.max(r, 16 + n.offsetWidth); }); return r; }
+  function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden) r = Math.max(r, 16 + (id === 'paper' ? Math.min(n.offsetWidth, 400) : n.offsetWidth)); }); return r; }
   function easeView() {
     var w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2;
     if (viewX === null) { viewX = want; applyView(); return; }
