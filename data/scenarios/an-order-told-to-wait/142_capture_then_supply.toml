@@ -1,0 +1,216 @@
+# Scenario 142: capture, then supply.
+#
+# Decision 0248, step 1 (rules 1 to 11): an order told to wait. The designer's
+# own example. On day 1 the commander gives two orders: take the place at B,
+# and keep base 2, the enemy's airfield there, supplied, with a floor and an
+# interval of his own, after the place is taken. The staff makes both ready at
+# once, lands the men on day 5, and on day 6, the first morning B is the
+# side's, releases the supply and sends its first run.
+#
+# The map is scenario 27's: A at (0,0), a coast hex with port size 5, B at
+# (4,0) and C at (0,6), coast hexes with port size 0. A to B is 4 hexes,
+# 160 nm. The bases, forces and units are those of scenario 81's case "after
+# another place" that this game needs: Allied base 1 at A with 1,000 t of
+# supply and no fuel to give; Japanese base 2, an airfield with no gun, no
+# aircraft, no man and no stock, at B, on the Allied map; task force 1, two
+# placeholder troop transports (ships 1 and 2), stopped in port at A with
+# nothing aboard; units 1 and 2, Allied fighting units of 600 men, ashore at
+# A. To these it adds task force 3, one placeholder cargo ship (ship 4),
+# stopped in port at A with nothing aboard, for the supply. No base has a
+# reserve. The Allied side holds no contact and no estimate, so the staff
+# takes every unit its ships can carry.
+#
+# On day 1 the commander states intent 1, "take the place at B", with a forces
+# limit of task force 1, units 1 and 2 and base 1 as the source; states intent
+# 2, "keep base 2 supplied", with a floor of 3 days and an interval of 6, a
+# forces limit of task force 3 and base 1 as the source, and the limit "after
+# intent 1"; and gives leave to prepare and to launch. The game is 9 days: the
+# first supply run reaches B on day 7, and two more. There is no Japanese man,
+# so no die is rolled.
+#
+# The hand calculation is in tests/scenario_142_capture_then_supply.rs. The
+# test runs this file on the frozen step 1 figures with one ground figure of
+# its own, preparation_per_day 100: scenario 69's figures,
+# data/reference/ground_placeholder_scenario_69.toml, which this file names,
+# so that run by itself it plays the game its test proves. It builds its
+# variants from the text of this file using the marks below.
+#
+# Written before the rule is built (decision 0072): this file is in a folder
+# of its own, so no loop over data/scenarios/*.toml reads it. It loads as the
+# code stands, and until step 1 of decision 0248 is built the command that
+# states intent 2 is refused when the game takes it in ("Not your base"), and
+# the two limits after it with it.
+#
+# PLACEHOLDER DATA. The bases, ships, units, figures and map are invented.
+
+name = "Placeholder scenario 142: Capture, then supply"
+placeholder = true
+seed = 1942
+days = 9
+map = "../../map/placeholder_preparing.toml"
+ship_classes = [
+    "../../reference/ship_classes.csv",
+    "../../reference/ship_classes_placeholder_transports.csv",
+]
+port_sizes = "../../reference/port_sizes.csv"
+aircraft_types = "../../reference/aircraft_types.csv"
+search = "../../reference/search.toml"
+surface_combat = "../../reference/surface_combat.toml"
+ground = "../../reference/ground_placeholder_scenario_69.toml"
+
+# Allied base 1 at A, with supply for every man for the whole game and no
+# fuel to give.
+[[base]]
+id = 1
+name = "Placeholder base A"
+side = "allied"
+q = 0
+r = 0
+supply_t = 1000
+fuel_t = 0
+
+# Japanese base 2 at B: no gun, no aircraft, no man, no stock.
+[[base]]
+id = 2
+name = "Placeholder airfield B"
+side = "japanese"
+q = 4
+r = 0
+supply_t = 0
+fuel_t = 0
+
+# MARK: bases
+
+# Task force 1: two placeholder troop transports, stopped in port at base 1.
+[[task_force]]
+id = 1
+name = "Placeholder transport force 1"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 1
+name = "Placeholder troop transport 1"
+class = 10
+side = "allied"
+fuel_t = 1000
+task_force = 1
+
+[[ship]]
+id = 2
+name = "Placeholder troop transport 2"
+class = 10
+side = "allied"
+fuel_t = 1000
+task_force = 1
+
+# Task force 3: one placeholder cargo ship, stopped in port at base 1, for
+# the supply.
+[[task_force]]
+id = 3
+name = "Placeholder supply force 3"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 4
+name = "Placeholder cargo ship 4"
+class = 3
+side = "allied"
+fuel_t = 1000
+task_force = 3
+
+# MARK: forces
+
+# The land units, ashore at A, fighting units on the defence, each at the
+# standard of experience, 2, the default.
+[[land_unit]]
+id = 1
+name = "Placeholder First"
+side = "allied"
+men = 600
+q = 0
+r = 0
+
+[[land_unit]]
+id = 2
+name = "Placeholder Second"
+side = "allied"
+men = 600
+q = 0
+r = 0
+
+# MARK: units
+
+# The Allied commander's commands
+
+# Intent 1: take the place at B.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 1
+intent_kind = "take_place"
+hex = [4, 0]
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 1
+task_forces = [1]
+land_units = [1, 2]
+source = 1
+
+# MARK: before the supply
+
+# Intent 2: keep base 2 supplied (decision 0248, rule 7: a base on the side's
+# map that is not the side's).
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 2
+intent_kind = "keep_supplied"
+base = 2
+floor_days = 3
+interval_days = 6
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 2
+task_forces = [3]
+source = 1
+
+# The limit that tells the supply to wait (decision 0248, rule 1).
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "after"
+intent = 2
+other_intent = 1
+
+# MARK: after the supply
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "prepare"
+given = true
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "launch"
+given = true
+
+# MARK: orders
