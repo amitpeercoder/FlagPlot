@@ -2599,6 +2599,10 @@ function main() {
   out.land = limitBodies('take_place', land); out.landLine = limitsLine('take_place', land); out.landOnHold = limitBodies('hold', land);
   out.landBack = limitBodies('take_place', limFromBodies(out.land.map(b => Object.assign({ intent: 3 }, b))));
   out.riskLine = limitsLine('hold', limFromBodies([{ limit: 'risk', risk: 'press', intent: 1 }]));
+  // An After on a landing signed and not yet in force names it from `queued`, as the paper does, and not as "another order".
+  M.queue = { entries: [{ command: { kind: 'set_intent', intent: 9, parent: 1, intent_kind: 'take_place', hex: [0, 0] } }] };
+  const qAfter = newLim(); qAfter.after = 9; out.queuedAfter = limitsLine('take_place', qAfter);
+  const gone = newLim(); gone.after = 77; out.unknownAfter = limitsLine('take_place', gone); M.queue = null;
   const st = limFromState({ forces: { ships: [], task_forces: [1], air_groups: [], land_units: [], source: 'base:2', none_of: ['air_groups'], in_place: true }, area: [[0, 0], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], targets: { kinds: ['carrier'], waters_first: false }, protected: [{ handle: 'ship:7' }], risk: 'preserve', knowledge: { setting: 'count', within_days: null }, wait_for: { land_unit: 4 } });
   out.state = limitsLine('take_place', st); out.stateArea = st.area;
   return out;
@@ -2653,6 +2657,8 @@ def the_limits_on_the_paper(bridge):
           and said["land"][2] == {"limit": "after", "other_intent": 5} and said["land"][3] == {"limit": "knowledge", "knowledge": "recent_count", "within_days": 3} and said["landOnHold"] == [],
           "a landing's four are sent as their own limits and only on a take or an island")
     check(said["landLine"] == "Not before: 12 May · Wait for: Task Force 11 · After: Capture Lunga · Knowledge: a count no older than 3 days · Risk: press", f"the landing's four are said as a date, names and a count's age, with the risk ({said['landLine']})")
+    check(said["queuedAfter"] == "After: the landing at Lunga" and said["unknownAfter"] == "After: another order",
+          f"an After on a landing signed and not yet in force names the landing from the queue, as the paper does ({said['queuedAfter']}, {said['unknownAfter']})")
     check(said["landBack"] == said["land"] and said["riskLine"] == "Risk: press", "the landing's four read back from the queue; a risk read back is said")
     check("Task Force 17" in said["state"] and "Air groups: None" in said["state"] and "Supplied from: Lunga" in said["state"] and "Keep within: within 40 miles of Lunga" in said["state"] and "Wait for: the 1st Marines" in said["state"]
           and "Knowledge: a count" in said["state"] and "Risk: preserve" in said["state"] and said["stateArea"] == {"q": 0, "r": 0, "dist": 1},
