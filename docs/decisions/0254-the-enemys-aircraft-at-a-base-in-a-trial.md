@@ -1,10 +1,10 @@
 # 0254: The enemy's aircraft at a base, in a trial
 
-Status: a plan by the architect, written on Nov 30, 2026, for what decision 0174 left as "the first thing to mend after the trial is proved" (`docs/open-work.md`, Next: "A trial builds no land air group at an enemy base"). Class 3 (decision 0233): it adds a rule of the trial and a kind of entry to a scenario. Read by an independent review on Nov 30, 2026 and amended on it (the last section). Nothing is built, and it waits for the designer's answers to its two questions.
+Status: a plan by the architect, written on Nov 30, 2026, for what decision 0174 left as "the first thing to mend after the trial is proved" (`docs/open-work.md`, Next: "A trial builds no land air group at an enemy base"). Class 3 (decision 0233): it adds a rule of the trial and a kind of entry to a scenario. Read by an independent review on Nov 30, 2026 and amended on it (the last section). Its two questions were answered by the designer on Nov 30, 2026, each as recommended ("Answered by the designer", below). Nothing is built.
 
 Summary: A trial builds an enemy from what a side holds and believes, and builds no aircraft at any base of his: a side that is raided from a base every day tries a landing against an enemy with no bomber. A scenario will state the aircraft a side believes the enemy has at a base, as it states the forces and the men it believes in, with the same three standings; a trial builds an air group for each, at that base, of the type named or the enemy's first of its role; and a belief of unknown standing is taken as present once the side has been raided by aircraft it recognised as that type. What the enemy does with them is what the side believes he intends, by his staff, as for everything else of his. No game changes, and no game on file states such a belief, so nothing moves.
 
-Standing: A plan by the architect, Nov 30, 2026; class 3; reviewed and amended; waits for the designer's two answers; nothing built
+Standing: Approved by the designer on Nov 30, 2026, with his two answers (this is the rule; the 39 days are given no such beliefs yet); class 3; nothing built; not built at once with decision 0176's figures
 
 ## Why
 
@@ -170,6 +170,13 @@ One branch and one pull request, after the designer's answers.
 
 1. **Is a stated belief the way an enemy's aircraft at a base come into a trial?** The scenario says what the side believed was there, with a standing, and one raid by bombers the side recognised as that type turns "unknown" into "present", in every world and at every base the side believes that type may be. The architect recommends yes. The other way, making groups from the raids alone, guesses the base and the numbers from events that say neither, and is left out. Its cost is that a side with no stated belief of a base is still tried against no aircraft there however often it is raided.
 2. **Should the 39 days be given such beliefs now?** For the Allied side, bombers and fighters believed at Rabaul, and the believed intents that fly them (a denial of the waters off Lunga or the neutralising of a field once the side holds one, for the bombers; a hold of Rabaul, for fighters to rise over it), each a marked placeholder until the first week of August is researched. The architect recommends not now: his ruling of Nov 28, 2026 left the 39 days' beliefs as fog of war, the entries would change every estimate of a trial on the 39 days, and they are better written once, from rows. Until then the rule is built and tested and the 39 days' trials are as they were. If he would rather have placeholders now, they are a change of their own, class 3, after this build.
+
+## Answered by the designer on Nov 30, 2026
+
+Put to him by the manager after the review, and answered each as the architect recommended.
+
+1. **Is this the rule?** "Yes." A stated belief is the way an enemy's aircraft at a base come into a trial, and a raid by bombers the side recognised as that type turns "unknown" into "present". Groups made from the raids alone stay left out.
+2. **Should the 39 days be given such beliefs now?** "Not yet." His ruling of Nov 28, 2026 stands: the 39 days' beliefs are left as they are, and their entries wait for the research of the first week of August 1942. The rule is built and tested, and the 39 days' trials are as they were.
 
 ## Amended on review, Nov 30, 2026
 
