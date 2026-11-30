@@ -23,10 +23,12 @@
 //! ## The game
 //!
 //! Every order, arrival and launch is scenario 58's: twelve orders on day
-//! 1, two on day 2, none on day 3. Task force 1, at press, is given no
+//! 1, three on day 2 (the speed to cruise, the route back, group 2's arc),
+//! none on day 3. Task force 1, at press, is given no
 //! order about radio silence: the staff leaves the setting as it finds
 //! it. She is at (6,0) from hour 8 of day 1, strikes in the morning of
-//! day 1, and is back at (0,0) from hour 32, in the night of day 2.
+//! day 1, is at (1,0) after the night of day 2 and is back at (0,0) from
+//! hour 39, in the morning of day 2.
 //!
 //! ## What the area command holds of task force 1
 //!
@@ -39,8 +41,8 @@
 //! | The night of day 1 | (6,0) | (0,0) | the start |
 //! | The morning of day 1 | (6,0) | (6,0) | the morning of day 1 |
 //! | The afternoon of day 1 | (6,0) | (6,0) | the morning of day 1 |
-//! | The night of day 2 | (0,0) | (6,0) | the morning of day 1 |
-//! | Every later pulse | (0,0) | (6,0) | the morning of day 1 |
+//! | The night of day 2 | (1,0) | (6,0) | the morning of day 1 |
+//! | The morning of day 2 and every later pulse | (0,0) | (6,0) | the morning of day 1 |
 //!
 //! What it holds of her ship's fuel and of her groups is what they were
 //! at the end of the morning of day 1, in every later pulse: group 3 with
@@ -63,13 +65,15 @@
 //!
 //! - **Not silent.** With the silence taken out: the area command holds
 //!   task force 1 as of the pulse just ended, after every pulse: at (6,0)
-//!   after the night of day 1 and at (0,0) after the night of day 2.
+//!   after the night of day 1, at (1,0) after the night of day 2 and at
+//!   (0,0) after the morning of day 2.
 //! - **A pulse late.** With the silence taken out and up a pulse late 1:
 //!   after each pulse the area command holds her as of the pulse before:
 //!   after the night of day 1, as of the start, at (0,0); after the
 //!   morning of day 1, as of the night, at (6,0); after the night of day
 //!   2, as of the afternoon of day 1, at (6,0); after the morning of day
-//!   2, as of the night of day 2, at (0,0). A "state report late" event in
+//!   2, as of the night of day 2, at (1,0); after the afternoon of day 2,
+//!   as of the morning of day 2, at (0,0). A "state report late" event in
 //!   every pulse for each of task force 1 and base 1.
 //! - **Never.** With the silence taken out and up never: the area command
 //!   holds her at (0,0) as of the start in every pulse, and base 1
@@ -88,7 +92,7 @@
 //!   the order is not given.
 //! - **The commander's order.** `set_radio_silence` off, to task force 1
 //!   on day 2, is taken: from the night of day 2 the area command holds
-//!   her as of the pulse just ended.
+//!   her as of the pulse just ended: (1,0) after the night, (0,0) after.
 //! - **The seat.** The area commander's list of his forces gives task
 //!   force 1 at (6,0), "as of the morning of day 1", on day 3, and base 1
 //!   with no such words.
@@ -465,7 +469,11 @@ fn day_1() -> Vec<Given> {
 /// The two orders of day 2: the route back and group 2's arc, the whole
 /// circle.
 fn day_2() -> Vec<Given> {
-    vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+    vec![
+        Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+        Given::Force(1, route(&[(0, 0)])),
+        Given::Air(2, arc(0, 0)),
+    ]
 }
 
 impl Played {
@@ -630,6 +638,7 @@ fn assert_tf1_held(played: &Played, expected: impl Fn(usize) -> (Hex, AsOf)) {
 fn tf1_truth_hex(i: usize) -> Hex {
     match i {
         1..=3 => hex(6, 0),
+        4 => hex(1, 0),
         _ => hex(0, 0),
     }
 }
@@ -675,10 +684,10 @@ fn the_file_is_scenario_58s_with_command_levels_report_figures_a_silent_force_an
 }
 
 #[test]
-fn the_game_is_scenario_58s_twelve_orders_on_day_1_two_on_day_2_and_none_on_day_3() {
+fn the_game_is_scenario_58s_twelve_orders_on_day_1_three_on_day_2_and_none_on_day_3() {
     let played = play(&text());
     played.nothing_refused();
-    assert_eq!(played.order_count(), vec![12, 2, 0]);
+    assert_eq!(played.order_count(), vec![12, 3, 0]);
     assert_eq!(played.orders(1), day_1());
     assert_eq!(played.orders(2), day_2());
     assert_eq!(played.orders(3), Vec::<Given>::new());
@@ -718,8 +727,8 @@ fn the_area_command_holds_task_force_1_where_she_last_reported_and_as_of_then() 
     // The hand calculation's table of where she is.
     assert_eq!(played.tf1_truth(1), hex(6, 0));
     assert_eq!(played.tf1_truth(3), hex(6, 0));
-    assert_eq!(played.tf1_truth(4), hex(0, 0));
-    for i in 4..10 {
+    assert_eq!(played.tf1_truth(4), hex(1, 0));
+    for i in 5..10 {
         assert_eq!(played.tf1_truth(i), hex(0, 0));
         assert_eq!(played.tf1_held(i), (hex(6, 0), MORNING_1), "pulse {i}");
     }
@@ -823,10 +832,10 @@ fn not_silent_the_area_command_holds_her_as_of_the_pulse_just_ended_after_every_
     assert!(!played.scenario.world.radio_silence(force(1)));
     assert_tf1_held(&played, |i| (tf1_truth_hex(i), moment(i)));
     assert_eq!(played.tf1_held(1), (hex(6, 0), moment(1)));
-    assert_eq!(played.tf1_held(4), (hex(0, 0), moment(4)));
+    assert_eq!(played.tf1_held(4), (hex(1, 0), moment(4)));
     assert_eq!(played.state_events(), vec![]);
     // The game is the same: the orders are scenario 58's.
-    assert_eq!(played.order_count(), vec![12, 2, 0]);
+    assert_eq!(played.order_count(), vec![12, 3, 0]);
     // What she holds of fuel is the fuel of the pulse just ended.
     for i in 0..10 {
         assert_eq!(
@@ -850,7 +859,7 @@ fn a_pulse_late_the_area_command_holds_her_as_of_the_pulse_before() {
     assert_eq!(played.tf1_held(1), (hex(0, 0), AsOf::Start));
     assert_eq!(played.tf1_held(2), (hex(6, 0), moment(1)));
     assert_eq!(played.tf1_held(4), (hex(6, 0), moment(3)));
-    assert_eq!(played.tf1_held(5), (hex(0, 0), moment(4)));
+    assert_eq!(played.tf1_held(5), (hex(1, 0), moment(4)));
     for i in 0..10usize {
         let before = i.saturating_sub(1);
         assert_eq!(
@@ -992,6 +1001,7 @@ fn the_commanders_order_off_on_day_2_is_taken_and_she_is_held_as_of_the_pulse_ju
         0 | 1 => (hex(0, 0), AsOf::Start),
         2 | 3 => (hex(6, 0), MORNING_1),
         // From the night of day 2 she is not silent: the pulse just ended.
+        4 => (hex(1, 0), moment(i)),
         _ => (hex(0, 0), moment(i)),
     });
 }
