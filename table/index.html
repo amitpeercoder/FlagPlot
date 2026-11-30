@@ -6545,6 +6545,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     return { rows: rows, more: rest };
   }
   function countWords(named, offered) { return named + ' named of ' + offered + ' offered'; }
+  // What a line says of its count where its units are read one by one (decision 0252, the mend of a read that fails).
+  function limReading(ent) { return Object.keys(ent).some(function (k) { return ent[k] === null; }); }
+  function limFailed(ent) { return Object.keys(ent).filter(function (k) { return ent[k] && ent[k].failed; }).length; }
+  function countSays(named, offered, reading, failed) { return reading ? 'Reading what is offered.' : countWords(named, offered) + (failed > 0 ? ' \u00b7 ' + failed + ' could not be read' : ''); }
+  // The count a line says: Ships and forces and Protected ships are read through limGet, any other line says its words as they were.
+  function lineSays(key, named, offered) { return key === 'ships' || key === 'protected' ? countSays(named, offered, limReading(limEnt), limFailed(limEnt)) : countWords(named, offered); }
   // The items a text is in: its label, one of its facts or, for a task force, the name of one of its ships. An empty text keeps all.
   function listFilter(items, text) {
     var t = String(text || '').trim().toLowerCase(); if (!t) return items.slice();
@@ -6578,8 +6584,21 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function draftPlace() { if (limCtx) { var h = taskHex(limCtx.top); return h ? { q: h[0], r: h[1] } : { q: 0, r: 0 }; } return draft.q != null ? { q: draft.q, r: draft.r } : (draft.base && draft.base.place) || { q: 0, r: 0 }; }
   function limKind() { if (limCtx) return limCtx.kind; var e = draft && draft.ends && draft.ends[draft.end]; return e ? e[1].intent_kind : null; }
   // An entity of the game, read once for the draft; null while it is being read, and the part is drawn again when it comes.
+  var LIM_TRIES = 3;
   function limGet(h) {
-    if (!(h in limEnt)) { limEnt[h] = null; var mine = limEnt; api('get_entity', { handle: h }).then(function (a) { mine[h] = a.entity || {}; }).catch(function () { mine[h] = {}; }).then(function () { if (mine !== limEnt) return; clearTimeout(limDraw); limDraw = setTimeout(function () { drawLimits(); }, 40); }); }
+    if (!(h in limEnt)) {
+      limEnt[h] = null; var mine = limEnt, tries = 0;
+      var redraw = function () { if (mine !== limEnt) return; clearTimeout(limDraw); limDraw = setTimeout(function () { drawLimits(); }, 40); };
+      var ask = function () {
+        tries += 1;
+        api('get_entity', { handle: h }).then(function (a) { mine[h] = a.entity || {}; redraw(); }, function () {
+          if (mine !== limEnt) return;
+          if (tries < LIM_TRIES) setTimeout(function () { if (mine === limEnt) ask(); }, tries === 1 ? 500 : 1500);
+          else { mine[h] = { failed: true }; redraw(); }
+        });
+      };
+      ask();
+    }
     return limEnt[h];
   }
   // The limits' line is the foot's (decision 0252, rule 2): said for a new order to the staff, again at every change; no other paper has it.
@@ -6663,7 +6682,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         var e = limGet(s.handle), cap = tons(e); if (cap > 0) out.push({ h: s.handle, label: nm(s.handle) + ', at ' + nm(b.base.handle), far: far(b.place), cap: cap, at: nm(b.base.handle) });
       });
     });
-    out.forEach(function (it) { it.label += ' \u00b7 carries ' + commas(String(Math.round(it.cap))) + ' t'; });
+    out.forEach(function (it) { it.label += ' \u00b7 carries ' + commas(String(Math.round(it.cap))) + '\u00a0t'; });
     return out.sort(function (x, y) { return x.far - y.far || y.cap - x.cap || byName(x, y); });
   }
   function limTransportShips() {
@@ -6739,11 +6758,16 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // (decision 0252, rule 3 and stage 4b, rule 9). `how` is {set, one, bys}: a limit's line changes the draft by limSet and groups as listBys gives it.
   function lineBody(row, key, name, items, has, apply, least, how) {
     how = how || {};
-    var list = items(), named = list.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0), box = el('div', 'limlist lnrows'), foot = el('div', 'limfoot'), cnt = el('div', 'limcount', countWords(named.length, list.length)), more, ls, P = lineId(key);
+    var list = items(), named = list.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0), box = el('div', 'limlist lnrows'), foot = el('div', 'limfoot'), cnt = el('div', 'limcount', lineSays(key, named.length, list.length)), more, ls, P = lineId(key), again;
     var set = how.set || function (change, focusId) { limSet(key, change, focusId); };
     listLine[key] = { name: name, items: items, has: has, apply: apply, set: set, one: !!how.one, bys: how.bys || listBys(key) };
     r.rows.forEach(function (it) { var id = P + '-' + handleId(it.h); box.appendChild(itemCheck(id, it, has(it.h), function (on) { set(function () { apply(it.h, on); }, id); })); });
     cnt.id = P + '-count'; row.appendChild(box); foot.appendChild(cnt);
+    if ((key === 'ships' || key === 'protected') && limFailed(limEnt) > 0) {
+      again = el('button', 'quiet', 'READ AGAIN'); again.type = 'button'; again.id = P + '-again';
+      again.addEventListener('click', function () { Object.keys(limEnt).forEach(function (k) { if (limEnt[k] && limEnt[k].failed) delete limEnt[k]; }); drawLimits(P + '-list'); listSync(); });
+      foot.appendChild(again);
+    }
     if (r.more > 0) { more = el('button', 'quiet', 'and ' + r.more + ' more'); more.type = 'button'; more.id = P + '-more'; more.addEventListener('click', function () { openList(key); }); foot.appendChild(more); }
     ls = el('button', 'quiet', 'CHOOSE FROM THE LIST'); ls.type = 'button'; ls.id = P + '-list'; ls.setAttribute('aria-label', 'Choose from the list: ' + name); ls.addEventListener('click', function () { openList(key); }); foot.appendChild(ls);
     row.appendChild(foot);
@@ -6986,7 +7010,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // The count, said in the list's head and in the paper's foot, where DONE is.
   function listCount() {
     var L = listLine[listKey]; if (!L) return;
-    var items = L.items(), said = countWords(items.filter(function (it) { return L.has(it.h); }).length, items.length);
+    var items = L.items(), said = lineSays(listKey, items.filter(function (it) { return L.has(it.h); }).length, items.length);
     $('p-list-count').textContent = said; $('p-list-count-foot').textContent = said;
   }
   // The groups and rows, drawn again from what is offered, what the filter keeps and how the list is grouped.

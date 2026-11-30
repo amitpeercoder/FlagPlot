@@ -348,6 +348,19 @@ It is held here and not in `docs/open-work.md`: it is one stage of this record's
 
 To be tried by hand: a bridge stopped while a paper for a hold is opened on the 39 days (the three tries, the words, READ AGAIN after the bridge is back); the moment after a draft opens on a slow machine; rung 2's supply order at 400 px for the "t".
 
+## A read that fails, as built (Nov 30, 2026)
+
+Built by a developer against H1 to H6 (`a_read_that_fails`), in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`.
+
+- `limGet` asks `get_entity` up to `LIM_TRIES` (3) times, 500 ms after the first failure and 1500 ms after the second, and keeps `{ failed: true }` after the third. Every retry and every answer first looks whether `limEnt` is still the draft's own, so a draft put away is neither asked for nor written to.
+- `limReading(ent)`, `limFailed(ent)`, `countSays(named, offered, reading, failed)`; `lineSays(key, named, offered)` (a small addition: it says `countSays` for the keys `ships` and `protected`, which are read through `limGet`, and `countWords` for every other key, a written landing's `pl-...` lines included). `lineBody` and `listCount` say their count through it.
+- READ AGAIN (`lim-KEY-again`) is added in `lineBody`, after the count and before "and N more", on those two lines where `limFailed(limEnt) > 0`. It deletes the failed entries of `limEnt` and calls `drawLimits` and `listSync`; it sets nothing touched and asks the staff nothing. It cannot loop: a read that fails again is kept as failed after its three tries, and nothing draws again to ask it a fourth time.
+- `limSupplyShips` writes `\u00a0t`.
+
+**Existing checks touched (quotation or the helpers a harness cuts into node; each statement holds as written):** the four harnesses that cut `lineBody` and `listCount` into node (`render` in the stage 4a and 4b checks and the two later ones that list function names) gain `limReading`, `limFailed`, `countSays` and `lineSays` in their lists of functions; two text quotations, `countWords(named.length, list.length)` and `countWords(items.filter`, are now `lineSays(key, named.length, list.length)` and `lineSays(listKey, items.filter`.
+
+**Where the page and a statement disagree:** none. Two small choices the statements left open: READ AGAIN draws the lines and puts the focus on CHOOSE FROM THE LIST of the line; the list's count (head and foot) says the same words as the paper's, and READ AGAIN is on the paper only, as H4 says.
+
 ## Stage 5: choosing on the chart, as planned, in two parts (Nov 30, 2026)
 
 Written by the architect with the statements, before any code. The designer's words for it: "Need to also cater for large/huge scenario where there are hundreds of ships. Maybe the user can set ports and ships/task forces from the map?" The stage is cut in two, as stage 4 was: naming units on the chart is new, and moving the picks the page has is a change to what works.

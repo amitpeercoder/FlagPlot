@@ -635,7 +635,7 @@ function main() {
     sline = cut_function(text, "  function sourceLine(name, kind, face) {")
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in sline, "B10: the page holds each sentence once, with the ids need-ships and need-source")
     render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt",
-                                                                            "byName", "byNear", "farFrom", "hexDist", "leftWords", "itemFacts", "lineRows", "countWords", "commas", "shortType"]) + model + r"""
+                                                                            "byName", "byNear", "farFrom", "hexDist", "leftWords", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
 function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17', far: 1 }, { h: 'ship:1', label: 'Merrowdale, at Saltmere', far: 2 }]; } function limSupplyShips() { return limShips(); }
 function limSet() {} function supplyFloor() { return 30; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } }; function draftPlace() { return { q: 0, r: 0 }; }
@@ -728,7 +728,7 @@ def every_limit_is_the_commanders():
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
     names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limSelect", "limCheck", "limRadio", "toggled", "needLine", "kindLine", "staffOffered", "leftWords", "byName", "byNear", "farFrom", "limPortShips",
              "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "limGroup", "lineOffered", "landingLim",
-             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "itemFacts", "lineRows", "countWords", "commas", "shortType"]
+             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
@@ -1838,14 +1838,14 @@ def choosing_from_a_list():
           and "$('paper').classList.remove('listing')" in cut_function(text, "  function shutList() {") and "L.set(null, lineId(key) + '-list')" in cl and "scrollIntoView" in cl and "b.focus(" in cl and "shutList()" in cut_function(text, "  function dropPaper() {"),
           "F8: openList opens the list at the paper's top, with a held head of the line's name, the count and DONE; closeList hides it, brings the line into view and puts the focus on its CHOOSE FROM THE LIST; dropPaper closes it")
     lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")
-    check("lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0)" in lb and "P + '-' + handleId(it.h)" in lb and "countWords(named.length, list.length)" in lb and "cnt.id = P + '-count'" in lb and "more.id = P + '-more'" in lb and "ls.id = P + '-list'" in lb
+    check("lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0)" in lb and "P + '-' + handleId(it.h)" in lb and "lineSays(key, named.length, list.length)" in lb and "cnt.id = P + '-count'" in lb and "more.id = P + '-more'" in lb and "ls.id = P + '-list'" in lb
           and "set(function () { apply(it.h, on); }, id)" in lb and "limSet(key, change, focusId)" in lb and "if (r.more > 0)" in lb and lb.index("foot.appendChild(cnt)") < lb.index("foot.appendChild(ls)") and "'CHOOSE FROM THE LIST'" in lb and "limCheck" not in lb,
           "F3, F4: a line's rows are lineRows(items, named, 6, 3), each a tick with the id lim-KEY-HANDLE, the count lim-KEY-count under them, then \"and N more\" where named rows are cut and CHOOSE FROM THE LIST on every line")
     check(not any("CHOOSE ON THE CHART" in cut_function(text, "  function " + fn) for fn in ("lineBody(row, key, name, items, has, apply, least, how) {", "kindLine(key, mode, setMode, items, has, toggle) {", "needLine(key, name, kind) {", "itemCheck(id, it, on, change) {")) and "CHOOSE ON THE CHART" in cut_function(text, "  function sourceLine(") and "lim-source-pick" in cut_function(text, "  function sourceLine("),
           "F3: CHOOSE ON THE CHART is on the source alone, and the other lines show nothing in its place")
     lbody = cut_function(text, "  function listBody() {")
     check("listFilter(items, listText)" in lbody and "listGroups(kept, listBy)" in lbody and "'Nothing offered matches.'" in lbody and "'p-list-all-' + gi" in lbody and "g.items.every" in lbody and "L.apply(it.h, on)" in lbody and "it.ships.join(', ')" in lbody
-          and "'lships'" in lbody and "L.set(" in lbody and "countWords(items.filter" in cut_function(text, "  function listCount() {") and "L.items()" in cut_function(text, "  function listCount() {"),
+          and "'lships'" in lbody and "L.set(" in lbody and "lineSays(listKey, items.filter" in cut_function(text, "  function listCount() {") and "L.items()" in cut_function(text, "  function listCount() {"),
           "F9 to F11: the list is the filter's items in the chosen groups, with All here on a group of a place, a force as one row with its ships under it, and the count of the whole line")
     check("lab.htmlFor = 'p-list-filter'" in op and "inp.type = 'search'" in op and "inp.id = 'p-list-filter'" in op and "'Filter'" in op and "bys = L.bys" in op and "'p-list-by-' + b[0]" in op and "listBy = bys.length ? bys[0][0] : 'none'" in op,
           "F9, F10: a Filter label and a search field, and the choices of how to group, the first chosen when the list opens")
@@ -1945,7 +1945,7 @@ function main() {
     check(r["slowest"] < 50, f"F14: each call returns in under 50 ms (the slowest took {r['slowest']:.2f} ms)")
     # F5, F7: what a tick does to the draft, and what is sent, run with the page's own lines
     render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "byName", "byNear",
-                                                                              "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
+                                                                              "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [], limKindName = 'hold', listLine = {}; const limEnt = {};
 function limKind() { return limKindName; } function supplyFloor() { return 30; } function limSet(key, change) { sets.push(key); change(); } function draftPlace() { return here; } function dateOf() { return ''; } const hexes = [];
@@ -2153,7 +2153,7 @@ def every_line_that_names_a_unit():
           "G5: planChoose and chooseLine draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of; the four lines that name a unit are planNamed")
     # ---- the page's own functions, run in node
     heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "byName", "byNear",
-             "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
+             "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
              "planRow", "planBack", "planNamed", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
@@ -2398,7 +2398,61 @@ def a_read_that_fails():
     H6. What any order sends; what a list offers once its units are read; `listSync`, which draws the list again when what is
         offered changes; every other call the page makes. No tool is asked anything new."""
     print("-- a read that fails: asked three times, then said on the line with READ AGAIN; what a line says while it reads", flush=True)
-    check(False, "a_read_that_fails: the statements are written by the architect; the body is the developer's and is not written yet")
+    text = page_text()
+    # H1 to H3: the page's own functions, run in node with a stand-in for the call and for the timers.
+    code = "".join(cut_function(text, h) + "\n" for h in ["  function countWords(", "  function limReading(", "  function limFailed(", "  function countSays(", "  function lineSays(", "  function limGet("]) + "  var LIM_TRIES = 3;\n" + r"""
+let limEnt = {}, limDraw = 0, drawn = 0; function drawLimits() { drawn += 1; }
+const timers = []; function setTimeout(fn, ms) { timers.push({ fn: fn, ms: ms }); return timers.length; } function clearTimeout() {}
+let script = [], asked = []; function api(tool, args) { asked.push([tool, args.handle]); const next = script.shift(); return next === 'fail' ? Promise.reject(new Error('down')) : Promise.resolve({ entity: next }); }
+const flush = () => new Promise(r => setImmediate(r));
+async function main() {
+  const out = {};
+  out.reading = [limReading({ a: {}, b: null }), limFailed({ a: {}, b: null }), limReading({ a: { failed: true }, b: { ships: [] }, c: { failed: true } }), limFailed({ a: { failed: true }, b: { ships: [] }, c: { failed: true } }), limReading({}), limFailed({})];
+  out.says = [countSays(0, 0, true, 0), countSays(0, 2, false, 0), countSays(1, 14, false, 1), countSays(0, 13, false, 2), countSays(5, 6, true, 3)];
+  // three tries, 500 ms then 1500 ms, then the answer is kept as failed
+  script = ['fail', 'fail', 'fail']; asked = [];
+  const first = limGet('task_force:1'), again = limGet('task_force:1');
+  out.first = [first, again, limEnt['task_force:1'], asked.length];
+  await flush(); out.after1 = [limEnt['task_force:1'], timers.map(t => t.ms)];
+  timers.shift().fn(); await flush(); out.after2 = [limEnt['task_force:1'], asked.length, timers.map(t => t.ms)];
+  timers.shift().fn(); await flush(); out.after3 = [limEnt['task_force:1'], asked.length, timers.map(t => t.ms), drawn];
+  timers.length = 0; out.kept = limGet('task_force:1'); out.keptAsked = asked.length;
+  // a second try that answers is kept as the answer
+  script = ['fail', { ships: [1] }]; asked = []; timers.length = 0; limGet('base:1'); await flush(); const t = timers.shift(); t.fn(); await flush();
+  out.recovered = [limEnt['base:1'], asked.length, t.ms];
+  // an answer that comes for a draft put away is dropped, and no try is made for it
+  script = ['fail', { ships: [9] }]; asked = []; timers.length = 0; limGet('base:2'); const old = limEnt; limEnt = {}; await flush();
+  out.putAway = [timers.length, old['base:2'], 'base:2' in limEnt, asked.length];
+  script = ['fail', 'fail']; asked = []; timers.length = 0; limGet('base:3'); await flush(); const pending = timers.shift(); limEnt = {}; pending.fn(); await flush();
+  out.putAway2 = [asked.length, Object.keys(limEnt).length, timers.length];
+  // lineSays: the two lines read through limGet say it so, every other line as it did
+  limEnt = { a: null }; out.line = [lineSays('ships', 0, 0), lineSays('protected', 0, 0), lineSays('air_groups', 0, 0), lineSays('pl-3_3-ships', 0, 0)];
+  limEnt = { a: { failed: true }, b: {} }; out.line2 = [lineSays('ships', 1, 14), lineSays('protected', 0, 2), lineSays('land_units', 1, 14), lineSays('source', 1, 3)];
+  return out;
+}
+"""
+    r = run_in_node(code, None)
+    check(r["reading"] == [True, 0, False, 2, False, 0], f"H2: limReading is true where any value is null and limFailed counts the values that failed ({r['reading']})")
+    check(r["says"] == ["Reading what is offered.", "0 named of 2 offered", "1 named of 14 offered \u00b7 1 could not be read", "0 named of 13 offered \u00b7 2 could not be read", "Reading what is offered."],
+          f"H3: countSays says \"Reading what is offered.\" while reading, else the count and where a read failed \" \u00b7 N could not be read\" ({r['says']})")
+    check(r["first"] == [None, None, None, 1] and r["after1"] == [None, [500]] and r["after2"] == [None, 2, [1500]] and r["after3"] == [{"failed": True}, 3, [40], 0] and r["kept"] == {"failed": True} and r["keptAsked"] == 3,
+          f"H1: a failed get_entity is asked again, the second 500 ms after the first fails and the third 1500 ms after the second, three tries in all, then kept as failed and not asked a fourth time; null while a try is awaited or to come ({r['first']}, {r['after1']}, {r['after2']}, {r['after3']})")
+    check(r["recovered"] == [{"ships": [1]}, 2, 500], f"H1: a try that answers is the answer ({r['recovered']})")
+    check(r["putAway"] == [0, None, False, 1] and r["putAway2"] == [1, 0, 0],
+          f"H1: an answer for a draft since put away is dropped and a retry that is due for it asks nothing ({r['putAway']}, {r['putAway2']})")
+    check(r["line"] == ["Reading what is offered.", "Reading what is offered.", "0 named of 0 offered", "0 named of 0 offered"] and r["line2"] == ["1 named of 14 offered \u00b7 1 could not be read", "0 named of 2 offered \u00b7 1 could not be read", "1 named of 14 offered", "1 named of 3 offered"],
+          f"H4: Ships and forces and Protected ships say their count by countSays and every other line by countWords ({r['line']}, {r['line2']})")
+    # the page's text
+    check("var LIM_TRIES = 3;" in text and not re.search(r"catch\(function \(\) \{ mine\[h\] = \{\}", text) and "mine[h] = { failed: true }" in text,
+          "H1: the page holds LIM_TRIES = 3 and keeps a read that failed three times as { failed: true }, no empty answer in a catch")
+    lb = cut_function(text, "  function lineBody(")
+    check("lineSays(key, named.length, list.length)" in lb and "'READ AGAIN'" in lb and "again.id = P + '-again'" in lb and "(key === 'ships' || key === 'protected') && limFailed(limEnt) > 0" in lb
+          and "if (limEnt[k] && limEnt[k].failed) delete limEnt[k]" in lb and lb.index("cnt.id = P + '-count'") < lb.index("'READ AGAIN'") < lb.index("'and ' + r.more"),
+          "H4: a line of Ships or Protected ships that has a read failed has READ AGAIN (lim-KEY-again) after its count, which takes the failed answers out of limEnt and draws the lines again")
+    lc = cut_function(text, "  function listCount() {")
+    check("lineSays(listKey," in lc and "$('p-list-count').textContent = said; $('p-list-count-foot').textContent = said;" in lc, "H4: the list says its count in its head and foot by the same words")
+    check("carries ' + commas(String(Math.round(it.cap))) + '\\u00a0t'" in text and "String(Math.round(it.cap))) + ' t'" not in text,
+          "H5: what a ship carries is written with a non-breaking space before \"t\", and the old ' t' after the figure is gone")
 
 
 def choosing_on_the_chart():
