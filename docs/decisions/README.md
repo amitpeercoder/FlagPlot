@@ -263,6 +263,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0246 | Two seas, six weeks: the Coral Sea and Midway as one game | A plan by the architect, Nov 28, 2026; rewritten on an independent review and answered by the designer the same day; approved by the designer with the review's four changes, Nov 28, 2026; nothing built |
 | 0247 | The staff cruises unless it chases | A plan by the architect, Nov 29, 2026; reviewed, and ruled on by the designer the same day (by purpose; a force that cannot afford the passage does not go; the architect rules on what moves); nothing built |
 | 0248 | An operation in phases | Confirmed by the designer on Nov 29, 2026, with his six answers: steps 1 and 2 are built together as the first build, written branches are planned with stop-and-ask in step 6, and an operation has a short name the staff suggests and he may change; planned by the architect and amended on independent review the same day; nothing built |
+| 0249 | The Coral Sea set for a fleet that cruises | A plan by the architect, Nov 30, 2026; the third draft, amended from two independent reviews; the designer's word given on Nov 29, 2026; nothing built |
 | 0250 | The scale of the 39 days, set and frozen | Approved by the designer on Nov 30, 2026, with his five answers (the ships raised against men and against men only, so every weight but men is doubled, rule 5a; the rest as recommended); class 3; nothing built; history's line for the 39 days comes before the freeze |
 
 <!-- End of the generated table. -->
