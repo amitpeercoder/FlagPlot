@@ -95,3 +95,29 @@ Read on Nov 30, 2026: the whole of `git diff origin/main...HEAD`, the page again
 Left open, and not this stage's: the developer could not sign a cover order by hand on the 39 days while setting up a change-of-limits paper, and did not find why. Nothing in this stage touches signing, and the check signs through the bridge and not through the page's buttons, so it is tried again by hand in stage 3, on a cover order with its air groups named, before that stage is called sound.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with the foot's rule mended: "all held (1753 checks)".
+
+## Stage 3: two columns and the three sizes, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are T1 to T12 in `the_paper_at_three_sizes` in `table/check_screen.py`, with a note of that day in `the_paper_reads_as_the_order` (A14) and in `one_paper_for_every_order` (Q1). `the_words_and_what_the_papers_say` is not restated: the rule it pins for the prompt beside a paper stands as written, for the one-column paper.
+
+What the record's rule 7 left to this stage, as settled:
+
+1. **The breakpoints are the window's.** Two columns from 1128 px: the least window in which the paper has 720 px beside a stop column of 360 px and margins of 48 px. Under 1100 px the stop paper is a drawer and takes no room, but its head lies at the top left and a wide paper would lie over it, so from 760 px to 1127 px the paper is one column, as now. Under 760 px it takes the window.
+2. **A paper with nothing in its left column is one column** (a station order, until stage 6 gives it its force to name): half a paper left empty reads as a fault.
+3. **While a place is picked the paper is the 400 px card it was,** at every width, so that the five picks there are still work. This is by the style alone, and stands until stage 5 gives a pick its slip.
+4. **A paper that is read, opened over the order paper, puts it by** at every width, and it is there again when that paper is closed. At 820 px the order paper would otherwise show in a strip beside the paper over it.
+5. **The chart moves aside for a wide paper no further than for the card.** At full size the paper is for writing; a chart slid into the sliver beside it would be a second thing moving.
+
+### What is judged by eye, at 1440, 1128, 1100, 760, 759 and 400 px wide
+
+The check holds the rules as text. These it cannot see, and the developer shows each with a picture; where one reads badly he says so and changes no figure himself.
+
+- **Two columns** (1440 and 1128): rung 2's supply order, and on the 39 days an order to seize an island with a landing written, a hold, a patrol, a direct order to a force and to an air group, a change of limits, a give-back and a written landing. That the left column and the right read as one paper; that neither column is far longer than the other on the island's order; that the head, the strip and the foot run the full width; that the foot is held and nothing shows under it.
+- **One column** (1100 and 760): that the paper is as stage 2 left it, and a station order is one column at 1440 too.
+- **The whole window** (759 and 400): that the paper covers the stop paper's head, the menus and the chart's controls; that the foot is at the window's bottom with the chart's controls nowhere over it; how much of the paper shows above the foot at 400 by 800; the way back and TEAR UP.
+- **A pick, at each of the three sizes:** the source chosen on the chart, the middle of Keep within moved, a course set for a force, a boat's station. That the paper draws back to the card, the chart can be touched, the prompt is in sight, and the paper returns at its size with the choice made.
+- **The stop column** at 1440 and 1128: that the paper does not touch it and the clock and YOUR ORDERS are in sight beside the paper.
+- **A paper that is read over the order paper:** THE ORDERS from the row of rank, a dry run's estimate from a draft, and the plan's paper from a link in the reading, at 1440 and at 400: the order paper put by, and back with what was written. And the three papers opened from the plan's paper (a change of limits, a give-back, a written landing) lying over it.
+- **The prompt** at 1440 and 1128 with a paper open: a refusal said in the prompt, in the band above the paper and not over its heading.
+- **The chart** when a wide paper opens and closes: that it does not slide away.
+- **Signing a cover order by hand on the 39 days,** with its air groups named: stage 2's developer could not, and did not find why (the architect's rulings on pull request 857).

@@ -356,6 +356,9 @@ def the_paper_reads_as_the_order():
     The look.
     A14. `.order`'s width is `min(400px, calc(100% - var(--sp-w) - 48px))`, and `body.papered #prompt` has
         `right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)`. Neither holds 360px.
+        (Amended Nov 30, 2026, decision 0252, stage 3: both rules stand as written, and are the card's width and the one-column paper's. From 1128 px of
+        window the paper is wider by rules of its own and the prompt keeps clear of it another way: T2 and T8 of
+        `the_paper_at_three_sizes`.)
     A15. `#paper .pp` has no `border-top`. `#paper .phead` has a `border-bottom` or `#paper #p-title` has one (one rule under the
         heading), and `#paper .pfoot` has a `border-top` (one rule above the foot). No other rule of `#paper` holds "dashed".
         A15a. `#paper fieldset` and `#paper .pv` each have `border-top: 0`: the dashed rule those take from `.order`, which the
@@ -1135,6 +1138,8 @@ def one_paper_for_every_order():
         `id="p-the"`, `id="p-forces"`, `id="p-plan"`, `id="p-limits"`, `id="p-does"`, `id="p-hands"`, `id="o-pv"`, `id="o-dry-says"`,
         `id="p-says"`, `id="p-foot"`. Inside `p-foot`, in this order: `id="p-reading-line"`, `id="p-limits-line"`, `id="p-needs"`,
         `id="p-acts-t"`, `id="p-sign"`, `id="p-dry"`, `id="p-cancel"`.
+        (Amended Nov 30, 2026, decision 0252, stage 3: the order stands. Two wrappers are added that the order passes through: `p-col-a` opens before
+        `p-the` and closes after `p-plan`, and `p-col-b` opens before `p-limits` and closes after `o-dry-says` (T1).)
     Q2. Three parts have a label that is their first child, and each is a `div` of the class `pp`:
         `p-the`: `<span class="pl" id="p-the-l">THE ORDER</span>`, then `p-staff` (with `o-patrol` and `o-supply`), `p-force` and
         `p-unit`, as they were. `p-face`, `p-summary` and `p-costs` are no longer inside it.
@@ -1432,6 +1437,82 @@ function main() { return [needsWords('keep_supplied', ['floor', 'ships', 'source
           and "$('p-says').textContent = ''" in text and form.index('id="p-says"') < form.index('id="p-foot"') and form.index('id="o-dry-says"') < form.index('id="p-says"'),
           "Q13: the row of rank, the foot's line of limits and what is sent stand as they were; NOT SENT and the question before a draft is torn up stand directly above the foot")
     check("width: min(400px, calc(100% - var(--sp-w) - 48px))" in css, "Q13: the paper's width is as it was (stage 3 changes it)")
+
+
+def the_paper_at_three_sizes():
+    """Decision 0252, stage 3: two columns and the three sizes (rule 7). The paper is two columns wide where the window has room, one
+    column as now where it has not, and the whole window under 760 px; its width is its own and no longer the card's. By the page's
+    text, and by the page's own `showParts` and `coverRight` run in node. Written by the architect before the build; the rules and
+    figures here are his and are changed by nobody else.
+
+    This stage adds no word a player reads, and takes none away.
+
+    What this check can hold is the rules as text: the breakpoints, the widths, which parts are in which column. What the paper looks
+    like at each width it cannot see, and is judged by eye, by the list in the as-built file ("Stage 3, as planned"). A rule that
+    holds here and looks wrong there is wrong.
+
+    The columns.
+    T1. Inside the paper two wrappers are added and nothing is moved: `<div id="p-col-a">` holds `p-the`, `p-forces` and `p-plan`, in
+        that order and nothing else; `<div id="p-col-b">` holds `p-limits`, `p-does`, `p-hands`, `o-pv` and `o-dry-says`, in that
+        order and nothing else. `p-back`, the head, `p-strip`, `p-says` and `p-foot` are children of the paper itself. The order of
+        the ids is Q1's.
+    T2. The style holds, outside any `@media`:
+        `#p-col-a, #p-col-b { display: flex; flex-direction: column; gap: 10px; min-width: 0; }`
+        `#p-col-a:not(:has(> :not([hidden]))), #p-col-b:not(:has(> :not([hidden]))) { display: none; }`
+        so that in one column the parts flow as they did, 10 px apart as `.order` sets its children, and a wrapper with nothing
+        shown takes no room.
+    T3. Two columns, from 1128 px of window (the least at which the paper has 720 px beside a stop column of 360 px and its
+        margins of 48 px). The style holds one block, `@media (min-width: 1128px) {`, with these five rules and no other:
+        `body:not(:has(#scene.picking)) #paper:not(.single) { width: min(820px, calc(100% - var(--sp-w) - 48px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }`
+        `body:not(:has(#scene.picking)) #paper:not(.single) > * { grid-column: 1 / -1; }`
+        `body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-a { grid-column: 1; }`
+        `body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-b { grid-column: 2; }`
+        `body.papered #prompt { right: 200px; }`
+        So the way back, the head, the strip, NOT SENT and the foot run across both columns; THE ORDER, FORCES and YOUR PLAN are the
+        left column; LIMITS, WHAT IT DOES, IN WHOSE HANDS and the reading the right.
+    T4. A paper with nothing in its left column is one column at every width. `showParts()` sets the class `single` on the paper
+        where `p-the`, `p-forces` and `p-plan` are all hidden, and takes it off where one is shown
+        (`$('paper').classList.toggle('single', ...)`); `dropPaper` takes it off. Run in node as Q3 runs `showParts`: a station
+        order (no blank shown, no line on the face) is `single`; a supply order, a hold, a patrol, a change of limits, a give-back,
+        a written landing and each direct order are not.
+    T5. Between 760 px and 1127 px, and for a `single` paper, nothing of this stage applies: the paper is 400 px in one column by
+        `.order`'s own rule, as A14 has it.
+
+    The whole window.
+    T6. Under 760 px the paper takes the window. The style holds one block, `@media (max-width: 759px) {`, with these two rules and
+        no other:
+        `body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }`
+        `#paper.abovesheet { z-index: 45; }`
+        So it lies over the stop paper's head, the menus and the chart's controls, and under a paper that is read (40), but for a
+        paper opened from one (`abovesheet`, 45, as now). Its foot is held at the window's bottom by Q12's rule, which is not
+        changed. Its way back is `p-back`, where it has one, and TEAR UP.
+
+    While a place is being picked.
+    T7. While any pick is on, the canvas has the class `picking` (as now, for a course, a march, a station, the middle of Keep
+        within and the source), and every rule of T3 and T6 that sizes the paper is written under `body:not(:has(#scene.picking))`.
+        So during a pick the paper is the 400 px card it was before this stage, at every width, and the chart can be touched;
+        when the pick ends it is the paper of T3 or T6 again. The page's script is not changed for this: no function sets a class
+        for it. (Stage 5 gives the pick its slip.)
+
+    What lies with it.
+    T8. From 1128 px the prompt keeps the place it has with no paper (`right: 200px`, T3's fifth rule): it lies in the band above
+        the paper, which begins 60 px down. Under 1128 px `body.papered #prompt` is as A14 has it.
+    T9. A paper that is read, opened over the order paper, puts it by. The style holds, outside any `@media`:
+        `body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }`
+        The order paper is not put away: what was written is there when the paper over it is closed. A paper marked `abovesheet`
+        (a change of limits, a give-back, a written landing, each opened from the plan's paper) lies over that paper, as now.
+    T10. The chart does not move aside further for the wide paper than for the card: in `coverRight` a paper counts
+        `Math.min(n.offsetWidth, 400)` and the card its `offsetWidth`. Run in node with stand-ins: a paper 820 wide gives 416; a
+        paper 400 wide gives 416; a card 400 wide with no paper gives 416; neither shown gives 0.
+
+    What does not change.
+    T11. `.order`'s own rule, which the card keeps: its width, its place, its `max-height`. The card of what was touched is 400 px
+        at every width. The rules at 1099 px and 760 px for `.order`, the stop paper, the menus and the prompt, and
+        `body.prompting .order`. Q12's rule for the foot. `.sheetwrap`. The stop column.
+    T12. Nothing of the page's script but `showParts`, `dropPaper` and `coverRight` (T4, T10), and nothing of what any paper says or
+        sends. The markup gains the two wrappers and no other element."""
+    print("-- the paper at three sizes: two columns from 1128 px, one column as now, the whole window under 760 px", flush=True)
+    check(False, "the_paper_at_three_sizes: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -7014,6 +7095,7 @@ def main():
     every_limit_is_the_commanders()
     limits_stand_open()
     one_paper_for_every_order()
+    the_paper_at_three_sizes()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
