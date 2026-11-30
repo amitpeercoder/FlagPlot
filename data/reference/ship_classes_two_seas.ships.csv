@@ -3,10 +3,10 @@
 ship,class_id,class_name
 cv-2-lexington,7000,Lexington class
 cv-5-yorktown,7001,"Yorktown class, anti_aircraft 18"
-dd-417-morris,7002,"Sims class, surface weapons not modelled"
-dd-411-anderson,7002,"Sims class, surface weapons not modelled"
-dd-412-hammann,7002,"Sims class, surface weapons not modelled"
-dd-414-russell,7002,"Sims class, surface weapons not modelled"
+dd-417-morris,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
+dd-411-anderson,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
+dd-412-hammann,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
+dd-414-russell,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
 ca-36-minneapolis,7003,"New Orleans class, anti_aircraft 12"
 ca-32-new-orleans,7003,"New Orleans class, anti_aircraft 12"
 ca-34-astoria,7004,"New Orleans class, anti_aircraft 9"
@@ -18,13 +18,13 @@ dd-348-farragut,7008,Farragut class
 dd-355-aylwin,7008,Farragut class
 dd-354-monaghan,7008,Farragut class
 ao-23-neosho,7022,Cimarron class
-dd-409-sims,7002,"Sims class, surface weapons not modelled"
+dd-409-sims,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
 dd-352-worden,7008,Farragut class
 hmas-australia,7009,County class (Kent subclass)
 ca-29-chicago,7005,"Northampton class, anti_aircraft 15"
 hmas-hobart,7010,Modified Leander class
-dd-377-perkins,7011,Mahan class
-dd-416-walke,7012,Sims class
+dd-377-perkins,7011,Mahan class (Perkins)
+dd-416-walke,7012,Sims class (Walke)
 cv-6-enterprise,7024,"Yorktown class, anti_aircraft 12"
 cv-8-hornet,7001,"Yorktown class, anti_aircraft 18"
 ca-24-pensacola,7025,Pensacola class
@@ -32,11 +32,11 @@ ca-26-northampton,7026,"Northampton class, anti_aircraft 0"
 ca-44-vincennes,7004,"New Orleans class, anti_aircraft 9"
 cl-51-atlanta,7027,Atlanta class
 dd-363-balch,7007,Porter class
-dd-371-conyngham,7028,"Mahan class, surface weapons not modelled"
+dd-371-conyngham,7028,Mahan class (Conyngham)
 dd-397-benham,7029,Benham class
 dd-398-ellet,7029,Benham class
 dd-401-maury,7030,Gridley class
-dd-410-hughes,7002,"Sims class, surface weapons not modelled"
+dd-410-hughes,7002,"Sims class (Morris, Anderson, Hammann, Russell, Sims, Hughes)"
 dd-433-gwin,7031,Gleaves class
 shokaku,7013,Shokaku class
 zuikaku,7013,Shokaku class
@@ -100,7 +100,7 @@ arashio,7042,Asashio class
 michishio,7042,Asashio class
 oshio,7042,Asashio class
 atago,7044,"Takao class, anti_aircraft 8"
-chokai,7045,"Takao class, anti_aircraft 4"
+chokai,7045,"Takao class, anti_aircraft 6"
 kongo,7037,Kongo class
 hiei,7037,Kongo class
 yura,7038,Nagara class

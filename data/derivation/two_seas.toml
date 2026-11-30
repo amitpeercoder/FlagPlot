@@ -6,7 +6,7 @@
 # midway.toml, coral_sea_oilers.toml and coral_sea_japanese_oilers.toml once,
 # and Kikuzuki and Yuzuki beside Mikazuki under the Mutsuki class (ruling 10),
 # derived again for 1 May under class ids of its own: 7000 to 7046 for the
-# ships and 7100 to 7113 for the aircraft types, a block no other list or
+# ships and 7100 to 7116 for the aircraft types, a block no other list or
 # reference file uses (the lists end at 6000 for the submarines and 6900 for a
 # placeholder). The exceptions it rests on are those of rules.toml, which are
 # read by every list by ship, class, type and row; none is added for this
@@ -24,35 +24,39 @@
 #
 # SURFACE FIRE (ruling 7) is modelled wherever the rows allow, the tool being
 # asked to read it for every ship: the list's surface_weapons_not_modelled is
-# the ships whose class stops it with an error, and no other. Modelled: the
-# Northampton, Pensacola, Modified Leander, County, Mahan (Perkins), Sims
-# (Walke), Benham, Myoko, Takao, Kongo (all four), Fubuki, Hatsuharu,
-# Shiratsuyu, Aoba, Furutaka, Yubari, Kagero, Asashio classes and Sazanami. The
-# oilers have none by their kind. Perkins, Walke, Hobart and Yubari are
-# modelled on the Coral Sea's working assumption that their ammunition is not
-# limiting (decision 0023; no row gives their rounds per gun), kept as that
-# list has it; the same missing row stops their sisters (see below), and
-# whether the assumption should reach them is the architect's to rule.
-# Blocked, with what is missing (a "no rows" is a missing row in the facts;
+# the ships whose class stops it with an error, and no other. The oilers have
+# none by their kind.
+#
+# AMMUNITION NOT LIMITING (decision 0023, 3, and decision 0188, ruling 5; the
+# architect's word of Nov 30, 2026): where no row gives a gun's rounds, the
+# tool writes 9999 rounds a gun, "a marker, not an outfit", far above any real
+# outfit, so that ammunition never limits a fight, and it does so only while
+# the facts are silent; the sources file says so beside the figure. The reason
+# of decision 0023 is that Tenryu fired 80 rounds and Yubari 96 in a night, far
+# below any plausible outfit; decision 0188 reads it for a ship whose purpose
+# is a surface fight. Here it reaches every class whose only missing row for
+# its surface weapons is rounds a gun, named ship by ship in
+# main_gun_ammunition_not_limiting: the Modified Leander (Hobart), Mahan
+# (Perkins, Conyngham), Sims (Walke, Morris, Anderson, Hammann, Russell, Sims,
+# Hughes), Atlanta, Sendai (Jintsu) and Mutsuki (Mikazuki, Kikuzuki, Yuzuki)
+# classes and Yubari. A class that also lacks a gun, tube or warhead row, or
+# rests on an unconfirmed row with no exception, stays unmodelled.
+#
+# BLOCKED, with what is missing (a "no rows" is a missing row in the facts;
 # gaps.csv lines are given where it has one):
 # - Lexington: main battery (fits 1202 cannot be read on 1 May: its date is
 #   "1942.." and it says 0 guns), rounds per gun, torpedo tubes: no rows.
 # - Yorktown class (Yorktown, Enterprise, Hornet): main battery, rounds per
 #   gun and torpedo tubes: no rows. Gaps lines 159, 493 and 497 are for other
 #   figures.
-# - Sims class but Walke (Morris, Anderson, Hammann, Russell, Sims, Hughes),
-#   Mahan class but Perkins (Conyngham), Atlanta: rounds per gun, no rows; no
-#   gaps.csv line names it (line 149 is the torpedo mark of the Sims and Mahan
-#   classes; 502 and 1101 are Atlanta's fuel and tubes).
 # - New Orleans class (Minneapolis, New Orleans, Astoria, Vincennes): main
 #   battery is one unconfirmed row (fits 246) and no exception names it
 #   (gaps.csv 154, 212, 318 and 319). Portland: the same (fits 266), and no
-#   rounds or tubes rows (gaps.csv 153, 154).
+#   tubes row (gaps.csv 153, 154).
 # - Porter (Phelps, Balch), Farragut (Dewey, Farragut, Aylwin, Monaghan,
-#   Worden), Gridley (Maury): rounds per gun, no rows, and torpedo tubes one
-#   unconfirmed row each (fits 263, 226 and 234; gaps.csv 149, 209 and 512).
-#   Gleaves (Gwin): tubes one unconfirmed row (fits 230; gaps.csv 149, 512,
-#   855 and 1102).
+#   Worden), Gridley (Maury): torpedo tubes one unconfirmed row each (fits
+#   263, 226 and 234; gaps.csv 149, 209 and 512). Gleaves (Gwin): tubes one
+#   unconfirmed row (fits 230; gaps.csv 149, 512, 855 and 1102).
 # - Shokaku class, Zuiho class (Shoho, Zuiho), Soryu, Hiryu: main battery,
 #   rounds and tubes, no rows and no gaps.csv line. Akagi and Kaga: torpedo
 #   tubes, no rows (gaps.csv 1949 and 1950).
@@ -60,32 +64,36 @@
 #   Mogami): the torpedo's warhead, no row for the generic jp-61cm-torpedo they
 #   are tied to, because no row names the model they carried (gaps.csv 1952
 #   and 1956; 1954 for the outfit).
-# - Nagara class (Nagara, Yura): rounds per gun, no rows (gaps.csv 1947 and
-#   1958), and the torpedo (1952). Sendai (Jintsu): rounds, no rows (gaps.csv
-#   1948, 1953, 1959).
+# - Nagara class (Nagara, Yura): the torpedo warhead as above (gaps.csv 1952),
+#   besides rounds (1947 and 1958).
 # - Yugumo class (Kazagumo, Makigumo, Yugumo): rounds per gun is one
 #   unconfirmed row (ship_class_facts 13106, 150) and no exception names it.
-# - Mutsuki class (Mikazuki, Kikuzuki, Yuzuki): rounds per gun for the 12
-#   cm/45, no rows (gaps.csv 1538, 1634 and 1960).
 #
-# ONE DATE'S DIFFERENCE. Chokai's anti-aircraft is 4 here and 6 in Midway's
-# list: her twin 25 mm mounts are a row beginning on 3 May 1942 (fits 70,
-# her refit at Yokosuka), which the tool cannot read on 1 May. No exception
-# is written; it is for the architect whether she carries the 3 May state for
-# the whole game, as the rulings do for the fourteen ships.
+# CHOKAI carries her 25 mm of 3 May 1942 (fits 70) for the whole game,
+# anti-aircraft 6 as Midway's list has her, by a later-dated exception in
+# rules.toml: "Her refit begins on 3 May 1942 and she enters this game in
+# June; one state stands for the whole game (decision 0246's stage A, ruling
+# 6)."
 #
-# THE AIRCRAFT. Fourteen types, the union of the Coral Sea's and Midway's
+# THE AIRCRAFT. Seventeen types, the union of the Coral Sea's and Midway's
 # lists, each once and each with its list's load, in the Coral Sea's order and
 # then Midway's. The TBD-1 reads Midway's 175 miles (aircraft type fact 12210,
-# Bates, 4 June) and not the Coral Sea's 180 (row 648), by ruling 8; the
-# strike and search radii are both 175 for it. Four types of the two lists are
-# NOT here, stopped and reported: the SBD-2 (the two lists read different rows
-# for the same 180 miles: 647, the Coral Sea's, of 7 May, and 12203, Midway's,
-# of 4 June), the B-17E (its load rows, fits 6819 and 6820, are dated 3 and 4
-# June), the PBY-5A (its radius and torpedo rows are dated 3 June 1942 and 1
-# September 1943) and the PBY-5 (its armour and tank rows begin in June 1942).
-# They go at the end of the list, so that no id moves, when the architect has
-# ruled.
+# Bates, 4 June) and not the Coral Sea's 180 (row 648), by ruling 8. The last
+# three, 7114 to 7116, are the SBD-2 (fact 647, the Coral Sea's reading, 7 May,
+# the nearer to the list's date; 12203 says the same 180), the B-17E (fits
+# 6819; 6820, of 4 June, is not read, for Midway's list reads 6819 alone and a
+# later row beside a row of the time is refused), and the PBY-5A (strike radius 12009, the 434 nm of the night of 3
+# June that Midway's list reads; the sheet's 575 and 610 nm, 12001 and 12002,
+# are of 1 September 1943 and are not read; torpedo fits 6822). Each rests on later-dated exceptions of rules.toml, under
+# "Decision 0246", with this reason: "The row states a characteristic of the
+# type as a source observed it on the battle's day. No row on file dates a
+# change to the type between 1 May and that day, and decision 0246 puts
+# Enterprise's and Hornet's air groups on figures of 3 June in the same way."
+# The PBY-5 is NOT here, stopped: her armour and tank rows (12005, 12006) are
+# read on Midway's list by plain exceptions, valid from "1942-06", which the
+# tool cannot read on 1 May, and a later-dated exception on the same rows makes
+# Midway's own reading on 3 June ambiguous ("cannot tell"); it needs a change
+# of the tool or of Midway's files, the architect's to rule.
 #
 # THE OILERS' ESTIMATES (decision 0207) are carried as the Coral Sea's two
 # lists have them: Neosho's cargo of oil and Toho Maru's displacement and
@@ -143,34 +151,33 @@ ships = [
 # weapons are written as 0. Every other ship's are read from the rows.
 surface_weapons_not_modelled = [
     # Task Force 17, the Coral Sea's: the carriers and their screen, the attack group.
-    "cv-2-lexington", "cv-5-yorktown", "dd-417-morris", "dd-411-anderson", "dd-412-hammann",
-    "dd-414-russell", "ca-36-minneapolis", "ca-32-new-orleans", "ca-34-astoria", "ca-33-portland",
-    "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin", "dd-354-monaghan",
+    "cv-2-lexington", "cv-5-yorktown", "ca-36-minneapolis", "ca-32-new-orleans", "ca-34-astoria",
+    "ca-33-portland", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin", "dd-354-monaghan",
     # The fuelling group.
-    "dd-409-sims", "dd-352-worden",
+    "dd-352-worden",
     # Task Force 16, Midway's, not named above.
-    "cv-6-enterprise", "cv-8-hornet", "ca-44-vincennes", "cl-51-atlanta", "dd-363-balch", "dd-371-conyngham",
-    "dd-401-maury", "dd-410-hughes", "dd-433-gwin",
+    "cv-6-enterprise", "cv-8-hornet", "ca-44-vincennes", "dd-363-balch", "dd-401-maury", "dd-433-gwin",
     # The Striking Force of the Coral Sea.
     "shokaku", "zuikaku",
     # The Main Force of the Coral Sea, and the invasion force's escort.
     "shoho",
-    # The Tulagi force (decision 0246, ruling 10), of the Mutsuki class with Midway's Mikazuki.
-    "kikuzuki", "yuzuki", "mikazuki",
     # The First Carrier Striking Force of Midway.
     "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "nagara", "kazagumo", "makigumo", "yugumo",
-    # The transports' close screen.
-    "jintsu",
     # The Close Support Group.
     "kumano", "suzuya", "mikuma", "mogami",
     # The Second Fleet's main body, with Zuiho.
     "yura", "zuiho",
 ]
 
-# Working assumption, not a fact (decision 0023): no row gives the rounds per
-# gun of these ships' main guns, so their ammunition is not limiting, as the
-# Coral Sea's list reads it.
-main_gun_ammunition_not_limiting = ["hmas-hobart", "dd-377-perkins", "dd-416-walke", "yubari"]
+# Working assumption, not a fact (decision 0023, 3; decision 0188, ruling 5):
+# no row gives the rounds per gun of these ships' main guns, so their
+# ammunition is read as not limiting: 9999 rounds a gun, a marker and not an
+# outfit. See the header.
+main_gun_ammunition_not_limiting = [
+    "hmas-hobart", "dd-377-perkins", "dd-416-walke", "yubari",
+    "dd-417-morris", "dd-411-anderson", "dd-412-hammann", "dd-414-russell", "dd-409-sims", "dd-410-hughes",
+    "dd-371-conyngham", "cl-51-atlanta", "jintsu", "mikazuki", "kikuzuki", "yuzuki",
+]
 
 # Working assumption, not a fact (decision 0019, 5): no row says whether these
 # ships carried a search radar on 1 May, and they are treated as not fitted.
@@ -300,8 +307,23 @@ load = "jp-bomb-250kg"
 type = "g3m2"
 load = "jp-bomb-250kg"
 
+# Stopped, ruled on Nov 30, 2026 (decision 0246, stage A), added at the end so that no id moves.
+[[aircraft]]
+type = "sbd-2"
+load = "us-bomb-1000lb-gp"
+combat_radius_row = 647
+combat_radius_reason = "About 180 miles, the distance of the enemy at 0926 on 7 May 1942, to which Lexington launched VB-2's SBD-2s (Lexington's report, a row dated that day), the nearer to the list's date; row 12203 (4 June, Midway's list) says the same 180. The row states a characteristic of the type as a source observed it on the battle's day. No row on file dates a change to the type between 1 May and that day, and decision 0246 puts Enterprise's and Hornet's air groups on figures of 3 June in the same way."
+
+[[aircraft]]
+type = "b-17e"
+load = "us-bomb-600lb-gp"
+
+[[aircraft]]
+type = "pby-5a"
+load = "us-torpedo-mk13"
+
 # The class ids, pinned (decision 0077): 7000 to 7046, which no other list
-# uses. Aircraft type ids start at 7100 (7100 to 7113); the two blocks are
+# uses. Aircraft type ids start at 7100 (7100 to 7116); the two blocks are
 # apart so that neither can reach the other.
 [class_ids]
 7000 = ["cv-2-lexington"]
