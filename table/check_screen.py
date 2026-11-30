@@ -204,8 +204,8 @@ def one_order_paper():
     check('<form class="order gives" id="paper"' in text and not any(f'id="{old}"' in text for old in ("order", "force", "course"))
           and "'airorder'" not in text and "'landorder'" not in text and "function orderForce(" not in text and "function closeForce(" not in text and "function closeOrder(" not in text,
           "one order paper: the forms #order, #force and #course and the forms inside the air group's and the land unit's cards are gone")
-    check(text.count("openPaper('force'") == 1 and text.count("openPaper('staff'") == 1 and text.count("openPaper('air'") == 1 and text.count("openPaper('land'") == 1,
-          "every way to an order opens the one paper: a force's card, an air group's, a land unit's, and a card's orders you can give")
+    check(text.count("openPaper('force'") == 1 and text.count("openPaper('staff'") == 2 and text.count("openPaper('air'") == 1 and text.count("openPaper('land'") == 1,
+          "every way to an order opens the one paper: a force's card, an air group's, a land unit's, and a card's orders you can give (and, for the staff's, the hook of a trial at size, decision 0252 stage 4b)")
     start = text.index('<form class="order gives" id="paper"')
     form = text[start:text.index("</form>", start)]
     parts = ['id="p-head"', 'id="p-title"', 'id="p-the"', "IN WHOSE HANDS", 'id="o-pv"', "THE STAFF'S READING", 'id="p-says"', 'id="p-acts-t"', "SIGN AND SEND", "TEAR UP"]
@@ -631,7 +631,7 @@ function main() {
           "B10: a supply order's ships line is headed Ships and its source From, with no choice of the staff's, no None and no way back to it")
     sline = cut_function(text, "  function sourceLine(name, kind, face) {")
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in sline, "B10: the page holds each sentence once, with the ids need-ships and need-source")
-    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "lineBody", "itemCheck", "handleId", "lineItems", "baseAt",
+    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt",
                                                                             "byName", "byNear", "farFrom", "hexDist", "leftWords", "itemFacts", "lineRows", "countWords", "commas", "shortType"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
 function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17', far: 1 }, { h: 'ship:1', label: 'Merrowdale, at Saltmere', far: 2 }]; } function limSupplyShips() { return limShips(); }
@@ -706,6 +706,9 @@ def every_limit_is_the_commanders():
         on every kind but a supply order. What starts unanswered, what is said and what is sent are as E7 has them.)
     E8. A landing (`landingLim`) and a paper opened under an order above it: every line starts "As the order above", nothing is missing,
         nothing is sent for a line left so, and `landingLim` never sends `none_of`.
+        (Amended Nov 30, 2026, decision 0252, stage 4b: a landing's Ships and forces and its Land units have no choice "Use only these" and draw no unit
+        until one is named: each takes the form of G4 of `every_line_that_names_a_unit`, and naming a unit is what narrows the
+        line. Every line still starts "As the order above", nothing is missing, and what is sent is as E8 has it.)
     E9. In the fold an unset narrowing limit says "Not set"; "The staff’s choice" is drawn nowhere; STAFF_ALL is "Left to the staff in all.";
         the plan paper's way back is LEAVE TO THE STAFF and sends `cleared` for the forces limit whole.
         (Amended Nov 30, 2026, decision 0252, stage 1: "In the fold" reads "In LIMITS": the part has no fold. The words are as they were. For E3 and E4 the
@@ -721,7 +724,7 @@ def every_limit_is_the_commanders():
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
     names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limSelect", "limCheck", "limRadio", "toggled", "needLine", "kindLine", "staffOffered", "leftWords", "byName", "byNear", "farFrom", "limPortShips",
              "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "limGroup", "lineOffered", "landingLim",
-             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineItems", "baseAt", "itemFacts", "lineRows", "countWords", "commas", "shortType"]
+             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "itemFacts", "lineRows", "countWords", "commas", "shortType"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
@@ -734,7 +737,7 @@ function canSign() { return true; } function orderLink() { return el('a', '', 'o
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
 const all = (row, test) => { const out = []; walk(row, n => { if (test(n)) out.push(n); }); return out; };
 const draw = (key, kind, setup) => { lim = newLim(); if (setup) setup(); const mode = lim[key].mode, setMode = m => { lim[key].mode = m; }, items = [{ h: key + ':1', label: 'First' }, { h: key + ':2', label: 'Second' }];
-  const row = kindLine(key, mode, setMode, items, h => false, () => {}); return { text: row.textContent, ids: all(row, n => !!n.id).map(n => n.id), radios: all(row, n => n.tag === 'input' && n.type === 'radio').length }; };
+  const row = kindLine(key, mode, setMode, () => items, h => false, () => {}); return { text: row.textContent, ids: all(row, n => !!n.id).map(n => n.id), radios: all(row, n => n.tag === 'input' && n.type === 'radio').length }; };
 function main() {
   M.names['task_force:1'] = 'Task Force 17'; M.names['task_force:2'] = 'Task Force 11'; M.names['ship:7'] = 'USS Hornet'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
   M.names['air_group:3'] = 'VB-6'; M.names['land_unit:4'] = 'the 1st Marines'; M.names['submarine:1'] = 'USS Tambor';
@@ -758,7 +761,7 @@ function main() {
   // E5, E6, E7 (kindLine and needLine as the page draws them)
   M.bases = [1, 2, 3].map(n => ({ base: { handle: 'base:' + n }, place: { q: n, r: 0 } }));
   out.e5 = {}; KEYS.forEach(k => { out.e5[k] = {}; ['open', 'only', 'none', 'staff'].forEach(m => { out.e5[k][m] = draw(k, k === 'submarines' ? 'patrol' : 'hold', () => { lim[k].mode = m; }); }); });
-  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
+  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, () => [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
   return out;
 }
 let limKindName = null;
@@ -766,7 +769,7 @@ let limKindName = null;
     # E6 needs the kind: the page's kindLine asks limKind(), so the node code gives each its own kind.
     code = code.replace("function limKind() { return limCtx ? limCtx.kind : 'hold'; }", "function limKind() { return limCtx ? limCtx.kind : (limKindName || 'hold'); }")
     code = code.replace("""const row = kindLine(key, mode""", """limKindName = kind; const row = kindLine(key, mode""")
-    code = code.replace("""  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
+    code = code.replace("""  out.e6 = {}; ['take_place', 'control_island', 'hold'].forEach(k => { out.e6[k] = { open: (() => { limCtx = null; lim = newLim(); const r = kindLine('air_groups', 'open', () => {}, () => [], () => false, () => {}); limKindName = null; return r.textContent; })() }; });
   return out;""", r"""  out.e6 = {}; ['take_place', 'control_island', 'hold', 'deny'].forEach(k => { out.e6[k] = draw('air_groups', k).text; });
   limCtx = { kind: 'take_place', top: { parent: 3 }, group: 'forces', keys: [] }; out.e6above = draw('air_groups', 'take_place').text; limCtx = { kind: 'take_place', top: { parent: null }, group: 'forces', keys: [] }; out.e6root = draw('air_groups', 'take_place').text; limCtx = null;
   const src = (kind, f) => { lim = newLim(); if (f) f(); const row = needLine('source', LINE_NAME.source, kind);
@@ -805,9 +808,9 @@ let limKindName = null;
   out.e11 = plans;
   limCtx = { kind: 'hold', top: { parent: null }, group: 'forces', keys: [] };
   const inForce = limFromState({ forces: { task_forces: [1], ships: [], air_groups: [], land_units: [], submarines: [], none_of: ['land_units'] } });
-  lim = inForce; out.e11ticked = (() => { const row = kindLine('ships', lim.ships.mode, () => {}, [{ h: 'task_force:1', label: 'Task Force 17' }, { h: 'task_force:2', label: 'Task Force 11' }], h => lim.ships.task_forces.indexOf(num(h)) >= 0, () => {});
+  lim = inForce; out.e11ticked = (() => { const row = kindLine('ships', lim.ships.mode, () => {}, () => [{ h: 'task_force:1', label: 'Task Force 17' }, { h: 'task_force:2', label: 'Task Force 11' }], h => lim.ships.task_forces.indexOf(num(h)) >= 0, () => {});
     return all(row, n => n.tag === 'input' && n.type === 'checkbox').map(n => n.checked); })();
-  out.e11none = kindLine('land_units', lim.land_units.mode, () => {}, [], () => false, () => {}).textContent; out.e11bare = kindLine('air_groups', lim.air_groups.mode, () => {}, [], () => false, () => {}).textContent; limCtx = null;
+  out.e11none = kindLine('land_units', lim.land_units.mode, () => {}, () => [], () => false, () => {}).textContent; out.e11bare = kindLine('air_groups', lim.air_groups.mode, () => {}, () => [], () => false, () => {}).textContent; limCtx = null;
   // E12
   out.e12 = newLim().risk;
   return out;""")
@@ -837,8 +840,8 @@ let limKindName = null;
     ok = True
     for k, sentence in sentences.items():
         o, n, d, f = (r["e5"][k][m] for m in ("open", "only", "none", "staff"))
-        ok = ok and "None" in o["text"] and "Leave to the staff" in o["text"] and "First" not in o["text"] and "Second" not in o["text"] and sentence in o["text"] and o["radios"] == 2
-        ok = ok and "First" not in n["text"] and sentence in n["text"] and "0 named of 2 offered" in o["text"] and "CHOOSE FROM THE LIST" in o["text"] and f"lim-{k}-list" in o["ids"] and f"lim-{k}-count" in o["ids"]
+        ok = ok and "None" in o["text"] and "Leave to the staff" in o["text"] and "First" in o["text"] and "Second" in o["text"] and sentence in o["text"] and o["radios"] == 2
+        ok = ok and "First" in n["text"] and sentence in n["text"] and "0 named of 2 offered" in o["text"] and "CHOOSE FROM THE LIST" in o["text"] and f"lim-{k}-list" in o["ids"] and f"lim-{k}-count" in o["ids"]
         ok = ok and d["text"].startswith(LINE_WORD[k] + "None") and "First" not in d["text"] and f"lim-{k}-back" in d["ids"] and "CHOOSE UNITS" in d["text"] and sentence not in d["text"]
         ok = ok and f["text"].startswith(LINE_WORD[k] + "Left to the staff") and "First" not in f["text"] and f"lim-{k}-back" in f["ids"] and sentence not in f["text"]
     check(ok, f"E5: a forces line draws ticks, None and Leave to the staff while open; answered, it says None or Left to the staff with the way back to the ticks ({r['e5']['ships']['open']['text']} | {r['e5']['ships']['none']['text']} | {r['e5']['ships']['staff']['text']})")
@@ -853,8 +856,8 @@ let limKindName = null;
           f"E6: an order to take a place under no island offers its air groups units and None and no Leave to the staff; under an island (there the line reads As the order above), and for any other kind, it does ({r['e6']}, {r['e6above']})")
     # E7
     h = r["e7"]["hold"]
-    check(h["rows"] == [] and h["none"] == [["lim-source-none", False]] and h["ticked"] == [] and "None named" in h["text"] and "0 named of 3 offered" in h["text"] and "No source named yet." in h["text"] and "need-source" in h["ids"] and "lim-source-pick" in h["ids"] and "CHOOSE ON THE CHART" in h["text"]
-          and "lim-source-list" in h["ids"] and "CHOOSE FROM THE LIST" in h["text"] and "lim-source-base-1" not in h["ids"] and h["text"].startswith("Supplied from") and "Left to the staff" not in h["text"] and all(r["e7"][k]["rows"] == h["rows"] for k in ("take", "island")),
+    check(h["rows"] == ["Saltmere", "Thornwick", "Lunga"] and h["none"] == [["lim-source-none", False]] and h["ticked"] == [] and "None named" in h["text"] and "0 named of 3 offered" in h["text"] and "No source named yet." in h["text"] and "need-source" in h["ids"] and "lim-source-pick" in h["ids"] and "CHOOSE ON THE CHART" in h["text"]
+          and "lim-source-list" in h["ids"] and "CHOOSE FROM THE LIST" in h["text"] and "lim-source-base-1" in h["ids"] and h["text"].startswith("Supplied from") and "Left to the staff" not in h["text"] and all(r["e7"][k]["rows"] == h["rows"] for k in ("take", "island")),
           f"E7: the source of a hold, a take and an island starts unanswered, is the bases as rows with a tick and None named in its head, says No source named yet. and keeps CHOOSE ON THE CHART ({h['rows']}, {h['none']})")
     check(r["e7"]["none"]["none"] == [["lim-source-none", True]] and "No source named yet." not in r["e7"]["none"]["text"] and r["e7"]["named"]["ticked"] == ["lim-source-base-2"] and r["e7"]["named"]["none"] == [["lim-source-none", False]] and "1 named of 3 offered" in r["e7"]["named"]["text"]
           and "No source named yet." not in r["e7"]["named"]["text"] and r["e7sent"] == [[], [{"limit": "forces", "source": 3}]],
@@ -869,14 +872,14 @@ let limKindName = null;
     e8 = r["e8"]
     check(e8["fresh"] == [["staff"] * 4, "staff"] and e8["missing"] == [] and e8["sent"] == [0] and e8["oddMissing"] == [] and "none_of" not in e8["odd"],
           f"E8: a landing's lines start as the order above, nothing is missing, nothing is sent for a line left so, and landingLim never sends none_of ({e8})")
-    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planKind(l, key, items) {") + cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {")
-    check("[['staff', ABOVE], ['only', 'Use only these']]" in rows and "blank || ABOVE" in rows and "leftWords()" in cut_function(text, "  function kindLine(") and "ABOVE" in cut_function(text, "  function hisLineRows(") and "ABOVE" in cut_function(text, "  function landingHead("),
+    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {") + cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {")
+    check("if (!any) p.head.appendChild(el('span', 'limsaid', ABOVE));" in rows and "Use only these" not in text and "blank || ABOVE" in rows and "leftWords()" in cut_function(text, "  function kindLine(") and "ABOVE" in cut_function(text, "  function hisLineRows(") and "ABOVE" in cut_function(text, "  function landingHead("),
           "E8: every line of a paper under an order above it starts As the order above (the landing's lines, his landing's, and the change paper of an order with a parent)")
     # E9
     e9 = r["e9"]
     check(e9["all"] == "Left to the staff in all." and e9["notSet"] == "Not set" and e9["above"] == "As the order above" and "The staff’s choice" not in text and "STAFFS" not in text and "the rest the staff" not in text,
           f"E9: The staff’s choice is drawn nowhere; an order in force with nothing bound is Left to the staff in all. ({e9['all']})")
-    check(text.count("NOT_SET") >= 5 and "NOT_SET, !a," in cut_function(text, "  function areaLine() {") and "NOT_SET, !on," in cut_function(text, "  function targetsLine(kind) {") and "NOT_SET, !on," in cut_function(text, "  function protectedLine() {")
+    check(text.count("NOT_SET") >= 5 and "NOT_SET, !a," in cut_function(text, "  function areaLine() {") and "NOT_SET, !on," in cut_function(text, "  function targetsLine(kind) {") and "el('span', 'limsaid', NOT_SET)" in cut_function(text, "  function protectedLine() {") and "el('span', 'limsaid', NOT_SET)" in cut_function(text, "  function limLine(key, kind) {")
           and "blank || NOT_SET" in cut_function(text, "  function chooseLine(key, options, value, change, reset, more, blank) {"),
           "E9: an unset narrowing limit (area, targets, protected, not before, wait for, after, knowledge) says Not set")
     check(e9["cleared"] == {"limit": "forces", "cleared": True} and e9["clearedRead"] == e9["cleared"] and e9["none"] == {"limit": "forces", "none_of": ["ships"]} and "'LEAVE TO THE STAFF'" in cut_function(text, "  function planLimits(top) {")
@@ -894,7 +897,7 @@ let limKindName = null;
           f"E11: an order in force shows what was sent: None for a kind in none_of, Left to the staff for an unbound kind, named units by name ({b})")
     check(all(v["said"].endswith(": Left to the staff") for k, v in bare.items() if k in ("ships", "air_groups", "land_units")) and bare["source"]["said"] == "Supplied from: None named" and all(v["said"].endswith(": Not set") for k, v in bare.items() if k in ("targets",)) and all("open" not in v["said"].lower() for v in bare.values()),
           f"E11: an order from a scenario or an agent, with no limit, reads Left to the staff on every forces line and None named for its source, and is never unanswered ({bare})")
-    check(r["e11ticked"] == [True] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
+    check(r["e11ticked"] == [True, False] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
     # E12
     check(r["e12"] == "balanced", "E12: risk starts at balanced")
 
@@ -1011,7 +1014,7 @@ def limits_stand_open():
           "L3: on the papers giveback, landing and the direct orders LIMITS stays hidden, as it was; on a change of limits it is shown where the line is not a forces line (B12, as amended)")
     # the page's own functions, run in node: L4 to L8, L10, L11
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
-    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "limSummary", "toggled", "sentLimits"]
+    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "forgetLines", "limSummary", "toggled", "sentLimits"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var SET_LINES = .*$", text, re.M).group(0) + "\n" + re.search(r"^  var LINES = .*$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } });
@@ -1024,7 +1027,7 @@ const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units =
 function readOrders() { called += 1; } function showParts() {}
 function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); } function sourceLine() { return limRow('source', 'source'); } function lineItems() { return []; } let listLine = {}; let listKey = null; function listSync() {} function closeList() {}
 function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
-function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); }
+function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); } function lineBody() {}
 function leftWords() { return ''; } function limSupplyShips() { return []; }
 const walk = (n, f) => { f(n); n.kids.forEach(k => walk(k, f)); };
 const KINDS = Object.keys(LIMITS_OFFERED);
@@ -1370,7 +1373,7 @@ async function main() {
     # Q6
     check("holdsLine" not in text and "o-holds" not in text and "holds 5 days of supply" not in text, "Q6: holdsLine and o-holds are gone from the page's text")
     # Q7 and Q9: drawLimits on a new order and on the change-of-limits paper, run in node
-    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "limSummary", "toggled", "showParts"]
+    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "forgetLines", "limSummary", "toggled", "showParts"]
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var SET_LINES = .*$", text, re.M).group(0) + "\n" + re.search(r"^  var LINES = .*$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
@@ -1382,7 +1385,7 @@ let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, pic
 const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units = []; M.state = { intents: [] }; M.bases = []; M.air = []; M.boats = [];
 function readOrders() {} function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); } function sourceLine() { return limRow('source', 'source'); } function lineItems() { return []; } let listLine = {}; let listKey = null; function listSync() {} function closeList() {}
 function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
-function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); }
+function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); } function lineBody() {}
 function leftWords() { return ''; } function limSupplyShips() { return []; }
 function drawn(kind, ctx) {
   ['p-limits-body', 'p-face', 'p-forces', 'p-limits', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-the', 'p-does'].forEach(i => { made[i] = new Node('div'); made[i].hidden = true; });
@@ -1508,7 +1511,9 @@ def the_paper_at_three_sizes():
         `.order`'s own rule, as A14 has it.
 
     The whole window.
-    T6. Under 760 px the paper takes the window. The style holds one block, `@media (max-width: 759px) {`, with these two rules and
+    T6. At 760 px and under the paper takes the window. (Mended by the architect on reading the build of stage 4b, Nov 30, 2026:
+        the block first opened at 759 px, a pixel short of the page's other narrow rules, which begin at 760; at 760 px the paper
+        was the short card of those rules, 448 px high.) The style holds one block, `@media (max-width: 760px) {`, with these two rules and
         no other:
         `body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }`
         `body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }`
@@ -1630,9 +1635,11 @@ function main() {
           and css.count(".order { position: fixed;") == 1 and "width: min(400px, calc(100% - var(--sp-w) - 48px));" in css[css.index(".order { position: fixed;"):][:300],
           "T5: every rule of the 1160 px block needs a paper that is not single (or is the prompt's), and the one-column paper keeps .order's own width")
     # T6
-    whole, n_whole = block("@media (max-width: 759px) {")
+    # the page has two blocks that open so: the older, of the menus and the card, and this stage's; the one held here is the one whose first rule sizes the paper
+    wholes = [b for b in re.findall(r"@media \(max-width: 760px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}", css) if "#paper {" in b]
+    whole, n_whole = (wholes[0] if wholes else ""), len(wholes)
     two_w = ["body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }", "body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }"]
-    check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 759px) holds these two rules and no other ({rules_of(whole)})")
+    check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 760px) holds these two rules and no other ({rules_of(whole)})")
     check(outside_media(wrap1) and ".sheetwrap { z-index: 40;" in css and "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }" in css,
           "T6: a paper that is read is at 40 and the foot is held by Q12's rule, which this stage leaves as it is")
     # T7
@@ -1714,13 +1721,18 @@ def choosing_from_a_list():
         list's order, the first `most` of them; then, where fewer than `least` rows are named, the first of those not named, in the
         list's order, until `least` rows show; and `more`, how many named are not shown. The paper calls it with most 6, and with
         least 3 on a line the order cannot do without (a supply order's Ships and From on its draft, decision 0240's rule N) and
-        least 0 on every other line: such a line shows what is named and no more, and its units are named from the list. (Mended by the architect on reading the build, Nov 30, 2026:
+        least 0 on every other line: such a line shows what is named and no more, and its units are named from the list. (Mended
+        again by the architect on reading the build of stage 4b, Nov 30, 2026: where a line offers three units or fewer, on any
+        kind of line, it is called with least 3 and so shows them all. On rung 3 an order to take a place offered one force, one
+        unit and one base, and each was a list opened to tick the one thing in it. `lineBody` asks `least || list.length <= 3 ? 3
+        : 0`.) (Mended by the architect on reading the build, Nov 30, 2026:
         the statement first had least 3 on every line. Built so, an order to hold a place had 887 px of FORCES, three rows of two
         lines on each of four lines, none of them asked for, beside 182 px of LIMITS. The form of a line is one at every count and
         on every paper; what differs is whether the order can go without the line, which the paper already marks.) Over items a to h in that order: named [] gives rows [a, b, c], more 0; named [e] gives [e, a, b]; named [e, b] gives
         [b, e, a]; named [a, b, c, d] gives those four; named all eight gives the first six and more 2; two items and none named
         gives both; no item gives none. Each row is a tick (`limCheck`) with the id `lim-KEY-HANDLE`, the handle with its colon
-        made a hyphen (`lim-ships-ship-1`, `lim-ships-task_force-17`, `lim-source-base-1`), ticked where it is named. Where `more`
+        made a hyphen (`lim-ships-ship-1`, `lim-ships-task_force-17`, `lim-source-base-1`), ticked where it is named. (Amended Nov 30, 2026, decision 0252, stage 4b:
+        the count and the buttons under the rows stand on one line, the count first: G9 of `every_line_that_names_a_unit`.) Where `more`
         is above 0 a quiet button under the rows says "and 2 more" (`lim-KEY-more`) and opens the list. Under them a quiet button,
         CHOOSE FROM THE LIST (`lim-KEY-list`), on every one of the six lines whatever the count. CHOOSE ON THE CHART is on the
         source alone, as now, until stage 5; the other lines have nothing in its place.
@@ -1747,6 +1759,8 @@ def choosing_from_a_list():
         takes the class off, brings the line into view and puts the focus on its CHOOSE FROM THE LIST. Its first row holds the
         line's name as its paper has it, the count of F4 (`id="p-list-count"`, said again at every tick) and the button DONE
         (`id="p-list-done"`), and is held at the top of the list while it scrolls. `dropPaper` closes it.
+        (Amended Nov 30, 2026, decision 0252, stage 4b: DONE is in the paper's foot while the list is open, and not in the list's first row: G10 of
+        `every_line_that_names_a_unit`. The first row keeps the line's name and the count.)
     F9. Under that, `<label for="p-list-filter">Filter</label>` and `<input type="search" id="p-list-filter">`. `listFilter(items,
         text)`, a new pure function, keeps an item where the text, with its case and the spaces at its ends put by, is in its
         label, in one of its facts, or, for a task force, in the name of one of its ships (`it.ships`, the names the page has
@@ -1801,34 +1815,34 @@ def choosing_from_a_list():
     for words in ("2 named of 41 offered", ):
         pass
     # the words that are new: each in the function that says it, and said nowhere else by that function's neighbours
-    said_in = {"'CHOOSE FROM THE LIST'": "lineBody(row, key, name, items, has, apply, least) {", "'Filter'": "openList(key) {", "'By force'": "listBys(key) {", "'By port'": "listBys(key) {", "'By place'": "listBys(key) {", "'As one list'": "listBys(key) {",
+    said_in = {"'CHOOSE FROM THE LIST'": "lineBody(row, key, name, items, has, apply, least, how) {", "'Filter'": "openList(key) {", "'By force'": "listBys(key) {", "'By port'": "listBys(key) {", "'By place'": "listBys(key) {", "'As one list'": "listBys(key) {",
                "'All here'": "listBody() {", "'At sea'": "listGroups(items, by) {", "'Elsewhere'": "listGroups(items, by) {", "'Nothing offered matches.'": "listBody() {", "' named of '": "countWords(named, offered) {", "' offered'": "countWords(named, offered) {",
-               "'and ' + r.more + ' more'": "lineBody(row, key, name, items, has, apply, least) {", "' ready'": "itemFacts(key, x) {", "'aboard ship'": "itemFacts(key, x) {", "' t of supply'": "itemFacts(key, x) {"}
+               "'and ' + r.more + ' more'": "lineBody(row, key, name, items, has, apply, least, how) {", "' ready'": "itemFacts(key, x) {", "'aboard ship'": "itemFacts(key, x) {", "' t of supply'": "itemFacts(key, x) {"}
     for w, fn in said_in.items():
         check(w in cut_function(text, "  function " + fn), f"F2 to F12: the new word {w} is said by {fn.split('(')[0]}")
-    check(text.count("el('button', 'quiet', 'DONE')") == 1, "F8: DONE is in the page once, in the list's head")
+    check(text.count('<button type="button" id="p-list-done">DONE</button>') == 1 and "el('button', 'quiet', 'DONE')" not in text, "F8 (amended in stage 4b): DONE is in the page once, in the paper's foot and not in the list's head")
     # F6, F8: the style
     check(re.search(r"#p-face \.limlist \{[^}]*\}", text) is not None and not re.search(r"#p-face \.limlist[^{]*\{[^}]*(max-height|overflow)", text) and not re.search(r"#p-face \.limlist[^{,]*,[^{]*\{[^}]*(max-height|overflow)", text)
           and "#p-limits .limlist, #p-plan .limlist {" in text,
           "F6: the rows are not in a box that scrolls: no rule gives .limlist in p-face a max-height or an overflow (p-limits and p-plan keep theirs, for stage 4b)")
     check('<div id="p-list" hidden></div>' in text and text.index('id="o-dry-says"') < text.index('<div id="p-list" hidden></div>') < text.index('<div id="p-says"')
-          and text.count("#paper.listing > :not(.cardnav):not(.phead):not(#p-list):not(#p-foot) { display: none; }") == 1 and text.count("#paper.listing") == 1,
+          and text.count("#paper.listing > :not(.cardnav):not(.phead):not(#p-list):not(#p-foot) { display: none; }") == 1 and text.count("#paper.listing") == 2,
           "F8: p-list is a child of the paper after o-dry-says and before p-says, and one style rule gives the list the paper's body while the paper is listing")
     op = cut_function(text, "  function openList(key) {"); cl = cut_function(text, "  function closeList() {")
-    check("$('paper').classList.add('listing')" in op and "$('paper').scrollTop = 0" in op and "'p-list-count'" in op and "'p-list-done'" in op and "'DONE'" in op and "'lhead'" in op and "position: sticky; top: -14px" in text
-          and "$('paper').classList.remove('listing')" in cut_function(text, "  function shutList() {") and "drawLimits('lim-' + key + '-list')" in cl and "scrollIntoView" in cl and "b.focus(" in cl and "shutList()" in cut_function(text, "  function dropPaper() {"),
+    check("$('paper').classList.add('listing')" in op and "$('paper').scrollTop = 0" in op and "'p-list-count'" in op and "$('p-list-foot').hidden = false" in op and "'lhead'" in op and "position: sticky; top: -14px" in text
+          and "$('paper').classList.remove('listing')" in cut_function(text, "  function shutList() {") and "L.set(null, lineId(key) + '-list')" in cl and "scrollIntoView" in cl and "b.focus(" in cl and "shutList()" in cut_function(text, "  function dropPaper() {"),
           "F8: openList opens the list at the paper's top, with a held head of the line's name, the count and DONE; closeList hides it, brings the line into view and puts the focus on its CHOOSE FROM THE LIST; dropPaper closes it")
-    lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least) {")
-    check("lineRows(items, named, 6, least || 0)" in lb and "'lim-' + key + '-' + handleId(it.h)" in lb and "countWords(named.length, items.length)" in lb and "cnt.id = 'lim-' + key + '-count'" in lb and "'lim-' + key + '-more'" in lb and "'lim-' + key + '-list'" in lb
-          and "limSet(key, function () { apply(it.h, on); }, id)" in lb and "if (r.more > 0)" in lb and lb.index("row.appendChild(cnt)") < lb.index("btns.appendChild(ls)") and "'CHOOSE FROM THE LIST'" in lb and "limCheck" not in lb,
+    lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")
+    check("lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0)" in lb and "P + '-' + handleId(it.h)" in lb and "countWords(named.length, list.length)" in lb and "cnt.id = P + '-count'" in lb and "more.id = P + '-more'" in lb and "ls.id = P + '-list'" in lb
+          and "set(function () { apply(it.h, on); }, id)" in lb and "limSet(key, change, focusId)" in lb and "if (r.more > 0)" in lb and lb.index("foot.appendChild(cnt)") < lb.index("foot.appendChild(ls)") and "'CHOOSE FROM THE LIST'" in lb and "limCheck" not in lb,
           "F3, F4: a line's rows are lineRows(items, named, 6, 3), each a tick with the id lim-KEY-HANDLE, the count lim-KEY-count under them, then \"and N more\" where named rows are cut and CHOOSE FROM THE LIST on every line")
-    check(not any("CHOOSE ON THE CHART" in cut_function(text, "  function " + fn) for fn in ("lineBody(row, key, name, items, has, apply, least) {", "kindLine(key, mode, setMode, items, has, toggle) {", "needLine(key, name, kind) {", "itemCheck(id, it, on, change) {")) and "CHOOSE ON THE CHART" in cut_function(text, "  function sourceLine(") and "lim-source-pick" in cut_function(text, "  function sourceLine("),
+    check(not any("CHOOSE ON THE CHART" in cut_function(text, "  function " + fn) for fn in ("lineBody(row, key, name, items, has, apply, least, how) {", "kindLine(key, mode, setMode, items, has, toggle) {", "needLine(key, name, kind) {", "itemCheck(id, it, on, change) {")) and "CHOOSE ON THE CHART" in cut_function(text, "  function sourceLine(") and "lim-source-pick" in cut_function(text, "  function sourceLine("),
           "F3: CHOOSE ON THE CHART is on the source alone, and the other lines show nothing in its place")
     lbody = cut_function(text, "  function listBody() {")
     check("listFilter(items, listText)" in lbody and "listGroups(kept, listBy)" in lbody and "'Nothing offered matches.'" in lbody and "'p-list-all-' + gi" in lbody and "g.items.every" in lbody and "L.apply(it.h, on)" in lbody and "it.ships.join(', ')" in lbody
-          and "'lships'" in lbody and "limSet(key" in lbody and "countWords(items.filter" in cut_function(text, "  function listCount() {") and "listItems()" in cut_function(text, "  function listCount() {"),
+          and "'lships'" in lbody and "L.set(" in lbody and "countWords(items.filter" in cut_function(text, "  function listCount() {") and "L.items()" in cut_function(text, "  function listCount() {"),
           "F9 to F11: the list is the filter's items in the chosen groups, with All here on a group of a place, a force as one row with its ships under it, and the count of the whole line")
-    check("lab.htmlFor = 'p-list-filter'" in op and "inp.type = 'search'" in op and "inp.id = 'p-list-filter'" in op and "'Filter'" in op and "listBys(key)" in op and "'p-list-by-' + b[0]" in op and "listBy = bys.length ? bys[0][0] : 'none'" in op,
+    check("lab.htmlFor = 'p-list-filter'" in op and "inp.type = 'search'" in op and "inp.id = 'p-list-filter'" in op and "'Filter'" in op and "bys = L.bys" in op and "'p-list-by-' + b[0]" in op and "listBy = bys.length ? bys[0][0] : 'none'" in op,
           "F9, F10: a Filter label and a search field, and the choices of how to group, the first chosen when the list opens")
     esc = cut_function(text, "  function escapeOnce(e) {")
     check(esc.index("$('sheet').hidden") < esc.index("$('p-list').hidden") < esc.index("else if (paper)") and "closeList()" in esc and "tearUpAsking" not in esc[esc.index("$('p-list').hidden"):esc.index("else if (paper)")],
@@ -1836,8 +1850,9 @@ def choosing_from_a_list():
     keys = text[text.index("$('p-list').addEventListener('keydown'"):text.index("// ---- the YOUR PLAN part")]
     check("'ArrowDown'" in keys and "'ArrowUp'" in keys and "input[type=checkbox]" in keys and ".focus()" in keys and "e.key === 'Enter'" in keys and "preventDefault" in keys,
           "F12: Down and Up move the focus to the next and the last tick of the list; Enter in the filter signs nothing; Space is the tick's own")
-    check("function limSet(chosenKey, change, focusId) {" in text and "lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); drawStrip(); limAsk();" in text and "listSync()" in cut_function(text, "  function drawLimits(focusId) {"),
-          "F13: a tick in the list and a tick on the paper both change the draft through limSet, which draws the line and the list again")
+    ds = cut_function(text, "  function draftSet(scope, change, focusId) {")
+    check("function limSet(chosenKey, change, focusId) { draftSet('limit', change, focusId); }" in text and "lim.touched = true; limMarked = null; change();" in ds and "drawLimits(focusId);" in ds and "limSummary(); drawStrip(); limAsk();" in ds and "listSync()" in ds and "listSync()" in cut_function(text, "  function drawLimits(focusId) {"),
+          "F13 (restated in stage 4b): a tick in the list and a tick on the paper both change the draft through limSet, which is a call of draftSet and draws the line and the list again")
     # F2 to F4, F9 to F11, F14: the pure functions, run in node over a list made here
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "commas", "shortType", "itemFacts", "lineRows", "countWords", "listFilter", "listGroups", "listBys"]) + r"""
 function main() {
@@ -1924,7 +1939,7 @@ function main() {
           f"F14: 120 air groups at 30 places, 80 land units at 20 places and 10 aboard, 40 boats and 60 bases ({b['air']}, {b['land']}, {b['other']}, {b['filters']})")
     check(r["slowest"] < 50, f"F14: each call returns in under 50 ms (the slowest took {r['slowest']:.2f} ms)")
     # F5, F7: what a tick does to the draft, and what is sent, run with the page's own lines
-    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineItems", "baseAt", "byName", "byNear",
+    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "byName", "byNear",
                                                                               "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [], limKindName = 'hold', listLine = {}; const limEnt = {};
@@ -1938,7 +1953,7 @@ function main() {
   M.forces = []; M.air = []; M.units = []; M.boats = []; M.bases = [1, 2, 3].map(n => ({ base: { handle: 'base:' + n }, place: { q: n, r: 0 }, supply_t: String(n * 100) }));
   const out = {};
   const shipItems = [{ h: 'task_force:17', label: 'Task Force 17', facts: ['3 ships'] }, { h: 'ship:7', label: 'Merrowdale, at Saltmere', facts: [] }];
-  const ship = (setup, keep) => { if (!keep) lim = newLim(); if (setup) setup(); const row = kindLine('ships', lim.ships.mode, m => { lim.ships.mode = m; }, shipItems, h => (/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(h)) >= 0, (h, on) => toggled(/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships, num(h), on)); return row; };
+  const ship = (setup, keep) => { if (!keep) lim = newLim(); if (setup) setup(); const row = kindLine('ships', lim.ships.mode, m => { lim.ships.mode = m; }, () => shipItems, h => (/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(h)) >= 0, (h, on) => toggled(/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships, num(h), on)); return row; };
   // a line the order can do without shows no row until a unit is named: the units are named as the list names them, and then stand as rows with their ticks
   let row = ship(); out.f3hold = all(row, n => n.type === 'checkbox').length; listLine.ships.apply('task_force:17', true); listLine.ships.apply('ship:7', true); row = ship(null, true); out.f3named = all(row, n => n.type === 'checkbox' && n.checked).map(n => n.id);
   const viaTicks = limitBodies('hold', lim); const direct = newLim(); direct.ships = { mode: 'only', task_forces: [17], ships: [7] };
@@ -1953,19 +1968,386 @@ function main() {
   lim = newLim(); out.rowsOfSource = all(src('keep_supplied', true), n => n.tag === 'label' && n.kids.some(k => k.type === 'checkbox')).map(n => n.textContent.trim()); limKindName = 'hold';
   limCtx = { kind: 'hold', top: { parent: null }, group: 'forces', keys: [] }; lim = newLim(); lim.sourceMode = 'staff'; row = sourceLineFor(); listLine.source.apply('base:1', true); out.s5 = [lim.source, lim.sourceMode, all(row, n => n.id === 'lim-source-back').length];
   row = sourceLineFor(); out.s6 = [all(row, n => n.id === 'lim-source-back').length, all(row, n => n.id === 'lim-source-none').map(n => n.checked)]; all(row, n => n.id === 'lim-source-back')[0].onclick(); out.s7 = [lim.source, lim.sourceMode];
+  lim = newLim(); limCtx = null; limKindName = 'hold'; out.f3four = all(kindLine('ships', 'open', m => {}, () => [1, 2, 3, 4].map(n => ({ h: 'ship:' + (20 + n), label: 'Ship ' + n, facts: [] })), h => false, () => {}), n => n.type === 'checkbox').length;
   return out;
 }
 function sourceLineFor() { return sourceLine(LINE_NAME.source, 'hold', false); }
 """
     r = run_in_node(render, None)
-    check(r["f7ships"][0] == r["f7ships"][1] == [{"limit": "forces", "task_forces": [17], "ships": [7]}] and r["f7ships"][2] == "only" and r["f7off"] == [[], [7]] and r["f3hold"] == 0 and r["f3named"] == ["lim-ships-task_force-17", "lim-ships-ship-7"],
+    check(r["f7ships"][0] == r["f7ships"][1] == [{"limit": "forces", "task_forces": [17], "ships": [7]}] and r["f7ships"][2] == "only" and r["f7off"] == [[], [7]] and r["f3hold"] == 2 and r["f3four"] == 0 and r["f3named"] == ["lim-ships-task_force-17", "lim-ships-ship-7"],
           f"F5, F7: ticking rows names the units as before and what is sent is what the same units named send ({r['f7ships']}, {r['f7off']})")
-    check(r["s1"] == [2, "named"] and r["s2"][:2] == [3, "named"] and r["s2"][2] == ["lim-source-base-3"] and r["s3"] == [None, "open"] and r["s4"][:2] == [None, "none"] and r["s4"][2] == [] and r["rowsOfHold"] == 0 and r["rowsOfSource"] == ["Saltmere · 100 t of supply", "Thornwick · 200 t of supply", "Lunga · 300 t of supply"],
+    check(r["s1"] == [2, "named"] and r["s2"][:2] == [3, "named"] and r["s2"][2] == ["lim-source-base-3"] and r["s3"] == [None, "open"] and r["s4"][:2] == [None, "none"] and r["s4"][2] == [] and r["rowsOfHold"] == 3 and r["rowsOfSource"] == ["Saltmere · 100 t of supply", "Thornwick · 200 t of supply", "Lunga · 300 t of supply"],
           f"F5: the source takes one: ticking a base names it and unticks the other, unticking leaves it unanswered, None named answers it with no source sent ({r['s1']}, {r['s2']}, {r['s3']}, {r['s4']}, {r['rowsOfSource']})")
     check(r["s5"] == [1, "staff", 0] and r["s6"][0] == 1 and r["s7"] == [None, "staff"], f"F5: on a change of limits a base named has its way back, which leaves the source as the order above has it ({r['s5']}, {r['s6']}, {r['s7']})")
     # F15: what stands
     check("var LIMITS_OFFERED" in text and "var LINES = " in text and "var FACE_ORDER" in text and all(f"  function {fn}(" in text for fn in ("limShips", "limSupplyShips", "limAir", "limUnits", "limBoats", "sourceChoices", "limitBodies", "limitPlan", "missing", "limFromBodies")),
           "F15: the model's names and the five list functions are still the page's own")
+
+
+def every_line_that_names_a_unit():
+    """Decision 0252, stage 4b: every line of an order to the staff that names a unit takes the form stage 4a gave the forces
+    lines and the source, and opens the same list; one function changes a draft; and the page has a hook for a trial at size. By
+    the page's text and by the page's own functions run in node. Written by the architect before the build; the words and figures
+    here are his and are changed by nobody else. (The page as drawn is tried in a browser, not here.)
+
+    The lines this stage brings to the form: Protected ships, on a supply order's LIMITS; Wait for, on a landing's LIMITS; and, on a
+    landing a commander writes (in YOUR PLAN on a draft and on the landing's own paper), its Ships and forces, its Land units, its
+    Supplied from and its Wait for.
+
+    Three things the plan had for this stage are not in it, and the as-built file says why: a direct order's Detach, Join and
+    Fuel from keep the ticks and choices they have; a row does not say the miles by sea; and nothing else is asked of any tool.
+
+    Every word a player reads that this stage adds: none. Words that go: "These ships" (Protected ships) and "Use only these" (a
+    landing's ships and land units); each line is narrowed by naming a unit. "Not set", "As the order above", CLEAR IT, AS THE ORDER
+    ABOVE, CHOOSE FROM THE LIST, DONE, the count and "and N more" are the words they were.
+
+    One list for every line.
+    G1. A line that names units registers itself for the list as the forces lines do: `listLine[id]` is {name, items, has, apply,
+        set, one, bys}. `items()` gives the line's units in the list's order, each {h, label, facts}; `has(h)` whether one is named;
+        `apply(h, on)` names it or takes it off in the draft; `set(change, focusId)` is the one way the draft is changed for that
+        line (G7); `one` is true where the line takes one unit; `bys` is the ways to group, as `listBys` gave them. `openList(id)`,
+        `listBody`, `listCount`, `listSync` and `closeList` read these and nothing of the limits model by name: the page's text of
+        those five functions holds neither `limKind()` nor `lineItems(`. The five lines of stage 4a register so too, and what they
+        draw and send is as it was.
+    G2. Where `one` is true, a tick in the list names that unit and unticks any other, and unticking leaves none named; the list
+        stays open until DONE, as F13 has it.
+
+    The lines.
+    G3. Protected ships (`lim-protected`). Its units are `limTransportShips()`'s, as now: the single ships of the transport forces
+        and the ships in port, by name; each item of a force's ship has `of`, the force's name, and a ship in port `at`, her port.
+        Nothing named, the row says "Not set", the count and CHOOSE FROM THE LIST (`lim-protected-list`), and has the class of an
+        unset row (L5); with a ship named it shows her row with its tick, the count, the buttons and CLEAR IT, and has the class
+        `isset`. `lim.protected` is null while no ship is named and the list of their numbers otherwise: taking the last one off
+        makes it null. What is sent for the same ships named is what was sent. Its list is grouped "By force" (chosen) or "As one
+        list": `listGroups(items, 'of')`, a new case of the pure function, gives a group for each force, head the force's name, all
+        true, its ships each a row with her own tick, and then the ports' groups as 'port' gives them. So a transport force's
+        ships are named singly here, and "All here" on the force's group names them all.
+    G4. A landing's Ships and forces and Land units (`pl-HEX-ships`, `pl-HEX-land_units`, HEX as `hexId` gives it). Nothing named, the
+        row says "As the order above", the count and CHOOSE FROM THE LIST (`pl-HEX-ships-list`); with units named it shows their
+        rows, the count, the buttons and AS THE ORDER ABOVE, which takes them all off. Naming the first unit sets the line's mode
+        'only' and taking the last off sets it 'staff'. The units offered are what `landingRows` offers now (the task forces not
+        away at the yard, by name; the land units, by name), each with the facts `itemFacts` gives a force or a land unit. Their
+        lists are grouped as the forces lines' are (F10).
+    G5. A landing's Supplied from and its Wait for (`pl-HEX-source`, `pl-HEX-wait_for`), and Wait for in LIMITS (`lim-wait_for`): each
+        takes one. Nothing named, the row says "As the order above" on a landing and "Not set" in LIMITS, the count and CHOOSE FROM
+        THE LIST; with one named, its row with its tick, the count, the buttons and the way back the line has now. The units
+        offered are what each offers now: the side's bases; and the task forces and then the land units, by name. No list of these
+        three has a way to group. The lists that drop down for these lines are gone from the page: `planChoose` and `chooseLine`
+        draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of.
+    G6. Each of those lines shows no row until a unit is named, but where it offers three or fewer, which it shows (`lineRows`
+        with least 0, and F3's rule of three as mended), to six rows and "and N more", as F3 has
+        it; the list of each opens in the paper's body, as F8 has it, from YOUR PLAN and from the landing's paper as from FORCES and
+        LIMITS.
+
+    One function for every change to a draft.
+    G7. `draftSet(scope, change, focusId)` is the one function through which a line changes a draft. It makes the change, then for
+        scope 'limit' does what `limSet` did (marks the limits touched, draws FORCES and LIMITS, says the limits' line, draws the
+        strip, asks the staff), for scope 'plan' what `planSet` did (draws YOUR PLAN or the landing's paper, asks the staff), and
+        in every case calls `listSync()` where the list is open. `limSet` and `planSet` are each one call of it. Every `set` of
+        G1 is a call of `limSet` or of `planSet`. The page's text holds no other place that changes `lim` or a written landing's
+        limits from a row or from the list.
+
+    The paper and the list, tightened.
+    G8. What does not change on the paper: a line's head (its name, its choices, what is not named yet) and its rows.
+    G9. The count and the buttons under a line's rows stand on one line: one `div` of the class `limfoot` holds `lim-KEY-count`,
+        then "and N more" where there is one, then CHOOSE FROM THE LIST, then for the source CHOOSE ON THE CHART is where it was, in
+        the head. The style holds `.limfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }`. A line with
+        nothing named is so one line shorter than stage 4a left it.
+    G10. While the list is open the paper's foot shows the list's count and DONE and nothing else. The foot gains
+        `<div id="p-list-foot" hidden><span id="p-list-count-foot"></span><button type="button" id="p-list-done">DONE</button></div>`
+        as its last child; the style holds `#paper.listing .pfoot > :not(#p-list-foot) { display: none; }`; `openList` shows
+        `p-list-foot` and `shutList` hides it; `listCount` says the count in both places. The list's first row holds the line's
+        name and the count and no button. So DONE is at the bottom of the paper, which at 400 px is the bottom of the window, and
+        an order cannot be signed from the list.
+
+    A trial at size.
+    G11. `trialModel(counts)`, a new pure function, makes a side of the size asked, with no game: for counts {ships: 400, forces:
+        60, ports: 60, air: 120, units: 80, boats: 40} it gives 60 bases named "Trial port 1" to "Trial port 60", each at a hex of
+        its own; 60 task forces named "Trial force 1" to "Trial force 60" with five ships each, the first 40 lying one at each of
+        the first 40 ports and the last 20 at sea, each at a hex of its own that is no port's; 100 single ships in port, spread
+        over the 60 ports in turn; 120 air groups, four at each of the first 30 ports; 80 land units, 70 ashore over the first 20
+        ports in turn and 10 aboard; 40 boats on station at hexes of their own. Every ship is named "Trial ship N", every air
+        group "Trial group N", every land unit "Trial unit N", every boat "Trial boat N". It gives {forces, bases, air, units,
+        boats, entities}, each line in the shape `list_forces` and `list_bases` give and `entities` the answers `get_entity` would
+        give for each force, base and single ship (a force's ships, a base's ships in port, a ship's cargo capacity). Run in node:
+        the counts above, 400 ships in all and none twice, every handle its own.
+    G12. `window.flagplotTrial(counts)` is the hook, beside `flagplotLayout` and `flagplotChartHash`: with no argument the counts
+        of G11. It sets `TRIAL` true, hands the page the model as what it holds of its side (`M.forces`, `M.bases`, `M.air`,
+        `M.units`, `M.boats` and their names), draws the chart again, and opens the order paper for an order to hold the first
+        trial port. While `TRIAL` is true `reach` asks nothing of the bridge or the door: its first line is `if (TRIAL) return
+        trialAnswer(path, body);`, and `trialAnswer` answers `get_entity` from the model's `entities`, `preview` with a refusal
+        whose reason is "This is a trial at size: nothing is asked of the staff.", `measure` with no route, and anything else with
+        a refusal; its text holds no `fetch(`, no `XMLHttpRequest` and no name of the door. So nothing is sent, and SIGN AND SEND
+        waits. A reload ends the trial. The hook is called by hand from the browser's own tools and by nothing in the page.
+
+    What does not change.
+    G13. What any order sends for the same units named; `LIMITS_OFFERED`, `LANDING_LINES` and the written plan's model; Not before,
+        After, Knowledge, Risk and By the end of; Keep within and Strike first; the row of rank; the forces lines and the source
+        as stage 4a left them, but for G9 and G10; a direct order's paper, whole; the paper's sizes; the foot when no list is open;
+        the plan's paper of an order in force."""
+    print("-- every line that names a unit: Protected ships, Wait for and a landing's lines in the one form; one function for a draft; a trial at size", flush=True)
+    import re
+    text = page_text()
+    # ---- the page's text: G1, G7, G9, G10, G12 and the words
+    lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")
+    check("listLine[key] = { name: name, items: items, has: has, apply: apply, set: set, one: !!how.one, bys: how.bys || listBys(key) };" in lb,
+          "G1: a line registers itself for the list as {name, items, has, apply, set, one, bys}")
+    reads = {fn: cut_function(text, "  function " + fn) for fn in ("openList(key) {", "listBody() {", "listCount() {", "listSync() {", "closeList() {")}
+    check(all("limKind()" not in body and "lineItems(" not in body for body in reads.values()) and "listItems" not in text
+          and all("L." in reads[fn] or "listLine" in reads[fn] for fn in reads),
+          "G1: openList, listBody, listCount, listSync and closeList read the registered line and nothing of the limits model by name: no limKind() and no lineItems( in the text of any of the five")
+    check("closeList" not in reads["listBody() {"] and "L.one" in reads["listBody() {"] and "o.h !== it.h && L.has(o.h)" in reads["listBody() {"],
+          "G2: a tick in the list on a line that takes one first takes off any other and the list is not closed by it (DONE closes)")
+    check(all(w not in text for w in ("These ships", "Use only these")) and "function planKind(" not in text and "function protectedLine() {" in text,
+          "the words that go are gone: \"These ships\" and \"Use only these\"")
+    ds = cut_function(text, "  function draftSet(scope, change, focusId) {")
+    check("function limSet(chosenKey, change, focusId) { draftSet('limit', change, focusId); }" in text and "function planSet(change, focusId) { draftSet('plan', change, focusId); }" in text
+          and "lim.touched = true; limMarked = null; change();" in ds and "drawLimits(focusId);" in ds and "limSummary(); drawStrip(); limAsk();" in ds and "change(); planMarked = null;" in ds
+          and "drawLandingPaper(focusId)" in ds and "drawPlan(focusId)" in ds and ds.rstrip().endswith("listSync();\n  }") and "if (change)" in ds,
+          "G7: draftSet(scope, change, focusId) is the one function that changes a draft; limSet and planSet are each one call of it")
+    # every way a row or the list changes a draft is a call of a line's `set`, and `apply` is called nowhere else
+    outside = text.replace(lb, "").replace(cut_function(text, "  function listBody() {"), "")
+    check(len(re.findall(r"(?<![A-Za-z_.])apply\(", lb)) == 1 and "set(function () { apply(it.h, on); }, id)" in lb
+          and all(s in cut_function(text, "  function listBody() {") for s in ("L.set(tick(it, on), null)", "L.set(function () { g.items.forEach(function (it) { L.apply(it.h, on); }); }, null)"))
+          and len(re.findall(r"\bL\.apply\(", cut_function(text, "  function listBody() {"))) == 3 and not re.search(r"\bL\.apply\(", outside),
+          "G7: a tick on the paper, a tick in the list and All here each change the draft through the line's set, and apply is called from nowhere else")
+    check(re.search(r"lim\.(protected|wait_for|source|ships|land_units) = [^;]*;", cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")) is None
+          and "lim." not in cut_function(text, "  function openList(key) {") and "lim." not in cut_function(text, "  function closeList() {") and "lim." not in cut_function(text, "  function listBody() {"),
+          "G7: the page's text holds no other place that changes the limits from a row or from the list: the rows and the list change nothing but through apply")
+    check(re.search(r"\.limfoot \{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; \}", text) is not None and "el('div', 'limfoot')" in lb
+          and lb.index("foot.appendChild(cnt)") < lb.index("foot.appendChild(more)") < lb.index("foot.appendChild(ls)") and "row.appendChild(foot)" in lb and "limbtns" not in text
+          and "CHOOSE ON THE CHART" not in lb and "CHOOSE ON THE CHART" in cut_function(text, "  function sourceLine("),
+          "G9: the count, \"and N more\" and CHOOSE FROM THE LIST stand in one div of the class limfoot, the style holds the rule, and CHOOSE ON THE CHART is in the source's head as it was")
+    form = text[text.index('<form class="order gives" id="paper"'):text.index("</form>", text.index('<form class="order gives" id="paper"'))]
+    foot_html = '<div id="p-list-foot" hidden><span id="p-list-count-foot"></span><button type="button" id="p-list-done">DONE</button></div>'
+    check(form.count(foot_html) == 1 and form.rstrip().endswith(foot_html + "\n  </div>") and form.index('id="p-foot"') < form.index(foot_html) and form.index('id="p-cancel"') < form.index(foot_html)
+          and text.count("#paper.listing .pfoot > :not(#p-list-foot) { display: none; }") == 1,
+          "G10: the foot's last child is p-list-foot, with the count and DONE, and one style rule hides everything else in the foot while the paper is listing")
+    cnt = reads["listCount() {"]
+    check("$('p-list-foot').hidden = false" in reads["openList(key) {"] and "$('p-list-foot').hidden = true" in cut_function(text, "  function shutList() {") and "$('p-list-count').textContent" in cnt and "$('p-list-count-foot').textContent" in cnt
+          and "el('button'" not in reads["openList(key) {"] and "$('p-list-done').addEventListener('click'" in text,
+          "G10: openList shows p-list-foot and shutList hides it, listCount says the count in both places, and the list's first row holds the name and the count and no button")
+    # G12 text
+    hook = text[text.index("  window.flagplotTrial = function (counts) {"):text.index("  // ---- what the side knows, as the tools gave it ----")]
+    ans = cut_function(text, "  function trialAnswer(path, body) {")
+    check(text.index("window.flagplotLayout") < text.index("window.flagplotTrial") and text.count("flagplotTrial") == 1 and "TRIAL = true;" in hook and "layPieces(); drawMarks();" in hook and "openPaper('staff'" in hook
+          and "M.forces = m.forces; M.bases = m.bases;" in hook and "M.air = m.air; M.units = m.units; M.boats = m.boats;" in hook
+          and "function reach(path, body) {\n    if (TRIAL) return trialAnswer(path, body);\n" in text and "var TRIAL = false" in text
+          and all(w not in ans for w in ("fetch(", "XMLHttpRequest", "flagplotDoor", "BASE")) and "This is a trial at size: nothing is asked of the staff." in ans,
+          "G12: the hook is beside flagplotLayout, sets TRIAL, hands the page the model, draws the chart again and opens the paper; reach's first line answers from trialAnswer, whose text holds no fetch, no XMLHttpRequest and no name of the door; nothing in the page calls it")
+    # G13 text
+    check("var LANDING_LINES = ['ships', 'land_units', 'source', 'not_before', 'wait_for', 'after', 'knowledge', 'risk', 'by_day'];" in text
+          and "hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']," in text and "keep_supplied: ['ships', 'source', 'area', 'protected', 'risk']," in text
+          and "take_place: ['ships', 'air_groups', 'land_units', 'source', 'area', 'targets', 'landing', 'risk']," in text and "written_landing: ['ships', 'land_units', 'source', 'landing', 'risk']" in text
+          and "limfoot" not in cut_function(text, "  function planLimits(top) {"),
+          "G13: LIMITS_OFFERED and LANDING_LINES are as they were, and the plan's paper of an order in force draws none of the new form")
+    # G5: which lines drop down
+    land = cut_function(text, "  function landingRows(l) {"); lim_line = cut_function(text, "  function limLine(key, kind) {")
+    check(sorted(re.findall(r"planChoose\(l, '(\w+)'", land)) == sorted(["not_before", "after", "knowledge", "risk", "by_day"]) and sorted(re.findall(r"chooseLine\('(\w+)'", lim_line)) == sorted(["not_before", "after", "knowledge"])
+          and sorted(re.findall(r"planNamed\(l, '(\w+)'", land)) == sorted(["ships", "land_units", "source", "wait_for"]),
+          "G5: planChoose and chooseLine draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of; the four lines that name a unit are planNamed")
+    # ---- the page's own functions, run in node
+    heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "baseAt", "byName", "byNear",
+             "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
+             "planRow", "planBack", "planNamed", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer"]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
+Node.prototype.focus = function () {}; Node.prototype.scrollIntoView = function () {}; Node.prototype.querySelector = function () { return null; }; Node.prototype.querySelectorAll = function () { return []; };
+Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, remove: c => { if (s.cls) s.cls.delete(c); }, contains: c => !!(s.cls && s.cls.has(c)) }; } });
+let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, calls = [], limKindName = 'take_place', listLine = {}, planMarked = null, paper = { kind: 'staff' }, trialHeld = null, limMarked = null;
+let listKey = null, listBy = 'none', listText = '', listSig = ''; const limEnt = {}; const hexes = []; const clock = { at: 'dusk' };
+function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftPlace() { return here; } function dateOf() { return ''; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; }
+function limShips() { return [{ h: 'task_force:1', label: 'Landing force', far: 0 }, { h: 'ship:7', label: 'Merrowdale, at Saltmere', far: 1 }]; } function limSupplyShips() { return limShips(); }
+function limAir() { return [{ h: 'air_group:1', label: 'VB-6', far: 0 }]; } function limUnits() { return [{ h: 'land_unit:1', label: 'Saltmere battalion', far: 0 }]; } function limBoats() { return [{ h: 'submarine:1', label: 'USS Tambor', far: 0 }]; }
+function limTransportShips() { return TRANSPORT; } let TRANSPORT = [];
+function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function chooseLine(key) { return limRow(key, key); } function limSummary() { calls.push('limSummary'); } function drawStrip() { calls.push('drawStrip'); } function limAsk() { calls.push('limAsk'); }
+function drawLimits(f) { calls.push('drawLimits:' + f); } function drawPlan(f) { calls.push('drawPlan:' + f); } function drawLandingPaper(f) { calls.push('drawLandingPaper:' + f); }
+function planDates() { return []; } function afterOptions() { return []; } function hisOtherLandings() { return []; } function sayIntent() { return ''; } function planHead() {} function stopSource() {} function say() {} const canvas = { classList: { add() {} } };
+const planState = { lines: [], written: [] }; function planChoose(l, key) { return planRow(l, key).row; } function listSyncReal() {}
+function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); } const all = (row, test) => { const o = []; walk(row, n => { if (test(n)) o.push(n); }); return o; };
+const ids = row => all(row, n => !!n.id).map(n => n.id); const ticks = row => all(row, n => n.type === 'checkbox' && n.tag === 'input'); const byId = (row, id) => all(row, n => n.id === id)[0];
+const said = row => { const o = []; walk(row, n => { if (n.own && n.own.trim()) o.push(n.own.trim()); }); return o.join(' ').replace(/\s+/g, ' ').trim(); };
+const A = h => h; const hold = () => { lim = newLim(); limCtx = null; limKindName = 'hold'; listLine = {}; };
+async function main() {
+  M.names['task_force:1'] = 'Landing force'; M.names['task_force:2'] = 'Convoy'; M.names['task_force:3'] = 'Bravo'; M.names['land_unit:1'] = 'Saltmere battalion'; M.names['land_unit:2'] = 'Alpha company'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick'; M.names['base:3'] = 'Lunga';
+  M.forces = [{ task_force: { handle: 'task_force:1' }, place: { q: 0, r: 0 }, ships_afloat: 3, status: 'ready' }, { task_force: { handle: 'task_force:2' }, place: { q: 1, r: 0 }, ships_afloat: 1, status: 'away_at_yard' }, { task_force: { handle: 'task_force:3' }, place: { q: 9, r: 9 }, ships_afloat: 2, status: 'ready' }];
+  M.units = [{ land_unit: { handle: 'land_unit:1' }, men_ashore: 600, men_aboard: 0, place: { q: 0, r: 0 } }, { land_unit: { handle: 'land_unit:2' }, men_ashore: 0, men_aboard: 90, place: null }];
+  M.bases = [1, 2, 3].map(n => ({ base: { handle: 'base:' + n }, place: { q: n - 1, r: 0 }, supply_t: String(n * 100) }));
+  M.air = []; M.boats = []; const out = {};
+  const keys = o => Object.keys(o).sort();
+  // G1: every line registers the same seven things
+  const reg = {};
+  hold(); const f = limLine('ships', 'hold'); limLine('air_groups', 'hold'); limLine('land_units', 'hold'); limLine('source', 'hold'); reg.hold = keys(listLine).map(k => [k, keys(listLine[k]), listLine[k].items().length, listLine[k].one, listLine[k].bys.length]);
+  lim = newLim(); listLine = {}; limLine('ships', 'keep_supplied'); limLine('source', 'keep_supplied'); limLine('protected', 'keep_supplied'); reg.supply = keys(listLine).map(k => [k, keys(listLine[k]), listLine[k].one]);
+  lim = newLim(); listLine = {}; limKindName = 'patrol'; limLine('submarines', 'patrol'); reg.patrol = keys(listLine);
+  lim = newLim(); listLine = {}; limKindName = 'take_place'; limLine('wait_for', 'take_place'); reg.wait = keys(listLine).map(k => [k, keys(listLine[k]), listLine[k].one, listLine[k].bys.length]);
+  out.reg = reg;
+  // G3: Protected ships
+  TRANSPORT = [{ h: 'ship:1', label: 'Halberry', of: 'Task Force 3', facts: [] }, { h: 'ship:2', label: 'Merrowdale', of: 'Task Force 3' }, { h: 'ship:3', label: 'Thornwell, at Lunga', at: 'Lunga' }, { h: 'ship:4', label: 'Orrin', of: 'Task Force 5' }, { h: 'ship:5', label: 'Zulu, at Saltmere', at: 'Saltmere' }];
+  const prot = {}; lim = newLim(); listLine = {}; limKindName = 'keep_supplied';
+  let row = protectedLine(); prot.unset = { said: said(row), ids: ids(row), ticks: ticks(row).length, null: lim.protected === null, radios: all(row, n => n.type === 'radio').length, kids: row.kids.map(k => k.className) };
+  prot.items = listLine.protected.items().map(i => [i.h, i.label, i.of || null, i.at || null, i.facts]);
+  listLine.protected.apply('ship:2', true); listLine.protected.apply('ship:4', true); row = protectedLine();
+  prot.set = { said: said(row), ticks: ticks(row).map(n => [n.id, n.checked]), ids: ids(row), lim: lim.protected.slice(), sent: limitBodies('keep_supplied', lim) };
+  const direct = newLim(); direct.protected = [2, 4]; prot.same = JSON.stringify(limitBodies('keep_supplied', direct)) === JSON.stringify(prot.set.sent);
+  byId(row, 'lim-protected-back').onclick(); prot.cleared = [lim.protected === null, calls.length];
+  listLine.protected.apply('ship:2', true); listLine.protected.apply('ship:2', false); prot.last = [lim.protected, limitBodies('keep_supplied', lim)]; const e = newLim(); e.protected = []; prot.empty = limitBodies('keep_supplied', e);
+  prot.part = [limPart('keep_supplied', newLim(), 'protected'), (() => { const l = newLim(); l.protected = [2]; return limPart('keep_supplied', l, 'protected'); })()];
+  prot.by = listBys('protected').map(b => b[1]);
+  const names = g => g.map(x => [x.head, x.all, x.items.map(i => i.h).join(' ')]);
+  prot.groups = { of: names(listGroups(TRANSPORT, 'of')), none: names(listGroups(TRANSPORT, 'none')) };
+  prot.tick = (() => { lim = newLim(); listLine = {}; protectedLine(); listKey = 'protected'; listBy = 'of'; listText = ''; $('p-list-body').textContent = ''; listBody(); const c = ticks($('p-list-body')).filter(n => n.dataset.h === 'ship:2')[0]; c.checked = true; c.onchange(); return [lim.protected, ticks($('p-list-body')).filter(n => n.dataset.h).length, all($('p-list-body'), n => n.tag === 'label' && /All here/.test(n.textContent)).length]; })();
+  out.prot = prot;
+  // G2: a line that takes one (the source)
+  hold(); limLine('source', 'hold'); listKey = 'source'; listBy = 'none'; listLine.source.apply('base:2', true); listBody();
+  const tk = id => ticks($('p-list-body')).filter(n => n.dataset.h === id)[0]; const one = {};
+  tk('base:3').checked = true; tk('base:3').onchange(); one.afterTick = [lim.source, lim.sourceMode, listLine.source.has('base:2'), listLine.source.has('base:3')];
+  tk('base:3').checked = false; tk('base:3').onchange(); one.afterUntick = [lim.source, lim.sourceMode]; one.open = listKey; out.one = one;
+  // G5: Wait for in LIMITS
+  lim = newLim(); listLine = {}; limKindName = 'take_place'; limCtx = null; row = limLine('wait_for', 'take_place'); const wf = {};
+  wf.unset = { said: said(row), ticks: ticks(row).length, ids: ids(row), cls: row.kids.map(k => k.className), items: listLine.wait_for.items().map(i => [i.h, i.label, i.facts]) };
+  listLine.wait_for.apply('task_force:3', true); row = limLine('wait_for', 'take_place'); wf.named = { w: lim.wait_for, said: said(row), ids: ids(row), sent: limitBodies('take_place', lim) };
+  listKey = 'wait_for'; listBy = 'none'; listBody(); const tw = ticks($('p-list-body')).filter(n => n.dataset.h === 'land_unit:1')[0]; tw.checked = true; tw.onchange(); wf.swapped = lim.wait_for;
+  byId(row, 'lim-wait_for-back').onclick(); wf.cleared = lim.wait_for; out.wf = wf; listKey = null;
+  // G4 and G5: a landing's lines
+  const land = {}; listLine = {}; lim = newLim(); const l = newLanding([3, 3]); calls.length = 0;
+  const rows = () => { listLine = {}; const r = landingRows(l); return { ships: r[0], land_units: r[1], source: r[2], wait_for: r[4], all: r }; };
+  let r = rows(); land.start = { ships: said(r.ships), land_units: said(r.land_units), source: said(r.source), wait_for: said(r.wait_for), shipsIds: ids(r.ships), srcIds: ids(r.source), waitIds: ids(r.wait_for), ticks: ticks(r.ships).length + ticks(r.land_units).length + ticks(r.source).length + ticks(r.wait_for).length,
+    kinds: r.all.map(x => x.dataset.key), sentStart: limitPlan('written_landing', landingLim(l)).length, keys: keys(listLine), foot: r.ships.kids.map(k => k.className) };
+  land.items = { ships: listLine['pl-3_3-ships'].items().map(i => [i.h, i.label, i.facts]), land_units: listLine['pl-3_3-land_units'].items().map(i => [i.h, i.label, i.facts]), source: listLine['pl-3_3-source'].items().map(i => [i.h, i.label, i.facts]),
+    wait_for: listLine['pl-3_3-wait_for'].items().map(i => i.label), one: ['ships', 'land_units', 'source', 'wait_for'].map(k => listLine['pl-3_3-' + k].one), bys: ['ships', 'land_units', 'source', 'wait_for'].map(k => listLine['pl-3_3-' + k].bys.map(b => b[1])) };
+  listLine['pl-3_3-ships'].apply('task_force:1', true); listLine['pl-3_3-land_units'].apply('land_unit:2', true); listLine['pl-3_3-source'].apply('base:1', true); listLine['pl-3_3-wait_for'].apply('task_force:3', true);
+  land.mode = [l.lim.ships.mode, l.lim.land_units.mode]; r = rows();
+  land.named = { said: said(r.ships), ticks: [r.ships, r.land_units, r.source, r.wait_for].map(x => ticks(x).map(n => n.id + (n.checked ? '+' : '-'))), ids: ids(r.ships), srcIds: ids(r.source) };
+  const s1 = limitPlan('written_landing', landingLim(l)); const d = readLim(); d.ships = { mode: 'only', task_forces: [1], ships: [] }; d.land_units = { mode: 'only', list: [2] }; d.source = 1; d.wait_for = { task_force: 3 }; d.risk = null;
+  land.sent = [s1.map(p => p.body), limitPlan('written_landing', landingLim({ hex: [3, 3], lim: d, by_day: null })).map(p => p.body)];
+  listKey = 'pl-3_3-source'; listBy = 'none'; listBody(); const ts = ticks($('p-list-body')).filter(n => n.dataset.h === 'base:3')[0]; ts.checked = true; ts.onchange(); land.sourceOne = [l.lim.source, listLine['pl-3_3-source'].has('base:1')];
+  listKey = null; calls.length = 0;
+  byId(r.ships, 'pl-3_3-ships-back').onclick(); byId(r.land_units, 'pl-3_3-land_units-back').onclick(); byId(r.source, 'pl-3_3-source-back').onclick(); byId(r.wait_for, 'pl-3_3-wait_for-back').onclick();
+  land.back = [l.lim.ships.mode, l.lim.ships.task_forces.length, l.lim.land_units.mode, l.lim.land_units.list.length, l.lim.source, l.lim.wait_for, limitPlan('written_landing', landingLim(l)).length, calls.slice()];
+  listLine['pl-3_3-ships'].apply('task_force:1', true); listLine['pl-3_3-ships'].apply('task_force:1', false); land.lastOff = [l.lim.ships.mode, l.lim.ships.task_forces];
+  out.land = land;
+  // G6: more than six named
+  const many = []; for (let i = 0; i < 8; i++) { M.names['task_force:' + (10 + i)] = 'Force ' + i; M.forces.push({ task_force: { handle: 'task_force:' + (10 + i) }, place: { q: i, r: 1 }, ships_afloat: 1, status: 'ready' }); }
+  listLine = {}; const l2 = newLanding([4, 4]); const nine = landingRows(l2)[0]; for (let i = 0; i < 8; i++) listLine['pl-4_4-ships'].apply('task_force:' + (10 + i), true);
+  listLine = {}; const rr = landingRows(l2)[0]; out.more = { ticks: ticks(rr).length, ids: ids(rr).filter(i => /more|count|list/.test(i)), said: said(rr), offered: listLine['pl-4_4-ships'].items().length };
+  // lists open from the landing's line as from a limit's
+  listLine = {}; paper = { kind: 'landing' }; landingRows(l2); listKey = null; openList('pl-4_4-ships'); out.open = { key: listKey, by: listBy, head: $('p-list').kids[0].kids.map(k => k.id || k.className), buttons: all($('p-list').kids[0], n => n.tag === 'button').length, foot: $('p-list-foot').hidden, listing: $('paper').classList.contains('listing'),
+    count: [$('p-list-count').textContent, $('p-list-count-foot').textContent], bys: all($('p-list'), n => n.type === 'radio').map(n => n.id) };
+  listLine['pl-4_4-ships'].apply('task_force:10', false); listSync(); out.open.count2 = [$('p-list-count').textContent, $('p-list-count-foot').textContent];
+  calls.length = 0; closeList(); out.open.closed = { key: listKey, foot: $('p-list-foot').hidden, listing: $('paper').classList.contains('listing'), calls: calls.slice() };
+  hold(); limLine('protected', 'keep_supplied'); listLine = {}; lim = newLim(); TRANSPORT = [{ h: 'ship:1', label: 'A', of: 'F' }]; protectedLine(); openList('protected'); out.open.protBy = listBy; calls.length = 0; closeList(); out.open.protClosed = calls.slice();
+  // G7: draftSet
+  const ord = {}; lim = { touched: false }; limMarked = 'x'; planMarked = 'y'; paper = { kind: 'staff' };
+  const run = (scope, change, kind) => { calls.length = 0; paper = { kind: kind || 'staff' }; listLine = {}; listKey = null; draftSet(scope, change, 'F'); return calls.slice(); };
+  ord.limit = run('limit', () => calls.push('change')); ord.limitTouched = lim.touched; ord.limitNull = run('limit', null); ord.plan = run('plan', () => calls.push('change')); ord.landing = run('plan', () => calls.push('change'), 'landing'); ord.planNull = run('plan', null);
+  calls.length = 0; limSet('k', () => calls.push('c'), 'Z'); planSet(() => calls.push('p'), 'Y'); ord.sets = calls.slice(); out.ord = ord;
+  // G11: the trial model
+  out.trial = trialModel({ ships: 400, forces: 60, ports: 60, air: 120, units: 80, boats: 40 });
+  trialHeld = out.trial; out.answers = { entity: await trialAnswer('/call', { tool: 'get_entity', arguments: { handle: 'task_force:1' } }), preview: await trialAnswer('/call', { tool: 'preview', arguments: {} }), measure: await trialAnswer('/call', { tool: 'measure', arguments: {} }),
+    other: await trialAnswer('/call', { tool: 'list_forces', arguments: {} }), path: await trialAnswer('/day', { day: 1 }) };
+  const small = trialModel({ ships: 12, forces: 3, ports: 3, air: 6, units: 4, boats: 2 }); out.small = [small.forces.length, small.bases.length, small.air.length, small.units.length, small.boats.length, Object.keys(small.entities).length];
+  return out;
+}
+"""
+    r = run_in_node(code, None)
+    # G1
+    shape = sorted(["apply", "bys", "has", "items", "name", "one", "set"])
+    reg = r["reg"]
+    check(all(k[1] == shape for k in reg["hold"]) and [k[0] for k in reg["hold"]] == ["air_groups", "land_units", "ships", "source"] and all(k[1] == shape for k in reg["supply"]) and [k[0] for k in reg["supply"]] == ["protected", "ships", "source"]
+          and reg["patrol"] == ["submarines"] and all(k[1] == shape for k in reg["wait"]) and reg["hold"][2][2] == 2 and [k[3] for k in reg["hold"]] == [False, False, False, True] and [k[4] for k in reg["hold"]] == [2, 2, 3, 0],
+          f"G1: the five lines of stage 4a and Protected ships and Wait for each register {{name, items, has, apply, set, one, bys}}, items() gives the units, and one is true on the source alone of the hold's ({reg['hold']})")
+    check([k[2] for k in reg["supply"]] == [False, False, True] and reg["wait"] == [["wait_for", shape, True, 0]], f"G1, G2: Wait for takes one, as the source does, and has no way to group; Protected ships and the ships take many ({reg['supply']}, {reg['wait']})")
+    # G3
+    p = r["prot"]
+    check(p["unset"]["said"].startswith("Protected ships Not set 0 named of 5 offered") and p["unset"]["said"].endswith("CHOOSE FROM THE LIST") and p["unset"]["ids"] == ["lim-protected-count", "lim-protected-list"] and p["unset"]["ticks"] == 0 and p["unset"]["radios"] == 0 and p["unset"]["null"]
+          and p["unset"]["kids"] == ["limhead", "limlist lnrows", "limfoot"],
+          f"G3: with no ship named the row says Not set, the count and CHOOSE FROM THE LIST, no tick, no radio and no CLEAR IT; lim.protected is null ({p['unset']})")
+    check(p["items"][0] == ["ship:1", "Halberry", "Task Force 3", None, ["Task Force 3"]] and p["items"][2][3] == "Lunga" and p["items"][3][2] == "Task Force 5" and len(p["items"]) == 5,
+          f"G3: a force's ship has `of`, the force's name, and a ship in port `at`, her port ({p['items']})")
+    check(p["set"]["ticks"] == [["lim-protected-ship-2", True], ["lim-protected-ship-4", True]] and p["set"]["lim"] == [2, 4] and p["set"]["ids"][-1] == "lim-protected-back" and "2 named of 5 offered" in p["set"]["said"] and p["set"]["said"].endswith("CHOOSE FROM THE LIST CLEAR IT")
+          and "Not set" not in p["set"]["said"] and p["set"]["sent"] == [{"limit": "protected", "ships": [2, 4]}] and p["same"],
+          f"G3: with ships named the row shows their rows with ticks, the count, the buttons and CLEAR IT, and what is sent for the same ships is what was sent ({p['set']})")
+    check(p["cleared"][0] and p["last"] == [None, []] and p["empty"] == [] and p["part"][0] is None and p["part"][1] is not None,
+          f"G3: CLEAR IT and taking the last ship off leave lim.protected null, which sends what an empty list sent: nothing; the row is `isset` through limPart only where a ship is named ({p['cleared']}, {p['last']}, {p['part']})")
+    check(p["by"] == ["By force", "As one list"] and p["groups"]["of"] == [["Task Force 3", True, "ship:1 ship:2"], ["Task Force 5", True, "ship:4"], ["At Lunga", True, "ship:3"], ["At Saltmere", True, "ship:5"]]
+          and p["groups"]["none"] == [[None, False, "ship:1 ship:2 ship:3 ship:4 ship:5"]] and p["tick"][0] == [2] and p["tick"][1] == 5 and p["tick"][2] == 4,
+          f"G3: its list is By force (chosen) or As one list; listGroups(items, 'of') gives a group for each force with its ships each a row of her own, all true, and then the ports' groups ({p['groups']}, {p['tick']})")
+    # G2
+    o = r["one"]
+    check(o["afterTick"] == [3, "named", False, True] and o["afterUntick"] == [None, "open"] and o["open"] == "source",
+          f"G2: a tick in the list on a line that takes one names that unit and unticks the other, unticking leaves none named, and the list stays open ({o})")
+    # G5, Wait for in LIMITS
+    w = r["wf"]
+    check(w["unset"]["said"].startswith("Wait for Not set 0 named of 5 offered") and w["unset"]["ticks"] == 0 and w["unset"]["ids"] == ["lim-wait_for-count", "lim-wait_for-list"] and w["unset"]["cls"] == ["limhead", "limlist lnrows", "limfoot"]
+          and [i[1] for i in w["unset"]["items"]] == ["Bravo", "Convoy", "Landing force", "Alpha company", "Saltmere battalion"] and w["unset"]["items"][0][2] == ["2 ships", "(9, 9)"] and w["unset"]["items"][3][2] == ["90 men", "aboard ship"],
+          f"G5: Wait for in LIMITS says Not set, the count and CHOOSE FROM THE LIST; it offers the task forces and then the land units, by name, with their facts ({w['unset']})")
+    check(w["named"]["w"] == {"task_force": 3} and w["named"]["ids"] == ["lim-wait_for-task_force-3", "lim-wait_for-count", "lim-wait_for-list", "lim-wait_for-back"] and "Not set" not in w["named"]["said"] and w["named"]["said"].endswith("CHOOSE FROM THE LIST CLEAR IT")
+          and w["named"]["sent"] == [{"limit": "wait_for", "task_force": 3}] and w["swapped"] == {"land_unit": 1} and w["cleared"] is None,
+          f"G5: with one named Wait for shows its row with its tick, the count, the buttons and CLEAR IT; naming another replaces it; CLEAR IT leaves it not set; what is sent is what was sent ({w['named']}, {w['swapped']})")
+    # G4, G5 landing
+    n = r["land"]
+    st = n["start"]
+    check(all(st[k].startswith(x) and "0 named of" in st[k] and st[k].endswith("CHOOSE FROM THE LIST") for k, x in (("ships", "Ships and forces As the order above"), ("land_units", "Land units As the order above"), ("source", "Supplied from As the order above"), ("wait_for", "Wait for As the order above")))
+          and st["ticks"] == 7 and st["shipsIds"] == ["pl-3_3-ships-task_force-3", "pl-3_3-ships-task_force-1", "pl-3_3-ships-count", "pl-3_3-ships-list"] and st["srcIds"] == ["pl-3_3-source-base-1", "pl-3_3-source-base-2", "pl-3_3-source-base-3", "pl-3_3-source-count", "pl-3_3-source-list"] and st["waitIds"] == ["pl-3_3-wait_for-count", "pl-3_3-wait_for-list"]
+          and st["kinds"][:3] == ["ships", "land_units", "source"] and st["sentStart"] == 0 and st["keys"] == ["pl-3_3-land_units", "pl-3_3-ships", "pl-3_3-source", "pl-3_3-wait_for"] and st["foot"] == ["limhead", "limlist lnrows", "limfoot"],
+          f"G4, G5: on a written landing Ships and forces, Land units, Supplied from and Wait for each say As the order above, the count and CHOOSE FROM THE LIST until a unit is named, with the units offered as unticked rows where they are three or fewer (the two forces, the two units, the three bases; not Wait for's five), and nothing is sent for a line left so ({st})")
+    it = n["items"]
+    check(it["ships"] == [["task_force:3", "Bravo", ["2 ships", "(9, 9)"]], ["task_force:1", "Landing force", ["3 ships", "at Saltmere"]]] and it["land_units"] == [["land_unit:2", "Alpha company", ["90 men", "aboard ship"]], ["land_unit:1", "Saltmere battalion", ["600 men", "at Saltmere"]]]
+          and [i[1] for i in it["source"]] == ["Saltmere", "Thornwick", "Lunga"] and it["source"][0][2] == ["100 t of supply"] and it["wait_for"] == ["Bravo", "Convoy", "Landing force", "Alpha company", "Saltmere battalion"]
+          and it["one"] == [False, False, True, True] and it["bys"] == [["By force", "By port", "As one list"], ["By place", "As one list"], [], []],
+          f"G4, G5: a landing offers the task forces not away at the yard, by name, the land units, by name, the side's bases and, for Wait for, the forces and then the units; the ships and land units are grouped as the forces lines are and the source and Wait for take one with no way to group ({it})")
+    nm_ = n["named"]
+    check(n["mode"] == ["only", "only"] and nm_["ticks"] == [["pl-3_3-ships-task_force-1+", "pl-3_3-ships-task_force-3-"], ["pl-3_3-land_units-land_unit-2+", "pl-3_3-land_units-land_unit-1-"], ["pl-3_3-source-base-1+", "pl-3_3-source-base-2-", "pl-3_3-source-base-3-"], ["pl-3_3-wait_for-task_force-3+"]] and "As the order above" not in nm_["said"]
+          and nm_["ids"][-1] == "pl-3_3-ships-back" and nm_["srcIds"][-1] == "pl-3_3-source-back" and nm_["said"].endswith("CHOOSE FROM THE LIST AS THE ORDER ABOVE"),
+          f"G4: naming the first unit sets the mode only; with units named the line shows their rows first, ticked, then the others it offers where it offers three or fewer, the count, the buttons and AS THE ORDER ABOVE ({n['mode']}, {nm_['ticks']}, {nm_['said']})")
+    check(n["sent"][0] == n["sent"][1] == [{"limit": "forces", "task_forces": [1], "ships": [], "source": 1, "land_units": [2]}, {"limit": "wait_for", "task_force": 3}] and n["sourceOne"] == [3, False],
+          f"G13, G2: what a landing sends for the same units named is what it sent, and its source takes one ({n['sent']}, {n['sourceOne']})")
+    check(n["back"][:7] == ["staff", 0, "staff", 0, None, None, 0] and n["back"][7] == ["drawPlan:pl-3_3-ships-list", "limAsk", "drawPlan:pl-3_3-land_units-list", "limAsk", "drawPlan:pl-3_3-source-list", "limAsk", "drawPlan:pl-3_3-wait_for-list", "limAsk"] and n["lastOff"] == ["staff", []],
+          f"G4: AS THE ORDER ABOVE takes every unit off and taking the last off sets the mode staff ({n['back']}, {n['lastOff']})")
+    m6 = r["more"]
+    check(m6["ticks"] == 6 and m6["ids"] == ["pl-4_4-ships-count", "pl-4_4-ships-more", "pl-4_4-ships-list"] and "8 named of 10 offered" in m6["said"] and "and 2 more" in m6["said"] and m6["offered"] == 10,
+          f"G6: a line of a landing shows its named units to six and \"and N more\" ({m6})")
+    op = r["open"]
+    check(op["key"] == "pl-4_4-ships" and op["by"] == "force" and op["head"] == ["fl", "p-list-count"] and op["buttons"] == 0 and op["foot"] is False and op["listing"] and op["count"] == ["8 named of 10 offered"] * 2 and op["count2"] == ["7 named of 10 offered"] * 2
+          and op["bys"] == ["p-list-by-force", "p-list-by-port", "p-list-by-none"] and op["closed"]["key"] is None and op["closed"]["foot"] is True and not op["closed"]["listing"] and op["closed"]["calls"] == ["drawLandingPaper:pl-4_4-ships-list"],
+          f"G6, G10: the list opens from a landing's line as from FORCES and LIMITS, grouped as a forces line is, with the line's name and the count in its first row and no button, the count said again in the foot, and DONE closes it and draws the line again ({op})")
+    check(op["protBy"] == "of" and op["protClosed"] == ["drawLimits:lim-protected-list"], f"G3, G7: Protected ships' list opens grouped By force and closing it draws the limits' line again ({op['protBy']}, {op['protClosed']})")
+    d = r["ord"]
+    check(d["limit"] == ["change", "drawLimits:F", "limSummary", "drawStrip", "limAsk"] and d["limitTouched"] is True and d["limitNull"] == ["drawLimits:F"] and d["plan"] == ["change", "drawPlan:F", "limAsk"]
+          and d["landing"] == ["change", "drawLandingPaper:F", "limAsk"] and d["planNull"] == ["drawPlan:F"] and d["sets"] == ["c", "drawLimits:Z", "limSummary", "drawStrip", "limAsk", "p", "drawPlan:Y", "limAsk"],
+          f"G7: draftSet makes the change, then for a limit draws the limits, says the limits' line, draws the strip and asks the staff; for a plan draws YOUR PLAN or the landing's paper and asks the staff; limSet and planSet are each one call of it ({d})")
+    # G11
+    tm = r["trial"]
+    ports = {(b["place"]["q"], b["place"]["r"]) for b in tm["bases"]}
+    ship_handles = [s["ship"]["handle"] for f in tm["forces"] for s in tm["entities"][f["task_force"]["handle"]]["entity"]["ships"]] + [h for h in tm["entities"] if h.startswith("ship:")]
+    in_port = [s["handle"] for b in tm["bases"] for s in tm["entities"][b["base"]["handle"]]["entity"]["ships_in_port"]]
+    sea = tm["forces"][40:]
+    handles = [x[k]["handle"] for k, group in (("base", tm["bases"]), ("task_force", tm["forces"]), ("air_group", tm["air"]), ("land_unit", tm["units"]), ("submarine", tm["boats"])) for x in group] + ship_handles
+    check(len(tm["bases"]) == 60 and [b["base"]["name"] for b in tm["bases"]] == [f"Trial port {i}" for i in range(1, 61)] and len(ports) == 60 and [f["task_force"]["name"] for f in tm["forces"]] == [f"Trial force {i}" for i in range(1, 61)]
+          and all(f["ships_afloat"] == 5 and len(tm["entities"][f["task_force"]["handle"]]["entity"]["ships"]) == 5 for f in tm["forces"])
+          and [(f["place"]["q"], f["place"]["r"]) for f in tm["forces"][:40]] == [(b["place"]["q"], b["place"]["r"]) for b in tm["bases"][:40]] and len({(f["place"]["q"], f["place"]["r"]) for f in sea}) == 20 and not any((f["place"]["q"], f["place"]["r"]) in ports for f in sea),
+          "G11: 60 ports named Trial port 1 to 60 at hexes of their own and 60 forces named Trial force 1 to 60 of five ships each, the first 40 lying one at each of the first 40 ports and the last 20 at sea, each at a hex of its own that is no port's")
+    singles = [h for h in tm["entities"] if h.startswith("ship:")]
+    check(len(ship_handles) == 400 and len(set(ship_handles)) == 400 and len(singles) == 100 and sorted(ship_handles, key=lambda h: int(h.split(":")[1])) == [f"ship:{i}" for i in range(1, 401)]
+          and all(tm["entities"][h]["entity"]["cargo_capacity_t"] is not None for h in singles) and len(set(in_port)) == len(in_port) and set(singles) <= set(in_port)
+          and all(sum(1 for s in tm["entities"][b["base"]["handle"]]["entity"]["ships_in_port"] if s["handle"] in singles) in (1, 2) for b in tm["bases"]) and len(tm["entities"]) == 60 + 60 + 100,
+          f"G11: 400 ships in all and none twice, 100 of them single ships in port spread over the 60 ports in turn, with the entities a get_entity of each force, base and single ship would give ({len(tm['entities'])})")
+    ashore = [u for u in tm["units"] if u["men_ashore"] > 0]; at_air = {}
+    for a in tm["air"]: at_air[a["location"]["handle"]] = at_air.get(a["location"]["handle"], 0) + 1
+    names_ok = (all(s["ship"]["name"] == "Trial ship " + s["ship"]["handle"].split(":")[1] for f in tm["forces"] for s in tm["entities"][f["task_force"]["handle"]]["entity"]["ships"])
+                and [a["air_group"]["name"] for a in tm["air"]] == [f"Trial group {i}" for i in range(1, 121)] and [u["land_unit"]["name"] for u in tm["units"]] == [f"Trial unit {i}" for i in range(1, 81)] and [b["submarine"]["name"] for b in tm["boats"]] == [f"Trial boat {i}" for i in range(1, 41)])
+    check(len(tm["air"]) == 120 and sorted(at_air, key=lambda h: int(h.split(":")[1])) == [f"base:{i}" for i in range(1, 31)] and set(at_air.values()) == {4} and len(tm["units"]) == 80 and len(ashore) == 70 and {(u["place"]["q"], u["place"]["r"]) for u in ashore} == {(b["place"]["q"], b["place"]["r"]) for b in tm["bases"][:20]}
+          and all(u["place"] is None and u["men_aboard"] > 0 for u in tm["units"] if u["men_ashore"] == 0) and len([u for u in tm["units"] if u["men_ashore"] == 0]) == 10
+          and len(tm["boats"]) == 40 and len({(b["place"]["q"], b["place"]["r"]) for b in tm["boats"]}) == 40 and all(b["state"] == "on_station" for b in tm["boats"]) and names_ok and len(handles) == len(set(handles)) and sorted(tm) == sorted(["forces", "bases", "air", "units", "boats", "entities"]),
+          "G11: 120 air groups, four at each of the first 30 ports; 80 land units, 70 ashore over the first 20 ports and 10 aboard; 40 boats on station at hexes of their own; every ship, group, unit and boat named as the statement says, and every handle its own")
+    an = r["answers"]
+    check(an["entity"] == {"ok": tm["entities"]["task_force:1"]} and an["preview"] == {"ok": {"status": "refused", "reason": {"text": "This is a trial at size: nothing is asked of the staff."}}} and an["measure"] == {"ok": {"route_found": False}}
+          and "refused" in an["other"] and "refused" in an["path"],
+          f"G12: trialAnswer answers get_entity from the model, preview with the refusal, measure with no route and anything else with a refusal ({an['preview']}, {an['other']})")
+    # G8: what the paper says of a head is as it was
+    check("function limHead(name) { var h = el('div', 'limhead'); h.appendChild(el('span', 'fl', name)); return h; }" in text and p["unset"]["kids"][0] == "limhead" and "function itemCheck(id, it, on, change) {" in text,
+          "G8: a line's head and its rows are drawn by the functions they were drawn by")
 
 
 def the_readings_mends():
@@ -4724,9 +5106,9 @@ function main(x) {
           f"P6: single ships, air groups, boats, an area, targets, protected ships, from where they lie and \"none of\" set on a landing are not sent ({odd})")
     check(said["odd2"][0]["limits"] == [{"limit": "forces", "task_forces": [10], "ships": [], "source": 1, "land_units": [4]}],
           f"P6: a forces limit of a landing carries task forces, land units and a base, and no single ship ({said['odd2']})")
-    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planKind(l, key, items) {")
-    check(not any(k in rows for k in ("'air_groups'", "'submarines'", "'area'", "'targets'", "'protected'", "'in_place'", "'None'", "none_of", "limShips", "limAir", "M.air")) and "['only', 'Use only these']" in rows and "LANDING_RISKS.map" in rows,
-          "P6: the lines drawn offer no single ship, no air group, no area, no targets, no protected ships and no \"none of\": a list is as the order above or use only these")
+    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {")
+    check(not any(k in rows for k in ("'air_groups'", "'submarines'", "'area'", "'targets'", "'protected'", "'in_place'", "'None'", "none_of", "limShips", "limAir", "M.air")) and "'landing_ships'" in rows and "'landing_land_units'" in rows and "Use only these" not in text and "LANDING_RISKS.map" in rows,
+          "P6 (restated in stage 4b): the lines drawn offer no single ship, no air group, no area, no targets, no protected ships and no \"none of\": a line is as the order above or names a unit from the list")
     check(said["risks"] == ["preserve", "balanced", "press"] and "[['', blank || ABOVE]].concat(options)" in cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {"),
           "P6: Risk offers four choices: as the order above, preserve, balanced and press")
     check(said["offers"] == ["ships", "land_units", "source", "landing", "risk"], f"P6: the limits model's kind for a written landing offers these ({said['offers']})")
@@ -7796,6 +8178,7 @@ def main():
     one_paper_for_every_order()
     the_paper_at_three_sizes()
     choosing_from_a_list()
+    every_line_that_names_a_unit()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
