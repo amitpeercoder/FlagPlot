@@ -15,6 +15,7 @@ mod pack_from_source;
 mod passages;
 mod passages_about_a_centre;
 mod saved_games;
+mod scale_decision;
 mod seat;
 mod serve;
 mod serve_watched;
