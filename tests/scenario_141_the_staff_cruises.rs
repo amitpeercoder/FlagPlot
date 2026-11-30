@@ -99,14 +99,25 @@
 //! ## A chase
 //!
 //! 9. **Closing is at full speed.** C is on H with a contact held as a
-//!    carrier force at a hex it would close to today, 4 hexes from H toward
-//!    B: 160 nm out and 320 nm from there home. At full speed a destroyer
-//!    needs (160 + 320) x 0.5 x 1.2 = 288 t. With every destroyer above 288 t
-//!    C closes, at full speed, exactly as before this rule: the same route,
-//!    the same speed and the same reason.
-//! 10. **A force that cannot afford to close does not close.** With one
-//!    destroyer at 280 t, C does not close, as before this rule, and it is
-//!    given no route toward the contact at cruise either.
+//!    carrier at (1,0), 11 hexes (440 nm) from H: beyond the bombers' 250 nm
+//!    and within the 360 + 250 = 610 nm of a night at full speed. The first
+//!    hex on the row within 250 nm of it is (7,0), 5 hexes from H toward B:
+//!    200 nm, 13.3 hours at cruise, more than the night, and 6.7 at full
+//!    speed. Out 200 nm and from there home 280 nm: at full speed a
+//!    destroyer needs (200 + 280) x 0.5 x 1.2 = 288 t and the carrier (200 +
+//!    280) x 1.171875 x 1.2 = 675 t. With every destroyer at 288 t or more C
+//!    closes, at full speed, exactly as before this rule: routed to (7,0) at
+//!    full speed, arriving at hour 6.7 (D1 00:40).
+//! 9a. **A chase the force can make within the night at cruise is made at
+//!    cruise:** the contact at (2,0), the closing hex (8,0), 160 nm, 10.7
+//!    hours at cruise; routed to (8,0) at cruise with no speed order; a
+//!    destroyer needs 480 x 0.125 x 1.2 = 72 t and the carrier 480 x
+//!    0.333333 x 1.2 = 192 t.
+//! 10. **A force that cannot afford to close does not close.** The same as
+//!    statement 9, with one destroyer at 280 t, less than 288: C does not
+//!    close, as before this rule, and it is given no route toward the
+//!    contact at cruise either, though at cruise she would need only 480 x
+//!    0.125 x 1.2 = 72 t.
 //!
 //! ## A force with no home port
 //!
@@ -629,42 +640,57 @@ fn statement_8_short_it_is_routed_home() {
     assert_eq!(played.burned(1, 2), n(30));
 }
 
-/// C on H, with a contact of a carrier at (2,0): 400 nm from H, beyond the
+/// C on H, with a contact of a carrier at (1,0): 440 nm from H, beyond the
 /// bombers' reach of 250 nm, and the first hex along the row from which they
-/// reach it is (8,0), 4 hexes from H toward B: 160 nm out and 320 nm from
+/// reach it is (7,0), 5 hexes from H toward B: 200 nm out and 280 nm from
 /// there home.
 fn chase(text: &str) -> String {
+    let t = c_at(text, 12, 0);
+    at(&t, "contacts", &contact(1))
+}
+
+/// Statement 9a's setup: the contact at (2,0), 400 nm from H, and the first
+/// hex along the row from which the bombers reach it is (8,0), 160 nm out and
+/// 320 nm from there home.
+fn near_chase(text: &str) -> String {
     let t = c_at(text, 12, 0);
     at(&t, "contacts", &contact(2))
 }
 
-/// Statement 9's nearest setup, built to see the chase at full speed: the
-/// contact at (-2,0), so that the first hex within the bombers' reach of it is
-/// (4,0), 8 hexes (320 nm) from H, 21.3 hours at cruise, and 160 nm from there
-/// home: the same 480 nm out and home as statement 9 gives.
+/// The nearest setup of the property below, built to see the chase at full
+/// speed: the contact at (-2,0), so that the first hex within the bombers'
+/// reach of it is (4,0), 8 hexes (320 nm) from H, 21.3 hours at cruise, and
+/// 160 nm from there home: the same 480 nm out and home as statement 9 gives.
 fn far_chase(text: &str) -> String {
     let t = c_at(text, 12, 0);
     at(&t, "contacts", &contact(-2))
 }
 
-/// Statement 9, on the farther setup: closes at full speed with every
-/// destroyer above 288 t, and not with one at 280 t.
-#[test]
-fn statement_9_and_10_on_a_chase_that_is_more_than_a_night_at_cruise() {
-    let closes = play(&far_chase(&text()));
-    assert_eq!(closes.route_of(1, 1), Some(vec![hex(4, 0)]));
-    assert_eq!(closes.speed_of(1, 1), Some(SpeedSetting::Full));
-    let short = play(&destroyer_fuel(&far_chase(&text()), 2, 280));
-    assert_eq!(short.route_of(1, 1), None);
-    assert!(!short.ordered_full(1));
-}
-
-/// Statement 9: with every destroyer above 288 t C closes at full speed.
+/// Statement 9: with every destroyer at 288 t or more C closes at full
+/// speed, to (7,0).
 #[test]
 fn statement_9_closing_is_at_full_speed() {
     let played = play(&chase(&text()));
-    assert_eq!(played.route_of(1, 1), Some(vec![hex(8, 0)]));
+    assert_eq!(played.route_of(1, 1), Some(vec![hex(7, 0)]));
     assert_eq!(played.speed_of(1, 1), Some(SpeedSetting::Full));
+}
+
+/// Statement 9a: a chase within the night at cruise is made at cruise.
+#[test]
+fn statement_9a_a_chase_within_the_night_is_made_at_cruise() {
+    let played = play(&near_chase(&text()));
+    assert_eq!(played.route_of(1, 1), Some(vec![hex(8, 0)]));
+    assert_eq!(played.speed_of(1, 1), None);
+    assert!(!played.ordered_full(1));
+    let said = played.said_of(1, 1);
+    assert!(
+        said.contains("ship:2 has 500 t aboard against 72 t needed"),
+        "{said}"
+    );
+    assert!(
+        said.contains("ship:1 has 3000 t aboard against 192 t needed"),
+        "{said}"
+    );
 }
 
 /// Statement 10: with one destroyer at 280 t C does not close, and is given
