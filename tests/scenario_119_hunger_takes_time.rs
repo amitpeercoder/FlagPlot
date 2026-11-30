@@ -1023,6 +1023,8 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0237).
             || rel.starts_with("ladder/")
+            // The 39 days under the scale of decision 0251: games of `table-rear-bases/` and of scenario 7 under another scale.
+            || rel.starts_with("the-scale/")
             // The table's 39 days laid on the wide map for timing alone
             // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
             // a copy of a game of `table-rear-bases/`, and that one file only.
