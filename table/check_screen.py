@@ -474,8 +474,15 @@ def the_face_and_the_fold():
         'hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'take_place', 'control_island' and 'destroy_force' it is [].
         (Amended Nov 28, 2026, decision 0245, rules 4 and 6, E3: the forces lines the kind offers in the order ships, in_place, air groups, land
         units, boats, then the source, and the risk where the fold would otherwise hold it alone; the table is in the check's message.)
+        (Amended Nov 30, 2026, decision 0252, stage 1: the risk is never on the face. `faceKeys` is the forces lines the kind offers and its source, in that order,
+        and nothing else: for 'stand_at' and 'operate_carriers' it is []; for 'cover' ['air_groups']; for 'destroy_force' ['ships',
+        'air_groups']; for 'patrol' ['submarines']; for 'keep_supplied' ['ships', 'source']; for 'deny' and 'neutralise' ['ships',
+        'in_place', 'air_groups']; for 'hold', 'take_place' and 'control_island' ['ships', 'air_groups', 'land_units', 'source'];
+        for 'written_landing' ['ships', 'land_units', 'source'].)
     B4. `hasFold(kind)`: false for 'patrol' and 'stand_at'; true for each of the other nine kinds of B3.
         (Amended, E3: false exactly where nothing but face keys remain: a patrol, a stand_at, a cover and a destroy_force.)
+        (Amended Nov 30, 2026, decision 0252, stage 1: `hasFold` is gone from the page: LIMITS has no fold, and L1 and L3 of `limits_stand_open` hold what
+        took its place. This statement holds only that the page's text has no `hasFold`.)
     B5. `missing(kind, lim, 30)` (stage C's floor, given as 30 here), what the order still needs, in the order of the face: for 'keep_supplied' with a new model (`newLim()`)
         it is ['ships', 'source']; with ship 1 named (ships.mode 'only', ships [1]) and no source, ['source']; with source 1 and no
         ship, ['ships']; with a task force named and source 1, []; with ship 1 and source 1, []. With ships.mode 'only' and nothing
@@ -494,12 +501,20 @@ def the_face_and_the_fold():
         - 'hold', a new model: "Risk: balanced \u00b7 nothing else set".
         (Amended Nov 28, 2026, E9: "nothing else set" where the line said "the rest the staff\u2019s choice".)
         `limitsLine` itself answers as it did (the plan's paper and the change-of-limits paper use it).
+        (Amended Nov 30, 2026, decision 0252, stage 1: the line is the foot's now (L8 of `limits_stand_open`) and `foldLine` keeps its name. Every line above
+        stands. Added: where the kind offers no risk and nothing is set the line is "nothing set": 'patrol', a new model, is
+        "nothing set". 'stand_at' and 'cover', each a new model, are "Risk: balanced \u00b7 nothing else set"; 'stand_at' with
+        lim.risk 'press' is "Risk: press \u00b7 nothing else set".)
 
     The page.
     B8. `endChanged` sets `lim.ships.mode = 'only'` where the kind is 'keep_supplied', hides the fold where the kind has none
         (`$('p-limits').hidden = !hasFold(kind)`), and `limSummary` says `'LIMITS \u00b7 ' + foldLine(kind, lim)` for a draft.
+        (Amended Nov 30, 2026, decision 0252, stage 1: `endChanged` still sets `lim.ships.mode = 'only'` for 'keep_supplied'; it shows LIMITS for every kind
+        (`$('p-limits').hidden = false`, with no test of the kind); and `limSummary` says the line in the foot, L8.)
     B9. `drawLimits` draws each key of `faceKeys(kind)` into `p-face` and every other line into `p-limits-body`, the risk first there
         where the kind offers it and it is not on the face. A line is drawn once.
+        (Amended Nov 30, 2026, decision 0252, stage 1: every other line goes into `p-limits-body`, the risk first wherever the kind offers it, and on a new
+        order to the staff the row of rank last (L6). A line is drawn once.)
     B10. On a supply order's face the ships line is headed "Ships" and the source "From"; neither offers "Leave to the staff",
         "None" or a way back (CLEAR IT). Beside an empty one the paper says "No ship named yet." or "No source named yet."
         (`id="need-ships"`, `id="need-source"`), in the paper's plain ink (not the class `bad` or `notsent`). The page's text holds
@@ -511,6 +526,9 @@ def the_face_and_the_fold():
         `openLimitPaper`); what it sends is as it was.
     B13. A limit refused is still marked at its line, on the face or in the fold, and the fold opened where the line is in it;
         a risk refused is marked at the fold's risk line (`[data-key="risk"]`).
+        (Amended Nov 30, 2026, decision 0252, stage 1: there is no fold to open. A limit refused is marked at its line, in `p-face` or in `p-limits-body`,
+        and the line is brought into view (`scrollIntoView`); `limitRefused` sets no `.open`. A risk refused is marked at the risk's
+        row in `p-limits-body` for every kind.)
 
     What does not change: what any order sends, key for key (the forces limit of a supply order is the body it was: `limit:
     "forces"`, `ships`, `task_forces`, `source`); the words of every limit line but the two headings of B10; `LIMITS_OFFERED`; the
@@ -664,6 +682,8 @@ def every_limit_is_the_commanders():
         nothing is sent for a line left so, and `landingLim` never sends `none_of`.
     E9. In the fold an unset narrowing limit says "Not set"; "The staff’s choice" is drawn nowhere; STAFF_ALL is "Left to the staff in all.";
         the plan paper's way back is LEAVE TO THE STAFF and sends `cleared` for the forces limit whole.
+        (Amended Nov 30, 2026, decision 0252, stage 1: "In the fold" reads "In LIMITS": the part has no fold. The words are as they were. For E3 and E4 the
+        table of `faceKeys` is B3's as amended that day: no kind has the risk on its face.)
     E10. Lists for kinds other than a supply order are ordered by hex distance from the order's place, then by name.
     E11. An order in force on the plan's paper shows 'none' as "None", unbound as "Left to the staff", named units ticked.
     E12. Risk starts at 'balanced'."""
@@ -846,6 +866,80 @@ let limKindName = null;
 
 
 LINE_WORD = {"ships": "Ships and forces", "air_groups": "Air groups", "land_units": "Land units", "submarines": "Boats"}
+
+
+def limits_stand_open():
+    """Decision 0252, stage 1: limits stand open. LIMITS and YOUR PLAN lose their folds, the risk is the first row of LIMITS on every
+    kind that offers it, the row of rank is its last, and the foot says the limits in one line. By the page's text and by the page's
+    own functions run in node, as `the_face_and_the_fold` runs them, with the names it stands in. Written by the architect before the
+    build; the expected words here are his and are changed by nobody else. (The page as drawn is tried in a browser, not here.)
+
+    Every word a player reads that this stage adds is here: "nothing set" (L7), "Rank", "Not ranked" and "THE ORDERS" (L6), and
+    "Limits \u00b7 " before the foot's line (L8). It adds no other, and changes none: "LIMITS", "YOUR PLAN", "Not set", "CLEAR IT",
+    "nothing else set" and every row's words are as they were.
+
+    The parts.
+    L1. `p-limits` and `p-plan` are parts and not folds. The page's text holds `<div class="pp" id="p-limits" hidden><span class="pl"
+        id="p-limits-sum">LIMITS</span><div id="p-limits-body"></div></div>` and `<div class="pp" id="p-plan" hidden><span class="pl"
+        id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>`. It holds no `<details` with either id, no `<summary`
+        with the id `p-limits-sum` or `p-plan-sum`, and neither `$('p-limits').open` nor `$('p-plan').open` anywhere. The order of
+        the paper's parts is B1's, unchanged: this stage moves nothing.
+    L2. `p-limits-sum` says "LIMITS" and nothing more on every paper: no function writes to it. (`limSummary` wrote the closed line
+        there.) `p-plan-sum` is written as before: "YOUR PLAN \u00b7 " and the model's words on an order to seize and hold an
+        island, "THE LANDING \u00b7 " and its words on the paper of a written landing.
+    L3. On a new order to the staff LIMITS is shown for every kind: `endChanged` sets `$('p-limits').hidden = false` with no test of
+        the kind. The page's text holds no `hasFold`. On the papers `limit`, `giveback`, `landing` and the four direct orders
+        `p-limits` stays hidden, as now (B12 for the change of limits).
+
+    The rows.
+    L4. `drawLimits`, for a new order to the staff, draws into `p-limits-body`, in this order: the risk's row where the kind offers
+        a risk; each line of `LINES` that the kind offers and that is not in `faceKeys(kind)`, in the order of `LINES`; then the
+        row of rank. So the rows of each kind are, by their `data-key`: 'keep_supplied': risk, area, protected, rank. 'hold': risk,
+        targets, rank. 'cover', 'stand_at' and 'destroy_force': risk, rank. 'deny', 'neutralise' and 'operate_carriers': risk,
+        targets, rank. 'take_place' and 'control_island': risk, area, targets, not_before, wait_for, after, knowledge, rank.
+        'patrol': rank. The words "Nothing to set." are no longer drawn in LIMITS on a new order to the staff: the row of rank is
+        always there.
+    L5. A narrowing limit's row that is set has the class `isset` beside `limline`, and one that is not set does not: the rows of
+        area, targets, protected, not_before, wait_for, after and knowledge. The risk's row and the row of rank never have it. The
+        page's style holds one rule for it, `#p-limits .limline.isset { border-left-color: var(--paper-ink); }`. Nothing else of a
+        row's look or words changes: an unset row says "Not set" where it said it, and a set one has CLEAR IT.
+    L6. The row of rank is drawn by a new function `rankLine()`: `limRow('rank', 'Rank')`, whose head holds the label "Rank", then
+        `<span class="limsaid">Not ranked</span>`, then a button of the class `quiet` with the id `lim-rank-orders` and the words
+        "THE ORDERS", whose click calls `readOrders()`. It has no radio, tick, list or number. It is drawn only for a new order to
+        the staff (`paper.kind === 'staff'` and no `limCtx`). It sends nothing: 'rank' is not in `LINES`, `LIMITS_OFFERED` is as it
+        was, and `limitBodies` of any kind gives what it gave. Opening THE ORDERS from it tears nothing up: the draft and what was
+        filled in are there when that paper is put away.
+
+    The words.
+    L7. `foldLine(kind, lim)` as B7 has it, with one addition: where the kind offers no risk and nothing is set it is "nothing
+        set" (a patrol). The examples are B7's as amended.
+    L8. The foot's first child is `<button type="button" class="quiet" id="p-limits-line" hidden></button>`, before `p-acts-t`. For a
+        new order to the staff `limSummary` shows it and gives it the words "Limits \u00b7 " and `foldLine(kind, lim)`: on a new
+        supply order "Limits \u00b7 Risk: balanced \u00b7 nothing else set"; on a hold with risk press and a strike-first of
+        carriers "Limits \u00b7 Risk: press \u00b7 Strike first: carriers"; on a new patrol "Limits \u00b7 nothing set". It is
+        said again at every change, as the closed line was. Its click brings `p-limits` into view (`scrollIntoView`) and puts the
+        focus on the first control in `p-limits-body`. It is hidden on every other kind of paper and when a paper is put away
+        (`dropPaper`). It has no title and no other label. The style that draws a quiet button in `p-limits` draws it in the foot
+        (`#p-foot button.quiet` joins that rule).
+
+    Nothing opens, because nothing is shut.
+    L9. `limitRefused`, `planFocus`, `planRefused`, `landingFocus`, `openLanding` and `askLanding` set no `.open` on `p-limits` or
+        `p-plan`; where one opened a fold it now brings the row into view, and marks it as it did.
+
+    What does not change.
+    L10. What any order sends, key for key. Run in node: `limitBodies('stand_at', l)` with l.risk 'press' is [{limit: 'risk', risk:
+        'press'}] and with a new model is []; `limitBodies('cover', l)` with air group 4 named (air_groups.mode 'only', list [4]) and
+        risk 'preserve' holds exactly two bodies, a forces limit whose `air_groups` is [4] and {limit: 'risk', risk: 'preserve'}; the
+        two bodies of B7's supply orders are as B7 has them.
+    L11. `limitsNote` is not changed, and follows `faceKeys`: ('stand_at', [{key: 'risk'}]) and ('cover', [{key: 'risk'}]) are now
+        "This reading is worked with the limits you set.", as ('hold', [{key: 'risk'}]) always was; ('cover', [{key:
+        'air_groups'}]) is "".
+    L12. `LIMITS_OFFERED`, `LINES`, `FACE_ORDER`, `missing`, `sourceChoices`, `limitsLine`; the words of every row; the forces lines
+        and the source on the face and how each is answered (decision 0245); the reading above LIMITS; the foot's other lines and
+        its buttons; the change-of-limits paper, the give-back paper, the landing's paper and the direct orders; the plan paper and
+        THE ORDERS; `the_fold_and_the_keys`, whose fold is the stop paper's WHAT STOPS THE CLOCK and no part of this."""
+    print("-- limits stand open: no fold on LIMITS or YOUR PLAN, the risk first and the rank last, the limits' line in the foot", flush=True)
+    check(False, "limits_stand_open: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -3367,6 +3461,10 @@ def your_plan_on_the_order_paper(bridge):
     In the page's text:
     P1. The paper has a fold with the id `p-plan` after `p-limits` and before `p-acts`, whose head begins "YOUR PLAN". It is shown for a
         new order to the staff whose end is `control_island` and for no other kind of paper, and not in a watched game.
+        (Amended Nov 30, 2026, decision 0252, stage 1: it is a part and not a fold: `<div class="pp" id="p-plan" hidden>`, after `p-limits` and before
+        `p-acts-t`, whose first child is its label, `<span class="pl" id="p-plan-sum">YOUR PLAN</span>`. The page's text holds no
+        `<details` with the id `p-plan` and no `$('p-plan').open`. `planHead` still says "YOUR PLAN \u00b7 " and the model's words
+        in `p-plan-sum`, and when it is shown is as it was.)
     P2. The page holds the functions `planLines(`, `writtenUnder(` and `planSummary(` and the words "WRITE IT", "LEAVE IT TO THE STAFF",
         "left to the staff" and "By the end of". It does not hold "Sails from": the forces' source is "Supplied from", as LIMITS has it.
 
@@ -4116,6 +4214,8 @@ def a_reason_leads_to_his_line(bridge):
     In the page's text:
     R5. A YOUR PLAN link in a plan's paper opens that plan's paper at his node's line (`readPlan` with the node as its focus); in the
         reading of a draft it opens the fold `p-plan` at that landing.
+        (Amended Nov 30, 2026, decision 0252, stage 1: in the reading of a draft it brings that landing's row of YOUR PLAN into view and marks it:
+        `planFocus` draws the plan, gives the row the class `focus` and calls `scrollIntoView`, and sets no `.open`.)
 
     Through the bridge: the worked draft signed, leave to launch given, one day resolved:
     R6. Among the reasons `staff_orders` gives, at least one serves the order N and carries the handle of N + 2 in its words, and at
@@ -6420,6 +6520,7 @@ def main():
     the_paper_reads_as_the_order()
     the_face_and_the_fold()
     every_limit_is_the_commanders()
+    limits_stand_open()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
