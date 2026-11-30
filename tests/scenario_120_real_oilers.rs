@@ -582,6 +582,8 @@ fn property_nothing_is_invented_the_new_lists_pass_their_check() {
 /// stay so: no scenario on file names a file of the oilers, and no class,
 /// ships or sides file on file has the oilers' classes or the column of the
 /// mark, but scenario 115's placeholder file, which has had it since stage A.
+/// ship_classes_two_seas.csv holds the same two oilers as the Coral Sea's oiler
+/// lists (decision 0246, stage A); added on the architect's word, Nov 30, 2026.
 #[test]
 fn statement_6_the_class_ships_and_sides_files_are_as_they_were() {
     let new_ids = ["4030", "4031", "2030", "2031"];
@@ -597,7 +599,9 @@ fn statement_6_the_class_ships_and_sides_files_are_as_they_were() {
             let class = n.starts_with("ship_classes") && n.ends_with(".csv");
             let sides = n.starts_with("class_sides_") && n.ends_with(".csv");
             let experience = n.starts_with("ship_experience_") && n.ends_with(".ships.csv");
-            (class || sides || experience) && !n.contains("_oilers")
+            (class || sides || experience)
+                && !n.contains("_oilers")
+                && n != "ship_classes_two_seas.csv"
         })
         .collect();
     names.sort();
