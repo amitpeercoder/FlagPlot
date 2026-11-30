@@ -80,6 +80,26 @@ fn save_then_replay_reproduces_every_hash() {
     }
 }
 
+/// A scenario with a `[side.*]` block (a submarine doctrine, and a staff that
+/// chooses its sources) is rebuilt by `replay` with the seed it was saved
+/// with; the world it starts from is the one the run started from.
+#[test]
+fn a_scenario_with_side_blocks_saves_and_replays_to_the_same_hashes() {
+    for scenario in [
+        "data/scenarios/the-pattern-of-a-patrol/131_l1_lines.toml",
+        "data/scenarios/a-source-the-staff-chooses/132_a_source_the_staff_chooses.toml",
+    ] {
+        let stem = Path::new(scenario)
+            .file_stem()
+            .expect("a stem")
+            .to_string_lossy()
+            .into_owned();
+        let game = save(scenario, &stem, &[]);
+        let replayed = binary(&["replay", &game.to_string_lossy()]);
+        ok(&replayed, &format!("replay of {scenario}"));
+    }
+}
+
 #[test]
 fn a_saved_game_keeps_its_seed() {
     let game = save(
