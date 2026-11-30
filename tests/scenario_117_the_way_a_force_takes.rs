@@ -925,10 +925,6 @@ fn statement_15_at_balanced_the_shortest_way() {
     );
 }
 
-fn statement_16_route() -> Vec<Hex> {
-    vec![hex(6, 1), hex(-3, 1), hex(-7, 0)]
-}
-
 /// Statement 16.
 #[test]
 fn statement_16_at_balanced_the_way_taken() {

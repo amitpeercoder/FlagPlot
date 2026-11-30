@@ -44,7 +44,7 @@ The number is the boat's in the game. Days are the game's. Every start is a PLAC
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | USS S-42 | 6010 | (-3, -12) | 1 | | `sh` 17206; off Cape St George on 5 May (`ev` 16103); `pos` 16005, Okinoshima's position of 11 May, 5-06 S 153-48 E |
 | 2 | I-21 | 6003 | (0, 18) | 1 | | `sh` 17257, 17258; `pos` 17202, 20 miles west of Noumea on 7 May, from place row 16; off Noumea on 5 and 8 May (17201, 17204) |
-| 3 | RO-33 | 6007 | (-17, -4) | 1 | 5 | `sh` 17277; `pos` 17205, off Port Moresby from 5 May, left on 10 May |
+| 3 | RO-33 | 6007 | (-17, -4) | 1 | 6 (10 May: day 6 since decision 0249 opened the game on 4 May) | `sh` 17277; `pos` 17205, off Port Moresby from 5 May, left on 10 May |
 | 4 | RO-34 | 6007 | (-17, -4) | 1 | | `sh` 17279; `pos` 17206 |
 
 - **S-42's position is of the day after the game's last.** The rows have her off Cape St George the day before the game and at that position the day after it, and nothing on file has her leave between. She is read as in those waters through the days. This is the one use of a position outside a game's days, and it is the architect's judgement.

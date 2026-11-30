@@ -85,7 +85,7 @@ const BOATS: [Boat; 4] = [
         home: 2,
         home_name: "Rabaul",
         enters: None,
-        leave: Some(5),
+        leave: Some(6),
     },
     Boat {
         id: 4,
