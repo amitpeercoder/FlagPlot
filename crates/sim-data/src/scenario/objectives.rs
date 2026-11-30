@@ -23,6 +23,9 @@ pub(super) struct ObjectivesSpec {
     /// Decision 0187, 22: `true` for a scenario for play, which has a scale
     /// of its own; absent or `false`, the scenario is of record.
     pub(super) for_play: Option<bool>,
+    /// Decision 0251, 11: the number of the decision whose scale the table
+    /// is. A whole number, at least 1; refused with `for_play = true`.
+    pub(super) scale_decision: Option<i64>,
     pub(super) allied: SideObjectivesSpec,
     pub(super) japanese: SideObjectivesSpec,
 }
@@ -122,6 +125,26 @@ pub(super) fn build_objectives(spec: &ObjectivesSpec, days: u32) -> Result<Objec
                 ));
             }
             stated
+        }
+    };
+    let scale_decision = match spec.scale_decision {
+        None => None,
+        Some(stated) => {
+            let stated = u32::try_from(stated)
+                .ok()
+                .filter(|stated| *stated >= 1)
+                .ok_or_else(|| {
+                    format!(
+                        "objectives scale_decision {stated} is not a whole number of at least 1"
+                    )
+                })?;
+            if spec.for_play == Some(true) {
+                return Err(
+                    "objectives scale_decision may not be stated together with for_play = true: a scenario for play has a scale of its own (decision 0251, 11)"
+                        .to_string(),
+                );
+            }
+            Some(stated)
         }
     };
     let uses = |wanted: &str| {
@@ -229,6 +252,7 @@ pub(super) fn build_objectives(spec: &ObjectivesSpec, days: u32) -> Result<Objec
         horizon_days,
         history: spec.history.clone(),
         for_play: spec.for_play.unwrap_or(false),
+        scale_decision,
         // Filled by `World::set_objectives` from the scenario's bases.
         base_hexes: BTreeMap::new(),
     })

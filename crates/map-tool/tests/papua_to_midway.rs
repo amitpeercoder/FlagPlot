@@ -17,7 +17,7 @@
 //!
 //! ## The marks
 //!
-//! Eight land marks, each a place whose hex the sampling finds no land in.
+//! Nine land marks, each a place whose hex the sampling finds no land in.
 //! Two were made with the map, by part 1 of `tests/about_a_centre.rs`:
 //!
 //! - Midway, row 5100 (28.232, -177.370), is in hex (31,-41).
@@ -34,9 +34,12 @@
 //! - Wotje, row 5131 (9.46667, 170.25000), is in hex (-2,-9).
 //! - Maloelap, row 5141 (8.71667, 171.23333), is in hex (-1,-8).
 //!
+//! Kwajalein, row 5120 (8.71667, 167.73333), is in hex (-6,-8): added by the
+//! architect's ruling 16 of decision 0246's stage A.
+//!
 //! Nauru (row 5125, hex (-15,8)) has no mark: the sampling finds land there.
 //!
-//! Each of the eight hexes is coast with land percentage 0, has one body of
+//! Each of the nine hexes is coast with land percentage 0, has one body of
 //! water, and is named in the header's "Marked land" line. None is counted
 //! among the hexes that have a land point and 0 percent.
 //!
@@ -44,8 +47,8 @@
 //!
 //! The sampling's result cannot be worked by hand. The architect's own run
 //! of the tool on this frame without marks or anchors gave 344 land, 363
-//! coast and 9,688 deep sea. With the eight marks, each on a hex that was
-//! deep sea, that is 344 land, 371 coast and 9,680 deep sea; the anchors change which water a hex stands for and
+//! coast and 9,688 deep sea. With the nine marks, each on a hex that was
+//! deep sea, that is 344 land, 372 coast and 9,679 deep sea; the anchors change which water a hex stands for and
 //! never its kind. The test holds the map to those three numbers. If the
 //! tool gives others, that is reported, not mended here.
 //!
@@ -437,7 +440,7 @@ fn the_map_has_the_10395_hexes_of_the_extent() {
         .any(|h| h.starts_with("Hexes: 10395 (")));
 }
 
-/// The eight land marks, each coast with land percentage 0 and one body of
+/// The nine land marks, each coast with land percentage 0 and one body of
 /// water, named in "Marked land"; and Nauru's hex is coast with no mark.
 #[test]
 fn the_marked_places_are_coast_with_one_body_of_water() {
@@ -456,6 +459,7 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
         ("canton", 5124, 14, 11),
         ("wotje", 5131, -2, -9),
         ("maloelap", 5141, -1, -8),
+        ("kwajalein", 5120, -6, -8),
     ] {
         let hex = hexes.iter().find(|h| (h.q, h.r) == (q, r)).unwrap();
         assert_eq!(
@@ -470,17 +474,17 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
             "{marked}"
         );
     }
-    // Only those eight are named.
+    // Only those nine are named.
     assert_eq!(
         marked.matches("(data/oob/place_positions.csv row ").count(),
-        8
+        9
     );
     // Nauru's hex is coast by the sampling and is not marked.
     let nauru = hexes.iter().find(|h| (h.q, h.r) == (-15, 8)).unwrap();
     assert_eq!(nauru.kind, "coast");
     assert!(!marked.contains("nauru"));
     // The hexes with a land point and 0 percent are 97 and do not count the
-    // marks: the map has 105 coast hexes of 0 percent.
+    // marks: the map has 106 coast hexes of 0 percent.
     assert!(header
         .iter()
         .any(|h| h.starts_with("  A hex with at least one land point but 0 percent after rounding counts as coast with land_percent 0: 97 such hexes.")));
@@ -488,10 +492,10 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
         .iter()
         .filter(|h| h.kind == "coast" && h.percent == 0)
         .count();
-    assert_eq!(zero_coast, 105);
+    assert_eq!(zero_coast, 106);
 }
 
-/// The counts by kind: 344 land, 371 coast and 9,680 deep sea, as the header
+/// The counts by kind: 344 land, 372 coast and 9,679 deep sea, as the header
 /// says.
 #[test]
 fn the_counts_by_kind() {
@@ -499,11 +503,11 @@ fn the_counts_by_kind() {
     let count = |kind: &str| hexes.iter().filter(|h| h.kind == kind).count();
     assert_eq!(
         (count("land"), count("coast"), count("deep_sea")),
-        (344, 371, 9_680)
+        (344, 372, 9_679)
     );
     assert!(header_of(MAP)
         .iter()
-        .any(|h| h == "Hexes: 10395 (344 land, 371 coast, 9680 deep_sea)."));
+        .any(|h| h == "Hexes: 10395 (344 land, 372 coast, 9679 deep_sea)."));
 }
 
 /// The anchors file began as a copy of the south-west Pacific map's: its rows
