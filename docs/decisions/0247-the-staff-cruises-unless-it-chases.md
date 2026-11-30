@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 29, 2026 for decision 0246's rul
 
 Summary: Where a passage is too long for the night at cruising speed, the staff orders full speed whatever the fuel, so a force's destroyers run dry some 700 to 1,100 miles out. The staff will steam at cruising speed on every passage that is not a chase or a run that must be made inside one night. Its fuel is weighed by one measure, at cruise, on leaving as on arriving. A force whose fuel does not cover the passage does not go, and the staff says so. This undoes decision 0130's full-speed approach, and the finished proofs and the two battles' balance are expected to move; the architect reads what moves and rules.
 
-Standing: A plan by the architect, Nov 29, 2026; reviewed, and ruled on by the designer the same day (by purpose; a force that cannot afford the passage does not go; the architect rules on what moves); nothing built
+Standing: A plan by the architect, Nov 29, 2026; reviewed, and ruled on by the designer the same day (by purpose; a force that cannot afford the passage does not go; the architect rules on what moves); built on Nov 30, 2026 with the architect's rulings on the build; `docs/decisions/as-built/0247-the-staff-cruises-unless-it-chases.md`
 
 ## Why
 

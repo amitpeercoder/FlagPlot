@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 30, 2026. Class 3 (decision 0233
 
 Summary: The staff points a carrier force's search at the threats it knows: the enemy's bases, the contacts it holds and the waters it is to deny. It never looks for a carrier it has not seen, so whether two carrier forces find each other rests on where each happens to stand from the base it points at. Decision 0247's cruising speed moved where they stand and showed it: at Midway no American carrier was found in 1,000 games. The staff will search a half circle, centred where it looks today, for as long as its side holds no contact on an enemy carrier. The same group searches. Measured on a prototype, every battle tried has a carrier fight on both sides again.
 
-Standing: A plan by the architect, Nov 30, 2026; reviewed and amended the same day; approved by the designer on Nov 30, 2026, with the second proof's start moved and its miss named; nothing built
+Standing: A plan by the architect, Nov 30, 2026; reviewed and amended the same day; approved by the designer on Nov 30, 2026, with the second proof's start moved and its miss named; built on Nov 30, 2026; `docs/decisions/as-built/0250-a-carrier-force-searches-for-carriers.md`
 
 ## Why
 
