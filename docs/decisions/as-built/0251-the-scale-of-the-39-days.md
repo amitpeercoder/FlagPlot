@@ -24,6 +24,12 @@ Each name is the name of the file below, resolved, then `, on the scale of decis
 - `tests/scenario_141_the_scale_of_the_39_days.rs`: statements 1 to 4, below the doc comment, whose "Not built yet" paragraph now says "Built". Statement 3 makes the twenty lines from the loaded objectives and holds the constant `27f65d8c0812be7b`; the test `s3_print_the_lines_of_one_file` prints them with `--nocapture`.
 - `crates/sim-cli/tests/scale_decision.rs`, declared in `integration.rs`: statement 5, made as `for_play.rs` is, on a copy of scenario 5 in a folder of its own under `data/scenarios`, removed on drop.
 - `tests/scenario_119_hunger_takes_time.rs`, `property_no_game_on_file_moves`: `the-scale/` joins the folders whose files may name the hunger figures, on the architect's word, with the comment that they are games of `table-rear-bases/` and of scenario 7 under another scale. Nothing else of that test moved.
+- The same file, `property_the_tables_copies_are_true_copies`: see the ruling below.
+
+### Rulings on the pull request (the architect, Nov 30, 2026)
+
+1. **A second existing test saw the new folder, and its filter gains `the-scale/`.** `property_the_tables_copies_are_true_copies` looks for the one file of each `table-hunger/` file's name outside `table-hunger/`, the top folder and `step2-frozen/`, and `the-scale/07_full_slice.toml` was a second `07_full_slice.toml` beside `staff/07_full_slice.toml`. The record's rule 12 said one existing test is edited; rule 14 foresaw that another might see the folder and left it to the architect. The file keeps the name the record gives it (rule 10: stage 5's record names it), and the test's filter leaves out `the-scale/` as it leaves out `step2-frozen/`: a file of `the-scale/` is a game under another scale and the source of no copy of the table's. The property's words stand, with the folder named in them; every copy is still held, whole, to its one source, and no expected value moved.
+2. **No test of `validate` on a batch that carries the key.** `validate` names only the keys it needs and refuses no unknown key in a batch's header, so a batch with `scale_decision` was read before the field was added and is read now; the field in `validate/input.rs` is there to say so and is not used. Statement 5 holds what the key does (the words over a result, the header, the refusal with `for_play`), and `validate` does nothing with it to hold.
 
 ### What did not move
 

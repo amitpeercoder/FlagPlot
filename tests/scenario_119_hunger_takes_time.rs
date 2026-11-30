@@ -1162,8 +1162,10 @@ fn property_each_side_sees_its_own() {
 /// Properties: the table's copies are true copies. Each scenario in
 /// `data/scenarios/table-hunger/` differs from the one file of its name in
 /// another folder of `data/scenarios` (not the folder itself, whose files are
-/// of the proofs' scenarios at the top, and not `step2-frozen/`, which holds
-/// frozen copies for the tests) in the line that names its ground figures
+/// of the proofs' scenarios at the top, not `step2-frozen/`, which holds
+/// frozen copies for the tests, and not `the-scale/`, whose files are games
+/// under another scale and the source of no copy: decision 0251, on the
+/// architect's word of Nov 30, 2026) in the line that names its ground figures
 /// and in nothing else (read as tables, the source resolved: it may be built
 /// on another file, decision 0234).
 #[test]
@@ -1184,6 +1186,7 @@ fn property_the_tables_copies_are_true_copies() {
                     && !p.starts_with(&folder)
                     && p.parent() != Some(scenarios_dir().as_path())
                     && !p.starts_with(scenarios_dir().join("step2-frozen"))
+                    && !p.starts_with(scenarios_dir().join("the-scale"))
             })
             .collect();
         assert_eq!(sources.len(), 1, "one source for {name:?}: {sources:?}");
