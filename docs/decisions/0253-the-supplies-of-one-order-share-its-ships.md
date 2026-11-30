@@ -1,10 +1,10 @@
 # 0253: The supplies of one order share its ships
 
-Status: a plan by the architect, written on Nov 30, 2026, for the third of the three costs of the supply staff's way of working (decision 0161, "The reading of three seeds", and the designer's answer of Nov 24, 2026; `docs/open-work.md`, Next). Class 3 (decision 0233): it changes a rule of the staff and moves the games of two closed proofs. Read by an independent review on Nov 30, 2026 and amended on it (the last section). It has three questions for the designer. Nothing is built.
+Status: a plan by the architect, written on Nov 30, 2026, for the third of the three costs of the supply staff's way of working (decision 0161, "The reading of three seeds", and the designer's answer of Nov 24, 2026; `docs/open-work.md`, Next). Class 3 (decision 0233): it changes a rule of the staff and moves the games of two closed proofs. Read by an independent review on Nov 30, 2026 and amended on it (the last section). Its three questions were answered by the designer on Nov 30, 2026, each as recommended ("Answered by the designer", below). Nothing is built.
 
 Summary: Under one order to control an island the staff forms a supply for each place and each base beside one, and they draw on one pool of ships. Today a force goes whole to the first of them that needs a run, so one base's load takes the only force while the men one hex away have none. On a morning when two or more of an order's supplies need a run, the staff will deal the free ships among them one at a time, to the one with the least of its load covered, and divide a force to do it. A rank the commander sets on one of them is read first: it takes the ships its load asks and no more. A force he named by its number is not divided. No rule of the engine changes.
 
-Standing: A plan by the architect, Nov 30, 2026; class 3; reviewed and amended the same day; three questions for the designer open; nothing built
+Standing: Approved by the designer on Nov 30, 2026, with his three answers (this is the rule; by rank; a force he named stays whole); class 3; nothing built; the build begins after decision 0247 is merged
 
 ## Why
 
@@ -240,6 +240,16 @@ One branch and one pull request, after the designer's answers and after decision
 1. **Is this the rule?** Under one order of his, on a morning two or more of its places need a run, the staff shares the free ships among them by what each asks, and divides a force to do it. The architect recommends yes. The command contract's order (the higher rank, then the earlier date, then the lower number) is read as the order among his orders; how the staff divides one order's ships among the tasks it formed for that order is the staff's craft, as which unit lands first under a take is. This overturns the reading of decision 0231, amended 2, which called the order by number under one island the contract's own ("What it amends"); it is asked as that, not as a mend. It stops at the order: two islands on one pool do not share, and a supply of another order that lies between two of this order's ends the share, so no order of his is passed over by it. If he reads the contract as binding inside an order too, this rule is not built and the cost stands as the rule as written.
 2. **Is a rank the way he puts one place of an island above the land beside it?** A rank set on the staff's hold of a place, or on the staff's supply of a base beside one, is read today, and with this rule the ranked one takes the ships it asks and the rest go on to the others. The architect recommends yes, with no new command, and that the table offer it on the island's paper (RANK HIGHER and RANK LOWER on its places and the bases fed beside them) as a change of its own after this build, with its own plan. One thing he should know: a rank is one list for the whole side, so a place ranked 1 is also served before every unranked order of his.
 3. **Does a force he named by its number go whole?** The architect recommends yes for this build: it is his formation, the reason says so and says how to change it, and no rule of the engine moves. Its cost is at the table, where decision 0245 has him name the ships of every order: a player who ticks a task force for an island gets today's behaviour for that force. The other course is a change in `sim-core`, that a part detached by the staff from a force a limit names is inside that limit; it is class 3 with its own record and would follow this one.
+
+## Answered by the designer on Nov 30, 2026
+
+His answers as the manager relayed them to the architect that day, each the recommendation:
+
+1. **"Is this the rule?"** Yes. Rules 1 to 10 stand as written, and decision 0231's reading, amended 2, is overturned as "What it amends" says.
+2. **"Is a rank the way you put one place on an island above the land beside it?"** Yes, by rank. No new command. The table's offering of it on the island's paper is a change of its own after this build, with its own plan.
+3. **"If you named a task force by its number on the order, does it stay whole?"** Stays whole. Rule 8 stands, and no change to `sim-core` is planned for it.
+
+**The hand calculation's place.** It stays in this record until the build is briefed. The first commit of the build moves it, word for word, into the doc comment of `tests/scenario_144_the_ships_shared.rs` (or the next free number), each test empty and marked, and leaves here one line that names the file.
 
 ## Amended on review, Nov 30, 2026
 
