@@ -1468,14 +1468,10 @@ q = 7
 r = -5
 mission = "carrier"
 
-# Nagumo's carriers with the ships of the vanguard, at the map's northern
-# edge at 18:00 on 23 August.
-
-# START MOVED to (9,-13) by decision 0250 (the second proof's Japanese carriers
-# start where engagement position 414 puts the carrier force at 1625 on 23
-# August, a row of low confidence, unconfirmed; scenario 5 and the step 2
-# frozen copies keep (9,-19)). At cruise (decision 0247) the carriers started at
-# the map's northern edge are not in reach in daylight.
+# Nagumo's carriers with the ships of the vanguard. Scenario 5 starts them at
+# the map's northern edge, (9,-19), at 18:00 on 23 August; here they start
+# where engagement position 414 puts the carrier force at 1625 on 23 August,
+# a row of low confidence, unconfirmed (decision 0250).
 [[task_force]]
 id = 3
 name = "Carrier striking force"
@@ -1484,19 +1480,17 @@ q = 9
 r = -13
 mission = "carrier"
 
-# The Ryujo detachment, in (7,-18) as in scenario 5 (decision 0058).
+# The Ryujo detachment. She was with the main body until 0200 on 24 August
+# (engagement events 316 and 327; event 147 has 0400), so engagement position
+# 414 (1625 on 23 August, low confidence, unconfirmed) is her start too, and
+# the two forces share the hex (9,-13) (decision 0250). Scenario 5 and the
+# step 2 frozen copies start her in (7,-18).
 # Ryujo's noon hex is (7,-9) and not (7,-10). The record has her launch from
 # 200 to 202 miles from Guadalcanal (engagement_events 331, the 8th Cruiser
 # Division's war diary: "20 degrees 202 nm from the Guadalcanal base";
 # engagement_positions 310: 200 nautical miles north of Lunga Point). (7,-9)
 # is 200 miles from Henderson Field at (2,-4) by hex centres; (7,-10) is 223,
 # which is the grid's error and not the record.
-
-# START MOVED to (9,-13) by decision 0250 (the second proof's Japanese carriers
-# start where engagement position 414 puts the carrier force at 1625 on 23
-# August, a row of low confidence, unconfirmed; scenario 5 and the step 2
-# frozen copies keep (7,-18)). At cruise (decision 0247) the carriers started at
-# the map's northern edge are not in reach in daylight.
 [[task_force]]
 id = 4
 name = "Ryujo detachment"

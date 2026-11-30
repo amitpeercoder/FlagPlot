@@ -1131,16 +1131,6 @@ impl Day<'_, '_> {
                                     today,
                                 ));
                             }
-                            if home_hex.is_none() && at_hex {
-                                place_note = Some(notes.len());
-                                notes.push(
-                                serving(task, &plan)
-                                    .evidence(format!("{id} has no home port and is stopped at no base of the side"), today)
-                                    .worked(format!("{intent_words}: {id} has no home port the staff knows, so its fuel is not measured against a passage home."))
-                                    .would_change("a home port set")
-                                    .done(),
-                            );
-                            }
                         }
                     }
                 }
@@ -1368,7 +1358,7 @@ impl Day<'_, '_> {
                                                     setting_words(speed),
                                                     needs_words(&needs)
                                                 ),
-                                                _ => format!("{id} has no home port the staff knows, so its fuel is not measured against a passage home"),
+                                                _ => format!("{id} has no home port the staff knows"),
                                             };
                                         out.closes = true;
                                         // Where a rating changed how the
@@ -1931,7 +1921,16 @@ impl Day<'_, '_> {
                 };
                 if let Some((waypoints, speed, reason)) = route {
                     if let Some(speed) = speed.filter(|s| *s != force.speed) {
-                        give(&mut orders, TaskForceOrder::SetSpeed(speed), reason.clone());
+                        // A force that slows to cruise says so, ahead of the
+                        // route's reason.
+                        let mut speed_reason = reason.clone();
+                        if speed == SpeedSetting::Cruise {
+                            speed_reason.worked = format!(
+                                "{id}: it slows to cruise for the passage. {}",
+                                speed_reason.worked
+                            );
+                        }
+                        give(&mut orders, TaskForceOrder::SetSpeed(speed), speed_reason);
                     }
                     if reissue_route {
                         give(&mut orders, TaskForceOrder::route(waypoints), reason);
@@ -1983,7 +1982,8 @@ impl Day<'_, '_> {
                 }
                 let hexes: Vec<Hex> = threats.iter().map(|t| t.hex).collect();
                 let arc = arc_for(here, &hexes);
-                let mut arc_text = crate::air::arc_working(&arc, &threats);
+                let arc_base_text = crate::air::arc_working(&arc, &threats);
+                let mut arc_text = arc_base_text.clone();
                 // While the picture of the force's command holds no contact
                 // believed a carrier, the staff searches a half circle about
                 // the middle of the narrow arc (decision 0250, 1 to 3 and 5).
@@ -2277,7 +2277,7 @@ impl Day<'_, '_> {
                     notes.push(
                         serving(task, &plan)
                             .evidence(format!("{} group(s) aboard {id}", aboard.len()), today)
-                            .binding(format!("search arc: {arc_text}"))
+                            .binding(format!("search arc: {arc_base_text}"))
                             .worked(format!("No order is given for these groups for {intent_words} this morning: {}.", unordered.join("; ")))
                             .would_change("a group whose fatigue or standing orders differ from what the doctrine wants")
                             .done(),

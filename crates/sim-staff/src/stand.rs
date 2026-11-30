@@ -1468,7 +1468,7 @@ impl Day<'_, '_> {
         // pass (15).
         let base = fuel_base(view, station).filter(|(_, hex, _)| *hex != here);
         let ammunition = crate::ammunition::short(view, id, risk);
-        let no_base_text = "no base of the side holds fuel above its reserve and can fuel it, so its fuel is not weighed";
+        let no_base_text = "no base of the side holds fuel above its reserve and can fuel it";
 
         let mut home_order: Option<(TaskForceOrder, Reason)> = None;
         let mut speed_order: Option<(TaskForceOrder, Reason)> = None;
@@ -1744,7 +1744,7 @@ impl Day<'_, '_> {
                                 .evidence(fuel_text.clone(), today)
                                 .binding("fuel comes first: a force with a ship short of the fuel or the ammunition it needs does not go to its station")
                                 .worked(format!(
-                                    "{intent_words}: {lead}; {hours_text}; {fuel_text}: {why}, so it does not go to its station.{why_cruise}"
+                                    "{intent_words}: {lead}; {hours_text}; {fuel_text}: {why}, so it does not go to its station."
                                 ))
                                 .would_change("more fuel or ammunition aboard")
                                 .done(),
