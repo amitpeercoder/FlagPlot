@@ -30,3 +30,15 @@ Read on Nov 30, 2026: the whole of `git diff origin/main...HEAD`, the page again
 5. **Sound to merge** once CI reports success on the pushed commit. The architect ran `python3.12 table/check_screen.py` on the branch at `b0429666` with the release `sim-cli` built there: "all held (1710 checks)".
 
 Left for stage 2, which lays the parts out again: four comments in `table/index.html` still speak of a fold ("the face and the fold", "YOUR PLAN is opened at its line", "the LIMITS part is opened at its line", "a limit of the fold is set"), and the comment in the body of `limits_stand_open` that says the statement names `limitBodies`. At 400 px the paper is a short card under the stop paper's head and its foot runs under the chart's controls, as before this stage: stage 2 holds the foot and stage 3 gives the paper the window. Not tried by hand in this stage: a land unit's paper, and the give-back, change-of-limits and landing papers.
+
+## Stage 2: the seven parts in one order, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are Q1 to Q14 in `one_paper_for_every_order` in `table/check_screen.py`, with the notes of that day in `the_paper_reads_as_the_order` (A2), `the_face_and_the_fold` (B1, B12, B13), `limits_stand_open` (L1, L8), `your_plan_on_the_order_paper` (P1) and `the_empty_floor` (C7, C8). Three things of the record's tables are settled for this stage and are not built in it:
+
+1. **A landing written under an order keeps its nine lines together,** in the part YOUR PLAN has, headed "THE LANDING · " as now. The record's table divides them among THE ORDER, FORCES and LIMITS. They are drawn by `landingRows`, which the draft's YOUR PLAN and the plan's paper share, so they are divided in stage 7, when the plan's paper is laid out as the order's.
+2. **A deny has no part THE ORDER.** Its distance is the card's choice and is said in its heading; the table's "the distance (the card's choice, said)" is met there, and saying it twice on one paper adds nothing.
+3. **The force of a carrier's and of a station order stays in the heading** until stage 6 makes it a blank of THE ORDER.
+
+One label is new and was not in the record: WHAT IT DOES, over what a direct order would do as drafted and its costs, which had no label. The label THE ORDER, which decision 0240's stage A took off the paper, is on it again, as rule 1 has it.
+
+The row decision 0240 owed to `docs/rules/differences.md` for a deny's two wordings is written as row 88.

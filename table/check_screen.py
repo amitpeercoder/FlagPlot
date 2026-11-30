@@ -308,6 +308,9 @@ def the_paper_reads_as_the_order():
     A2. Gone from the page's text: `id="p-to"`, `id="p-to-name"`, `id="o-ends"`, `id="o-place"`, `name = 'end'`, `chosen('end')`,
         "you are to:", `<legend>END</legend>`, the labels `<span class="pl">TO</span>`, `<span class="pl">THE ORDER</span>` and
         `<span class="pl">ACTS</span>`, and the heading `<h2>ORDER &middot;`. `id="p-acts"` is gone; `id="p-acts-t"` stays, in the foot.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the label THE ORDER is on the paper again, as `<span class="pl" id="p-the-l">THE ORDER</span>`, the
+        first child of `p-the` (Q2 of `one_paper_for_every_order`). The page's text still holds no `<span class="pl">THE
+        ORDER</span>` without that id, and the rest of A2 stands.)
     A3. The end of a draft is kept in the draft itself: the page's text holds `draft.end = first || 0` in `openDraft`, and every
         place that read the chosen radio reads `draft.ends[draft.end]`.
 
@@ -464,6 +467,9 @@ def the_face_and_the_fold():
         `id="p-hands"`, `id="o-pv"`, `id="o-dry-says"`, `id="p-limits"`, `id="p-plan"`, `id="p-says"`, `id="p-foot"`. (This takes the
         place of stage A's A1 for the order of the reading and the folds; A1's foot stands.) Inside `p-the`, `id="p-face"` comes
         after `id="o-supply"` and before `id="p-summary"`.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the order of the paper's parts is Q1's, in `one_paper_for_every_order`, and this statement holds
+        nothing of it. `p-face` is no longer inside `p-the`: it is the body of the part FORCES, `p-forces`; `p-summary` is in
+        `p-does`.)
     B2. Gone from the page's text: `id="o-risk"`, `name="risk"`, `chosen('risk')`, `<legend>RISK</legend>`. The risk of a draft is
         `lim.risk`, and `sentLimits` reads it there.
 
@@ -524,11 +530,17 @@ def the_face_and_the_fold():
         made. `signStaff` is not reached with a need unmet.
     B12. The change-of-limits paper draws its lines open in `p-face` and shows no fold (`$('p-limits').hidden = true` in
         `openLimitPaper`); what it sends is as it was.
+        (Amended Nov 30, 2026, decision 0252, stage 2: it draws its line where a new order has it (Q9): the forces lines and the source in `p-face`, under
+        FORCES, where the forces are what is changed; any other line in `p-limits-body`, under LIMITS, which is then shown
+        (`$('p-limits').hidden = group === 'forces'` in `openLimitPaper`). It has no row of rank and no line of limits in the foot.
+        What it sends is as it was.)
     B13. A limit refused is still marked at its line, on the face or in the fold, and the fold opened where the line is in it;
         a risk refused is marked at the fold's risk line (`[data-key="risk"]`).
         (Amended Nov 30, 2026, decision 0252, stage 1: there is no fold to open. A limit refused is marked at its line, in `p-face` or in `p-limits-body`,
         and the line is brought into view (`scrollIntoView`); `limitRefused` sets no `.open`. A risk refused is marked at the risk's
         row in `p-limits-body` for every kind.)
+        (Amended Nov 30, 2026, decision 0252, stage 2: on the change-of-limits paper too the row is looked for where Q9 draws it: in `p-face` for a forces
+        line or the source, in `p-limits-body` for any other.)
 
     What does not change: what any order sends, key for key (the forces limit of a supply order is the body it was: `limit:
     "forces"`, `ships`, `task_forces`, `source`); the words of every limit line but the two headings of B10; `LIMITS_OFFERED`; the
@@ -882,6 +894,8 @@ def limits_stand_open():
         id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>`. It holds no `<details` with either id, no `<summary`
         with the id `p-limits-sum` or `p-plan-sum`, and neither `$('p-limits').open` nor `$('p-plan').open` anywhere. The order of
         the paper's parts is B1's, unchanged: this stage moves nothing.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the order of the parts is Q1's, in `one_paper_for_every_order`; the markup of the two parts is as L1
+        has it.)
     L2. `p-limits-sum` says "LIMITS" and nothing more on every paper: no function writes to it. (`limSummary` wrote the closed line
         there.) `p-plan-sum` is written as before: "YOUR PLAN \u00b7 " and the model's words on an order to seize and hold an
         island, "THE LANDING \u00b7 " and its words on the paper of a written landing.
@@ -920,6 +934,7 @@ def limits_stand_open():
         focus on the first control in `p-limits-body`. It is hidden on every other kind of paper and when a paper is put away
         (`dropPaper`). It has no title and no other label. The style that draws a quiet button in `p-limits` draws it in the foot
         (`#p-foot button.quiet` joins that rule).
+        (Amended Nov 30, 2026, decision 0252, stage 2: it is the foot's second child, after `p-reading-line` (Q10); the rest of L8 stands.)
 
     Nothing opens, because nothing is shut.
     L9. `limitRefused`, `planFocus`, `planRefused`, `landingFocus`, `openLanding` and `askLanding` set no `.open` on `p-limits` or
@@ -1092,6 +1107,113 @@ function main() {
           "L12: FACE_ORDER and LINES are as they were; LIMITS_OFFERED, missing, sourceChoices and limitsLine are held by B3, B5, B6 and E1 to E12, and the stop paper's fold by the_fold_and_the_keys")
 
 
+def one_paper_for_every_order():
+    """Decision 0252, stage 2: the seven parts in one order, on every paper (rule 1, in one column). The strip, the labels THE ORDER,
+    FORCES and WHAT IT DOES, the order of the parts, the foot's lines, and the foot held at every width. By the page's text and by the
+    page's own functions run in node, as `limits_stand_open` runs them. Written by the architect before the build; the expected words
+    here are his and are changed by nobody else. (The page as drawn is tried in a browser, not here.)
+
+    Every word a player reads that this stage adds is here: the labels "THE ORDER", "FORCES" and "WHAT IT DOES" (Q2); the strip's
+    pieces (Q4); the foot's two new lines (Q10, Q11). It adds no other. The words that go: "Thornwick holds 5 days of supply."
+    (`holdsLine`; the strip says it).
+
+    Three things of the plan's tables are settled here and are not built in this stage, each said in the as-built file:
+    - A landing written under an order keeps its nine lines together, in the part `p-plan`, headed "THE LANDING \u00b7 " as now.
+      They are divided among THE ORDER, FORCES and LIMITS in stage 7, with the plan paper, whose lines they share (`landingRows`).
+    - A deny's distance is said in its heading and nowhere else, so a deny has no part THE ORDER.
+    - The force of a carrier's and of a station order is in the heading, as now, until stage 6 makes it a blank of THE ORDER.
+
+    The parts.
+    Q1. Inside `<form class="order gives" id="paper"`, in this order: `id="p-back"`, `id="p-head"`, `id="p-title"`, `id="p-strip"`,
+        `id="p-the"`, `id="p-forces"`, `id="p-plan"`, `id="p-limits"`, `id="p-does"`, `id="p-hands"`, `id="o-pv"`, `id="o-dry-says"`,
+        `id="p-says"`, `id="p-foot"`. Inside `p-foot`, in this order: `id="p-reading-line"`, `id="p-limits-line"`, `id="p-needs"`,
+        `id="p-acts-t"`, `id="p-sign"`, `id="p-dry"`, `id="p-cancel"`.
+    Q2. Three parts have a label that is their first child, and each is a `div` of the class `pp`:
+        `p-the`: `<span class="pl" id="p-the-l">THE ORDER</span>`, then `p-staff` (with `o-patrol` and `o-supply`), `p-force` and
+        `p-unit`, as they were. `p-face`, `p-summary` and `p-costs` are no longer inside it.
+        `p-forces`: `<span class="pl" id="p-forces-l">FORCES</span>`, then `<div id="p-face"></div>`.
+        `p-does`: `<span class="pl" id="p-does-l">WHAT IT DOES</span>`, then `p-summary` and `p-costs`.
+        `p-hands`, `p-limits`, `p-plan` and `o-pv` keep their own labels and markup.
+    Q3. A part with nothing in it is not drawn, and no line says why. One new function, `showParts()`, called by `paperShow`, at the
+        end of `drawLimits`, by `showPatrol` and by `showSupply`, sets: `p-the` hidden unless `p-force` or `p-unit` is shown or
+        `o-patrol` or `o-supply` is shown; `p-forces` hidden unless `p-face` has a child; `p-does` hidden unless the paper is a direct
+        order (`force`, `air`, `land`, `boat`). So, of the orders to the staff, a patrol and a supply order have THE ORDER and no
+        other has; every kind with a forces line or a source has FORCES, and a station order and a carrier's order have not; a
+        change of limits, a give-back and a written landing have THE ORDER, which holds their sentence (it is in `p-unit`, as it
+        was); a direct order has THE ORDER, WHAT IT DOES and IN WHOSE HANDS and neither FORCES, YOUR PLAN nor LIMITS.
+
+    The strip.
+    Q4. `stripWords(t)`, a new pure function beside the limits model, gives the strip's pieces as a list of strings, run in node
+        with the page's own `commas`, `dayCount`, `aboutTons` and `daysOld` beside it:
+        - {kind: 'own', men: 1000, supply_t: '25', dos: {days: '5', planned_use_t: '5'}} is ["1,000 men", "25 t of supply",
+          "5 days at 5 t a day"].
+        - the same with from: {name: 'Saltmere', nm: 200} adds "200 miles by sea from Saltmere" as its last piece.
+        - {kind: 'own', men: 0, supply_t: '1200', dos: {days: null}} is ["1,200 t of supply"]: no men, no piece; no figure of
+          days, no piece.
+        - {kind: 'enemy', est: {men: 2000, day: 5, age_days: 3}} is ["About 2,000 men", "Report 3 days old"]; with est: {men:
+          2000, day: 0} it is ["About 2,000 men", "Told at the start; not seen since"]; with no `est` it is []; with from: {name:
+          'Saltmere', nm: 560} the miles are the last piece, as for a base of ours.
+        - {kind: 'waters', from: {name: 'Lunga', nm: 120}} is ["120 miles by sea from Lunga"]; with no `from` it is [].
+        Every piece but the miles is in the words the thing's card uses (`cardBase`, `cardPlace`).
+    Q5. The strip is `<div id="p-strip" hidden></div>`, drawn by one function, `drawStrip()`: its pieces joined by " \u00b7 ", and
+        hidden where there is none. For a new order to the staff the pieces are `stripWords` of the draft's place: for a base of
+        ours its men (the men ashore of the side's land units in its hex, as MEN ASHORE on its card counts them), its `supply_t`
+        and its `days_of_supply`; for an enemy place the estimate the side holds of its men, if any (`M.estimates`). `from` is,
+        for a base or an enemy place, the source once one is named (`lim.source`), and for waters the nearest base of ours by
+        `hexDist`; its miles are the `distance_nm` of one call of `measure`, `{question: 'sea_route', from: 'base:N', to: the
+        place's hex}`, and the piece is left out while the answer is awaited, where no route is found, and where no source is
+        named. The call is made again when the source changes, and an answer for a source since changed is dropped. On a change of
+        limits and a give-back the strip is the place of the order as a link (`placeLink`), on a written landing the landing's
+        place, and on a direct order where the unit lies, as the Where row of its card has it; hidden where there is no place.
+        `openPaper` and `dropPaper` empty and hide it.
+    Q6. `holdsLine` and `id="o-holds"` are gone from the page's text.
+
+    What stands where.
+    Q7. On a new order to the staff `drawLimits` draws the keys of `faceKeys(kind)` into `p-face` and the rest into
+        `p-limits-body`, as L4 has them; nothing of it changes but that `p-face` is in `p-forces`.
+    Q8. YOUR PLAN is shown when it was (P1) and stands between FORCES and LIMITS. The landing's paper shows `p-plan` with its
+        nine lines, as now, and neither `p-forces` nor `p-limits`.
+    Q9. On the change-of-limits paper `drawLimits` draws a key of `FORCES_LINES` into `p-face` and any other key into
+        `p-limits-body`; `openLimitPaper` shows LIMITS where the line changed is not a forces line; no row of rank is drawn, and
+        `p-limits-line` stays hidden. On opening, the focus goes to the first control of the line, wherever it is drawn.
+
+    The foot.
+    Q10. The foot's first child is `<button type="button" class="quiet" id="p-reading-line" hidden></button>`: the reading's head
+        sentence. One new function, `sayReading(words, bad)`, gives it its words and shows it, or hides it where `words` is
+        empty, and sets the class `bad` on it where `bad` is true (drawn in the warning ink, `var(--enemy)`, by one rule,
+        `#p-foot #p-reading-line.bad`). Its words are `footReading(words)`, a new pure function: a sentence that ends in a colon
+        ends in a full stop, and any other is as it is. footReading("The staff would give these orders:") is "The staff would
+        give these orders."; footReading("The staff would take it up in these tasks:") is "The staff would take it up in these
+        tasks."; footReading("Nothing can serve this order yet.") is itself; footReading("") is "". It is called with: the
+        reading's head line and whether it is in the warning ink, in `readingView`; "Asking the staff." wherever the page writes
+        that into `o-preview`; "The staff refuses it." and true wherever the page writes "The staff refuses it: " and its reason
+        there; and "" wherever the reading's place is emptied (`limAsk` and `askPreview` while something is missing). That is in
+        `readingView`, `limAsk`, `askPreview`, `askLimitPreview`, `askGiveBack` and `askLanding`. Its click brings `o-pv` into view
+        (`scrollIntoView`). It is hidden on a direct order, and by `openPaper` and `dropPaper`.
+    Q11. `<div id="p-needs" hidden></div>` says what a new order to the staff still needs, from `needsWords(kind, keys)`, a new pure
+        function inside the limits model, `keys` being what `missing` gives: needsWords('keep_supplied', ['floor', 'ships',
+        'source']) is "Not yet given: the days of supply, a ship, the source."; ('keep_supplied', ['source']) is "Not yet given:
+        the source."; ('hold', ['ships', 'air_groups', 'land_units', 'source']) is "Not yet given: ships and forces, air groups,
+        land units, the source."; ('patrol', ['submarines']) is "Not yet given: boats."; ('deny', ['ships', 'air_groups']) is
+        "Not yet given: ships and forces, air groups."; with [] it is "". It is said again at every change (`limAsk`), in the
+        paper's plain ink, hidden where it is empty and on every other kind of paper. The sentences beside the empty blanks ("No
+        ship named yet." and the rest) stand as they were.
+    Q12. The foot is held at the bottom of the paper at every width: the page's style holds `#paper .pfoot { position: sticky;
+        bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }` outside any `@media`, and no longer holds
+        `@media (min-width: 760px) { #paper .pfoot {`.
+
+    What does not change.
+    Q13. What any order sends, key for key; the limits model but for `needsWords`; the head line and the heading (A4 to A11); the
+        rows of FORCES and LIMITS and how each is answered; the row of rank and the foot's line of limits (L6, L8); the reading
+        itself, its tree and its folds; SIGN AND SEND, DRY RUN and TEAR UP and their keys; NOT SENT and the question before a draft
+        is torn up, which stand directly above the foot; the paper's width and where it lies (stage 3); the cards, the plan paper
+        and THE ORDERS.
+    Q14. `docs/rules/differences.md` has row 88, written by the architect with these statements: a deny's heading on its draft says
+        its distance and its words once signed do not. This check reads no Markdown and does not hold it."""
+    print("-- one paper for every order: the seven parts in one order, the strip, the foot's lines, the foot held", flush=True)
+    check(False, "one_paper_for_every_order: the statements are written by the architect; the body is the developer's and is not written yet")
+
+
 def the_readings_mends():
     """Four mends to the order paper's reading, found when stages A and B of decision 0240 were tried by hand and asked for by the
     designer on Nov 28, 2026 ("Fix the flaws then start stage C"). By the page's text and its own functions run in node. Written by
@@ -1210,6 +1332,9 @@ def the_empty_floor():
         supply."; with {days: null} and with no `dos` it is "".
     C8. The line is the first thing in `o-supply` (`id="o-holds"`, before the row of `o-floor`), filled when a supply order's paper
         opens and hidden while it is empty.
+        (Amended Nov 30, 2026, decision 0252, stage 2: C7 and C8 are ended. `holdsLine` and `id="o-holds"` are gone from the page: what the place holds is
+        said in the strip (Q4 and Q5 of `one_paper_for_every_order`: "5 days at 5 t a day"), for every order about a base of ours
+        and not for a supply order alone. The first thing in `o-supply` is the row of `o-floor`.)
 
     What it sends: a supply order signed with 2 and 5, Merrowdale and Saltmere sends what it sent before this stage, key for key.
     The one change is that a paper left untouched can no longer be signed, where it sent `floor_days` 30. The interval's row still
@@ -3615,6 +3740,7 @@ def your_plan_on_the_order_paper(bridge):
         `p-acts-t`, whose first child is its label, `<span class="pl" id="p-plan-sum">YOUR PLAN</span>`. The page's text holds no
         `<details` with the id `p-plan` and no `$('p-plan').open`. `planHead` still says "YOUR PLAN \u00b7 " and the model's words
         in `p-plan-sum`, and when it is shown is as it was.)
+        (Amended Nov 30, 2026, decision 0252, stage 2: `p-plan` comes before `p-limits`, after `p-forces`: the order is Q1's.)
     P2. The page holds the functions `planLines(`, `writtenUnder(` and `planSummary(` and the words "WRITE IT", "LEAVE IT TO THE STAFF",
         "left to the staff" and "By the end of". It does not hold "Sails from": the forces' source is "Supplied from", as LIMITS has it.
 
@@ -6672,6 +6798,7 @@ def main():
     the_face_and_the_fold()
     every_limit_is_the_commanders()
     limits_stand_open()
+    one_paper_for_every_order()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
