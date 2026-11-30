@@ -1021,7 +1021,7 @@ function rebuildFromSteps(ctx) {
 
   // Kept from one step to the next: what the records do not hold.
   const trails = new Map(), detachedFrom = new Map(), marchOf = new Map(), missionText = new Map();
-  const shipForce = new Map(), sunk = new Set(), baseSide = new Map(), formedBases = new Map();
+  const shipForce = new Map(), sunk = new Set(), baseSide = new Map(), formedBases = new Map(), baseHexes = new Map();
   for (const f of initial.task_forces || []) for (const s of f.ships || []) shipForce.set(s, f.id);
   for (const b of bases.values()) baseSide.set(b.id, b.side);
   let groupBase = new Map();
@@ -1124,9 +1124,11 @@ function rebuildFromSteps(ctx) {
         case 'base_changed_side':
           baseSide.set(d.base, d.to);
           if (Array.isArray(d.hex) && !bases.has(d.base)) formedBases.set(hexOf(d.hex), { id: d.base, side: d.to });
+          if (Array.isArray(d.hex)) baseHexes.set(d.base, d.hex.slice());
           break;
         case 'base_found':
           if (Array.isArray(d.hex)) {
+            baseHexes.set(d.base, d.hex.slice()); // by base id, as formedBases is by hex and holds one base each: an intent's target is found by its id
             const key = hexOf(d.hex);
             if (!formedBases.has(key) && !bases.has(d.base)) formedBases.set(key, { id: d.base, side: d.side === 'allied' ? 'japanese' : 'allied' });
           }
@@ -1204,7 +1206,7 @@ function rebuildFromSteps(ctx) {
       }
     }
     states.push({
-      forces, contacts, estimates, landUnits, subs: [...rec.submarines.values()], formedBases: new Map(formedBases), baseSide: new Map(baseSide), pictures,
+      forces, contacts, estimates, landUnits, subs: [...rec.submarines.values()], formedBases: new Map(formedBases), baseHexes: new Map(baseHexes), baseSide: new Map(baseSide), pictures,
       sunk: new Set(sunk), shipForce: new Map(shipForce),
       moves: aux.moves, fights: aux.fights, searches: aux.searches, land: aux.land,
       air: aux.air, reach, mission, groupBase,
@@ -1236,7 +1238,7 @@ function snapshot(cur, aux) {
   const estimates = {};
   for (const side of Object.keys(cur.estimates)) estimates[side] = new Map([...cur.estimates[side]].map(([k, e]) => [k, { hex: e.hex.slice(), men: e.men, day: e.day, grade: e.grade }]));
   return {
-    forces, contacts, estimates, landUnits, formedBases: new Map(cur.formedBases), baseSide: new Map(cur.baseSide), pictures: null,
+    forces, contacts, estimates, landUnits, formedBases: new Map(cur.formedBases), baseHexes: new Map(cur.baseHexes), baseSide: new Map(cur.baseSide), pictures: null,
     sunk: new Set(cur.sunk),
     shipForce: new Map(cur.shipForce),
     moves: aux.moves, fights: aux.fights, searches: aux.searches, land: aux.land,
@@ -1467,7 +1469,7 @@ function buildModel(replay) {
   const commandStatesByStep = commandStates(replay, steps, fromSteps);
 
   // Rebuild
-  const cur = { forces: new Map(), shipForce: new Map(), sunk: new Set(), contacts: { allied: new Map(), japanese: new Map() }, estimates: { allied: new Map(), japanese: new Map() }, reach: new Map(), mission: new Map(), landUnits: new Map(), formedBases: new Map(), baseSide: new Map() };
+  const cur = { forces: new Map(), shipForce: new Map(), sunk: new Set(), contacts: { allied: new Map(), japanese: new Map() }, estimates: { allied: new Map(), japanese: new Map() }, reach: new Map(), mission: new Map(), landUnits: new Map(), formedBases: new Map(), baseHexes: new Map(), baseSide: new Map() };
   for (const u of initial.land_units || []) cur.landUnits.set(u.id, { id: u.id, name: u.name, side: u.side, men_ashore: u.men_ashore || 0, hex: Array.isArray(u.hex) ? u.hex.slice() : (u.hex ? [u.hex.q, u.hex.r] : null), posture: u.posture || 'defend', fatigue: u.fatigue || 0, fieldworks: u.fieldworks || 0, fed_share: u.fed_share !== undefined ? u.fed_share : 1, march: u.march ? { to: Array.isArray(u.march.to) ? u.march.to.slice() : [u.march.to.q, u.march.to.r], days: u.march.days, of: null } : null });
   // Who holds each base (decision 0090): the side the replay starts it with, changed by base_changed_side events.
   for (const b of replay.bases || []) cur.baseSide.set(b.id, b.side);
@@ -1722,6 +1724,7 @@ function buildModel(replay) {
         case 'base_changed_side':
           cur.baseSide.set(d.base, d.to);
           if (Array.isArray(d.hex)) {
+            cur.baseHexes.set(d.base, d.hex.slice());
             const key = d.hex[0] + ',' + d.hex[1];
             if (cur.formedBases.has(key) || !bases.has(d.base)) cur.formedBases.set(key, { id: d.base, side: d.to });
           }
@@ -1733,6 +1736,7 @@ function buildModel(replay) {
         // held by the other side.
         case 'base_found':
           if (Array.isArray(d.hex)) {
+            cur.baseHexes.set(d.base, d.hex.slice());
             const key = d.hex[0] + ',' + d.hex[1];
             if (!cur.formedBases.has(key) && !bases.has(d.base)) cur.formedBases.set(key, { id: d.base, side: d.side === 'allied' ? 'japanese' : 'allied' });
           }
@@ -2317,7 +2321,7 @@ function intentShapes(model, si, side, id) {
   const it = state && state.intents.find(x => x.id === id);
   if (!it) return { shapes: [], words: [] };
   const st = model.states[si], shapes = [], words = [];
-  const baseHex = bid => { const b = model.bases.get(bid); if (b) return [b.q, b.r]; const r = st.rec && st.rec.bases.get(bid); return r ? [r.q, r.r] : null; };
+  const baseHex = bid => { const b = model.bases.get(bid); if (b) return [b.q, b.r]; const r = st.rec && st.rec.bases.get(bid); if (r) return [r.q, r.r]; const f = st.baseHexes && st.baseHexes.get(bid); return f ? f.slice() : null; }; // a base formed in play that the side learnt of by an event ('base_found', 'base_changed_side') is on neither list above
   const baseName = bid => { const b = model.bases.get(bid), r = st.rec && st.rec.bases.get(bid); return (b && b.name) || (r && r.name) || 'base:' + bid; };
   const forceHex = fid => { const f = st.forces.get(fid); return f ? [f.q, f.r] : null; };
   const ring = (hex, role, label) => { if (hex) shapes.push({ type: 'ring', hex, role, label }); };
