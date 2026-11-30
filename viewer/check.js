@@ -896,7 +896,14 @@ function checkOlder(replay) {
     for (const b of m.bases.values()) assert(Core.baseFigures(m, lastIx, b.id) !== null, 'older replay (' + name + ') has no base panel for base:' + b.id);
     if (name.startsWith('version 3')) for (const b of m.bases.values()) assert(!Core.baseFigures(m, lastIx, b.id).known, 'older replay (' + name + ') claims base records it does not hold');
     for (const sd of Core.SIDES) for (const it of (((r.final || {}).commands || {})[sd] || { intents: [] }).intents) Core.intentShapes(m, lastIx, sd, it.id);
-    for (const side of Core.SIDES) { const sr = Core.sideReplay(r, side); if (sr) { const sm = Core.buildModel(sr); assert(Core.commandView(sm, 0).length === 0, 'older replay (' + name + ') ' + side + ' page shows a command view'); } }
+    for (const side of Core.SIDES) { const sr = Core.sideReplay(r, side); if (sr) { const sm = Core.buildModel(sr);
+      if (name.startsWith('version 5')) {
+        // A version 5 file keeps the command state, and a scenario with a [side] submarine doctrine writes a step-0 state holding only that
+        // doctrine (no intents), which commandView shows as one empty tree. So the old test, no tree at all, is not true of it; what must
+        // be true is that no tree holds an intent: every tree has no nodes. Versions 3 and 4 keep the stricter test.
+        const trees = Core.commandView(sm, 0);
+        assert(trees.every(t => t.nodes.size === 0 && t.roots.length === 0), 'older replay (' + name + ') ' + side + ' page shows an intent at step 0');
+      } else assert(Core.commandView(sm, 0).length === 0, 'older replay (' + name + ') ' + side + ' page shows a command view'); } }
   }
 }
 
