@@ -1,0 +1,85 @@
+{
+  "note": "A fixture for table/check_screen.py, not offered on the new game screen: the Allied directives of a copy of rung 3's entry that use the conditions of decision 0246 (rule 26): a day, a day with a base that is the seat's, a day with a base that is not, and a directive that is judged (rule 28). The two directives numbered 3 are two versions of one paper; the first whose condition holds is the one received.",
+  "directives": [
+    {
+      "number": 1,
+      "when": "start",
+      "from": "Area Commander",
+      "to": "Commander, Saltmere",
+      "subject": "Emberholt",
+      "parts": [
+        {
+          "heading": "1. Situation",
+          "text": [
+            "Take Emberholt, 200 miles away. It is yours to decide how."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "when": {
+        "day": 5
+      },
+      "from": "Area Commander",
+      "to": "Commander, Saltmere",
+      "subject": "The fifth day",
+      "parts": [
+        {
+          "heading": "1. Situation",
+          "text": [
+            "A word on the fifth day: the Landing force is yours to send when you see fit."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "when": {
+        "day": 13,
+        "base_is_yours": 2
+      },
+      "from": "Area Commander",
+      "to": "Commander, Saltmere",
+      "subject": "Hold Emberholt",
+      "parts": [
+        {
+          "heading": "1. Situation",
+          "text": [
+            "It is the thirteenth day and Emberholt is ours. Hold it to the end of day 14."
+          ]
+        }
+      ],
+      "judged": {
+        "base": 2,
+        "end_of_day": 14,
+        "met": "Emberholt was ours at the end of day 14.",
+        "not_met": "Emberholt was not ours at the end of day 14."
+      }
+    },
+    {
+      "number": 3,
+      "when": {
+        "day": 13,
+        "base_is_not_yours": 2
+      },
+      "from": "Area Commander",
+      "to": "Commander, Saltmere",
+      "subject": "Take Emberholt",
+      "parts": [
+        {
+          "heading": "1. Situation",
+          "text": [
+            "It is the thirteenth day and Emberholt is not ours. Take it, and hold it to the end of day 14."
+          ]
+        }
+      ],
+      "judged": {
+        "base": 2,
+        "end_of_day": 14,
+        "met": "Emberholt was ours at the end of day 14.",
+        "not_met": "Emberholt was not ours at the end of day 14."
+      }
+    }
+  ]
+}
