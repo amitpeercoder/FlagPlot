@@ -269,8 +269,10 @@
     };
     self.end = function () { stop(STOPPED); worker.terminate(); };
   }
+  // A game let go is kept no further: a write of it still waiting is not made, so none can follow
+  // the removal of its record (`/restart`) and leave a record with no game file behind it.
   function endGame() {
-    if (held) { if (held.seat) { held.seat.onstop = null; held.seat.end(); } if (held.release) held.release(); held = null; }
+    if (held) { held.keeping = false; if (held.seat) { held.seat.onstop = null; held.seat.end(); } if (held.release) held.release(); held = null; }
   }
 
   // ---- keeping the game in hand (ruling 33) ----
@@ -377,11 +379,11 @@
       var side = SIDES.filter(function (s) { return c[s] === 'person'; })[0];
       var file = entry.pairings.filter(function (p) { return p.allied === c.allied && p.japanese === c.japanese; })[0].file;
       var directives = (entry.directives || {})[side];
-      var start;
+      var start, refusedIt = false;
       if (rec) {
         // A game kept is taken up by playing its calls again, from its first evening (ruling 33).
         announce('laying', { words: LAYING });
-        start = game.seat.ask('resume', [rec.file]).then(function () { return game.seat.ask('game_file'); }).then(function (text) {
+        start = game.seat.ask('resume', [rec.file]).catch(function (e) { refusedIt = true; throw e; }).then(function () { return game.seat.ask('game_file'); }).then(function (text) {
           game.last = rec.file; game.day = rec.day;
           return keep(game, text, { fresh: false });
         });
@@ -406,10 +408,11 @@
         return game;
       }).catch(function (e) {
         // A game kept that cannot be taken up (its pin is not the pack's, say) is not offered again
-        // at once; a file put in that cannot be taken up is not kept.
+        // at once; a file put in that the module refuses is not kept. Only the module's own refusal
+        // of the file removes it: a file of the page's that could not be fetched leaves it listed.
         if (!rec) throw e;
         choose(null);
-        if (!rec.fresh) throw e;
+        if (!rec.fresh || !refusedIt) throw e;
         return store.remove(c.name).then(function () { throw e; }, function () { throw e; });
       });
     }).catch(function (e) {
