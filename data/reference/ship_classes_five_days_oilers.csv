@@ -21,6 +21,11 @@
 #   ao-22-cimarron heavy_aa: fits.csv row 14320 (preferred); reason: Four 5-inch/38, the line of 1942 (the heavy_aa row restating her main battery row 14314), dated to the year only, read as holding in August 1942: she had them from 1941 (fits 14318) and no source read says they were removed (decision 0206, rule 23). Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
 #   ao-24-platte heavy_aa: fits.csv row 14310 (disputed); reason: Three 3-inch/50 of line A (one 5-inch/51, three 3-inch/50, eight 20 mm). Platte's two lines of 1942 are disputed and no month is given for either; the lesser is read, by the figure and by the guns alike (line B: four 5-inch/38 and eight 20 mm). Decision 0206, rule 23. Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
 #   ao-24-platte light_aa: fits.csv row 14311 (disputed); reason: Eight 20 mm of line A (one 5-inch/51, three 3-inch/50, eight 20 mm). Platte's two lines of 1942 are disputed and no month is given for either; the lesser is read, by the figure and by the guns alike (line B: four 5-inch/38 and eight 20 mm). Decision 0206, rule 23. Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-23
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-23
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-23
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-23
 # Radar assumptions used (decision 0019, 5):
 #   ao-24-platte: radar unknown in the facts, treated as not fitted
 #   ao-22-cimarron: radar unknown in the facts, treated as not fitted
