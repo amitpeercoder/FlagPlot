@@ -5918,7 +5918,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // The order or landing an After names: an intent of the command state, or a landing signed and not yet in force, named from `queued` as the paper names it.
   function afterWords(n) {
     var i = ((M.state && M.state.intents) || []).filter(function (x) { return x.number === n; })[0]; if (i) return sayIntent(i, {});
-    var q = (((M.queue && M.queue.entries) || []).filter(function (e) { var c = e && e.command; return c && c.kind === 'set_intent' && c.intent === n && c.hex; })[0] || {}).command;
+    var q = (((M.queue && M.queue.entries) || []).filter(function (e) { var c = e && e.command; return c && c.kind === 'set_intent' && c.intent === n && c.intent_kind === 'take_place' && c.hex; })[0] || {}).command;
     return q ? 'the landing at ' + hexWords({ q: q.hex[0], r: q.hex[1] }) : 'another order';
   }
   function knowledgeWords(k) { return k.knowledge === 'none' ? 'nothing known' : k.knowledge === 'count' ? 'a count' : 'a count no older than ' + k.within_days + (k.within_days === 1 ? ' day' : ' days'); }
