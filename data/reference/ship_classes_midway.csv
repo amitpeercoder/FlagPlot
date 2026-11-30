@@ -81,6 +81,11 @@
 #   us-pensacola-class aircraft_capacity: ship_class_facts.csv row 1013 (disputed); reason: Four aircraft, DANFS, with which NavSource (1012) and Navypedia (1014) agree; Wikipedia's two (1015) is grade C. Rule 71 (the Pensacola class is new to the lists) by the rule for disagreements: the higher grade. Read for Pensacola.; agreed 2026-11-21
 #   us-pensacola-class light_aa: fits.csv row 678 (preferred); reason: Sixteen 1.1-inch, four quadruple mounts, Navypedia (B), whose line adds the second pair of mounts in 1942 with no month. Rule 67: read as holding on 3 June, as the Coral Sea list reads the 1942 lines of Chester and Astoria (rows 1304, 532); unconfirmed as to the month. A dated row is to be found.; agreed 2026-11-21
 #   us-pensacola-class light_aa: fits.csv row 679 (preferred); reason: Eight 20 mm, Navypedia (B), the same 1942 line with no month. Rule 67, as row 678; leaving the 20 mm out would give the ship a light battery no row supports.; agreed 2026-11-21
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-06-03
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-06-03
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-06-03
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-06-03
 # Achieved rates of fire (decision 0070):
 #   salvo: median 1.128571 of 4 cases
 #   destroyer: median 2.444444 of 1 case

@@ -533,6 +533,8 @@ fn columns(path: &Path) -> Vec<String> {
         .collect()
 }
 
+/// ship_classes_two_seas.csv holds the same two oilers as the Coral Sea's oiler
+/// lists (decision 0246, stage A); added on the architect's word, Nov 30, 2026.
 #[test]
 fn statement_8_the_class_file_games_load_names_them() {
     let (_, marked) =
@@ -570,7 +572,8 @@ fn statement_8_the_class_file_games_load_names_them() {
         with_column,
         vec![
             "ship_classes_coral_sea_japanese_oilers.csv".to_string(),
-            "ship_classes_coral_sea_oilers.csv".to_string()
+            "ship_classes_coral_sea_oilers.csv".to_string(),
+            "ship_classes_two_seas.csv".to_string()
         ]
     );
 }

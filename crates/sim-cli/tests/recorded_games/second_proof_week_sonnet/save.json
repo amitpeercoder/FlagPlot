@@ -315,7 +315,7 @@
     },
     {
       "file": "data/scenarios/second-proof/../../reference/ship_classes_eastern_solomons.csv",
-      "hash": "2716ae28c805274f"
+      "hash": "4cf037062c3ec677"
     },
     {
       "file": "data/scenarios/second-proof/../../reference/ship_classes.csv",
@@ -331,7 +331,7 @@
     },
     {
       "file": "data/scenarios/second-proof/../../reference/ship_classes_guadalcanal_landings.csv",
-      "hash": "26ecffdb759e8696"
+      "hash": "2284fe2ffaac772e"
     },
     {
       "file": "data/scenarios/second-proof/../../reference/port_sizes.csv",
@@ -339,11 +339,11 @@
     },
     {
       "file": "data/scenarios/second-proof/../../reference/aircraft_types_eastern_solomons.csv",
-      "hash": "8a7741632e7e7ec6"
+      "hash": "45d378506ed80fc2"
     },
     {
       "file": "data/scenarios/second-proof/../../reference/aircraft_types_rabaul_guadalcanal.csv",
-      "hash": "8d2c4aa0f492f24f"
+      "hash": "3654140fcbf41e73"
     },
     {
       "file": "data/scenarios/second-proof/../../reference/search.toml",

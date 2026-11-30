@@ -17,6 +17,11 @@
 #   jp-shiratsuyu-class endurance_speed_kn: ship_class_facts.csv row 2456 (disputed); reason: 18 knots, the speed of the 4,000 nm read from row 2455. The other figure, 6,000 nm at 15 knots (rows 2453, 2454), is for another speed and does not contradict it. Decision 0166, 10.; agreed 2026-11-19
 #   jp-hatsuharu-class endurance_nm: ship_class_facts.csv row 2460 (disputed); reason: 4,000 nm at 14 knots (rows 2460, 2461). The other reading, 6,000 nm at 15 knots (rows 2458, 2459), is the same figure its one source gives the Shiratsuyu class, a different hull, and is longer at a higher speed than the first; it is left disputed and not read. Decision 0166, 11.; agreed 2026-11-19
 #   jp-hatsuharu-class endurance_speed_kn: ship_class_facts.csv row 2461 (disputed); reason: 14 knots, the speed of the 4,000 nm read from row 2460. The other reading, 6,000 nm at 15 knots (rows 2458, 2459), is left disputed and not read. Decision 0166, 11.; agreed 2026-11-19
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-07
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-07
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-07
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-07
 # Achieved rates of fire (decision 0070):
 #   salvo: median 1.128571 of 4 cases
 #   destroyer: median 2.444444 of 1 case

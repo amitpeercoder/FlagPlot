@@ -48,6 +48,11 @@
 #   jp-shokaku-class light_aa: fits.csv row 458 (unconfirmed); reason: Chosen on the Eastern Solomons sheet: 48 guns of 25 mm in August 1942. The other figures are 42 and 54.; agreed 2026-11-11
 #   ryujo light_aa: fits.csv row 467 (unconfirmed); reason: Chosen on the Eastern Solomons sheet: 22 guns of 25 mm, two low-grade sources that agree. The class row's 4 is her fit as built.; agreed 2026-11-11
 #   ryujo light_aa: fits.csv row 468 (unconfirmed); reason: The second source for row 467's 22 guns.; agreed 2026-11-11
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-24
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-24
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-24
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-24
 # Radar assumptions used (decision 0019, 5):
 #   ca-32-new-orleans: radar unknown in the facts, treated as not fitted
 #   ca-36-minneapolis: radar unknown in the facts, treated as not fitted

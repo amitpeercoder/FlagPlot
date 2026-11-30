@@ -3889,6 +3889,11 @@ fn the_midway_list_still_derives_exactly_the_files_in_data_reference() {
 }
 
 #[test]
+fn the_two_seas_list_still_derives_exactly_the_files_in_data_reference() {
+    assert_air_list_derives_the_files_in_data_reference("two_seas");
+}
+
+#[test]
 fn the_savo_island_list_still_derives_exactly_the_files_in_data_reference() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect(path);

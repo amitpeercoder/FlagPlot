@@ -27,6 +27,8 @@
 #   us-cimarron-class max_speed_kn: ship_class_facts.csv row 2516 (disputed); reason: 18 knots, the official history's line (DANFS), as decision 0166, rule 7 reads an official line where it and a later compilation differ; every speed row of the class is disputed (decision 0206, rule 5). Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
 #   ao-23-neosho heavy_aa: fits.csv row 14305 (preferred); reason: Three 3-inch/50, shipscribe's line of 1942, dated to the year only, read as holding on 6 May 1942: her captain's report of the action of 7 May has her 3-inch/50 guns firing (fits 14307). Decision 0206, rule 23. Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
 #   ao-23-neosho light_aa: fits.csv row 14306 (preferred); reason: Eight 20 mm, shipscribe's line of 1942, dated to the year only, read as holding on 6 May 1942: her captain's report of the action of 7 May has her 20 mm guns firing (fits 14308). Decision 0206, rule 23. Settled by the architect, Nov 21, 2026 (decision 0206).; agreed 2026-11-21
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-05-06
 # Radar assumptions used (decision 0019, 5):
 #   ao-23-neosho: radar unknown in the facts, treated as not fitted
 #   dd-409-sims: radar unknown in the facts, treated as not fitted

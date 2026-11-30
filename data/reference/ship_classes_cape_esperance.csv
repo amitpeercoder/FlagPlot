@@ -18,6 +18,11 @@
 #   us-st-louis-class torpedo_tubes: fits.csv row 712 (unconfirmed); reason: No torpedo tubes: no armament line read for Helena or her class lists any, as for the Brooklyn class (row 701).; agreed 2026-11-13
 #   us-pensacola-class main_rounds_per_gun: ship_class_facts.csv row 1016 (unconfirmed); reason: 150 rounds a gun, Navweaps's figure for the treaty cruisers' 8-inch/55, not specific to the class. Read so that Salt Lake City has a figure: she fired 296 rounds from ten guns that night (rows 1704, 1636), a fifth of 1,500, so it does not limit her, the effect the list's main_gun_ammunition_not_limiting gives ships with no row (decision 0023), which the tool does not apply over a row. Open in gaps.csv.; agreed 2026-11-13
 #   jp-fubuki-class torpedo_tubes: fits.csv row 726 (disputed); reason: Nine 61 cm tubes with the Type 90 torpedo, for Fubuki and Hatsuyuki. Every source read agrees on the type in 1942 (ship_class_facts 1359 to 1362, torpedo_model: a US technical mission report, NavWeaps and both Wikipedias), and none disputes the count of nine (fits 727 to 729). Row 726 is the one fit row that has both; it stays disputed only because the other fit rows carry the as-built Type 8 as a stand-in. The architect's ruling of 2026-11-13.; agreed 2026-11-13
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-10-11
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-10-11
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-10-11
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-10-11
 # Achieved rates of fire (decision 0070):
 #   salvo: median 1.128571 of 4 cases
 #   destroyer: median 2.444444 of 1 case

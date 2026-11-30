@@ -434,6 +434,10 @@ fn a_step_carries_only_the_pictures_that_changed() {
 /// Remade again for decision 0247 (the staff cruises): scenario 58 alone, its
 /// day-2 return to (0,0) (a speed order to cruise, the route, 192 and 48 nm at
 /// 16 kn), as the run baseline shows.
+/// Moved on Nov 30, 2026 for decision 0246's stage A: ship_classes_eastern_solomons.csv
+/// gained header lines only (later-dated exceptions that do nothing on that list); no
+/// figure of the file and no event of the game changed. Checked by the architect's word
+/// against the run baselines, none of which moved.
 #[test]
 fn a_scenario_with_command_levels_off_exports_as_it_did() {
     fn fnv(bytes: &[u8]) -> u64 {
@@ -444,7 +448,7 @@ fn a_scenario_with_command_levels_off_exports_as_it_did() {
     let before: [(&str, u64); 10] = [
         ("01_transit", 0xa407_e2bd_bfce_654c),
         ("04a_night_action", 0x5e17_7bed_e014_7a94),
-        ("05_eastern_solomons", 0x3baf_6243_202a_b8d2),
+        ("05_eastern_solomons", 0xca2b_9c71_e49b_154d),
         ("21_landing", 0x9be4_b1b5_35ea_6860),
         ("23_fight_ashore", 0x3987_d6d3_a4a4_ac2c),
         ("31_airfield_damage", 0x8d74_08a1_756c_620a),

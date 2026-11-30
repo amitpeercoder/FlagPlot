@@ -29,6 +29,11 @@
 #   jp-yubari-class torpedo_tubes_per_broadside: ship_class_facts.csv row 1327 (unconfirmed); reason: Yubari class. 4 tubes on a side: two centreline twin mounts. Read for decision 0074 (built with 0083).; agreed 2026-11-13
 #   uk-county-kent-class torpedo_tubes_per_broadside: ship_class_facts.csv row 1265 (unconfirmed); reason: Kent subclass of the County class (Canberra). 4 tubes on a side: one quadruple mount each side. She fired none, or two, that night. Read for decision 0074 (built with 0083).; agreed 2026-11-13
 #   us-benham-class torpedo_tubes_per_broadside: ship_class_facts.csv row 1182 (unconfirmed); reason: Benham class (Wilson). 8 tubes on a side: four quadruple wing mounts as built. Whether the fit of 1942 was still that is a gap; no source read says it had changed by August 1942. Read for decision 0074 (built with 0083).; agreed 2026-11-13
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-08
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-08
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-08
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-08
 # Achieved rates of fire (decision 0070):
 #   salvo: median 1.128571 of 4 cases
 #   destroyer: median 2.444444 of 1 case
