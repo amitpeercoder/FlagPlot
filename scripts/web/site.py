@@ -4,7 +4,7 @@
 chart of each map and the directives. Called by `scripts/web/build.sh` with the
 folder of the site:
 
-    python3 -I scripts/web/site.py target/web/site
+    python3 -I scripts/web/site.py target/web/site COMMIT
 
 It reads the table's files with the bridge's own readers (`table/serve.py`:
 `load_scenarios`, `load_chart` and `read_directives`), so there is one reader of
@@ -22,7 +22,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MARK = "<!--@door-->"
-TAG = '<script src="door.js"></script>'
+# The page names the door by the commit it was built from, and the door names the worker
+# the same way, so a page put in place in a folder is not met by an older script that the
+# browser kept (decision 0229, ruling 34). `web/check.mjs` holds the form of the line.
+TAG = '<script src="door.js?v={commit}"></script>'
 
 
 def bridge():
@@ -39,7 +42,7 @@ def write(path, value):
         json.dump(value, handle, separators=(",", ":"))
 
 
-def main(out):
+def main(out, commit):
     serve = bridge()
     # The list: the games a person plays against the engine, which is all the build offers.
     listed = []
@@ -69,12 +72,12 @@ def main(out):
         lines = handle.read().split("\n")
     if lines.count(MARK) != 1:
         sys.exit(f"table/index.html must hold the line {MARK} exactly once")
-    lines[lines.index(MARK)] = TAG
+    lines[lines.index(MARK)] = TAG.format(commit=commit)
     with open(os.path.join(out, "index.html"), "w") as handle:
         handle.write("\n".join(lines))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: site.py SITE_FOLDER")
-    main(sys.argv[1])
+    if len(sys.argv) != 3 or not sys.argv[2].isalnum():
+        sys.exit("usage: site.py SITE_FOLDER COMMIT")
+    main(sys.argv[1], sys.argv[2])

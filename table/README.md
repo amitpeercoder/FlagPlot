@@ -208,4 +208,6 @@ sh scripts/web/build.sh
 python3 -m http.server -d target/web/site 8950 --bind 127.0.0.1
 ```
 
+On the published site the same folder lies under `e/<engine>/` (the address of a game is its engine's folder); the top of the site opens the newest, and `docs/commands.md` says how the folders are kept. The page names `door.js` as `door.js?v=<commit>` and the door names the worker and the files it fetches the same way, so a page put in place is not met by an older script the browser kept.
+
 A game lives as long as the page: a reload begins it again from its first evening, as kept games are the next stage. Watching a game, playing against an agent and `seat_mcp.py` stay with the bridge; the new game screen offers only what the door offers. The page and `door.js` never name the module or its data, and `web/check.mjs` holds that on the shipped files.
