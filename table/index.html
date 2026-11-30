@@ -5140,11 +5140,14 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // The one Escape (decision 0221, stage 4): the topmost thing first. A place being picked; a paper for reading, which lies over the
   // rest; the list of the order paper, where it is open (the draft stands); a draft (asked where something is chosen, and an empty one goes back to the card it came from); a card; a menu; the fold of
   // what stops the clock; the drawer. Nothing else listens for it.
+  // The list of a paper that lies over a paper for reading (a change of limits opened from the plan's paper) is the topmost thing.
+  function listOver() { return !$('p-list').hidden && $('paper').classList.contains('abovesheet'); }
   function escapeOnce(e) {
     if (e.key !== 'Escape') return;
     if (picking === 'route') { stopRoute(); showRoute(); }
     else if (picking === 'march') { endMarch(); showPrompt('', ''); paperShow(); }
     else if (picking) { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
+    else if (listOver()) closeList();
     else if (!$('sheet').hidden) $('sheet').hidden = true;
     else if (!$('p-list').hidden) closeList();
     else if (paper) { if ($('p-says').querySelector('.ask')) $('p-says').textContent = ''; else tearUpAsking(null, null, true); }
@@ -6532,8 +6535,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   function handleId(h) { return String(h).replace(':', '-'); }
   // The rows of a line on the paper: what is named to six, the likeliest until three show, the count, and the way to the list (decision 0252, rule 3).
-  function lineBody(row, key, name, items, has, apply) {
-    var named = items.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(items, named, 6, 3), box = el('div', 'limlist'), cnt = el('div', 'limcount', countWords(named.length, items.length)), btns = el('div', 'limbtns'), more, ls;
+  function lineBody(row, key, name, items, has, apply, least) {
+    var named = items.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(items, named, 6, least || 0), box = el('div', 'limlist'), cnt = el('div', 'limcount', countWords(named.length, items.length)), btns = el('div', 'limbtns'), more, ls;
     listLine[key] = { name: name, has: has, apply: apply };
     r.rows.forEach(function (it) { var id = 'lim-' + key + '-' + handleId(it.h); box.appendChild(itemCheck(id, it, has(it.h), function (on) { limSet(key, function () { apply(it.h, on); }, id); })); });
     cnt.id = 'lim-' + key + '-count'; row.appendChild(box); row.appendChild(cnt);
@@ -6558,7 +6561,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       head.appendChild(pk);
       if (missing(kind, lim, supplyFloor()).indexOf('source') >= 0) { n = el('span', '', NOT_NAMED.source); n.id = 'need-source'; head.appendChild(n); }
     }
-    row.appendChild(head); lineBody(row, 'source', name, items, has, apply);
+    row.appendChild(head); lineBody(row, 'source', name, items, has, apply, face && supply ? 3 : 0);
     if (!face && lim.source != null) row.appendChild(limBack('source', name, 'lim-source-none', function () { lim.source = null; lim.sourceMode = 'staff'; }));
     return row;
   }
@@ -6667,7 +6670,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (n) head.appendChild(n);
     row.appendChild(head);
     var list = function (h) { return /^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships; };
-    lineBody(row, 'ships', name, lineItems('ships', kind), function (h) { return list(h).indexOf(num(h)) >= 0; }, function (h, on) { toggled(list(h), num(h), on); });
+    lineBody(row, 'ships', name, lineItems('ships', kind), function (h) { return list(h).indexOf(num(h)) >= 0; }, function (h, on) { toggled(list(h), num(h), on); }, 3);
     return row;
   }
   function limLine(key, kind) {
