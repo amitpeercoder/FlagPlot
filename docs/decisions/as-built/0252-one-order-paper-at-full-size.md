@@ -80,3 +80,18 @@ Mechanics (the statement stands as written; only the page's text the body quotes
 ### Not tried by hand in this stage
 
 The strip's link on a change-of-limits paper for an order with a place (a hold or a supply order in force): held by the check in node and not drawn. The strip for waters where `measure` finds no route.
+
+### The architect's rulings on pull request 857
+
+Read on Nov 30, 2026: the whole of `git diff origin/main...HEAD`, the page against Q1 to Q14 and the notes of that day, each check's body against its statement, the documents, and the pictures.
+
+1. **A13 is amended to Q12.** The architect wrote Q12 and left A13 saying the opposite; the developer was right to follow Q12 and to say so. A13 has its dated note now.
+2. **L3 and L6 have their dated notes.** Their bodies were restated rightly: B12 and Q9 changed what each quoted, and the architect had not carried the change into the two statements.
+3. **The band under the foot is closed, by the architect, in one line:** `bottom: -14px` in the foot's rule, where it was `bottom: 0`. Tried in the browser on a paper of the same build (a scrolling box with the paper's padding and the foot's rule): with `0` the foot stands 14 px above the edge, stuck and at the end; with `-14px` it stands at the edge in both. Q12 and the two check bodies that quote the rule (A13's and Q12's) say `-14px`. The fault was in the rule since decision 0240 and showed from 760 px; this stage made it show at every width.
+4. **The give-back's strip stands as built:** where the order has no place of its own, an island's, it is the landing's place. A unit with no place has its card's own words in the strip ("aboard ship", the ship for an air group aboard, "Not yet on the map", "Gone home"); none is a new word. Q5 says both now.
+5. **The checks test what the statements say, and none was bent.** The foot's sentence of the reading is hidden once a give-back's or a landing's reading has come and has no head line of its own; that is as Q10 has it.
+6. **Sound to merge** once CI reports success on the pushed commit. The architect ran `python3.12 table/check_screen.py --port 8870` on the tip with the foot's rule mended and the release `sim-cli` built on the branch; the result is in the line below.
+
+Left open, and not this stage's: the developer could not sign a cover order by hand on the 39 days while setting up a change-of-limits paper, and did not find why. Nothing in this stage touches signing, and the check signs through the bridge and not through the page's buttons, so it is tried again by hand in stage 3, on a cover order with its air groups named, before that stage is called sound.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with the foot's rule mended: "all held (1753 checks)".

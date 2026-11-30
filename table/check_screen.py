@@ -350,6 +350,8 @@ def the_paper_reads_as_the_order():
         answers of `actsText` are as they were. The page's text holds `$('p-acts-t').hidden = !` so that an empty line takes no room.
     A13. The style sheet holds a rule for `#paper .pfoot` with `position: sticky` and `bottom: 0` and a `background`, inside
         `@media (min-width: 760px)`; outside it `.pfoot` is not sticky.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the foot is held at every width, and the rule is Q12's, in `one_paper_for_every_order`, outside any
+        `@media`, with `bottom: -14px`.)
 
     The look.
     A14. `.order`'s width is `min(400px, calc(100% - var(--sp-w) - 48px))`, and `body.papered #prompt` has
@@ -435,7 +437,7 @@ def the_paper_reads_as_the_order():
     def decl(sel_has):
         return [(s.strip(), b) for s, b in rules if sel_has(s)]
     # A13 as decision 0252, stage 2, has it (Q12 of `one_paper_for_every_order`): the foot is held at the paper's bottom at every width, so the rule stands outside every @media.
-    held = "#paper .pfoot { position: sticky; bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
+    held = "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
     check(held in css and "@media (min-width: 760px) { #paper .pfoot {" not in css and css[:css.index(held)].count("{") == css[:css.index(held)].count("}"),
           "A13: the foot is held at the paper's bottom at every width: its rule is outside every @media")
     check(re.search(r"\.order \{[^}]*width: min\(400px, calc\(100% - var\(--sp-w\) - 48px\)\)", css) is not None
@@ -902,6 +904,8 @@ def limits_stand_open():
     L3. On a new order to the staff LIMITS is shown for every kind: `endChanged` sets `$('p-limits').hidden = false` with no test of
         the kind. The page's text holds no `hasFold`. On the papers `limit`, `giveback`, `landing` and the four direct orders
         `p-limits` stays hidden, as now (B12 for the change of limits).
+        (Amended Nov 30, 2026, decision 0252, stage 2: on a change of limits LIMITS is shown where the line changed is not a forces line, as B12's note of
+        that day and Q9 have it; on the other papers named it stays hidden.)
 
     The rows.
     L4. `drawLimits`, for a new order to the staff, draws into `p-limits-body`, in this order: the risk's row where the kind offers
@@ -922,6 +926,8 @@ def limits_stand_open():
         the staff (`paper.kind === 'staff'` and no `limCtx`). It sends nothing: 'rank' is not in `LINES`, `LIMITS_OFFERED` is as it
         was, and `limitBodies` of any kind gives what it gave. Opening THE ORDERS from it tears nothing up: the draft and what was
         filled in are there when that paper is put away.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the change-of-limits paper still draws no row of rank; where it changes the risk, the risk's row is
+        now in `p-limits-body`, as Q9 has it, and not in `p-face`.)
 
     The words.
     L7. `foldLine(kind, lim)` as B7 has it, with one addition: where the kind offers no risk and nothing is set it is "nothing
@@ -1166,6 +1172,10 @@ def one_paper_for_every_order():
         named. The call is made again when the source changes, and an answer for a source since changed is dropped. On a change of
         limits and a give-back the strip is the place of the order as a link (`placeLink`), on a written landing the landing's
         place, and on a direct order where the unit lies, as the Where row of its card has it; hidden where there is no place.
+        (Said by the architect on reading pull request 857: where a unit has no place the strip says what its card's Where row
+        says, "aboard ship" for a land unit afloat, the ship for an air group aboard one, "Not yet on the map" or "Gone home" for
+        a boat; these are the cards' words and none is new. A give-back whose order has no place of its own, an island's, has the
+        landing's place.)
         `openPaper` and `dropPaper` empty and hide it.
     Q6. `holdsLine` and `id="o-holds"` are gone from the page's text.
 
@@ -1200,8 +1210,11 @@ def one_paper_for_every_order():
         paper's plain ink, hidden where it is empty and on every other kind of paper. The sentences beside the empty blanks ("No
         ship named yet." and the rest) stand as they were.
     Q12. The foot is held at the bottom of the paper at every width: the page's style holds `#paper .pfoot { position: sticky;
-        bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }` outside any `@media`, and no longer holds
-        `@media (min-width: 760px) { #paper .pfoot {`.
+        bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }` outside any `@media`, and no longer
+        holds `@media (min-width: 760px) { #paper .pfoot {`. (Mended by the architect on reading pull request 857: the statement first
+        had `bottom: 0`, as the rule had from decision 0240. With that the foot is held 14 px above the paper's edge, the depth of
+        the paper's own padding, and what scrolls shows through under the buttons; tried in the browser, `-14px` holds it at the
+        edge, stuck and at the paper's end.)
 
     What does not change.
     Q13. What any order sends, key for key; the limits model but for `needsWords`; the head line and the heading (A4 to A11); the
@@ -1411,7 +1424,7 @@ function main() { return [needsWords('keep_supplied', ['floor', 'ships', 'source
           and text.count("No ship named yet.") == 1,
           "Q11: p-needs is in the foot, drawn from needsWords of `missing` at every change and on a new order to the staff only, in the paper's plain ink; the sentences beside the blanks stand")
     # Q12
-    held = "#paper .pfoot { position: sticky; bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
+    held = "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
     check(css.count(held) == 1 and css[:css.index(held)].count("{") == css[:css.index(held)].count("}") and "@media (min-width: 760px) { #paper .pfoot {" not in css,
           "Q12: the foot is held at the bottom of the paper at every width: its rule stands outside every @media")
     # Q13, where this check can hold it: the pieces that stay
