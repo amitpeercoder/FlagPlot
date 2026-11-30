@@ -619,7 +619,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-b { grid-column: 2; }
   body.papered #prompt { right: 200px; }
 }
-@media (max-width: 759px) {
+@media (max-width: 760px) {
   body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }
   body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }
 }
@@ -6739,7 +6739,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // (decision 0252, rule 3 and stage 4b, rule 9). `how` is {set, one, bys}: a limit's line changes the draft by limSet and groups as listBys gives it.
   function lineBody(row, key, name, items, has, apply, least, how) {
     how = how || {};
-    var list = items(), named = list.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(list, named, 6, least || 0), box = el('div', 'limlist lnrows'), foot = el('div', 'limfoot'), cnt = el('div', 'limcount', countWords(named.length, list.length)), more, ls, P = lineId(key);
+    var list = items(), named = list.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0), box = el('div', 'limlist lnrows'), foot = el('div', 'limfoot'), cnt = el('div', 'limcount', countWords(named.length, list.length)), more, ls, P = lineId(key);
     var set = how.set || function (change, focusId) { limSet(key, change, focusId); };
     listLine[key] = { name: name, items: items, has: has, apply: apply, set: set, one: !!how.one, bys: how.bys || listBys(key) };
     r.rows.forEach(function (it) { var id = P + '-' + handleId(it.h); box.appendChild(itemCheck(id, it, has(it.h), function (on) { set(function () { apply(it.h, on); }, id); })); });
@@ -7007,7 +7007,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         box.appendChild(gh);
       }
       g.items.forEach(function (it) {
-        var r = el('div', 'lrow'), c = itemCheck('p-list-' + handleId(it.h), it, L.has(it.h), function (on) { L.set(tick(it, on), null); });
+        // Under a group's head a row does not say the head again (a ship under her own force).
+        var said = g.head && (it.facts || []).indexOf(g.head) >= 0 ? { h: it.h, label: it.label, facts: it.facts.filter(function (f) { return f !== g.head; }) } : it;
+        var r = el('div', 'lrow'), c = itemCheck('p-list-' + handleId(it.h), said, L.has(it.h), function (on) { L.set(tick(it, on), null); });
         c.firstChild.dataset.h = it.h; r.appendChild(c);
         if (it.ships && it.ships.length) r.appendChild(el('div', 'lships', it.ships.join(', ')));
         box.appendChild(r);

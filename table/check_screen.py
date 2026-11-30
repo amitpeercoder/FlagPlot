@@ -840,8 +840,8 @@ let limKindName = null;
     ok = True
     for k, sentence in sentences.items():
         o, n, d, f = (r["e5"][k][m] for m in ("open", "only", "none", "staff"))
-        ok = ok and "None" in o["text"] and "Leave to the staff" in o["text"] and "First" not in o["text"] and "Second" not in o["text"] and sentence in o["text"] and o["radios"] == 2
-        ok = ok and "First" not in n["text"] and sentence in n["text"] and "0 named of 2 offered" in o["text"] and "CHOOSE FROM THE LIST" in o["text"] and f"lim-{k}-list" in o["ids"] and f"lim-{k}-count" in o["ids"]
+        ok = ok and "None" in o["text"] and "Leave to the staff" in o["text"] and "First" in o["text"] and "Second" in o["text"] and sentence in o["text"] and o["radios"] == 2
+        ok = ok and "First" in n["text"] and sentence in n["text"] and "0 named of 2 offered" in o["text"] and "CHOOSE FROM THE LIST" in o["text"] and f"lim-{k}-list" in o["ids"] and f"lim-{k}-count" in o["ids"]
         ok = ok and d["text"].startswith(LINE_WORD[k] + "None") and "First" not in d["text"] and f"lim-{k}-back" in d["ids"] and "CHOOSE UNITS" in d["text"] and sentence not in d["text"]
         ok = ok and f["text"].startswith(LINE_WORD[k] + "Left to the staff") and "First" not in f["text"] and f"lim-{k}-back" in f["ids"] and sentence not in f["text"]
     check(ok, f"E5: a forces line draws ticks, None and Leave to the staff while open; answered, it says None or Left to the staff with the way back to the ticks ({r['e5']['ships']['open']['text']} | {r['e5']['ships']['none']['text']} | {r['e5']['ships']['staff']['text']})")
@@ -856,8 +856,8 @@ let limKindName = null;
           f"E6: an order to take a place under no island offers its air groups units and None and no Leave to the staff; under an island (there the line reads As the order above), and for any other kind, it does ({r['e6']}, {r['e6above']})")
     # E7
     h = r["e7"]["hold"]
-    check(h["rows"] == [] and h["none"] == [["lim-source-none", False]] and h["ticked"] == [] and "None named" in h["text"] and "0 named of 3 offered" in h["text"] and "No source named yet." in h["text"] and "need-source" in h["ids"] and "lim-source-pick" in h["ids"] and "CHOOSE ON THE CHART" in h["text"]
-          and "lim-source-list" in h["ids"] and "CHOOSE FROM THE LIST" in h["text"] and "lim-source-base-1" not in h["ids"] and h["text"].startswith("Supplied from") and "Left to the staff" not in h["text"] and all(r["e7"][k]["rows"] == h["rows"] for k in ("take", "island")),
+    check(h["rows"] == ["Saltmere", "Thornwick", "Lunga"] and h["none"] == [["lim-source-none", False]] and h["ticked"] == [] and "None named" in h["text"] and "0 named of 3 offered" in h["text"] and "No source named yet." in h["text"] and "need-source" in h["ids"] and "lim-source-pick" in h["ids"] and "CHOOSE ON THE CHART" in h["text"]
+          and "lim-source-list" in h["ids"] and "CHOOSE FROM THE LIST" in h["text"] and "lim-source-base-1" in h["ids"] and h["text"].startswith("Supplied from") and "Left to the staff" not in h["text"] and all(r["e7"][k]["rows"] == h["rows"] for k in ("take", "island")),
           f"E7: the source of a hold, a take and an island starts unanswered, is the bases as rows with a tick and None named in its head, says No source named yet. and keeps CHOOSE ON THE CHART ({h['rows']}, {h['none']})")
     check(r["e7"]["none"]["none"] == [["lim-source-none", True]] and "No source named yet." not in r["e7"]["none"]["text"] and r["e7"]["named"]["ticked"] == ["lim-source-base-2"] and r["e7"]["named"]["none"] == [["lim-source-none", False]] and "1 named of 3 offered" in r["e7"]["named"]["text"]
           and "No source named yet." not in r["e7"]["named"]["text"] and r["e7sent"] == [[], [{"limit": "forces", "source": 3}]],
@@ -897,7 +897,7 @@ let limKindName = null;
           f"E11: an order in force shows what was sent: None for a kind in none_of, Left to the staff for an unbound kind, named units by name ({b})")
     check(all(v["said"].endswith(": Left to the staff") for k, v in bare.items() if k in ("ships", "air_groups", "land_units")) and bare["source"]["said"] == "Supplied from: None named" and all(v["said"].endswith(": Not set") for k, v in bare.items() if k in ("targets",)) and all("open" not in v["said"].lower() for v in bare.values()),
           f"E11: an order from a scenario or an agent, with no limit, reads Left to the staff on every forces line and None named for its source, and is never unanswered ({bare})")
-    check(r["e11ticked"] == [True] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
+    check(r["e11ticked"] == [True, False] and r["e11none"].startswith("Land units" + "None") and r["e11bare"].startswith("Air groups" + "Left to the staff"), f"E11: on the change paper, named units are ticked and a kind in none_of says None ({r['e11ticked']}, {r['e11none']}, {r['e11bare']})")
     # E12
     check(r["e12"] == "balanced", "E12: risk starts at balanced")
 
@@ -1511,7 +1511,9 @@ def the_paper_at_three_sizes():
         `.order`'s own rule, as A14 has it.
 
     The whole window.
-    T6. Under 760 px the paper takes the window. The style holds one block, `@media (max-width: 759px) {`, with these two rules and
+    T6. At 760 px and under the paper takes the window. (Mended by the architect on reading the build of stage 4b, Nov 30, 2026:
+        the block first opened at 759 px, a pixel short of the page's other narrow rules, which begin at 760; at 760 px the paper
+        was the short card of those rules, 448 px high.) The style holds one block, `@media (max-width: 760px) {`, with these two rules and
         no other:
         `body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }`
         `body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }`
@@ -1633,9 +1635,11 @@ function main() {
           and css.count(".order { position: fixed;") == 1 and "width: min(400px, calc(100% - var(--sp-w) - 48px));" in css[css.index(".order { position: fixed;"):][:300],
           "T5: every rule of the 1160 px block needs a paper that is not single (or is the prompt's), and the one-column paper keeps .order's own width")
     # T6
-    whole, n_whole = block("@media (max-width: 759px) {")
+    # the page has two blocks that open so: the older, of the menus and the card, and this stage's; the one held here is the one whose first rule sizes the paper
+    wholes = [b for b in re.findall(r"@media \(max-width: 760px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}", css) if "#paper {" in b]
+    whole, n_whole = (wholes[0] if wholes else ""), len(wholes)
     two_w = ["body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }", "body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }"]
-    check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 759px) holds these two rules and no other ({rules_of(whole)})")
+    check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 760px) holds these two rules and no other ({rules_of(whole)})")
     check(outside_media(wrap1) and ".sheetwrap { z-index: 40;" in css and "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }" in css,
           "T6: a paper that is read is at 40 and the foot is held by Q12's rule, which this stage leaves as it is")
     # T7
@@ -1717,7 +1721,11 @@ def choosing_from_a_list():
         list's order, the first `most` of them; then, where fewer than `least` rows are named, the first of those not named, in the
         list's order, until `least` rows show; and `more`, how many named are not shown. The paper calls it with most 6, and with
         least 3 on a line the order cannot do without (a supply order's Ships and From on its draft, decision 0240's rule N) and
-        least 0 on every other line: such a line shows what is named and no more, and its units are named from the list. (Mended by the architect on reading the build, Nov 30, 2026:
+        least 0 on every other line: such a line shows what is named and no more, and its units are named from the list. (Mended
+        again by the architect on reading the build of stage 4b, Nov 30, 2026: where a line offers three units or fewer, on any
+        kind of line, it is called with least 3 and so shows them all. On rung 3 an order to take a place offered one force, one
+        unit and one base, and each was a list opened to tick the one thing in it. `lineBody` asks `least || list.length <= 3 ? 3
+        : 0`.) (Mended by the architect on reading the build, Nov 30, 2026:
         the statement first had least 3 on every line. Built so, an order to hold a place had 887 px of FORCES, three rows of two
         lines on each of four lines, none of them asked for, beside 182 px of LIMITS. The form of a line is one at every count and
         on every paper; what differs is whether the order can go without the line, which the paper already marks.) Over items a to h in that order: named [] gives rows [a, b, c], more 0; named [e] gives [e, a, b]; named [e, b] gives
@@ -1825,7 +1833,7 @@ def choosing_from_a_list():
           and "$('paper').classList.remove('listing')" in cut_function(text, "  function shutList() {") and "L.set(null, lineId(key) + '-list')" in cl and "scrollIntoView" in cl and "b.focus(" in cl and "shutList()" in cut_function(text, "  function dropPaper() {"),
           "F8: openList opens the list at the paper's top, with a held head of the line's name, the count and DONE; closeList hides it, brings the line into view and puts the focus on its CHOOSE FROM THE LIST; dropPaper closes it")
     lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")
-    check("lineRows(list, named, 6, least || 0)" in lb and "P + '-' + handleId(it.h)" in lb and "countWords(named.length, list.length)" in lb and "cnt.id = P + '-count'" in lb and "more.id = P + '-more'" in lb and "ls.id = P + '-list'" in lb
+    check("lineRows(list, named, 6, least || list.length <= 3 ? 3 : 0)" in lb and "P + '-' + handleId(it.h)" in lb and "countWords(named.length, list.length)" in lb and "cnt.id = P + '-count'" in lb and "more.id = P + '-more'" in lb and "ls.id = P + '-list'" in lb
           and "set(function () { apply(it.h, on); }, id)" in lb and "limSet(key, change, focusId)" in lb and "if (r.more > 0)" in lb and lb.index("foot.appendChild(cnt)") < lb.index("foot.appendChild(ls)") and "'CHOOSE FROM THE LIST'" in lb and "limCheck" not in lb,
           "F3, F4: a line's rows are lineRows(items, named, 6, 3), each a tick with the id lim-KEY-HANDLE, the count lim-KEY-count under them, then \"and N more\" where named rows are cut and CHOOSE FROM THE LIST on every line")
     check(not any("CHOOSE ON THE CHART" in cut_function(text, "  function " + fn) for fn in ("lineBody(row, key, name, items, has, apply, least, how) {", "kindLine(key, mode, setMode, items, has, toggle) {", "needLine(key, name, kind) {", "itemCheck(id, it, on, change) {")) and "CHOOSE ON THE CHART" in cut_function(text, "  function sourceLine(") and "lim-source-pick" in cut_function(text, "  function sourceLine("),
@@ -1960,14 +1968,15 @@ function main() {
   lim = newLim(); out.rowsOfSource = all(src('keep_supplied', true), n => n.tag === 'label' && n.kids.some(k => k.type === 'checkbox')).map(n => n.textContent.trim()); limKindName = 'hold';
   limCtx = { kind: 'hold', top: { parent: null }, group: 'forces', keys: [] }; lim = newLim(); lim.sourceMode = 'staff'; row = sourceLineFor(); listLine.source.apply('base:1', true); out.s5 = [lim.source, lim.sourceMode, all(row, n => n.id === 'lim-source-back').length];
   row = sourceLineFor(); out.s6 = [all(row, n => n.id === 'lim-source-back').length, all(row, n => n.id === 'lim-source-none').map(n => n.checked)]; all(row, n => n.id === 'lim-source-back')[0].onclick(); out.s7 = [lim.source, lim.sourceMode];
+  lim = newLim(); limCtx = null; limKindName = 'hold'; out.f3four = all(kindLine('ships', 'open', m => {}, () => [1, 2, 3, 4].map(n => ({ h: 'ship:' + (20 + n), label: 'Ship ' + n, facts: [] })), h => false, () => {}), n => n.type === 'checkbox').length;
   return out;
 }
 function sourceLineFor() { return sourceLine(LINE_NAME.source, 'hold', false); }
 """
     r = run_in_node(render, None)
-    check(r["f7ships"][0] == r["f7ships"][1] == [{"limit": "forces", "task_forces": [17], "ships": [7]}] and r["f7ships"][2] == "only" and r["f7off"] == [[], [7]] and r["f3hold"] == 0 and r["f3named"] == ["lim-ships-task_force-17", "lim-ships-ship-7"],
+    check(r["f7ships"][0] == r["f7ships"][1] == [{"limit": "forces", "task_forces": [17], "ships": [7]}] and r["f7ships"][2] == "only" and r["f7off"] == [[], [7]] and r["f3hold"] == 2 and r["f3four"] == 0 and r["f3named"] == ["lim-ships-task_force-17", "lim-ships-ship-7"],
           f"F5, F7: ticking rows names the units as before and what is sent is what the same units named send ({r['f7ships']}, {r['f7off']})")
-    check(r["s1"] == [2, "named"] and r["s2"][:2] == [3, "named"] and r["s2"][2] == ["lim-source-base-3"] and r["s3"] == [None, "open"] and r["s4"][:2] == [None, "none"] and r["s4"][2] == [] and r["rowsOfHold"] == 0 and r["rowsOfSource"] == ["Saltmere · 100 t of supply", "Thornwick · 200 t of supply", "Lunga · 300 t of supply"],
+    check(r["s1"] == [2, "named"] and r["s2"][:2] == [3, "named"] and r["s2"][2] == ["lim-source-base-3"] and r["s3"] == [None, "open"] and r["s4"][:2] == [None, "none"] and r["s4"][2] == [] and r["rowsOfHold"] == 3 and r["rowsOfSource"] == ["Saltmere · 100 t of supply", "Thornwick · 200 t of supply", "Lunga · 300 t of supply"],
           f"F5: the source takes one: ticking a base names it and unticks the other, unticking leaves it unanswered, None named answers it with no source sent ({r['s1']}, {r['s2']}, {r['s3']}, {r['s4']}, {r['rowsOfSource']})")
     check(r["s5"] == [1, "staff", 0] and r["s6"][0] == 1 and r["s7"] == [None, "staff"], f"F5: on a change of limits a base named has its way back, which leaves the source as the order above has it ({r['s5']}, {r['s6']}, {r['s7']})")
     # F15: what stands
@@ -2025,7 +2034,8 @@ def every_line_that_names_a_unit():
         offered are what each offers now: the side's bases; and the task forces and then the land units, by name. No list of these
         three has a way to group. The lists that drop down for these lines are gone from the page: `planChoose` and `chooseLine`
         draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of.
-    G6. Each of those lines shows no row until a unit is named (`lineRows` with least 0), to six rows and "and N more", as F3 has
+    G6. Each of those lines shows no row until a unit is named, but where it offers three or fewer, which it shows (`lineRows`
+        with least 0, and F3's rule of three as mended), to six rows and "and N more", as F3 has
         it; the list of each opens in the paper's body, as F8 has it, from YOUR PLAN and from the landing's paper as from FORCES and
         LIMITS.
 
@@ -2279,18 +2289,18 @@ async function main() {
     n = r["land"]
     st = n["start"]
     check(all(st[k].startswith(x) and "0 named of" in st[k] and st[k].endswith("CHOOSE FROM THE LIST") for k, x in (("ships", "Ships and forces As the order above"), ("land_units", "Land units As the order above"), ("source", "Supplied from As the order above"), ("wait_for", "Wait for As the order above")))
-          and st["ticks"] == 0 and st["shipsIds"] == ["pl-3_3-ships-count", "pl-3_3-ships-list"] and st["srcIds"] == ["pl-3_3-source-count", "pl-3_3-source-list"] and st["waitIds"] == ["pl-3_3-wait_for-count", "pl-3_3-wait_for-list"]
+          and st["ticks"] == 7 and st["shipsIds"] == ["pl-3_3-ships-task_force-3", "pl-3_3-ships-task_force-1", "pl-3_3-ships-count", "pl-3_3-ships-list"] and st["srcIds"] == ["pl-3_3-source-base-1", "pl-3_3-source-base-2", "pl-3_3-source-base-3", "pl-3_3-source-count", "pl-3_3-source-list"] and st["waitIds"] == ["pl-3_3-wait_for-count", "pl-3_3-wait_for-list"]
           and st["kinds"][:3] == ["ships", "land_units", "source"] and st["sentStart"] == 0 and st["keys"] == ["pl-3_3-land_units", "pl-3_3-ships", "pl-3_3-source", "pl-3_3-wait_for"] and st["foot"] == ["limhead", "limlist lnrows", "limfoot"],
-          f"G4, G5: on a written landing Ships and forces, Land units, Supplied from and Wait for each say As the order above, the count and CHOOSE FROM THE LIST until a unit is named, and nothing is sent for a line left so ({st})")
+          f"G4, G5: on a written landing Ships and forces, Land units, Supplied from and Wait for each say As the order above, the count and CHOOSE FROM THE LIST until a unit is named, with the units offered as unticked rows where they are three or fewer (the two forces, the two units, the three bases; not Wait for's five), and nothing is sent for a line left so ({st})")
     it = n["items"]
     check(it["ships"] == [["task_force:3", "Bravo", ["2 ships", "(9, 9)"]], ["task_force:1", "Landing force", ["3 ships", "at Saltmere"]]] and it["land_units"] == [["land_unit:2", "Alpha company", ["90 men", "aboard ship"]], ["land_unit:1", "Saltmere battalion", ["600 men", "at Saltmere"]]]
           and [i[1] for i in it["source"]] == ["Saltmere", "Thornwick", "Lunga"] and it["source"][0][2] == ["100 t of supply"] and it["wait_for"] == ["Bravo", "Convoy", "Landing force", "Alpha company", "Saltmere battalion"]
           and it["one"] == [False, False, True, True] and it["bys"] == [["By force", "By port", "As one list"], ["By place", "As one list"], [], []],
           f"G4, G5: a landing offers the task forces not away at the yard, by name, the land units, by name, the side's bases and, for Wait for, the forces and then the units; the ships and land units are grouped as the forces lines are and the source and Wait for take one with no way to group ({it})")
     nm_ = n["named"]
-    check(n["mode"] == ["only", "only"] and nm_["ticks"] == [["pl-3_3-ships-task_force-1+"], ["pl-3_3-land_units-land_unit-2+"], ["pl-3_3-source-base-1+"], ["pl-3_3-wait_for-task_force-3+"]] and "As the order above" not in nm_["said"]
+    check(n["mode"] == ["only", "only"] and nm_["ticks"] == [["pl-3_3-ships-task_force-1+", "pl-3_3-ships-task_force-3-"], ["pl-3_3-land_units-land_unit-2+", "pl-3_3-land_units-land_unit-1-"], ["pl-3_3-source-base-1+", "pl-3_3-source-base-2-", "pl-3_3-source-base-3-"], ["pl-3_3-wait_for-task_force-3+"]] and "As the order above" not in nm_["said"]
           and nm_["ids"][-1] == "pl-3_3-ships-back" and nm_["srcIds"][-1] == "pl-3_3-source-back" and nm_["said"].endswith("CHOOSE FROM THE LIST AS THE ORDER ABOVE"),
-          f"G4: naming the first unit sets the mode only; with units named the line shows their rows, the count, the buttons and AS THE ORDER ABOVE ({n['mode']}, {nm_['ticks']}, {nm_['said']})")
+          f"G4: naming the first unit sets the mode only; with units named the line shows their rows first, ticked, then the others it offers where it offers three or fewer, the count, the buttons and AS THE ORDER ABOVE ({n['mode']}, {nm_['ticks']}, {nm_['said']})")
     check(n["sent"][0] == n["sent"][1] == [{"limit": "forces", "task_forces": [1], "ships": [], "source": 1, "land_units": [2]}, {"limit": "wait_for", "task_force": 3}] and n["sourceOne"] == [3, False],
           f"G13, G2: what a landing sends for the same units named is what it sent, and its source takes one ({n['sent']}, {n['sourceOne']})")
     check(n["back"][:7] == ["staff", 0, "staff", 0, None, None, 0] and n["back"][7] == ["drawPlan:pl-3_3-ships-list", "limAsk", "drawPlan:pl-3_3-land_units-list", "limAsk", "drawPlan:pl-3_3-source-list", "limAsk", "drawPlan:pl-3_3-wait_for-list", "limAsk"] and n["lastOff"] == ["staff", []],
