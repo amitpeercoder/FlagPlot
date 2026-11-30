@@ -44,6 +44,11 @@
 #   pby-5 pilot_armour: aircraft_type_facts.csv row 12005 (unconfirmed); reason: Yes: most PBY-5s had some armour for pilots and gunners by mid-1942, warintheskies (C), the one row of the time, read for 3 June 1942 (its date is known to the month). Decision 0198, rule 76; decision 0200, 14. Settled by the architect.; agreed 2026-11-21
 #   pby-5 self_sealing_tanks: aircraft_type_facts.csv row 12006 (unconfirmed); reason: Partial, which reads as no (decision 0200, 12): most PBY-5s had protected tanks by mid-1942 and the protection covered only part of the fuel, warintheskies (C) with the PBY-5A's sheet, the one row of the time, read for 3 June 1942 (its date is known to the month). Wikipedia's partial (486, low) agrees. Decision 0198, rule 76; decision 0200, 14. Settled by the architect.; agreed 2026-11-21
 #   pby-5 range_normal_nm: aircraft_type_facts.csv row 314 (disputed); reason: 1,245 nm (1,433 statute miles) with 2,000 lb of bombs, pwencycl's PBY-5 page: one low page that gives no sources, and the only range of the PBY-5 with a load; the tool's rule gives her strike radius from it (decision 0029, 6). A Navy sheet of her own was not found (gaps.csv) and stays a gap. Decision 0198, rule 76; decision 0200, 14. Settled by the architect.; agreed 2026-11-21
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-06-03
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-06-03
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-06-03
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-06-03
 # Search radius (decision 0075): a type's range in the scouting condition / 3, rounded down; where it cannot be read the strike radius is kept and the type is listed as not settled
 # Search radius exceptions used (decision 0075):
 #   sbd-3 range_max_nm: aircraft_type_facts.csv row 270 (disputed); reason: It is the one row stating the range in the scout condition, which is what the rule asks for; row 226 states no condition.; agreed 2026-11-13

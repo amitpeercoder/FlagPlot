@@ -18,6 +18,11 @@
 #   g4m1-11 range_normal_nm: aircraft_type_facts.csv row 532 (unconfirmed); reason: 1,834 miles 'with normal fuel and bomb loads': the one row that states the condition a bombing radius needs. It is an Allied summary of late 1943 with no model number. A third of it is 611. No source read states a radius. Settled by the architect; researchers looked for a stated radius twice and found none.; agreed 2026-11-11
 #   g4m1-11 pilot_armour: aircraft_type_facts.csv row 536 (unconfirmed); reason: No: two low-grade sources agree and nothing read says otherwise for 1942. Protection was added from 1943. Settled by the architect.; agreed 2026-11-11
 #   g4m1-11 bomb_load: fits.csv row 28 (unconfirmed); reason: Four 250 kg bombs: one weak source, with a second that gives the same total of 1,000 kg. The 250 kg bomb is also one of the two sizes a source names as dropped on Henderson Field. A raid on an airfield takes no account of the bomb's size (decision 0034, 10), so the choice changes no result here. Settled by the architect.; agreed 2026-11-11
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   b-17e bomb_load: fits.csv row 6819 (valid from 1942-06-03) does not begin after 1942-08-24
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-08-24
+#   pby-5a combat_radius_nm: aircraft_type_facts.csv row 12009 (valid from 1942-06-03) does not begin after 1942-08-24
+#   pby-5a torpedo_load: fits.csv row 6822 (valid from 1942-06-03) does not begin after 1942-08-24
 # Search radius (decision 0075): a type's range in the scouting condition / 3, rounded down; where it cannot be read the strike radius is kept and the type is listed as not settled
 # Search radius exceptions used (decision 0075):
 #   sbd-3 range_max_nm: aircraft_type_facts.csv row 270 (disputed); reason: It is the one row stating the range in the scout condition, which is what the rule asks for; row 226 states no condition.; agreed 2026-11-13

@@ -27,3 +27,17 @@ You are researching for a historical wargame of the Pacific in May and June 1942
 - maximum speed and the height it was reached at.
 
 **For every fact give:** the exact words quoted, the source's title, author or issuing office, date, page or chart number, where it can be read (an archive reference or a link), and the units as printed (statute or nautical miles, US or Imperial gallons). Say plainly when a figure is from a secondary work repeating another, and which. List at the end what you looked for and did not find.
+
+## Part 3. Torpedoes and guns of ships
+
+You are researching for a historical wargame of the Pacific in May and June 1942. I need facts about the torpedoes and main-battery ammunition of warships, each from a primary or official source (a ship's or class's official characteristics, ordnance pamphlets, the Navy's and the US Naval Technical Mission to Japan's reports, DANFS, the Japanese navy's own records), quoted exactly, with the page. Do not estimate, average or reconcile. Where sources disagree, give each. Where you find nothing, say so.
+
+**(a) Torpedo model and tubes, American destroyers.** In May 1942, which torpedo model (Mark 15 or another, with its mod) and how many tubes did each of these classes carry: Porter (Phelps, Balch), Farragut (Dewey, Farragut, Aylwin, Monaghan, Worden), Gridley (Maury) and Gleaves (Gwin)? Note any mount removed before June 1942.
+
+**(b) Torpedo model and tubes, Japanese cruisers.** On 1 May 1942, which torpedo model (Type 90, Type 93 Model 1, other) and how many tubes did each of these carry: the Tone class (Tone, Chikuma), the Mogami class (Mogami, Mikuma, Suzuya, Kumano) and the light cruisers Nagara and Yura?
+
+**(c) Rounds of main-battery ammunition carried per gun,** as designed or as loaded, for the guns of: the Porter, Farragut, Gridley, Sims, Mahan and Atlanta classes (5-inch), the New Orleans and Portland classes (8-inch), and the Nagara, Sendai and Mutsuki classes (14 cm/50 and 12 cm/45).
+
+**(d) Tubes of the Portland class.** Whether the Portland class carried torpedo tubes in 1942.
+
+**For every fact give:** the exact words quoted, the source's title, author or issuing office, date, page or chart number, where it can be read (an archive reference or a link), and the units as printed. Say plainly when a figure is from a secondary work repeating another, and which. List at the end what you looked for and did not find.

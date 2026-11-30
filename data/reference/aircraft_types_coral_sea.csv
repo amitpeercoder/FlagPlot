@@ -42,6 +42,8 @@
 #   a5m4 self_sealing_tanks: aircraft_type_facts.csv row 643 (unconfirmed); reason: No: Plane Dave (C), with which Migflug (row 645, C) agrees; two low rows, ruling 3.; agreed 2026-11-20
 #   a5m4 self_sealing_tanks: aircraft_type_facts.csv row 645 (unconfirmed); reason: No: Migflug (C), the same as row 643.; agreed 2026-11-20
 #   a5m4 range_normal_nm: aircraft_type_facts.csv row 616 (disputed); reason: 500 miles (434 nm) on internal fuel, pwencycl (C). Ruling 1: both rows are grade C; Pacific Eagles' 746 miles 'internal' (646) is the figure pwencycl gives with a drop tank (615) and Wikipedia's maximum (614), so its label is doubted, and the figure stated plainly for internal fuel is read.; agreed 2026-11-20
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-05-06
 # Search radius (decision 0075): a type's range in the scouting condition / 3, rounded down; where it cannot be read the strike radius is kept and the type is listed as not settled
 # Search radius exceptions used (decision 0075):
 #   sbd-3 range_max_nm: aircraft_type_facts.csv row 270 (disputed); reason: It is the one row stating the range in the scout condition, which is what the rule asks for; row 226 states no condition.; agreed 2026-11-13

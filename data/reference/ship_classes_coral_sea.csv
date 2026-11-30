@@ -69,6 +69,8 @@
 #   jp-myoko-class endurance_nm: ship_class_facts.csv row 2654 (disputed); reason: 7,500 nm at 14 knots, Navypedia (B), the better source of the two (ruling 10); Wikipedia's 8,000 (2656, C) says in its text that weight growth cut it.; agreed 2026-11-20
 #   ca-29-chicago light_aa: fits.csv row 1322 (preferred); reason: Fourteen 20 mm, Navypedia's 1942 line naming Chicago, dated only to the year. Ruling 2: read as this list reads Chester's and Astoria's 20 mm rows of 1942 and the Eastern Solomons list Portland's. Unconfirmed as to 6 May; a dated row is to be found.; agreed 2026-11-20
 #   cv-5-yorktown light_aa: fits.csv row 1221 (disputed); reason: Twenty-four 20 mm, Navypedia's mid-1942 line, dated only to the year. Ruling 7 reads Yorktown from her own report, which counts 24 of 20 mm on 8 May (row 1216 to 1218, dated that day only, so the tool cannot place them on 6 May). This row gives the same count and is read in their place (ruling 2: her own report shows the guns aboard two days after the list's date). With the 1.1-inch row 1323 and the class's eight 5-inch/38 she has what her report gives; her .50 calibre guns are machine guns, which the rule does not count.; agreed 2026-11-20
+# Exceptions saying later = true that do nothing on this list, the row they name not beginning after its date (decision 0200, 9):
+#   chokai light_aa: fits.csv row 70 (valid from 1942-05-03) does not begin after 1942-05-06
 # Achieved rates of fire (decision 0070):
 #   salvo: median 1.128571 of 4 cases
 #   destroyer: median 2.444444 of 1 case

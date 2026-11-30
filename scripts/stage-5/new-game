@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Makes the folders of one game of stage 5 (decision 0257, "The two ways").
+Python 3, standard library only.
+
+    new-game --way intent|orders --scenario FILE --seed N --sim-cli PATH
+             --repo PATH [--seat allied] [--budget 1500] [--call-seconds 100]
+             [--warn-at 150] PLAYER_DIR SETTINGS_DIR
+
+Writes `settings.json` and `client-settings.json` (what the client is given
+for the player's session) in SETTINGS_DIR (made if it is not there; the
+game's own file of calls, `game.jsonl`, is made there by the first call), and in
+PLAYER_DIR an empty `notes.md` and an executable `seat`, which calls
+`scripts/stage-5/seat` with SETTINGS_DIR. The player's folder holds those two
+files and nothing else. Both folders must be outside the repository, and not
+one inside the other. Refuses a settings folder that already holds a
+`settings.json` or a `game.jsonl`, and a player folder that is not empty.
+"""
+import argparse
+import json
+import os
+import re
+import stat
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SEAT = os.path.join(HERE, 'seat')
+GUARD = os.path.join(HERE, 'guard')
+
+
+def client_folder(player):
+    """Where the client keeps what it saves of the sessions started in the
+    player's folder: ~/.claude/projects/ and the folder's real path with each
+    character that is not a letter or a digit written as `-` (the folder
+    `session` empties before each session)."""
+    encoded = re.sub(r'[^A-Za-z0-9]', '-', os.path.realpath(player))
+    return os.path.join(os.path.expanduser('~'), '.claude', 'projects', encoded)
+
+
+def inside(path, folder):
+    return os.path.commonpath([path, folder]) == folder
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--way', required=True, choices=['intent', 'orders'])
+    ap.add_argument('--scenario', required=True)
+    ap.add_argument('--seat', default='allied', choices=['allied', 'japanese'])
+    ap.add_argument('--seed', required=True, type=int)
+    ap.add_argument('--sim-cli', required=True)
+    ap.add_argument('--repo', required=True)
+    ap.add_argument('--budget', type=int, default=1500)
+    ap.add_argument('--call-seconds', type=float, default=100)
+    ap.add_argument('--warn-at', type=int, default=150)
+    ap.add_argument('player_dir')
+    ap.add_argument('settings_dir')
+    a = ap.parse_args()
+
+    player = os.path.abspath(a.player_dir)
+    settings = os.path.abspath(a.settings_dir)
+    repo = os.path.abspath(a.repo)
+    if inside(player, settings) or inside(settings, player):
+        sys.exit('new-game: the player folder and the settings folder may not hold one another')
+    for what, folder in (('player', player), ('settings', settings)):
+        if inside(folder, repo):
+            sys.exit(f'new-game: the {what} folder is inside the repository')
+    if os.path.exists(os.path.join(settings, 'settings.json')) or os.path.exists(
+            os.path.join(settings, 'game.jsonl')):
+        sys.exit('new-game: the settings folder already holds a game')
+    if os.path.isdir(player) and os.listdir(player):
+        sys.exit('new-game: the player folder is not empty')
+    sim_cli = os.path.abspath(a.sim_cli)
+    if not os.access(sim_cli, os.X_OK):
+        sys.exit(f'new-game: {sim_cli} is not an executable')
+
+    os.makedirs(player, exist_ok=True)
+    os.makedirs(settings, exist_ok=True)
+    with open(os.path.join(settings, 'settings.json'), 'w') as f:
+        json.dump({
+            'way': a.way,
+            'scenario': a.scenario,
+            'seat': a.seat,
+            'seed': a.seed,
+            'sim_cli': sim_cli,
+            'repo': repo,
+            'budget': a.budget,
+            'call_seconds': a.call_seconds,
+            'warn_at': a.warn_at,
+        }, f, indent=2)
+        f.write('\n')
+    # What the client is given for the player's session (`session` passes it
+    # with --settings): leave to run `./seat` (the guard makes that exact) and
+    # to read and write notes.md, and the time the client allows a command.
+    with open(os.path.join(settings, 'client-settings.json'), 'w') as f:
+        json.dump({
+            # The client keeps a session's saved copy of any answer too large
+            # to show in a folder it names, and lets the session read it with
+            # no leave given; the record of the session itself, in the same
+            # folder, is not for the player.
+            'permissions': {'allow': ['Bash(./seat:*)', 'Read(./notes.md)', 'Write(./notes.md)',
+                                      'Edit(./notes.md)'],
+                            # The launcher names the settings folder and the
+                            # checkout: it is run, not read.
+                            'deny': [f'Read(/{client_folder(player)}/*.jsonl)', 'Read(./seat)',
+                                     'Edit(./seat)', 'Write(./seat)']},
+            'hooks': {'PreToolUse': [{'matcher': 'Bash', 'hooks': [
+                {'type': 'command', 'command': f'python3 -I "{GUARD}"'}]}]},
+            'env': {'BASH_DEFAULT_TIMEOUT_MS': str(int((a.call_seconds + 60) * 1000)),
+                    'BASH_MAX_TIMEOUT_MS': str(int((a.call_seconds + 60) * 1000))},
+        }, f, indent=2)
+        f.write('\n')
+    open(os.path.join(player, 'notes.md'), 'w').close()
+    launcher = os.path.join(player, 'seat')
+    with open(launcher, 'w') as f:
+        f.write('#!/bin/sh\n')
+        f.write(f'exec python3 -I "{SEAT}" "{settings}" "$@"\n')
+    os.chmod(launcher, os.stat(launcher).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    print(f'player folder: {player}')
+    print(f'settings folder: {settings}')
+
+
+if __name__ == '__main__':
+    main()

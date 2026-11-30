@@ -1,0 +1,2543 @@
+# 07b_slice_submarines.toml written out in full, for stage 5's games
+# (decision 0257; decision 0251, rule 10). A game kept as a file of calls
+# cannot name an overlay, so the games are played on this file.
+# It is made by `sim-cli resolve` and never edited by hand. Scenario 141's
+# statement 1d holds it to its overlay.
+
+air_combat = "../../reference/air_combat.toml"
+air_supply = "../../reference/air_supply.toml"
+air_upkeep = "../../reference/air_upkeep.toml"
+aircraft_types = ["../../reference/aircraft_types_eastern_solomons.csv", "../../reference/aircraft_types_rabaul_guadalcanal.csv"]
+class_sides = "../../reference/class_sides_full_slice.csv"
+days = 39
+fatigue = "../../reference/fatigue.toml"
+ground = "../../reference/ground_hunger.toml"
+land_links = "../../map/south_pacific_land_links.csv"
+map = "../../map/south_pacific.csv"
+name = "Stage 3's proof, arrangement (b): the Allied side given nothing, Japanese intents; the staff's setup of the full slice, 7 August to 14 September 1942 (the table's rear bases, decision 0224), on the scale of decision 0251"
+placeholder = true
+port_sizes = "../../reference/port_sizes.csv"
+search = "../../reference/search.toml"
+seed = 1942
+ship_classes = ["../../reference/ship_classes_eastern_solomons.csv", "../../reference/ship_classes.csv", "../../reference/ship_classes_placeholder_transports.csv", "../../reference/ship_classes_placeholder_fast_transport_cargo.csv", "../../reference/ship_classes_guadalcanal_landings.csv"]
+submarine_classes = "../../reference/submarine_classes_1942.csv"
+submarine_torpedoes = "../../reference/submarine_torpedoes_1942.csv"
+submarines = "../../reference/submarines.toml"
+surface_combat = "../../reference/surface_combat.toml"
+trial = "../../reference/trial.toml"
+
+[[air_group]]
+aircraft_type = 2103
+base = 2
+id = 1
+name = "Land attack bombers at Rabaul (4th, Misawa and Kisarazu Air Groups)"
+pilots = 41
+ready = 41
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2102
+base = 2
+id = 2
+name = "Tainan Air Group"
+pilots = 24
+ready = 24
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2102
+available_from = 25
+base = 2
+id = 3
+name = "6th Air Group"
+pilots = 0
+ready = 0
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2100
+available_from = 14
+base = 1
+id = 10
+name = "VMF-223"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2101
+available_from = 14
+base = 1
+id = 11
+name = "VMSB-232"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2100
+available_from = 24
+base = 1
+id = 13
+name = "VMF-224"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2101
+available_from = 24
+base = 1
+id = 14
+name = "VMSB-231"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2100
+available_from = 36
+base = 1
+id = 15
+name = "VF-5"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2100
+available_from = 38
+base = 1
+id = 16
+name = "Fighters from Hornet and Wasp"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2101
+available_from = 38
+base = 1
+id = 17
+name = "VS-3"
+pilots = 0
+ready = 0
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2000
+id = 101
+name = "VF-6"
+ready = 27
+ship = 1
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2001
+id = 102
+name = "VB-6"
+ready = 17
+ship = 1
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2001
+id = 103
+name = "VS-5"
+ready = 16
+ship = 1
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2002
+id = 104
+name = "VT-3"
+ready = 7
+ship = 1
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2000
+id = 105
+name = "VF-5"
+ready = 27
+ship = 11
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2001
+id = 106
+name = "VB-3"
+ready = 15
+ship = 11
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2001
+id = 107
+name = "VS-3"
+ready = 15
+ship = 11
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2002
+id = 108
+name = "VT-8"
+ready = 8
+ship = 11
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2003
+id = 111
+name = "Shokaku fighter unit"
+ready = 23
+ship = 19
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2004
+id = 112
+name = "Shokaku bomber unit"
+ready = 18
+ship = 19
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2005
+id = 113
+name = "Shokaku attack unit"
+ready = 18
+ship = 19
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2003
+id = 114
+name = "Zuikaku fighter unit"
+ready = 19
+ship = 20
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2004
+id = 115
+name = "Zuikaku bomber unit"
+ready = 9
+ship = 20
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2005
+id = 116
+name = "Zuikaku attack unit"
+ready = 18
+ship = 20
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2006
+id = 117
+name = "Chikuma floatplanes"
+ready = 5
+ship = 21
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2003
+id = 118
+name = "Ryujo fighter unit"
+ready = 23
+ship = 33
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2005
+id = 119
+name = "Ryujo attack unit"
+ready = 6
+ship = 33
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2006
+id = 120
+name = "Tone floatplanes"
+ready = 5
+ship = 34
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2004
+id = 121
+name = "Shokaku bomber unit, second wave"
+ready = 9
+ship = 19
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2004
+id = 122
+name = "Zuikaku bomber unit, second wave"
+ready = 18
+ship = 20
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2003
+id = 123
+name = "Shokaku fighter unit, second wave escort"
+ready = 3
+ship = 19
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2003
+id = 124
+name = "Zuikaku fighter unit, second wave escort"
+ready = 6
+ship = 20
+side = "japanese"
+
+[[air_group]]
+aircraft_type = 2002
+id = 125
+name = "VT-3, attack group"
+ready = 7
+ship = 1
+side = "allied"
+
+[[air_group]]
+aircraft_type = 2002
+id = 126
+name = "VT-8, second group"
+ready = 5
+ship = 11
+side = "allied"
+
+[[arrival]]
+air_group = 10
+aircraft = 19
+day = 14
+pilots = 19
+
+[[arrival]]
+air_group = 11
+aircraft = 12
+day = 14
+pilots = 12
+
+[[arrival]]
+air_group = 13
+aircraft = 19
+day = 24
+pilots = 19
+
+[[arrival]]
+air_group = 14
+aircraft = 12
+day = 24
+pilots = 12
+
+[[arrival]]
+air_group = 3
+aircraft = 13
+day = 25
+pilots = 13
+
+[[arrival]]
+air_group = 15
+aircraft = 24
+day = 36
+pilots = 24
+
+[[arrival]]
+air_group = 16
+aircraft = 18
+day = 38
+pilots = 18
+
+[[arrival]]
+air_group = 17
+aircraft = 12
+day = 38
+pilots = 12
+
+[[base]]
+aircraft_repairs_per_day = 3
+airfield = false
+airfield_work = 13763
+anti_aircraft = 8
+fuel_t = 400
+id = 1
+name = "Lunga"
+q = 2
+r = -4
+side = "japanese"
+supply_t = 1090
+
+[[base]]
+aircraft_repairs_per_day = 4
+fuel_t = 50000
+id = 2
+name = "Rabaul"
+q = -5
+r = -13
+side = "japanese"
+supply_t = 10000
+
+[[base]]
+fuel_t = 600
+id = 3
+name = "Espiritu Santo"
+q = 7
+r = 6
+side = "allied"
+supply_t = 2120
+
+[[base]]
+airfield = false
+id = 4
+name = "Tulagi"
+q = 3
+r = -5
+side = "japanese"
+supply_t = 22
+
+[[base]]
+airfield = false
+id = 5
+name = "Placeholder Japanese stock at Taivu"
+on_map = false
+q = 3
+r = -4
+side = "japanese"
+supply_t = 0
+
+[[base]]
+airfield = false
+id = 6
+name = "Placeholder Japanese stock west of the Lunga"
+on_map = false
+q = 2
+r = -5
+side = "japanese"
+supply_t = 71
+
+[[base]]
+airfield = false
+id = 7
+name = "Shortland"
+q = -2
+r = -8
+side = "japanese"
+
+[[believed_force]]
+at_base = 2
+day = 0
+kind = "cruiser"
+name = "Placeholder Japanese cruiser force"
+note = "Decision 0173, 11: rests on no source yet; the research of what the Allied command believed of the Japanese forces before 7 August 1942 is owed."
+placeholder = true
+ships = 6
+side = "allied"
+standing = "present"
+
+[[believed_force]]
+kind = "carrier"
+name = "Placeholder Japanese carrier force"
+note = "Decision 0173, 11: rests on no source yet; the research of what the Allied command believed of the Japanese forces before 7 August 1942 is owed."
+placeholder = true
+ships = 8
+side = "allied"
+standing = "unknown"
+
+[[believed_force]]
+kind = "carrier"
+name = "Placeholder Allied carrier force"
+note = "Decision 0173, 11: rests on no source yet; the research of what the Japanese command believed of the Allied forces before 7 August 1942 is owed."
+placeholder = true
+ships = 8
+side = "japanese"
+standing = "unknown"
+
+[[believed_intent]]
+base = 1
+intent_kind = "hold"
+note = "Decision 0173, 11: the Japanese side believed to mean to hold Lunga. Rests on no source yet; the research of what the Allied command believed of the Japanese purpose before 7 August 1942 is owed."
+placeholder = true
+side = "allied"
+
+[[believed_intent]]
+base = 4
+intent_kind = "hold"
+note = "Decision 0173, 11: the Japanese side believed to mean to hold Tulagi. Rests on no source yet; the research of what the Allied command believed of the Japanese purpose before 7 August 1942 is owed."
+placeholder = true
+side = "allied"
+
+[[command]]
+day = 1
+intent = 1
+intent_kind = "control_island"
+island = 1
+kind = "set_intent"
+side = "japanese"
+
+[[command]]
+day = 1
+intent = 2
+intent_kind = "control_island"
+island = 2
+kind = "set_intent"
+side = "japanese"
+
+[[command]]
+day = 1
+given = true
+kind = "set_leave"
+leave = "prepare"
+side = "japanese"
+
+[[command]]
+day = 1
+given = true
+kind = "set_leave"
+leave = "launch"
+side = "japanese"
+
+[[estimate]]
+men = 5275
+q = 2
+r = -4
+side = "allied"
+
+[[estimate]]
+men = 1850
+q = 3
+r = -5
+side = "allied"
+
+[[formation]]
+id = 1046
+name = "1st Marine Division"
+side = "allied"
+
+[[formation]]
+id = 1069
+name = "5th Marines"
+parent = 1046
+side = "allied"
+
+[[formation]]
+id = 1055
+name = "2d Battalion, 5th Marines"
+parent = 1069
+side = "allied"
+
+[[formation]]
+id = 1048
+name = "1st Parachute Battalion"
+parent = 1046
+side = "allied"
+
+[[formation]]
+id = 1049
+name = "1st Pioneer Battalion"
+parent = 1046
+side = "allied"
+
+[[formation]]
+id = 1050
+name = "1st Raider Battalion"
+side = "allied"
+
+[[formation]]
+id = 1077
+name = "Combat Group A (5th Marines, reinforced, less 2d Battalion)"
+parent = 1046
+side = "allied"
+
+[[formation]]
+id = 1078
+name = "Combat Group B (1st Marines, reinforced)"
+parent = 1046
+side = "allied"
+
+[[formation]]
+id = 1070
+name = "6th Naval Construction Battalion"
+side = "allied"
+
+[[formation]]
+id = 1080
+name = "CUB One (Naval Construction and Base unit)"
+side = "allied"
+
+[[formation]]
+id = 1003
+name = "Seventeenth Army"
+side = "japanese"
+
+[[formation]]
+id = 1025
+name = "Kawaguchi Detachment (35th Infantry Brigade)"
+parent = 1003
+side = "japanese"
+
+[[formation]]
+id = 1001
+name = "124th Infantry Regiment"
+parent = 1025
+side = "japanese"
+
+[[formation]]
+id = 1029
+name = "Oka group (124th Infantry headquarters and 2d Battalion)"
+parent = 1001
+side = "japanese"
+
+[[formation]]
+id = 1016
+name = "Aoba Detachment"
+parent = 1003
+side = "japanese"
+
+[[formation]]
+id = 1022
+name = "Ichiki Detachment"
+side = "japanese"
+
+[[formation]]
+id = 1023
+name = "Ichiki Detachment, first echelon (advance unit)"
+parent = 1022
+side = "japanese"
+
+[[formation]]
+id = 1000
+name = "11th Naval Construction Unit"
+side = "japanese"
+
+[[formation]]
+id = 1002
+name = "13th Naval Construction Unit"
+side = "japanese"
+
+[[formation]]
+id = 1017
+name = "Japanese construction unit, Tulagi and Gavutu"
+side = "japanese"
+
+[[formation]]
+id = 1027
+name = "Japanese naval garrison (guard unit and naval landing troops), Guadalcanal"
+side = "japanese"
+
+[[formation]]
+id = 1033
+name = "Yokosuka 5th Special Naval Landing Force"
+side = "japanese"
+
+[[island]]
+name = "Guadalcanal"
+number = 1
+
+[[island.places]]
+base = 1
+
+[[island]]
+name = "Tulagi"
+number = 2
+
+[[island.places]]
+base = 4
+
+[[island]]
+name = "Guadalcanal and Tulagi"
+number = 3
+
+[[island.places]]
+base = 1
+
+[[island.places]]
+base = 4
+
+[[land_unit]]
+formation = 1077
+id = 1
+men = 4306
+name = "Combat Group A (5th Marines less 2/5)"
+posture = "attack"
+side = "allied"
+task_force = 20
+
+[[land_unit]]
+formation = 1078
+id = 2
+men = 4561
+name = "Combat Group B (1st Marines)"
+posture = "attack"
+side = "allied"
+task_force = 20
+
+[[land_unit]]
+id = 3
+men = 1373
+name = "Support Group, Guadalcanal"
+posture = "attack"
+side = "allied"
+task_force = 20
+
+[[land_unit]]
+formation = 1049
+id = 4
+men = 660
+name = "1st Pioneer Battalion"
+side = "allied"
+task_force = 20
+working = true
+
+[[land_unit]]
+formation = 1050
+id = 5
+men = 828
+name = "1st Raider Battalion"
+posture = "attack"
+side = "allied"
+task_force = 21
+
+[[land_unit]]
+formation = 1048
+id = 6
+men = 395
+name = "1st Parachute Battalion"
+posture = "attack"
+side = "allied"
+task_force = 21
+
+[[land_unit]]
+formation = 1055
+id = 7
+men = 1085
+name = "2d Battalion, 5th Marines"
+posture = "attack"
+side = "allied"
+task_force = 21
+
+[[land_unit]]
+id = 8
+men = 3767
+name = "2d Marines and the rest of the Tulagi side"
+posture = "attack"
+side = "allied"
+task_force = 21
+
+[[land_unit]]
+formation = 1080
+id = 9
+men = 123
+name = "CUB One detachment"
+side = "allied"
+task_force = 22
+working = true
+
+[[land_unit]]
+formation = 1070
+id = 10
+men = 392
+name = "6th Naval Construction Battalion"
+side = "allied"
+task_force = 26
+working = true
+
+[[land_unit]]
+formation = 1027
+id = 11
+men = 240
+name = "Naval guard troops, Lunga"
+q = 2
+r = -4
+side = "japanese"
+
+[[land_unit]]
+formation = 1000
+id = 12
+men = 900
+name = "11th Construction Unit"
+q = 2
+r = -4
+side = "japanese"
+working = true
+
+[[land_unit]]
+formation = 1002
+id = 13
+men = 900
+name = "13th Construction Unit"
+q = 2
+r = -4
+side = "japanese"
+working = true
+
+[[land_unit]]
+id = 14
+men = 240
+name = "Tulagi garrison"
+q = 3
+r = -5
+side = "japanese"
+
+[[land_unit]]
+formation = 1017
+id = 15
+men = 200
+name = "Construction unit, Tulagi"
+q = 3
+r = -5
+side = "japanese"
+working = true
+
+[[land_unit]]
+formation = 1033
+id = 16
+men = 200
+name = "Yokosuka 5th Special Naval Landing Force"
+side = "japanese"
+task_force = 30
+
+[[land_unit]]
+formation = 1023
+id = 17
+men = 916
+name = "Ichiki Detachment, first echelon"
+side = "japanese"
+task_force = 31
+
+[[land_unit]]
+id = 18
+men = 900
+name = "Force landed at Tassafaronga on 29 August"
+side = "japanese"
+task_force = 32
+
+[[land_unit]]
+formation = 1025
+id = 19
+men = 1200
+name = "Kawaguchi main body, part 1"
+side = "japanese"
+task_force = 33
+
+[[land_unit]]
+formation = 1025
+id = 20
+men = 150
+name = "Kawaguchi main body, part 2"
+side = "japanese"
+task_force = 34
+
+[[land_unit]]
+formation = 1025
+id = 21
+men = 1000
+name = "Kawaguchi main body, part 3"
+side = "japanese"
+task_force = 35
+
+[[land_unit]]
+formation = 1025
+id = 22
+men = 370
+name = "Kawaguchi main body, part 4"
+side = "japanese"
+task_force = 36
+
+[[land_unit]]
+formation = 1025
+id = 23
+men = 370
+name = "Kawaguchi main body, part 5"
+side = "japanese"
+task_force = 37
+
+[[land_unit]]
+formation = 1016
+id = 24
+men = 637
+name = "Aoba Detachment, part"
+side = "japanese"
+task_force = 38
+
+[[land_unit]]
+formation = 1029
+id = 25
+men = 333
+name = "Oka group"
+side = "japanese"
+task_force = 39
+
+[objectives]
+decisive = 60
+horizon_days = 184
+major = 40
+minor = 20
+scale_decision = 251
+
+[objectives.allied]
+mission = "Take Lunga and Tulagi, build and hold the airfield, land the convoy there, keep the field flying, and win the carrier fight. The Japanese carriers are expected to come down from the north."
+
+[[objectives.allied.objective]]
+kind = "ships_sunk"
+
+[objectives.allied.objective.points]
+auxiliary = 2
+battleship = 16
+carrier = 20
+cruiser = 8
+destroyer = 2
+transport = 4
+
+[[objectives.allied.objective]]
+kind = "ships_out_of_action"
+
+[objectives.allied.objective.points]
+auxiliary = 1
+battleship = 8
+carrier = 10
+cruiser = 4
+destroyer = 1
+transport = 2
+
+[[objectives.allied.objective]]
+kind = "aircraft_destroyed"
+points = "0.1"
+
+[[objectives.allied.objective]]
+base = 1
+kind = "cargo_landed"
+points_per_t = "0.01"
+
+[[objectives.allied.objective]]
+base = 1
+kind = "base_open"
+points = 20
+
+[[objectives.allied.objective]]
+base = 1
+kind = "base_held"
+points = 20
+
+[[objectives.allied.objective]]
+base = 4
+kind = "base_held"
+points = 10
+
+[[objectives.allied.objective]]
+kind = "men_lost"
+points_per_100_men = 1
+
+[objectives.japanese]
+mission = "Hold Lunga and Tulagi or take them back, close the airfield, sink what supplies it, and win the carrier fight. The American carriers are believed to be south or east of Guadalcanal."
+
+[[objectives.japanese.objective]]
+kind = "ships_sunk"
+
+[objectives.japanese.objective.points]
+auxiliary = 2
+battleship = 16
+carrier = 20
+cruiser = 8
+destroyer = 2
+transport = 4
+
+[[objectives.japanese.objective]]
+kind = "ships_out_of_action"
+
+[objectives.japanese.objective.points]
+auxiliary = 1
+battleship = 8
+carrier = 10
+cruiser = 4
+destroyer = 1
+transport = 2
+
+[[objectives.japanese.objective]]
+kind = "aircraft_destroyed"
+points = "0.1"
+
+[[objectives.japanese.objective]]
+base = 1
+closed = true
+kind = "base_open"
+points = 20
+
+[[objectives.japanese.objective]]
+base = 1
+kind = "base_held"
+points = 20
+
+[[objectives.japanese.objective]]
+base = 4
+kind = "base_held"
+points = 10
+
+[[objectives.japanese.objective]]
+kind = "men_lost"
+points_per_100_men = 1
+
+[[replacement]]
+aircraft_per_day = 2
+aircraft_type = 2103
+base = 2
+pilots_per_day = 2
+side = "japanese"
+
+[[replacement]]
+aircraft_per_day = 2
+aircraft_type = 2102
+base = 2
+pilots_per_day = 2
+side = "japanese"
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 52
+name = "Placeholder troop transport, Guadalcanal 1"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 53
+name = "Placeholder troop transport, Guadalcanal 2"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 54
+name = "Placeholder troop transport, Guadalcanal 3"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 55
+name = "Placeholder troop transport, Guadalcanal 4"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 56
+name = "Placeholder troop transport, Guadalcanal 5"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 57
+name = "Placeholder troop transport, Guadalcanal 6"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 58
+name = "Placeholder troop transport, Guadalcanal 7"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 59
+name = "Placeholder troop transport, Guadalcanal 8"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 60
+name = "Placeholder troop transport, Guadalcanal 9"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 61
+name = "Placeholder troop transport, Guadalcanal 10"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 62
+name = "Placeholder troop transport, Guadalcanal 11"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 63
+name = "Placeholder troop transport, Guadalcanal 12"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 64
+name = "Placeholder troop transport, Guadalcanal 13"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 65
+name = "Placeholder troop transport, Guadalcanal 14"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 66
+name = "Placeholder troop transport, Guadalcanal 15"
+side = "allied"
+supply_t = 156
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 67
+name = "Placeholder troop transport, Guadalcanal 16"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 68
+name = "Placeholder troop transport, Guadalcanal 17"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 69
+name = "Placeholder troop transport, Guadalcanal 18"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 70
+name = "Placeholder troop transport, Guadalcanal 19"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 71
+name = "Placeholder troop transport, Guadalcanal 20"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 72
+name = "Placeholder troop transport, Guadalcanal 21"
+side = "allied"
+supply_t = 155
+task_force = 20
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 73
+name = "Placeholder troop transport, Tulagi 1"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 74
+name = "Placeholder troop transport, Tulagi 2"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 75
+name = "Placeholder troop transport, Tulagi 3"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 76
+name = "Placeholder troop transport, Tulagi 4"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 77
+name = "Placeholder troop transport, Tulagi 5"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 78
+name = "Placeholder troop transport, Tulagi 6"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 79
+name = "Placeholder troop transport, Tulagi 7"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 80
+name = "Placeholder troop transport, Tulagi 8"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 81
+name = "Placeholder troop transport, Tulagi 9"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 82
+name = "Placeholder troop transport, Tulagi 10"
+side = "allied"
+supply_t = 152
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 83
+name = "Placeholder troop transport, Tulagi 11"
+side = "allied"
+supply_t = 151
+task_force = 21
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 84
+name = "Placeholder troop transport, Tulagi 12"
+side = "allied"
+supply_t = 151
+task_force = 21
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 85
+name = "Placeholder fast transport with cargo 1"
+side = "allied"
+supply_t = 30
+task_force = 22
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 86
+name = "Placeholder fast transport with cargo 2"
+side = "allied"
+supply_t = 30
+task_force = 22
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 87
+name = "Placeholder fast transport with cargo 3"
+side = "allied"
+supply_t = 30
+task_force = 22
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 88
+name = "Placeholder fast transport with cargo 4"
+side = "allied"
+supply_t = 30
+task_force = 22
+
+[[ship]]
+class = 3
+fuel_t = 1000
+id = 89
+name = "Placeholder cargo ship, run of 21 August 1"
+side = "allied"
+supply_t = 1000
+task_force = 23
+
+[[ship]]
+class = 3
+fuel_t = 1000
+id = 90
+name = "Placeholder cargo ship, run of 21 August 2"
+side = "allied"
+supply_t = 1000
+task_force = 23
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 91
+name = "Placeholder fast transport, crossings 1"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 92
+name = "Placeholder fast transport, crossings 2"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 93
+name = "Placeholder fast transport, crossings 3"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 94
+name = "Placeholder fast transport, crossings 4"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 95
+name = "Placeholder fast transport, crossings 5"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 96
+name = "Placeholder fast transport, crossings 6"
+side = "allied"
+task_force = 24
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 97
+name = "Placeholder fast transport, Parachutists 1"
+side = "allied"
+task_force = 25
+
+[[ship]]
+class = 11
+fuel_t = 500
+id = 98
+name = "Placeholder fast transport, Parachutists 2"
+side = "allied"
+task_force = 25
+
+[[ship]]
+class = 10
+fuel_t = 1000
+id = 99
+name = "Placeholder troop transport, Seabees 1"
+side = "allied"
+task_force = 26
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 100
+name = "Placeholder fast transport with cargo, task force 30, 1"
+side = "japanese"
+supply_t = 7
+task_force = 30
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 101
+name = "Placeholder fast transport with cargo, task force 31, 1"
+side = "japanese"
+supply_t = "6.412"
+task_force = 31
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 102
+name = "Placeholder fast transport with cargo, task force 31, 2"
+side = "japanese"
+supply_t = "6.412"
+task_force = 31
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 103
+name = "Placeholder fast transport with cargo, task force 31, 3"
+side = "japanese"
+supply_t = "6.412"
+task_force = 31
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 104
+name = "Placeholder fast transport with cargo, task force 31, 4"
+side = "japanese"
+supply_t = "6.412"
+task_force = 31
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 105
+name = "Placeholder fast transport with cargo, task force 31, 5"
+side = "japanese"
+supply_t = "6.412"
+task_force = 31
+
+[[ship]]
+class = 3009
+fuel_t = 475
+id = 106
+name = "Fubuki"
+side = "japanese"
+task_force = 32
+
+[[ship]]
+class = 3009
+fuel_t = 475
+id = 107
+name = "Shirayuki"
+side = "japanese"
+task_force = 32
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 108
+name = "Placeholder fast transport with cargo, task force 32, 1"
+side = "japanese"
+supply_t = "10.5"
+task_force = 32
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 109
+name = "Placeholder fast transport with cargo, task force 32, 2"
+side = "japanese"
+supply_t = "10.5"
+task_force = 32
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 110
+name = "Placeholder fast transport with cargo, task force 32, 3"
+side = "japanese"
+supply_t = "10.5"
+task_force = 32
+
+[[ship]]
+class = 3010
+fuel_t = 475
+id = 111
+name = "Hatsuyuki"
+side = "japanese"
+task_force = 33
+
+[[ship]]
+class = 3010
+fuel_t = 475
+id = 112
+name = "Amagiri"
+side = "japanese"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 113
+name = "Placeholder fast transport with cargo, task force 33, 1"
+side = "japanese"
+supply_t = "16.8"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 114
+name = "Placeholder fast transport with cargo, task force 33, 2"
+side = "japanese"
+supply_t = "16.8"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 115
+name = "Placeholder fast transport with cargo, task force 33, 3"
+side = "japanese"
+supply_t = "16.8"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 116
+name = "Placeholder fast transport with cargo, task force 33, 4"
+side = "japanese"
+supply_t = "16.8"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 117
+name = "Placeholder fast transport with cargo, task force 33, 5"
+side = "japanese"
+supply_t = "16.8"
+task_force = 33
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 118
+name = "Placeholder fast transport with cargo, task force 34, 1"
+side = "japanese"
+supply_t = "10.5"
+task_force = 34
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 119
+name = "Placeholder fast transport with cargo, task force 35, 1"
+side = "japanese"
+supply_t = 14
+task_force = 35
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 120
+name = "Placeholder fast transport with cargo, task force 35, 2"
+side = "japanese"
+supply_t = 14
+task_force = 35
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 121
+name = "Placeholder fast transport with cargo, task force 35, 3"
+side = "japanese"
+supply_t = 14
+task_force = 35
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 122
+name = "Placeholder fast transport with cargo, task force 35, 4"
+side = "japanese"
+supply_t = 14
+task_force = 35
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 123
+name = "Placeholder fast transport with cargo, task force 35, 5"
+side = "japanese"
+supply_t = 14
+task_force = 35
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 124
+name = "Placeholder fast transport with cargo, task force 36, 1"
+side = "japanese"
+supply_t = "12.95"
+task_force = 36
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 125
+name = "Placeholder fast transport with cargo, task force 36, 2"
+side = "japanese"
+supply_t = "12.95"
+task_force = 36
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 126
+name = "Placeholder fast transport with cargo, task force 37, 1"
+side = "japanese"
+supply_t = "12.95"
+task_force = 37
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 127
+name = "Placeholder fast transport with cargo, task force 37, 2"
+side = "japanese"
+supply_t = "12.95"
+task_force = 37
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 128
+name = "Placeholder fast transport with cargo, task force 38, 1"
+side = "japanese"
+supply_t = "11.1475"
+task_force = 38
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 129
+name = "Placeholder fast transport with cargo, task force 38, 2"
+side = "japanese"
+supply_t = "11.1475"
+task_force = 38
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 130
+name = "Placeholder fast transport with cargo, task force 38, 3"
+side = "japanese"
+supply_t = "11.1475"
+task_force = 38
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 131
+name = "Placeholder fast transport with cargo, task force 38, 4"
+side = "japanese"
+supply_t = "11.1475"
+task_force = 38
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 132
+name = "Placeholder fast transport with cargo, task force 39, 1"
+side = "japanese"
+supply_t = "11.655"
+task_force = 39
+
+[[ship]]
+class = 12
+fuel_t = 500
+id = 133
+name = "Placeholder fast transport with cargo, task force 39, 2"
+side = "japanese"
+supply_t = "11.655"
+task_force = 39
+
+[[ship]]
+class = 2020
+fuel_t = 4360
+id = 1
+name = "USS Enterprise"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2017
+fuel_t = 5550
+id = 2
+name = "USS North Carolina"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2019
+fuel_t = 2614
+id = 3
+name = "USS Portland"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2010
+fuel_t = 1481
+id = 4
+name = "USS Atlanta"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2018
+fuel_t = 651
+id = 5
+name = "USS Balch"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2011
+fuel_t = 491
+id = 6
+name = "USS Benham"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2011
+fuel_t = 491
+id = 7
+name = "USS Ellet"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2014
+fuel_t = 525
+id = 8
+name = "USS Maury"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2013
+fuel_t = 467
+id = 9
+name = "USS Grayson"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2013
+fuel_t = 467
+id = 10
+name = "USS Monssen"
+side = "allied"
+task_force = 1
+
+[[ship]]
+class = 2015
+fuel_t = 8400
+id = 11
+name = "USS Saratoga"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2016
+fuel_t = 1900
+id = 12
+name = "USS New Orleans"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2016
+fuel_t = 1900
+id = 13
+name = "USS Minneapolis"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2012
+fuel_t = 607
+id = 14
+name = "USS Farragut"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2012
+fuel_t = 607
+id = 15
+name = "USS Macdonough"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2012
+fuel_t = 607
+id = 16
+name = "USS Worden"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2012
+fuel_t = 607
+id = 17
+name = "USS Dale"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2018
+fuel_t = 651
+id = 18
+name = "USS Phelps"
+side = "allied"
+task_force = 2
+
+[[ship]]
+class = 2007
+fuel_t = 4100
+id = 19
+name = "Shokaku"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2006
+fuel_t = 4100
+id = 20
+name = "Zuikaku"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2008
+fuel_t = 2690
+id = 21
+name = "Chikuma"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2002
+fuel_t = 6330
+id = 22
+name = "Hiei"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2002
+fuel_t = 6330
+id = 23
+name = "Kirishima"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2003
+fuel_t = 2310
+id = 24
+name = "Kumano"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2003
+fuel_t = 2310
+id = 25
+name = "Suzuya"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2004
+fuel_t = 1260
+id = 26
+name = "Nagara"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2001
+fuel_t = 500
+id = 27
+name = "Akigumo"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2009
+fuel_t = 500
+id = 28
+name = "Kazagumo"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2009
+fuel_t = 500
+id = 29
+name = "Makigumo"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2009
+fuel_t = 500
+id = 30
+name = "Yugumo"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2000
+fuel_t = 1071
+id = 31
+name = "Akizuki"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2001
+fuel_t = 500
+id = 32
+name = "Hatsukaze"
+side = "japanese"
+task_force = 3
+
+[[ship]]
+class = 2005
+fuel_t = 2490
+id = 33
+name = "Ryujo"
+side = "japanese"
+task_force = 4
+
+[[ship]]
+class = 2008
+fuel_t = 2690
+id = 34
+name = "Tone"
+side = "japanese"
+task_force = 4
+
+[[ship]]
+class = 2001
+fuel_t = 500
+id = 35
+name = "Amatsukaze"
+side = "japanese"
+task_force = 4
+
+[[ship]]
+class = 2001
+fuel_t = 500
+id = 36
+name = "Tokitsukaze"
+side = "japanese"
+task_force = 4
+
+[[ship]]
+class = 3
+fuel_t = 1000
+id = 37
+name = "Placeholder cargo ship 1"
+side = "allied"
+task_force = 5
+
+[[ship]]
+class = 3
+fuel_t = 1000
+id = 38
+name = "Placeholder cargo ship 2"
+side = "allied"
+task_force = 5
+
+[[ship]]
+class = 2
+fuel_t = 500
+id = 39
+name = "Placeholder destroyer 1"
+side = "allied"
+task_force = 5
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 40
+name = "Placeholder cruiser A1"
+side = "japanese"
+task_force = 6
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 41
+name = "Placeholder cruiser A2"
+side = "japanese"
+task_force = 6
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 42
+name = "Placeholder cruiser B1"
+side = "allied"
+task_force = 7
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 43
+name = "Placeholder cruiser B2"
+side = "allied"
+task_force = 7
+
+[[ship]]
+class = 2
+fuel_t = 500
+id = 44
+name = "Placeholder destroyer bystander"
+side = "allied"
+task_force = 8
+
+[[ship]]
+class = 2
+fuel_t = 5
+id = 45
+name = "Placeholder dry destroyer"
+side = "allied"
+task_force = 9
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 50
+name = "Placeholder cruiser E1"
+side = "japanese"
+task_force = 12
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 51
+name = "Placeholder cruiser F1"
+side = "allied"
+task_force = 13
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 46
+name = "Placeholder cruiser C1"
+side = "japanese"
+task_force = 10
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 47
+name = "Placeholder cruiser C2"
+side = "japanese"
+task_force = 10
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 48
+name = "Placeholder cruiser D1"
+side = "allied"
+task_force = 11
+
+[[ship]]
+class = 1
+fuel_t = 2000
+id = 49
+name = "Placeholder cruiser D2"
+side = "allied"
+task_force = 11
+
+[side.allied]
+expects_boats_off_own_bases = true
+staff_chooses_supply_sources = true
+submarine_pattern = "off_bases"
+
+[side.japanese]
+expects_boats_off_own_bases = false
+staff_chooses_supply_sources = true
+submarine_pattern = "lines"
+
+[[submarine]]
+class = 6009
+home = 3
+id = 1
+name = "USS S-38"
+q = -5
+r = -12
+side = "allied"
+
+[[submarine]]
+class = 6010
+enters = 4
+home = 3
+id = 2
+name = "USS S-44"
+q = -3
+r = -17
+side = "allied"
+
+[[submarine]]
+class = 6009
+enters = 27
+home = 3
+id = 3
+leave_day = 38
+name = "USS S-37"
+q = 2
+r = -5
+side = "allied"
+
+[[submarine]]
+class = 6010
+enters = 20
+home = 3
+id = 4
+name = "USS S-42"
+q = 2
+r = -5
+side = "allied"
+
+[[submarine]]
+class = 6010
+enters = 25
+home = 3
+id = 5
+name = "USS S-45"
+q = -2
+r = -8
+side = "allied"
+
+[[submarine]]
+class = 6008
+enters = 7
+home = 2
+id = 6
+name = "I-122"
+q = 3
+r = -5
+side = "japanese"
+
+[[submarine]]
+class = 6008
+enters = 6
+home = 2
+id = 7
+name = "I-123"
+q = 2
+r = -4
+side = "japanese"
+
+[[submarine]]
+class = 6007
+enters = 17
+home = 2
+id = 8
+leave_day = 31
+name = "RO-34"
+q = 2
+r = -4
+side = "japanese"
+
+[[submarine]]
+class = 6003
+enters = 17
+home = 2
+id = 9
+name = "I-19"
+q = 7
+r = -8
+side = "japanese"
+
+[[submarine]]
+class = 6003
+enters = 17
+home = 2
+id = 10
+name = "I-17"
+q = 9
+r = -9
+side = "japanese"
+
+[[submarine]]
+class = 6003
+enters = 18
+home = 2
+id = 11
+name = "I-33"
+q = 8
+r = -5
+side = "japanese"
+
+[[submarine]]
+class = 6003
+enters = 25
+home = 2
+id = 12
+name = "I-26"
+q = 8
+r = -3
+side = "japanese"
+
+[[submarine]]
+class = 6014
+enters = 25
+home = 2
+id = 13
+leave_day = 36
+name = "I-11"
+q = 4
+r = -2
+side = "japanese"
+
+[[task_force]]
+home_port = 3
+id = 20
+mission = "transport"
+name = "Placeholder transports, Guadalcanal"
+q = -1
+r = -4
+side = "allied"
+
+[[task_force]]
+home_port = 3
+id = 21
+mission = "transport"
+name = "Placeholder transports, Tulagi"
+q = 0
+r = -5
+side = "allied"
+
+[[task_force]]
+at_base = 3
+available_from = 8
+home_port = 3
+id = 22
+mission = "transport"
+name = "Placeholder fast transports with cargo, run of 15 August"
+side = "allied"
+
+[[task_force]]
+at_base = 3
+available_from = 13
+home_port = 3
+id = 23
+mission = "transport"
+name = "Placeholder cargo ships, run of 21 August"
+side = "allied"
+
+[[task_force]]
+at_base = 3
+available_from = 11
+home_port = 3
+id = 24
+mission = "transport"
+name = "Placeholder fast transports, the Tulagi crossings"
+side = "allied"
+
+[[task_force]]
+at_base = 3
+available_from = 21
+home_port = 3
+id = 25
+mission = "transport"
+name = "Placeholder fast transports, the Parachutists' crossing"
+side = "allied"
+
+[[task_force]]
+at_base = 3
+available_from = 24
+home_port = 3
+id = 26
+mission = "transport"
+name = "Placeholder transport, the Seabees of 1 September"
+side = "allied"
+
+[[task_force]]
+at_base = 2
+available_from = 9
+home_port = 2
+id = 30
+mission = "transport"
+name = "Placeholder run of 16 August, the Yokosuka 5th Special Naval Landing Force"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 12
+home_port = 2
+id = 31
+mission = "transport"
+name = "Placeholder run of 18 August, the Ichiki Detachment"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 22
+home_port = 2
+id = 32
+mission = "transport"
+name = "Run of 29 August to Tassafaronga"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 24
+home_port = 2
+id = 33
+mission = "transport"
+name = "Run of 31 August to Taivu, Kawaguchi part 1"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 26
+home_port = 2
+id = 34
+mission = "transport"
+name = "Placeholder run of 2 September, Kawaguchi part 2"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 28
+home_port = 2
+id = 35
+mission = "transport"
+name = "Placeholder run of 4 September, Kawaguchi part 3"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 29
+home_port = 2
+id = 36
+mission = "transport"
+name = "Placeholder run of 5 September, Kawaguchi part 4"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 30
+home_port = 2
+id = 37
+mission = "transport"
+name = "Placeholder run of 6 September, Kawaguchi part 5"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 35
+home_port = 2
+id = 38
+mission = "transport"
+name = "Placeholder run of 11 September to Kamimbo, the Aoba Detachment"
+side = "japanese"
+
+[[task_force]]
+at_base = 2
+available_from = 30
+home_port = 2
+id = 39
+mission = "transport"
+name = "Placeholder barges of early September, the Oka group"
+side = "japanese"
+
+[[task_force]]
+id = 1
+mission = "carrier"
+name = "Task Force 16"
+q = 7
+r = -5
+side = "allied"
+
+[[task_force]]
+id = 2
+mission = "carrier"
+name = "Task Force 11"
+q = 7
+r = -5
+side = "allied"
+
+[[task_force]]
+available_from = 17
+id = 3
+mission = "carrier"
+name = "Carrier striking force"
+q = 9
+r = -19
+side = "japanese"
+
+[[task_force]]
+available_from = 17
+id = 4
+mission = "carrier"
+name = "Ryujo detachment"
+q = 7
+r = -18
+side = "japanese"
+
+[[task_force]]
+at_base = 3
+available_from = 15
+home_port = 3
+id = 5
+mission = "transport"
+name = "Placeholder supply convoy"
+side = "allied"
+
+[[task_force]]
+at_base = 7
+available_from = 18
+home_port = 7
+id = 6
+mission = "bombardment"
+name = "Placeholder night force A"
+side = "japanese"
+
+[[task_force]]
+available_from = 21
+id = 7
+mission = "surface_combat"
+name = "Placeholder night force B"
+q = 0
+r = 10
+side = "allied"
+
+[[task_force]]
+available_from = 25
+id = 12
+mission = "surface_combat"
+name = "Placeholder night force E"
+q = -8
+r = 12
+side = "japanese"
+
+[[task_force]]
+available_from = 25
+id = 13
+mission = "surface_combat"
+name = "Placeholder night force F"
+q = 0
+r = 12
+side = "allied"
+
+[[task_force]]
+id = 8
+mission = "escort"
+name = "Placeholder bystander"
+q = 0
+r = 10
+side = "allied"
+
+[[task_force]]
+available_from = 16
+id = 9
+mission = "escort"
+name = "Placeholder dry destroyer"
+q = 4
+r = 12
+side = "allied"
+
+[[task_force]]
+available_from = 23
+id = 10
+mission = "surface_combat"
+name = "Placeholder night force C"
+q = -8
+r = 14
+side = "japanese"
+
+[[task_force]]
+available_from = 23
+id = 11
+mission = "surface_combat"
+name = "Placeholder night force D"
+q = 0
+r = 14
+side = "allied"
