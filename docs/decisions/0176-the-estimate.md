@@ -4,7 +4,7 @@ Status: settled by the architect on Nov 19, 2026, inside the plan for step 3, st
 
 Summary: A trial plays a course in a number of worlds. The estimate is what is read from them: in how many worlds the end was met, and by what day; in how many it was met and lost again; in how many it was not met; what it cost in men, ships and aircraft, as the lowest, the middle and the highest; what the trial's enemy lost; what was assumed; and where the worlds part by a thing the side did not know. It speaks in counts of worlds and never in chances, and in places, days, men, ships and aircraft and never in points. With it comes one thing the trial lacked: a way to say that the men at a place may be more than the side's estimate, and not known
 
-Standing: Settled by the architect, Nov 19, 2026, inside decision 0161, and amended on review. Built on Nov 19, 2026, and its readings ruled on. A case of a plan displaced by a take of another place is owed, with its hand calculation
+Standing: Settled by the architect, Nov 19, 2026, inside decision 0161, and amended on review. Built on Nov 19, 2026, and its readings ruled on. The case of a plan displaced by a take of another place, the lift and the weight of supply, and an end that is not a place are planned by decision 0256, with the hand calculation
 
 ## Why
 
@@ -143,3 +143,7 @@ Made with decision 0161's "Where the stage stands". The standing line said two t
 2. **So no scenario yet shows a plan displaced.** The case owed is of two places. Its shape, to be given figures and a hand calculation by the architect in a call of its own, before anything is built: one transport force, two places, two takes in the commander's order of priority; tried, the first take's course has the force; the second plan, which without the course is met and kept in every world by a day worked by hand, is with it met later by the days of the force's passage out, back and loading, or not met inside the horizon; the estimate names it under what the other plans lost as later or in fewer worlds, with the counts; and with the priorities exchanged the two lines exchange.
 3. **It is not a condition of decision 0161's proof.** None of the twelve reads what another plan lost. It is a part of the spec's "It carries the side's other plans", and of the operation of "Done means" (its step 3), so it is owed before step 3 is done and is written in `docs/open-work.md`.
 4. **The words for a commander** (rulings, 5) were made by decisions 0178 and 0181. The legibility condition of the proof is read on a seat's answer.
+
+## What was owed, planned on Nov 30, 2026
+
+The case of two places (the reading of Nov 24, 2026, item 2), the lift and the weight of supply (amended 5) and the end of an intent that is not a place ("What it leaves for later") are planned by decision 0256. The case could not be given figures on the rules as they stood: two takes that are orders of their own and name one transport force both form a landing for it. Decision 0256 plans that rule first and holds the hand calculation until its build. It reads a base kept supplied as an end and leaves waters denied out again, with the reason.
