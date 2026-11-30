@@ -22,12 +22,9 @@ Rewritten on Nov 29, 2026, on Amit's word, after each line was checked against `
 - **Fighters over the transports of a landing** (decision 0148 leaves it out, "no patrol over a beach"): the record's cover kept them there through the day.
 - **Two seas, six weeks** (decision 0246): approved, nothing built; it waits on decision 0247 and on the designer's trial of the table on the wide map (below).
 - **Small mends, class 2 at the least, the architect's to class:**
-  - SIGNED says "after another order" for an `After` on a landing not yet in force (`afterWords` in `table/index.html` reads only intents); it should name the landing from `queued`, as the paper does (decision 0232's as-built).
-  - `approve`'s note "has no forces limit: the staff gives no order for it" (`crates/sim-agent/src/staffing.rs`) is untrue of an order to seize an island; whoever takes it up reads which kinds the staff plans with no forces limit and narrows the note to them.
-  - A preview of an unchanged `set_intent` lists other intents in `other_plans_give_up`, with the same counts on both sides (found on pull request 765).
+  - `approve`'s note "has no forces limit: the staff gives no order for it" (`crates/sim-agent/src/staffing.rs`) is untrue of an order to seize an island; whoever takes it up reads which kinds the staff plans with no forces limit and narrows the note to them. Read on Nov 30, 2026 and not changed: the staff gives no order for want of a forces limit only for `keep_supplied` (`doctrine::setup`) and, with no land unit named, `ready_landing`; it plans a deny, a neutralise, a patrol, a destroy, a take, an island and a build-up with none. The note is also given for a deny and an `operate_carriers` in `second_proof_week_sonnet`'s transcript (answers 31, 45, 30 and 40), which narrowing it would move: a recorded game, so the architect's to say whether to remake it.
   - Decision 0169: on a morning a lift is stopped, the staff's words still say the unit left behind "is sent now"; and at preserve a take that cannot meet its end says "cannot meet" every morning and not once.
-  - Decision 0168: the draw of whether a raid was recognised records no breakdown of its chance.
-  - Decision 0173: `check_class_sides` reads ships and air groups only, not a replacement's or an arrival's aircraft type.
+  - Decision 0168: the draw of whether a raid was recognised records no breakdown of its chance. Weighed on Nov 30, 2026 and not built: the architect's ruling (decision 0168, rulings 1) says it needs a home of its own, a new event or field, which changes the log and so the hash; it is not a small mend.
 
 ## Later
 
