@@ -1323,20 +1323,48 @@ impl Day<'_, '_> {
                                         "the first hex along the shortest sea route to {} within that reach of it is {target}, {target_nm} nm from {here}: {hours_text}",
                                         c.hex
                                     );
-                                // Fuel first (rule 4).
-                                let fuel = home_hex.map(|home_at| {
-                                    (
-                                        home_at,
-                                        fuel_needs(
-                                            view,
-                                            id,
-                                            &[target, home_at],
-                                            Some(speed),
-                                            margin,
+                                // Fuel first (rule 4): out and to the home
+                                // port; with none, by the one measure of
+                                // decision 0247's rule 4, out and on to a base
+                                // that would fuel the force, or with none a
+                                // quarter of each ship's capacity beyond the
+                                // passage.
+                                let (fuel, passage_words) = match home_hex {
+                                    Some(home_at) => (
+                                        Some((
+                                            home_at,
+                                            fuel_needs(
+                                                view,
+                                                id,
+                                                &[target, home_at],
+                                                Some(speed),
+                                                margin,
+                                            )
+                                            .map(|(needs, _)| needs),
+                                        )),
+                                        format!("and from there home to {home_text}"),
+                                    ),
+                                    None => {
+                                        let anchor = crate::stand::fuel_base(view, target)
+                                            .map_or(crate::stand::Anchor::Neither, |(_, h, _)| {
+                                                crate::stand::Anchor::Base(h)
+                                            });
+                                        (
+                                            Some((
+                                                target,
+                                                crate::stand::passage_needs(
+                                                    view,
+                                                    id,
+                                                    &[target],
+                                                    anchor,
+                                                    speed,
+                                                    margin,
+                                                ),
+                                            )),
+                                            crate::stand::anchor_words(anchor),
                                         )
-                                        .map(|(needs, _)| needs),
-                                    )
-                                });
+                                    }
+                                };
                                 match fuel {
                                     Some((_, None)) => {
                                         out.words = Some(format!(
@@ -1345,7 +1373,7 @@ impl Day<'_, '_> {
                                     }
                                     Some((_, Some(needs))) if needs.iter().any(|n| n.short()) => {
                                         out.words = Some(format!(
-                                                "{id} does not close on {}: {contact_text}; {place_text}; but the passage to {target} and from there home to {home_text}, by the engine's measure at {}, times the {margin} of the {risk_text}: {}: a ship has less than it needs.{rating_text}",
+                                                "{id} does not close on {}: {contact_text}; {place_text}; but the passage to {target} {passage_words}, by the engine's measure at {}, times the {margin} of the {risk_text}: {}: a ship has less than it needs.{rating_text}",
                                                 crate::picture::contact_words(&picture, c.number),
                                                 setting_words(speed),
                                                 needs_words(&needs)
@@ -1354,11 +1382,11 @@ impl Day<'_, '_> {
                                     fuel => {
                                         let fuel_text = match fuel {
                                                 Some((_, Some(needs))) => format!(
-                                                    "the passage to {target} and from there home to {home_text}, by the engine's measure at {}, times the {margin} of the {risk_text}: {}: it has the fuel",
+                                                    "the passage to {target} {passage_words}, by the engine's measure at {}, times the {margin} of the {risk_text}: {}: it has the fuel",
                                                     setting_words(speed),
                                                     needs_words(&needs)
                                                 ),
-                                                _ => format!("{id} has no home port the staff knows"),
+                                                _ => String::new(),
                                             };
                                         out.closes = true;
                                         // Where a rating changed how the

@@ -118,6 +118,16 @@
 //!    close, as before this rule, and it is given no route toward the
 //!    contact at cruise either, though at cruise she would need only 480 x
 //!    0.125 x 1.2 = 72 t.
+//! 10a. **A chase by a force with no home port is weighed by rule 4's
+//!    measure at the chase's speed** (the architect's ruling of Nov 30,
+//!    2026 on decision 0247). A force with no home port and no base that can
+//!    fuel it, the contact at (1,0) as in statement 9: the closing hex is
+//!    (7,0), 200 nm at full speed. A destroyer needs 200 x 0.5 x 1.2 = 120 t
+//!    for the passage and a quarter of her 500 t, 125 t, beyond it: 245 t.
+//!    At 245 t she closes at full speed; at 244 t she does not close, the
+//!    reason names her, and she is given no route toward the contact. The
+//!    carrier's figure is 200 x 1.171875 x 1.2 = 281.25 t plus a quarter of
+//!    3,000 t, 750 t: 1,031.25 t (the engine's fixed-point figure is 1031.249996).
 //!
 //! ## A force with no home port
 //!
@@ -701,6 +711,39 @@ fn statement_10_a_force_that_cannot_afford_to_close_does_not_close() {
     assert_eq!(played.route_of(1, 1), None);
     assert_eq!(played.speed_of(1, 1), None);
     assert!(!played.ordered_full(1));
+}
+
+/// The chase of statement 9 by a force with no home port and no base that
+/// can fuel it: C's home port taken out, and B and B2 holding no fuel.
+fn no_home_chase(text: &str) -> String {
+    let t = changed(&chase(text), "home_port = 1\n", "");
+    b2_fuel(&b_fuel(&t, 0), 0)
+}
+
+/// Statement 10a: with no home port and no base, the passage out and a
+/// quarter of each ship's capacity beyond it: 245 t for a destroyer.
+#[test]
+fn statement_10a_a_chase_with_no_home_port_is_weighed_by_the_one_measure() {
+    let closes = play(&destroyer_fuel(&no_home_chase(&text()), 2, 245));
+    assert_eq!(closes.route_of(1, 1), Some(vec![hex(7, 0)]));
+    assert_eq!(closes.speed_of(1, 1), Some(SpeedSetting::Full));
+    let said = closes.said_of(1, 1);
+    assert!(
+        said.contains("ship:2 has 245 t aboard against 245 t needed"),
+        "{said}"
+    );
+    assert!(
+        said.contains("ship:1 has 3000 t aboard against 1031.249996 t needed"),
+        "{said}"
+    );
+    let short = play(&destroyer_fuel(&no_home_chase(&text()), 2, 244));
+    assert_eq!(short.route_of(1, 1), None);
+    assert_eq!(short.speed_of(1, 1), None);
+    let said = short.said_of(1, 1);
+    assert!(
+        said.contains("ship:2 has 244 t aboard against 245 t needed"),
+        "{said}"
+    );
 }
 
 /// Statement 11: X at 4 hexes, 160 nm, 10.7 hours at cruise: G at cruise.
