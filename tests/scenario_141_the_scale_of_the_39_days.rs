@@ -115,10 +115,14 @@
 //! - **1c.** The name taken out of the first is the name taken out of the
 //!   second followed by `, on the scale of decision 0251`.
 //!
-//! The file stage 5's games are recorded on, written out in full beside its
-//! overlay (decision 0251, rule 10), is not made by this build. When stage
-//! 5's record names it, it joins this statement on the architect's word, in
-//! this comment.
+//! - **1d.** `07b_slice_submarines_in_full.toml` is the file stage 5's games
+//!   are played on (decision 0257), `07b_slice_submarines.toml` written out
+//!   in full, because a game kept as a file of calls cannot name an overlay
+//!   (decision 0251, rule 10). Its text after its header comment (the lines
+//!   at its top that begin with `#`, and the one empty line after them) is
+//!   the resolved text of `07b_slice_submarines.toml`, byte for byte. It
+//!   states no `built_on`. Loaded, its objectives make the twenty lines of
+//!   statement 3 and the same constant.
 //!
 //! ## Statement 2: one scale
 //!
