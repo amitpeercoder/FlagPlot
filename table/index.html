@@ -141,9 +141,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 #p-limits .limhead .fl, #p-plan .limhead .fl, #p-face .limhead .fl { flex: 0 0 100%; font-size: 12px; color: var(--paper-dim); letter-spacing: 0.08em; }
 #p-limits .limlist, #p-plan .limlist { display: flex; flex-direction: column; padding-left: 14px; max-height: 190px; overflow-y: auto; }
 #p-face .limlist { display: flex; flex-direction: column; padding-left: 14px; }
-#p-face .limcount { font-size: 13px; color: var(--paper-dim); padding-left: 14px; }
-#p-face .limbtns { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-left: 14px; }
-#p-face .limbtns button, #p-list button.quiet { min-height: 30px; padding: 0 8px; font-size: 13px; letter-spacing: 0.04em; }
+.limfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+#p-face .limfoot, #p-limits .limfoot, #p-plan .limfoot { padding-left: 14px; }
+#p-face .limcount, #p-limits .limcount, #p-plan .limcount { font-size: 13px; color: var(--paper-dim); }
+#p-limits .limlist.lnrows, #p-plan .limlist.lnrows { max-height: none; overflow-y: visible; }
+#p-face .limfoot button, #p-limits .limfoot button, #p-plan .limfoot button, #p-list button.quiet { min-height: 30px; padding: 0 8px; font-size: 13px; letter-spacing: 0.04em; }
 .order .dimf { color: var(--paper-dim); }
 .order .nw { white-space: nowrap; }
 .order .limlist label input, #p-list label input { flex: none; }
@@ -153,6 +155,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 #p-list .lhead { position: sticky; top: -14px; z-index: 2; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0 6px; border-bottom: 1px solid #8d8672; }
 #p-list .lhead .fl { flex: 1 1 auto; font-weight: 700; }
 #p-list .lhead #p-list-count { font-size: 13px; color: var(--paper-dim); }
+#paper.listing .pfoot > :not(#p-list-foot) { display: none; }
+#p-list-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#p-list-foot #p-list-count-foot { font-size: 13px; color: var(--paper-dim); }
+#p-list-foot #p-list-done { min-height: 40px; min-width: 96px; }
 #p-list .lfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 #p-list .lfilter input[type=search] { flex: 1 1 160px; min-height: 36px; font: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--paper-ink); color: var(--paper-ink); padding: 2px 4px; }
 #p-list .lfilter input[type=search]:focus-visible { outline: 3px solid #f0c36a; outline-offset: 1px; }
@@ -763,6 +769,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       <button type="button" id="p-dry" hidden disabled>DRY RUN</button>
       <button type="button" id="p-cancel">TEAR UP</button>
     </div>
+    <div id="p-list-foot" hidden><span id="p-list-count-foot"></span><button type="button" id="p-list-done">DONE</button></div>
   </div>
 </form>
 
@@ -880,7 +887,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // one of two doors (decision 0229, ruling 15). Under the bridge the line above the script is a comment and the request is
   // HTTP; in the browser's build that line is made the script of the worker's door, which answers each path itself.
   // The answer is the bridge's own, parsed: {ok: ..} or {refused: ..}, or what a file of the chart holds.
+  var TRIAL = false, trialHeld = null;
   function reach(path, body) {
+    if (TRIAL) return trialAnswer(path, body);
     if (window.flagplotDoor) return window.flagplotDoor.reach(path, body);
     return fetch(BASE + path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
   }
@@ -1092,6 +1101,60 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     return ('00000000' + h.toString(16)).slice(-8);
   };
   window.flagplotLayout = function () { return { TW: TW, TD: TD, K: K, HEXR: HEXR, hexes: hexes.length }; };
+
+  // A trial at size (decision 0252, stage 4b, rules 11 and 12): a side of the size asked, made with no game, handed to the page as what it holds of its side. Called by
+  // hand from the browser's own tools and by nothing in the page. While it holds, `reach` asks nothing of the bridge or the door.
+  // trialModel is pure. Handles are 'task_force:N', 'base:N', 'ship:N', 'air_group:N', 'land_unit:N' and 'submarine:N', from 1; ports lie at hexes (0..9, 0..5), forces
+  // at sea at (12..21, 0..), boats at (24..33, 0..), each its own.
+  function trialModel(counts) {
+    var c = counts || {}, num_ = function (k, d) { return c[k] == null ? d : c[k]; }, ships = num_('ships', 400), nf = num_('forces', 60), np = num_('ports', 60), na = num_('air', 120), nu = num_('units', 80), nb = num_('boats', 40);
+    var out = { forces: [], bases: [], air: [], units: [], boats: [], entities: {} }, shipNo = 0, i, j, inPort = {}, portHex = function (k) { return { q: k % 10, r: Math.floor(k / 10) }; };
+    var cargo = function (n) { return n % 4 === 0 ? '0' : String(1000 + (n % 5) * 500); }, hexOf = function (k, q0) { return { q: q0 + (k % 10), r: Math.floor(k / 10) }; };
+    for (i = 0; i < np; i++) { out.bases.push({ base: { handle: 'base:' + (i + 1), name: 'Trial port ' + (i + 1) }, place: { lat: null, lon: null, name: 'Trial port ' + (i + 1), q: portHex(i).q, r: portHex(i).r }, port_size: 1, airfield_size: 1, supply_t: String(1000 + i + 1) }); inPort[i] = []; }
+    var afloat = Math.min(np, Math.round(nf * 2 / 3));
+    for (i = 0; i < nf; i++) {
+      var h = 'task_force:' + (i + 1), mine = [], at = i < afloat ? i : -1, place = at >= 0 ? portHex(at) : hexOf(i - afloat, 12);
+      for (j = 0; j < 5 && shipNo < ships; j++) { shipNo += 1; mine.push({ ship: { handle: 'ship:' + shipNo, name: 'Trial ship ' + shipNo }, sunk: false, cargo_capacity_t: cargo(shipNo) }); if (at >= 0) inPort[at].push({ handle: 'ship:' + shipNo, name: 'Trial ship ' + shipNo }); }
+      out.forces.push({ task_force: { handle: h, name: 'Trial force ' + (i + 1) }, place: { q: place.q, r: place.r }, status: 'ready', mission: i % 3 === 0 ? 'transport' : 'surface_combat', ships_afloat: mine.length });
+      out.entities[h] = { entity: { ships: mine } };
+    }
+    for (i = 0; shipNo < ships; i++) {
+      shipNo += 1; var at2 = i % np, name = 'Trial ship ' + shipNo; inPort[at2].push({ handle: 'ship:' + shipNo, name: name }); out.entities['ship:' + shipNo] = { entity: { cargo_capacity_t: cargo(shipNo) } };
+    }
+    for (i = 0; i < np; i++) out.entities['base:' + (i + 1)] = { entity: { ships_in_port: inPort[i] } };
+    var airPorts = Math.min(np, Math.round(np / 2));
+    for (i = 0; i < na; i++) { var b = out.bases[i % airPorts]; out.air.push({ air_group: { handle: 'air_group:' + (i + 1), name: 'Trial group ' + (i + 1) }, aircraft_type: 'Placeholder F4F Wildcat', ready: 9, location: { handle: b.base.handle, name: b.base.name }, lost_with_base: false }); }
+    var aboard = Math.round(nu / 8), landPorts = Math.min(np, Math.round(np / 3));
+    for (i = 0; i < nu; i++) {
+      var ashore = i < nu - aboard, p = ashore ? out.bases[i % landPorts].place : null;
+      out.units.push({ land_unit: { handle: 'land_unit:' + (i + 1), name: 'Trial unit ' + (i + 1) }, men_ashore: ashore ? 900 : 0, men_aboard: ashore ? 0 : 800, place: p ? { q: p.q, r: p.r } : null });
+    }
+    for (i = 0; i < nb; i++) { var bp = hexOf(i, 24); out.boats.push({ submarine: { handle: 'submarine:' + (i + 1), name: 'Trial boat ' + (i + 1) }, state: 'on_station', place: { q: bp.q, r: bp.r } }); }
+    return out;
+  }
+  // What the page's own reach answers while a trial holds: nothing is sent anywhere.
+  function trialAnswer(path, body) {
+    var tool = body && body.tool, args = (body && body.arguments) || {}, here = trialHeld || { entities: {} };
+    if (path === '/call' && tool === 'get_entity') return Promise.resolve({ ok: here.entities[args.handle] || { entity: {} } });
+    if (path === '/call' && tool === 'preview') return Promise.resolve({ ok: { status: 'refused', reason: { text: 'This is a trial at size: nothing is asked of the staff.' } } });
+    if (path === '/call' && tool === 'measure') return Promise.resolve({ ok: { route_found: false } });
+    return Promise.resolve({ refused: 'This is a trial at size: nothing is asked of the game.' });
+  }
+  window.flagplotTrial = function (counts) {
+    var m = trialModel(counts || { ships: 400, forces: 60, ports: 60, air: 120, units: 80, boats: 40 }), target, list, first = 0;
+    TRIAL = true; trialHeld = m;
+    M.forces = m.forces; M.bases = m.bases; M.enemyBases = []; M.air = m.air; M.units = m.units; M.boats = m.boats; M.names = {}; M.hexNames = {};
+    m.forces.forEach(function (f) { M.names[f.task_force.handle] = f.task_force.name; });
+    m.units.forEach(function (u) { M.names[u.land_unit.handle] = u.land_unit.name; });
+    m.boats.forEach(function (b) { M.names[b.submarine.handle] = b.submarine.name; });
+    m.air.forEach(function (x) { M.names[x.air_group.handle] = x.air_group.name; });
+    m.bases.forEach(function (b) { M.names[b.base.handle] = b.base.name; M.hexNames[b.place.q + ',' + b.place.r] = b.base.name; });
+    layPieces(); drawMarks();
+    target = { kind: 'own', base: m.bases[0], name: m.bases[0].base.name, v: placeOf(m.bases[0].place) };
+    list = ends(target); list.forEach(function (e, k) { if (e[1].intent_kind === 'hold') first = k; });
+    openPaper('staff', { target: target, first: first });
+    return { ships: m.forces.reduce(function (n, f) { return n + f.ships_afloat; }, 0) + Object.keys(m.entities).filter(function (h) { return /^ship:/.test(h); }).length, forces: m.forces.length, bases: m.bases.length, air: m.air.length, units: m.units.length, boats: m.boats.length };
+  };
 
   // ---- what the side knows, as the tools gave it ----
   var OFFERED = {}, clock = { at: 'dusk', day: 1 }, lastTold = [], lastNotices = [], stopArrive = '', stopEvening = false, stopDirective = null, directivesNew = [], since = { from: '', phases: [] }, versusWaited = false;
@@ -4346,9 +4409,10 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function drawLandingPaper(focusId) {
     var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return;
     var box = $('p-plan-body'), keep = focusId || (box.contains(document.activeElement) ? document.activeElement.id : null), row = el('div', 'planrow'), lines = el('div', 'planlines');
-    box.textContent = ''; row.dataset.hex = c.hex[0] + ',' + c.hex[1];
+    box.textContent = ''; row.dataset.hex = c.hex[0] + ',' + c.hex[1]; forgetLines(true);
     if (planMarked && hexSame(planMarked.hex, c.hex) && !planMarked.key) row.classList.add('notsent');
     landingRows(c.l).forEach(function (r) { lines.appendChild(r); }); row.appendChild(lines); box.appendChild(row); landingHead();
+    if (listKey && !listLine[listKey]) shutList();
     var f = keep && $(keep); if (f && !f.disabled) f.focus({ preventScroll: true });
   }
   // The paper's own lines, opened and in view; where a limit of the landing is named, at that limit's line.
@@ -5763,7 +5827,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function dropPaper() {
     if (!paper) return;
     paper = null; previewIntent = null; force = null; draft = null; endMarch(); arcDraft = null; previewSeq += 1; document.body.classList.remove('papered');
-    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); $('paper').classList.remove('single'); shutList(); limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
+    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); $('paper').classList.remove('single'); shutList(); listLine = {}; limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
     stripClear(); sayReading(''); sayNeeds('');
     $('p-plan').hidden = true; $('p-plan-body').textContent = ''; planReset();
     if (picking === 'route' || picking === 'station' || picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); }
@@ -6490,10 +6554,13 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     items.forEach(function (it) {
       if (by === 'none') into('all', null, false, it);
       else if (by === 'force' && /^task_force/.test(it.h)) into('f:' + it.h, null, false, it);
+      else if (by === 'of' && it.of) into('o:' + it.of, it.of, true, it);
       else if (it.at) into('p:' + it.at, 'At ' + it.at, true, it);
       else { if (!away) away = { head: by === 'port' || by === 'force' ? 'At sea' : 'Elsewhere', all: false, items: [] }; away.items.push(it); }
     });
     if (away) groups.push(away);
+    // Protected ships: a group for each force first, then the ports', as 'port' gives them.
+    if (by === 'of') groups = groups.filter(function (g) { return !!g.head && g.items[0].of; }).concat(groups.filter(function (g) { return !(g.head && g.items[0].of); }));
     return groups;
   }
 
@@ -6522,8 +6589,21 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     clearTimeout(limTimer); limTimer = setTimeout(function () { limTimer = 0; askPreview(); }, 300);
   }
   // A change: what the player did, then the part drawn again, the summary said again and the staff asked again.
-  function limSet(chosenKey, change, focusId) {
-    lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); drawStrip(); limAsk();
+  function limSet(chosenKey, change, focusId) { draftSet('limit', change, focusId); }
+  // The one function through which a line changes a draft (decision 0252, stage 4b, rule 7): `change` is what the player did, or null where
+  // only the line is drawn again (the list closing). For the limits the part is drawn again, the summary said again, the strip drawn and the staff
+  // asked; for a written landing YOUR PLAN or the landing's paper is drawn again and the staff asked. An open list is brought into step with it.
+  function draftSet(scope, change, focusId) {
+    if (scope === 'limit') {
+      if (change) { lim.touched = true; limMarked = null; change(); }
+      drawLimits(focusId);
+      if (change) { limSummary(); drawStrip(); limAsk(); }
+    } else {
+      if (change) { change(); planMarked = null; }
+      if (paper && paper.kind === 'landing') drawLandingPaper(focusId); else drawPlan(focusId);
+      if (change) limAsk();
+    }
+    listSync();
   }
   function limRow(key, name) { var r = el('div', 'limline'); r.dataset.key = key; r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); return r; }
   function limHead(name) { var h = el('div', 'limhead'); h.appendChild(el('span', 'fl', name)); return h; }
@@ -6583,7 +6663,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   function limTransportShips() {
     var items = [];
-    M.forces.filter(function (f) { return f.mission === 'transport'; }).forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { if (x.sunk) return; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); items.push({ h: x.ship.handle, label: nm(x.ship.handle) }); }); });
+    M.forces.filter(function (f) { return f.mission === 'transport'; }).forEach(function (f) { var a = limGet(f.task_force.handle); (a && a.ships || []).forEach(function (x) { if (x.sunk) return; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); items.push({ h: x.ship.handle, label: nm(x.ship.handle), of: nm(f.task_force.handle) }); }); });
     return items.concat(limPortShips()).sort(byName);
   }
   // An air group lies where its base is; one aboard a ship has no place of its own here and is listed after those with one.
@@ -6606,54 +6686,67 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // force, `ships` (the names of its ships, as far as they are read). No tool is called for any of it.
   function baseAt(pl) { if (!pl || pl.q == null) return null; var b = M.bases.filter(function (y) { return y.place && y.place.q === pl.q && y.place.r === pl.r; })[0]; return b ? nm(b.base.handle) : null; }
   function lineItems(key, kind) {
-    var items, find = function (list, field, h) { return list.filter(function (y) { return y[field].handle === h; })[0]; };
+    var items, find = function (list, field, h) { return list.filter(function (y) { return y[field].handle === h; })[0]; }, shape = key.replace(/^landing_/, ''), notAtYard = function (f) { return f.status !== 'away_at_yard'; };
     if (key === 'ships') items = kind === 'keep_supplied' ? limSupplyShips() : limShips();
     else if (key === 'air_groups') items = limAir(kind);
     else if (key === 'land_units') items = limUnits();
     else if (key === 'submarines') items = limBoats();
+    else if (key === 'protected') items = limTransportShips();
+    else if (key === 'wait_for') items = M.forces.map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle), far: 0 }; }).sort(byName).concat(M.units.map(function (u) { return { h: u.land_unit.handle, label: nm(u.land_unit.handle), far: 0 }; }).sort(byName));
+    else if (key === 'landing_ships') items = M.forces.filter(notAtYard).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle), far: 0 }; }).sort(byName);
+    else if (key === 'landing_land_units') items = M.units.map(function (u) { return { h: u.land_unit.handle, label: nm(u.land_unit.handle), far: 0 }; }).sort(byName);
+    else if (key === 'landing_source') items = M.bases.map(function (b) { return { h: b.base.handle, label: nm(b.base.handle), far: 0 }; });
     else items = sourceChoices(kind, M.bases, !limCtx && draft && draft.base ? num(draft.base.base.handle) : null).map(function (c) {
       var b = M.bases.filter(function (y) { return String(num(y.base.handle)) === c[0]; })[0]; return { h: b.base.handle, label: c[1], far: farFrom(b.place) };
     }).sort(byNear);
     items.forEach(function (it) {
-      var x, e;
-      if (key === 'ships') {
+      var x, e, sh = key === 'wait_for' ? (/^task_force/.test(it.h) ? 'ships' : 'land_units') : shape;
+      if (key === 'protected') { it.facts = it.of ? [it.of] : []; return; }
+      if (sh === 'ships') {
         x = /^task_force/.test(it.h) ? find(M.forces, 'task_force', it.h) : null; e = limEnt[it.h];
         if (x) { it.at = baseAt(x.place); it.ships = ((e && e.ships) || []).filter(function (y) { return !y.sunk; }).map(function (y) { return y.ship.name ? cleanName(y.ship.name) : nm(y.ship.handle); }); }
         it.facts = x ? itemFacts('ships', { ships_afloat: x.ships_afloat, at: it.at, where: x.place ? hexWords(x.place) : '' }) : [];
-      } else if (key === 'air_groups') {
+      } else if (sh === 'air_groups') {
         x = find(M.air, 'air_group', it.h); var loc = x && x.location && x.location.handle, base = /^base:/.test(loc || '') ? nm(loc) : null, ship = /^ship:/.test(loc || '') ? nm(loc) : null;
         it.at = base || (ship || !x ? null : baseAt(airPlace(x))); it.facts = x ? itemFacts('air_groups', { aircraft_type: x.aircraft_type, ready: x.ready, base: base || it.at, ship: ship }) : [];
-      } else if (key === 'land_units') {
+      } else if (sh === 'land_units') {
         x = find(M.units, 'land_unit', it.h); it.at = x && x.men_ashore > 0 ? baseAt(x.place) : null;
         it.facts = x ? itemFacts('land_units', { men_ashore: x.men_ashore, men_aboard: x.men_aboard, at: it.at, where: x.place ? hexWords(x.place) : '' }) : [];
-      } else if (key === 'submarines') {
+      } else if (sh === 'submarines') {
         x = find(M.boats || [], 'submarine', it.h); it.facts = x ? itemFacts('submarines', { state: x.state, where: x.place ? hexWords(x.place) : '' }) : [];
       } else { x = find(M.bases, 'base', it.h); it.facts = x ? itemFacts('source', { supply_t: x.supply_t }) : []; }
     });
     return items;
   }
-  // What a line answers to the list: `has` (is this unit named), `apply` (name it or not, in the draft, with no redraw) and its name on the paper.
+  // What a line answers to the list (decision 0252, stage 4b, rule 1): `items` (its units in the list's order, each {h, label, facts}), `has` (is this unit
+  // named), `apply` (name it or not, in the draft, with no redraw), `set` (the one way the draft is changed for the line: a call of limSet or of planSet),
+  // `one` (the line takes one unit) and `bys` (the ways to group). The list reads these and nothing else of the line.
   var listLine = {};
   function itemCheck(id, it, on, change) {
     var l = limCheck(id, '', on, change), t = el('span', 'rtext'), f = it.facts || [];
-    t.appendChild(el('span', /\s/.test(it.label) ? '' : 'nw', it.label)); if (f.length) t.appendChild(el('span', 'dimf', ' \u00b7 ' + f.join(' \u00b7 ')));
+    t.appendChild(el('span', /\s/.test(it.label) ? '' : 'nw', it.label)); if (f.length) t.appendChild(el('span', 'dimf', ' · ' + f.join(' · ')));
     l.appendChild(t); return l;
   }
   function handleId(h) { return String(h).replace(':', '-'); }
-  // The rows of a line on the paper: what is named to six, the likeliest until three show, the count, and the way to the list (decision 0252, rule 3).
-  function lineBody(row, key, name, items, has, apply, least) {
-    var named = items.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(items, named, 6, least || 0), box = el('div', 'limlist'), cnt = el('div', 'limcount', countWords(named.length, items.length)), btns = el('div', 'limbtns'), more, ls;
-    listLine[key] = { name: name, has: has, apply: apply };
-    r.rows.forEach(function (it) { var id = 'lim-' + key + '-' + handleId(it.h); box.appendChild(itemCheck(id, it, has(it.h), function (on) { limSet(key, function () { apply(it.h, on); }, id); })); });
-    cnt.id = 'lim-' + key + '-count'; row.appendChild(box); row.appendChild(cnt);
-    if (r.more > 0) { more = el('button', 'quiet', 'and ' + r.more + ' more'); more.type = 'button'; more.id = 'lim-' + key + '-more'; more.addEventListener('click', function () { openList(key); }); btns.appendChild(more); }
-    ls = el('button', 'quiet', 'CHOOSE FROM THE LIST'); ls.type = 'button'; ls.id = 'lim-' + key + '-list'; ls.setAttribute('aria-label', 'Choose from the list: ' + name); ls.addEventListener('click', function () { openList(key); }); btns.appendChild(ls);
-    row.appendChild(btns);
+  // The id a line's parts begin with: a limit's is lim-KEY, a written landing's is its own (pl-HEX-KEY).
+  function lineId(key) { return /^pl-/.test(key) ? key : 'lim-' + key; }
+  // The rows of a line on the paper: what is named to six, the likeliest until `least` show, the count, "and N more" and the way to the list, on one line
+  // (decision 0252, rule 3 and stage 4b, rule 9). `how` is {set, one, bys}: a limit's line changes the draft by limSet and groups as listBys gives it.
+  function lineBody(row, key, name, items, has, apply, least, how) {
+    how = how || {};
+    var list = items(), named = list.filter(function (it) { return has(it.h); }).map(function (it) { return it.h; }), r = lineRows(list, named, 6, least || 0), box = el('div', 'limlist lnrows'), foot = el('div', 'limfoot'), cnt = el('div', 'limcount', countWords(named.length, list.length)), more, ls, P = lineId(key);
+    var set = how.set || function (change, focusId) { limSet(key, change, focusId); };
+    listLine[key] = { name: name, items: items, has: has, apply: apply, set: set, one: !!how.one, bys: how.bys || listBys(key) };
+    r.rows.forEach(function (it) { var id = P + '-' + handleId(it.h); box.appendChild(itemCheck(id, it, has(it.h), function (on) { set(function () { apply(it.h, on); }, id); })); });
+    cnt.id = P + '-count'; row.appendChild(box); foot.appendChild(cnt);
+    if (r.more > 0) { more = el('button', 'quiet', 'and ' + r.more + ' more'); more.type = 'button'; more.id = P + '-more'; more.addEventListener('click', function () { openList(key); }); foot.appendChild(more); }
+    ls = el('button', 'quiet', 'CHOOSE FROM THE LIST'); ls.type = 'button'; ls.id = P + '-list'; ls.setAttribute('aria-label', 'Choose from the list: ' + name); ls.addEventListener('click', function () { openList(key); }); foot.appendChild(ls);
+    row.appendChild(foot);
   }
   // The source (decision 0252, rule 3): a base to name, as rows with a tick of which one may be ticked, and "None named" where the kind has it. On the face of an
   // order it is also the base touched on the chart; on a paper of changed limits a base named has its way back.
   function sourceLine(name, kind, face) {
-    var row = limRow('source', name), head = limHead(name), seg = el('span', 'limkind'), supply = kind === 'keep_supplied', items = lineItems('source', kind), pk, n;
+    var row = limRow('source', name), head = limHead(name), seg = el('span', 'limkind'), supply = kind === 'keep_supplied', items = function () { return lineItems('source', kind); }, pk, n;
     var has = function (h) { return lim.source != null && num(h) === lim.source; };
     var apply = function (h, on) { if (on) { lim.source = num(h); if (face) lim.sourceMode = 'named'; } else { lim.source = null; if (face) lim.sourceMode = 'open'; } };
     var none = face
@@ -6667,7 +6760,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       head.appendChild(pk);
       if (missing(kind, lim, supplyFloor()).indexOf('source') >= 0) { n = el('span', '', NOT_NAMED.source); n.id = 'need-source'; head.appendChild(n); }
     }
-    row.appendChild(head); lineBody(row, 'source', name, items, has, apply, face && supply ? 3 : 0);
+    row.appendChild(head); lineBody(row, 'source', name, items, has, apply, face && supply ? 3 : 0, { one: true, bys: [] });
     if (!face && lim.source != null) row.appendChild(limBack('source', name, 'lim-source-none', function () { lim.source = null; lim.sourceMode = 'staff'; }));
     return row;
   }
@@ -6747,15 +6840,17 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     }
     return row;
   }
+  // Protected ships (decision 0252, stage 4b, rule 3): "Not set" until a ship is named; the ships are named from the list, each of a transport force singly. Taking the
+  // last one off leaves the limit null, which sends what an empty list sent: nothing.
   function protectedLine() {
-    var name = LINE_NAME.protected, row = limRow('protected', name), head = limHead(name), seg = el('span', 'limkind'), on = !!lim.protected;
-    seg.appendChild(limRadio('lim-protected', 'lim-protected-staff', 'none', NOT_SET, !on, function () { limSet(null, function () { lim.protected = null; }); }));
-    seg.appendChild(limRadio('lim-protected', 'lim-protected-these', 'these', 'These ships', on, function () { limSet(null, function () { lim.protected = []; }); }));
-    head.appendChild(seg); row.appendChild(head);
-    if (on) {
-      var box = el('div', 'limlist'); limTransportShips().forEach(function (it, i) { box.appendChild(limCheck('lim-protected-' + i, it.label, lim.protected.indexOf(num(it.h)) >= 0, function (c) { limSet(null, function () { toggled(lim.protected, num(it.h), c); }, 'lim-protected-' + i); })); });
-      row.appendChild(box); row.appendChild(limBack('protected', name, 'lim-protected-staff', function () { lim.protected = null; }));
-    }
+    var name = LINE_NAME.protected, row = limRow('protected', name), head = limHead(name), on = !!(lim.protected && lim.protected.length);
+    if (!on) head.appendChild(el('span', 'limsaid', NOT_SET));
+    row.appendChild(head);
+    lineBody(row, 'protected', name, function () { return lineItems('protected'); }, function (h) { return !!lim.protected && lim.protected.indexOf(num(h)) >= 0; }, function (h, yes) {
+      if (yes) { if (!lim.protected) lim.protected = []; toggled(lim.protected, num(h), true); }
+      else if (lim.protected) { toggled(lim.protected, num(h), false); if (!lim.protected.length) lim.protected = null; }
+    }, 0);
+    if (on) row.appendChild(limBack('protected', name, 'lim-protected-list', function () { lim.protected = null; }));
     return row;
   }
   // A line that is one choice from a list: not set (or `blank`), or one of the options.
@@ -6776,14 +6871,14 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (n) head.appendChild(n);
     row.appendChild(head);
     var list = function (h) { return /^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships; };
-    lineBody(row, 'ships', name, lineItems('ships', kind), function (h) { return list(h).indexOf(num(h)) >= 0; }, function (h, on) { toggled(list(h), num(h), on); }, 3);
+    lineBody(row, 'ships', name, function () { return lineItems('ships', kind); }, function (h) { return list(h).indexOf(num(h)) >= 0; }, function (h, on) { toggled(list(h), num(h), on); }, 3);
     return row;
   }
   function limLine(key, kind) {
     var o = function (k) { return offers(kind, k); };
     if (!limCtx && kind === 'keep_supplied' && (key === 'ships' || key === 'source')) return needLine(key, key === 'ships' ? 'Ships' : 'From', kind);
     if (!limCtx && key === 'source' && o('source')) return needLine('source', LINE_NAME.source, kind);
-    if (key === 'ships' && o('ships')) return kindLine('ships', lim.ships.mode, function (m) { lim.ships.mode = m; }, lineItems('ships', kind),
+    if (key === 'ships' && o('ships')) return kindLine('ships', lim.ships.mode, function (m) { lim.ships.mode = m; }, function () { return lineItems('ships', kind); },
       function (h) { return (/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships).indexOf(num(h)) >= 0; }, function (h, on) { toggled(/^task_force/.test(h) ? lim.ships.task_forces : lim.ships.ships, num(h), on); });
     if (key === 'in_place' && o('in_place') && lim.ships.mode === 'only' && lim.ships.task_forces.length) {
       var name = LINE_NAME.in_place, row = limRow('in_place', name), head = limHead(name), seg = el('span', 'limkind');
@@ -6791,9 +6886,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       seg.appendChild(limRadio('lim-in_place', 'lim-in_place-lie', 'lie', 'From where they lie', lim.in_place, function () { limSet(null, function () { lim.in_place = true; }); }));
       head.appendChild(seg); row.appendChild(head); if (lim.in_place) row.appendChild(limBack('in_place', name, 'lim-in_place-staff', function () { lim.in_place = false; })); return row;
     }
-    if (key === 'air_groups' && o('air_groups')) return kindLine('air_groups', lim.air_groups.mode, function (m) { lim.air_groups.mode = m; }, lineItems('air_groups', kind), function (h) { return lim.air_groups.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.air_groups.list, num(h), on); });
-    if (key === 'land_units' && o('land_units')) return kindLine('land_units', lim.land_units.mode, function (m) { lim.land_units.mode = m; }, lineItems('land_units', kind), function (h) { return lim.land_units.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.land_units.list, num(h), on); });
-    if (key === 'submarines' && o('submarines')) return kindLine('submarines', lim.submarines.mode, function (m) { lim.submarines.mode = m; }, lineItems('submarines', kind), function (h) { return lim.submarines.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.submarines.list, num(h), on); });
+    if (key === 'air_groups' && o('air_groups')) return kindLine('air_groups', lim.air_groups.mode, function (m) { lim.air_groups.mode = m; }, function () { return lineItems('air_groups', kind); }, function (h) { return lim.air_groups.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.air_groups.list, num(h), on); });
+    if (key === 'land_units' && o('land_units')) return kindLine('land_units', lim.land_units.mode, function (m) { lim.land_units.mode = m; }, function () { return lineItems('land_units', kind); }, function (h) { return lim.land_units.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.land_units.list, num(h), on); });
+    if (key === 'submarines' && o('submarines')) return kindLine('submarines', lim.submarines.mode, function (m) { lim.submarines.mode = m; }, function () { return lineItems('submarines', kind); }, function (h) { return lim.submarines.list.indexOf(num(h)) >= 0; }, function (h, on) { toggled(lim.submarines.list, num(h), on); });
     if (key === 'source' && o('source')) return sourceLine(LINE_NAME.source, kind, false);
     if (key === 'area' && o('area')) return areaLine();
     if (key === 'targets' && o('targets')) return targetsLine(kind);
@@ -6804,8 +6899,15 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       return chooseLine('not_before', days, lim.not_before == null ? '' : String(lim.not_before), function (v) { limSet(null, function () { lim.not_before = v === '' ? null : parseInt(v, 10); }, 'lim-not_before-sel'); }, function () { lim.not_before = null; });
     }
     if (key === 'wait_for') {
-      var who = M.forces.map(function (f) { return [f.task_force.handle, nm(f.task_force.handle)]; }).concat(M.units.map(function (u) { return [u.land_unit.handle, nm(u.land_unit.handle)]; })), w = lim.wait_for;
-      return chooseLine('wait_for', who, w ? (w.task_force != null ? 'task_force:' + w.task_force : 'land_unit:' + w.land_unit) : '', function (v) { limSet(null, function () { lim.wait_for = v === '' ? null : /^task_force/.test(v) ? { task_force: num(v) } : { land_unit: num(v) }; }, 'lim-wait_for-sel'); }, function () { lim.wait_for = null; });
+      var wname = LINE_NAME.wait_for, wrow = limRow('wait_for', wname), whead = limHead(wname), w = lim.wait_for;
+      if (!w) whead.appendChild(el('span', 'limsaid', NOT_SET));
+      wrow.appendChild(whead);
+      lineBody(wrow, 'wait_for', wname, function () { return lineItems('wait_for'); }, function (h) { var x = lim.wait_for; return !!x && (/^task_force/.test(h) ? x.task_force === num(h) : x.land_unit === num(h)); }, function (h, yes) {
+        if (yes) lim.wait_for = /^task_force/.test(h) ? { task_force: num(h) } : { land_unit: num(h) };
+        else { var x = lim.wait_for; if (x && (/^task_force/.test(h) ? x.task_force === num(h) : x.land_unit === num(h))) lim.wait_for = null; }
+      }, 0, { one: true, bys: [] });
+      if (w) wrow.appendChild(limBack('wait_for', wname, 'lim-wait_for-list', function () { lim.wait_for = null; }));
+      return wrow;
     }
     if (key === 'after') {
       var others = ((M.state && M.state.intents) || []).filter(function (i) { return i.in_force && !i.parent && !(limCtx && i.number === limCtx.root) && (i.kind === 'take_place' || i.kind === 'control_island'); }).map(function (i) { return [String(i.number), sayIntent(i, {})]; });
@@ -6839,7 +6941,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function drawLimits(focusId) {
     if (!paper || !lim || !(paper.kind === 'limit' ? limCtx : paper.kind === 'staff' && draft)) return;
     var kind = limKind(), fold = $('p-limits-body'), face = $('p-face'), at = document.activeElement, keep = focusId || ((fold.contains(at) || face.contains(at)) ? at.id : null), shown = 0, onFace = limCtx ? null : faceKeys(kind);
-    fold.textContent = ''; face.textContent = ''; listLine = {};
+    fold.textContent = ''; face.textContent = ''; forgetLines(false);
     // The face in its own order (the forces lines and the source), then LIMITS: the risk first where the kind offers it, the other lines, and on a new
     // order to the staff the row of rank last (decision 0252, rule 2).
     (limCtx ? limCtx.keys : onFace.concat(offers(kind, 'risk') ? ['risk'] : [], LINES.filter(function (k) { return onFace.indexOf(k) < 0; }))).forEach(function (key) {
@@ -6858,44 +6960,49 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // One line's units in the paper's body, with its filter and its groups, over the rest of the paper: the head and the foot stand. A tick in it is the
   // tick on the paper; the line's rows are drawn again from what is named when it closes.
   var listKey = null, listBy = 'none', listText = '', listSig = '';
-  function listBys(key) { return key === 'ships' ? [['force', 'By force'], ['port', 'By port'], ['none', 'As one list']] : key === 'air_groups' || key === 'land_units' ? [['place', 'By place'], ['none', 'As one list']] : []; }
-  function listItems() { return lineItems(listKey, limKind()); }
+  function listBys(key) { return key === 'ships' ? [['force', 'By force'], ['port', 'By port'], ['none', 'As one list']] : key === 'air_groups' || key === 'land_units' ? [['place', 'By place'], ['none', 'As one list']] : key === 'protected' ? [['of', 'By force'], ['none', 'As one list']] : []; }
+  // A part drawn again forgets its own lines: the limits' (and a change of limits') or a written landing's (pl-HEX-KEY).
+  function forgetLines(plan) { Object.keys(listLine).forEach(function (k) { if (/^pl-/.test(k) === plan) delete listLine[k]; }); }
   function listHandles(items) { return items.map(function (it) { return it.h + (it.ships ? '[' + it.ships.length + ']' : ''); }).join(','); }
   function openList(key) {
     if (!paper || !listLine[key]) return;
-    var box = $('p-list'), bys = listBys(key), L = listLine[key], head = el('div', 'lhead'), done = el('button', 'quiet', 'DONE'), cnt = el('span', ''), fl = el('div', 'lfilter'), lab = el('label', '', 'Filter'), inp = el('input'), first;
+    var box = $('p-list'), L = listLine[key], bys = L.bys, head = el('div', 'lhead'), cnt = el('span', ''), fl = el('div', 'lfilter'), lab = el('label', '', 'Filter'), inp = el('input'), first;
     listKey = key; listBy = bys.length ? bys[0][0] : 'none'; listText = ''; box.textContent = '';
-    head.appendChild(el('span', 'fl', L.name)); cnt.id = 'p-list-count'; head.appendChild(cnt); done.type = 'button'; done.id = 'p-list-done'; done.addEventListener('click', function () { closeList(); }); head.appendChild(done); box.appendChild(head);
+    head.appendChild(el('span', 'fl', L.name)); cnt.id = 'p-list-count'; head.appendChild(cnt); box.appendChild(head);
     lab.htmlFor = 'p-list-filter'; inp.type = 'search'; inp.id = 'p-list-filter'; inp.autocomplete = 'off'; inp.addEventListener('input', function () { listText = inp.value; listBody(); });
     fl.appendChild(lab); fl.appendChild(inp); box.appendChild(fl);
     if (bys.length) {
       var by = el('div', 'lby'); bys.forEach(function (b) { by.appendChild(limRadio('p-list-by', 'p-list-by-' + b[0], b[0], b[1], b[0] === listBy, function (v) { listBy = v; listBody(); })); }); box.appendChild(by);
     }
     box.appendChild(el('div', '')).id = 'p-list-body';
-    $('paper').classList.add('listing'); box.hidden = false; listBody(); listCount(); $('paper').scrollTop = 0;
+    $('paper').classList.add('listing'); box.hidden = false; $('p-list-foot').hidden = false; listBody(); listCount(); $('paper').scrollTop = 0;
     first = box.querySelector('.lrow input[type=checkbox]') || $('p-list-done'); first.focus({ preventScroll: true });
   }
+  // The count, said in the list's head and in the paper's foot, where DONE is.
   function listCount() {
-    var L = listLine[listKey], items = listItems(); if (!L) return;
-    $('p-list-count').textContent = countWords(items.filter(function (it) { return L.has(it.h); }).length, items.length);
+    var L = listLine[listKey]; if (!L) return;
+    var items = L.items(), said = countWords(items.filter(function (it) { return L.has(it.h); }).length, items.length);
+    $('p-list-count').textContent = said; $('p-list-count-foot').textContent = said;
   }
   // The groups and rows, drawn again from what is offered, what the filter keeps and how the list is grouped.
   function listBody() {
-    var L = listLine[listKey], body = $('p-list-body'), items, kept, key = listKey; if (!L || !body) return;
-    items = listItems(); listSig = listHandles(items); kept = listFilter(items, listText); body.textContent = '';
+    var L = listLine[listKey], body = $('p-list-body'), items, kept; if (!L || !body) return;
+    items = L.items(); listSig = listHandles(items); kept = listFilter(items, listText); body.textContent = '';
     if (!kept.length) { body.appendChild(el('div', 'lnone', 'Nothing offered matches.')); return; }
+    // A tick names the unit; on a line that takes one it first takes off any other.
+    var tick = function (it, on) { return function () { if (L.one && on) items.forEach(function (o) { if (o.h !== it.h && L.has(o.h)) L.apply(o.h, false); }); L.apply(it.h, on); }; };
     listGroups(kept, listBy).forEach(function (g, gi) {
       var box = el('div', 'lgroup'), gh;
       if (g.head) {
         gh = el('div', 'lgh'); gh.appendChild(el('span', '', g.head));
         if (g.all) {
-          var all = limCheck('p-list-all-' + gi, 'All here', g.items.every(function (it) { return L.has(it.h); }), function (on) { limSet(key, function () { g.items.forEach(function (it) { L.apply(it.h, on); }); }, null); });
+          var all = limCheck('p-list-all-' + gi, 'All here', g.items.every(function (it) { return L.has(it.h); }), function (on) { L.set(function () { g.items.forEach(function (it) { L.apply(it.h, on); }); }, null); });
           all.firstChild.dataset.all = g.items.map(function (it) { return it.h; }).join(' '); gh.appendChild(all);
         }
         box.appendChild(gh);
       }
       g.items.forEach(function (it) {
-        var r = el('div', 'lrow'), c = itemCheck('p-list-' + handleId(it.h), it, L.has(it.h), function (on) { limSet(key, function () { L.apply(it.h, on); }, null); });
+        var r = el('div', 'lrow'), c = itemCheck('p-list-' + handleId(it.h), it, L.has(it.h), function (on) { L.set(tick(it, on), null); });
         c.firstChild.dataset.h = it.h; r.appendChild(c);
         if (it.ships && it.ships.length) r.appendChild(el('div', 'lships', it.ships.join(', ')));
         box.appendChild(r);
@@ -6906,18 +7013,20 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // After a change of the draft: the ticks and the count from what is named; the rows again if what is offered has changed (a force read meanwhile).
   function listSync() {
     var L = listLine[listKey]; if (!L) return;
-    if (listHandles(listItems()) !== listSig) { listBody(); listCount(); return; }
+    if (listHandles(L.items()) !== listSig) { listBody(); listCount(); return; }
     Array.prototype.forEach.call($('p-list').querySelectorAll('input[type=checkbox]'), function (c) {
       if (c.dataset.h) c.checked = L.has(c.dataset.h); else if (c.dataset.all) c.checked = c.dataset.all.split(' ').every(function (h) { return L.has(h); });
     });
     listCount();
   }
-  function shutList() { listKey = null; $('p-list').hidden = true; $('p-list').textContent = ''; $('paper').classList.remove('listing'); }
+  function shutList() { listKey = null; $('p-list').hidden = true; $('p-list').textContent = ''; $('p-list-foot').hidden = true; $('paper').classList.remove('listing'); }
+  // The line's own part is drawn again with nothing changed, and the focus goes back to its CHOOSE FROM THE LIST.
   function closeList() {
-    var key = listKey; if (!key) return;
-    shutList(); drawLimits('lim-' + key + '-list');
-    var b = $('lim-' + key + '-list'); if (b) { if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
+    var key = listKey, L = key && listLine[key]; if (!key) return;
+    shutList(); if (L) L.set(null, lineId(key) + '-list');
+    var b = $(lineId(key) + '-list'); if (b) { if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
   }
+  $('p-list-done').addEventListener('click', function () { closeList(); });
   // Down and Up move the focus to the next and the last tick of the list; Space ticks, as a tick does; Enter in the filter signs nothing.
   $('p-list').addEventListener('keydown', function (e) {
     var t = e.target, ticks, past;
@@ -6940,7 +7049,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function planDates() { var days = [], from = clock.at === 'dusk' ? M.day : M.day + 1, last = M.lastDay || from + 30; for (var d = from; d <= last; d++) days.push([String(d), dateOf(d - 1) || 'Day ' + d]); return days; }
   function planHead() { if (paper && paper.kind === 'landing') return landingHead(); var w = planSummary(planState.lines, planState.written); $('p-plan-sum').textContent = w ? 'YOUR PLAN · ' + w : 'YOUR PLAN'; }
   // A change: what the player did, then the part drawn again and the staff asked to read the whole draft again.
-  function planSet(change, focusId) { change(); planMarked = null; if (paper && paper.kind === 'landing') drawLandingPaper(focusId); else drawPlan(focusId); limAsk(); }
+  function planSet(change, focusId) { draftSet('plan', change, focusId); }
   function planRow(l, key) {
     var name = landingLineName(key), r = limRow(key, name), id = 'pl-' + hexId(l.hex) + '-' + key;
     if (planMarked && hexSame(planMarked.hex, l.hex) && planMarked.key === key) r.classList.add('notsent');
@@ -6958,24 +7067,31 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (value !== '') p.row.appendChild(planBack(l, key, p.name, s.id, reset));
     return p.row;
   }
-  // Task forces and land units: as the order above, or use only these, from the side's own list. "None of" is not offered on a landing.
-  function planKind(l, key, items) {
-    var p = planRow(l, key), x = key === 'ships' ? l.lim.ships : l.lim.land_units, list = key === 'ships' ? x.task_forces : x.list, seg = el('span', 'limkind');
-    [['staff', ABOVE], ['only', 'Use only these']].forEach(function (m) { seg.appendChild(limRadio(p.id, p.id + '-' + m[0], m[0], m[1], x.mode === m[0], function (v) { planSet(function () { x.mode = v; }, p.id + '-' + v); })); });
-    p.head.appendChild(seg); p.row.appendChild(p.head);
-    if (x.mode === 'only') { var box = el('div', 'limlist'); items.forEach(function (it, i) { box.appendChild(limCheck(p.id + '-' + i, it.label, list.indexOf(num(it.h)) >= 0, function (on) { planSet(function () { toggled(list, num(it.h), on); }, p.id + '-' + i); })); }); p.row.appendChild(box); }
-    if (x.mode !== 'staff') p.row.appendChild(planBack(l, key, p.name, p.id + '-staff', function () { x.mode = 'staff'; list.length = 0; }));
+  // A line of a written landing that names a unit (decision 0252, stage 4b, rules 4 and 5): "As the order above" until a unit is named, then the units named as rows,
+  // the count and the way to the list, and the way back. The ships and land units are as many as are named; the source and Wait for take one.
+  function planNamed(l, key, itemKey, any, has, apply, reset, one) {
+    var p = planRow(l, key);
+    if (!any) p.head.appendChild(el('span', 'limsaid', ABOVE));
+    p.row.appendChild(p.head);
+    lineBody(p.row, p.id, p.name, function () { return lineItems(itemKey); }, has, apply, 0, { set: planSet, one: one, bys: itemKey === 'landing_ships' ? listBys('ships') : itemKey === 'landing_land_units' ? listBys('land_units') : [] });
+    if (any) p.row.appendChild(planBack(l, key, p.name, p.id + '-list', reset));
     return p.row;
   }
   // The lines of one written landing, in the order the model gives them, each as the order above until it is set (decision 0245, rule 6a).
   function landingRows(l) {
     var o = l.lim, rows = [], dates = planDates();
-    rows.push(planKind(l, 'ships', M.forces.filter(function (f) { return f.status !== 'away_at_yard'; }).map(function (f) { return { h: f.task_force.handle, label: nm(f.task_force.handle) }; }).sort(byName)));
-    rows.push(planKind(l, 'land_units', M.units.map(function (u) { return { h: u.land_unit.handle, label: nm(u.land_unit.handle) }; }).sort(byName)));
-    rows.push(planChoose(l, 'source', M.bases.map(function (b) { return [String(num(b.base.handle)), nm(b.base.handle)]; }), o.source == null ? '' : String(o.source), function (v) { o.source = v === '' ? null : parseInt(v, 10); }, function () { o.source = null; }));
+    var sh = o.ships, lu = o.land_units;
+    rows.push(planNamed(l, 'ships', 'landing_ships', sh.task_forces.length > 0, function (h) { return sh.task_forces.indexOf(num(h)) >= 0; },
+      function (h, yes) { toggled(sh.task_forces, num(h), yes); sh.mode = sh.task_forces.length ? 'only' : 'staff'; }, function () { sh.mode = 'staff'; sh.task_forces.length = 0; }, false));
+    rows.push(planNamed(l, 'land_units', 'landing_land_units', lu.list.length > 0, function (h) { return lu.list.indexOf(num(h)) >= 0; },
+      function (h, yes) { toggled(lu.list, num(h), yes); lu.mode = lu.list.length ? 'only' : 'staff'; }, function () { lu.mode = 'staff'; lu.list.length = 0; }, false));
+    rows.push(planNamed(l, 'source', 'landing_source', o.source != null, function (h) { return o.source === num(h); },
+      function (h, yes) { if (yes) o.source = num(h); else if (o.source === num(h)) o.source = null; }, function () { o.source = null; }, true));
     rows.push(planChoose(l, 'not_before', dates, o.not_before == null ? '' : String(o.not_before), function (v) { o.not_before = v === '' ? null : parseInt(v, 10); }, function () { o.not_before = null; }));
-    var w = o.wait_for, who = M.forces.map(function (f) { return [f.task_force.handle, nm(f.task_force.handle)]; }).concat(M.units.map(function (u) { return [u.land_unit.handle, nm(u.land_unit.handle)]; }));
-    rows.push(planChoose(l, 'wait_for', who, w ? (w.task_force != null ? 'task_force:' + w.task_force : 'land_unit:' + w.land_unit) : '', function (v) { o.wait_for = v === '' ? null : /^task_force/.test(v) ? { task_force: num(v) } : { land_unit: num(v) }; }, function () { o.wait_for = null; }));
+    var w = o.wait_for, waits = function (h) { var x = o.wait_for; return !!x && (/^task_force/.test(h) ? x.task_force === num(h) : x.land_unit === num(h)); };
+    rows.push(planNamed(l, 'wait_for', 'wait_for', !!w, waits, function (h, yes) {
+      if (yes) o.wait_for = /^task_force/.test(h) ? { task_force: num(h) } : { land_unit: num(h) }; else if (waits(h)) o.wait_for = null;
+    }, function () { o.wait_for = null; }, true));
     var alone = !!paper && paper.kind === 'landing' && !!paper.landing, c_ = alone ? paper.landing : null;
     var orders = ((M.state && M.state.intents) || []).filter(function (i) { return i.in_force && !i.parent && (i.kind === 'take_place' || i.kind === 'control_island') && !(alone && i.number === c_.order); }).map(function (i) { return [String(i.number), sayIntent(i, {})]; }), a = o.after;
     var others = alone ? hisOtherLandings(c_.order, c_.hex, (M.state || {}).intents, (M.queue || {}).entries).map(function (x) { return [String(x.number), landingCap(x.hex)]; }) : afterOptions(planState.written, l);
@@ -7015,13 +7131,14 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     planState.written.forEach(function (x) { var a = x.lim.after; if (a && typeof a === 'object' && hexSame(a.landing, hex)) x.lim.after = null; });
   }
   function drawPlan(focusId) {
-    var part = $('p-plan'), end = planEnd(); part.hidden = !end; if (!end) { $('p-plan-body').textContent = ''; return; }
+    var part = $('p-plan'), end = planEnd(); part.hidden = !end; forgetLines(true); if (!end) { $('p-plan-body').textContent = ''; if (listKey && !listLine[listKey]) shutList(); return; }
     var box = $('p-plan-body'), keep = focusId || (box.contains(document.activeElement) ? document.activeElement.id : null), lines = planState.lines;
     box.textContent = '';
     if (lines == null) box.appendChild(el('div', '', planState.asking ? 'Asking the staff.' : 'There is no reading of this order to take its landings from.'));
     else if (!lines.length) box.appendChild(el('div', '', planSummary(lines, [])));
     else lines.forEach(function (ln) { box.appendChild(planPlace(ln.hex)); });
     planHead();
+    if (listKey && !listLine[listKey]) shutList();
     var f = keep && $(keep); if (f && !f.disabled) f.focus({ preventScroll: true });
   }
   // A landing the staff refused: its line in YOUR PLAN is marked and brought into view.
