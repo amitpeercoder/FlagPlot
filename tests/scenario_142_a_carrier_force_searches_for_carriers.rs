@@ -4,8 +4,7 @@
 //! architect's hand calculation, set down in the doc comment of
 //! `the_half_circle_of_decision_0250` in `crates/sim-staff/src/air.rs`. The
 //! statements of the scenario (B) are the architect's, given before the build;
-//! the bearings below are marked `TODO(architect)` until he has worked them by
-//! hand from the layout, and nobody else confirms them. A mismatch goes back
+//! the layout's bearings are his hand calculation below. A mismatch goes back
 //! to the architect.
 //!
 //! # The architect's hand calculation (A, the pure function)
@@ -46,19 +45,28 @@
 //! - B7. A force whose widened arc is 180 or more keeps it, and the reason
 //!   does not speak of a half circle.
 //!
-//! # The layout (the build's, for the architect to work by hand)
+//! # The layout and the architect's hand calculation of its bearings
 //!
 //! Hexes: C (task force 1, class 4 carrier with fighters and six scouts of
-//! radius 300 nm) at (0,0); the Japanese base J at (0,5); the Japanese carrier
-//! force F at (5,0); the Allied base A at (-6,0). Bearings read from the
-//! engine, to be confirmed by hand: TODO(architect) J from C is 150, so the
-//! narrow arc is 140..150 and its widened arc 110..180, and the half circle
-//! about the middle 150 is 060..240 (A1); TODO(architect) F from C is 090 at
-//! 200 nm, outside 110..180 and inside 060..240. TODO(architect) With F held
-//! as a contact the narrow arc is 090..150 and the widened arc 060..180.
-//! TODO(architect) B7's cruiser at (-5,0) is 270: the narrow arc 150..270,
-//! widened 120..300, which is 180. TODO(architect) Base A's arc to J is
-//! 110..120 widened to 080..150, and with F held 060..150.
+//! radius 300 nm) at (0,0); the Japanese base J at (0,5); the Japanese
+//! carrier force F at (5,0); the Allied base A at (-6,0). Hexes are 40 nm:
+//! east = 40 x (q + r/2), south = 34.641 x r. The following is the
+//! architect's hand calculation.
+//!
+//! - J (0,5) from C (0,0): east 100, south 173.2; bearing 180 - atan(100 /
+//!   173.2) = 180 - 30 = 150. Narrow arc 140..150; widened 110..180; w 10,
+//!   half 5 rounds up to 10, middle 150; half circle 060..240.
+//! - F (5,0) from C: east 200, south 0; bearing 090 at 200 nm; outside
+//!   110..180, inside 060..240. Chance of a sighting on a roll, six scouts of
+//!   sweep 20 nm over 180 degrees at 200 nm: 57.295779 x 6 x 20 / (200 x
+//!   180) = 0.190985.
+//! - With F held: threats at 090 and 150; narrow 090..150; widened 060..180;
+//!   a carrier contact is held, so it stands.
+//! - B7, a cruiser contact at (-5,0): bearing 270; threats at 150 and 270;
+//!   narrow 150..270, w 120; widened 120..300 is 180 degrees; it stands.
+//! - Base A (-6,0) to J: east 100 + 240 = 340, south 173.2; bearing 90 +
+//!   atan(173.2 / 340) = 90 + 27.0 = 117. Narrow 110..120; widened 080..150.
+//!   With F (due east, 090): narrow 090..120; widened 060..150.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
