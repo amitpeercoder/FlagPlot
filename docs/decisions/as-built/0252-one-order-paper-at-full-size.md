@@ -334,3 +334,42 @@ Small things seen by the developer on stage 4a as merged and left: for a moment 
 Not seen by the architect: rung 2's paper, the trial at size (the developer's pictures were read), Protected ships and a written landing in a browser, any paper at 1160.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every ruling in: "all held (2004 checks)".
+
+## A read that fails: a mend, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code: H1 to H6 in `a_read_that_fails` in `table/check_screen.py`. It is ruling 2 on the build of stage 4b, built as a branch of its own before stage 5; class 2, the table alone.
+
+- **A read that fails is asked again, three tries in all,** and then kept as failed and said on the line: "1 named of 14 offered · 1 could not be read", with READ AGAIN. Three tries, half a second and a second and a half apart, ride out a call dropped by a loaded bridge without holding a player long where the fault stays.
+- **A read that failed does not stop an order being signed.** The staff reads the order from the game and not from the page's lists; a short list is the page's fault to say, and the order is his to give.
+- **While its units are read a line says "Reading what is offered."** and not "0 named of 0 offered".
+- **"carries 3,000 t" keeps its "t"** with the figure.
+
+It is held here and not in `docs/open-work.md`: it is one stage of this record's work, built before the next, and the manager has it.
+
+To be tried by hand: a bridge stopped while a paper for a hold is opened on the 39 days (the three tries, the words, READ AGAIN after the bridge is back); the moment after a draft opens on a slow machine; rung 2's supply order at 400 px for the "t".
+
+## A read that fails, as built (Nov 30, 2026)
+
+Built by a developer against H1 to H6 (`a_read_that_fails`), in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`.
+
+- `limGet` asks `get_entity` up to `LIM_TRIES` (3) times, 500 ms after the first failure and 1500 ms after the second, and keeps `{ failed: true }` after the third. Every retry and every answer first looks whether `limEnt` is still the draft's own, so a draft put away is neither asked for nor written to.
+- `limReading(ent)`, `limFailed(ent)`, `countSays(named, offered, reading, failed)`; `lineSays(key, named, offered)` (a small addition: it says `countSays` for the keys `ships` and `protected`, which are read through `limGet`, and `countWords` for every other key, a written landing's `pl-...` lines included). `lineBody` and `listCount` say their count through it.
+- READ AGAIN (`lim-KEY-again`) is added in `lineBody`, after the count and before "and N more", on those two lines where `limFailed(limEnt) > 0`. It deletes the failed entries of `limEnt` and calls `drawLimits` and `listSync`; it sets nothing touched and asks the staff nothing. It cannot loop: a read that fails again is kept as failed after its three tries, and nothing draws again to ask it a fourth time.
+- `limSupplyShips` writes `\u00a0t`.
+
+**Existing checks touched (quotation or the helpers a harness cuts into node; each statement holds as written):** the four harnesses that cut `lineBody` and `listCount` into node (`render` in the stage 4a and 4b checks and the two later ones that list function names) gain `limReading`, `limFailed`, `countSays` and `lineSays` in their lists of functions; two text quotations, `countWords(named.length, list.length)` and `countWords(items.filter`, are now `lineSays(key, named.length, list.length)` and `lineSays(listKey, items.filter`.
+
+**Where the page and a statement disagree:** none. Two small choices the statements left open: READ AGAIN draws the lines and puts the focus on CHOOSE FROM THE LIST of the line; the list's count (head and foot) says the same words as the paper's, and READ AGAIN is on the paper only, as H4 says.
+
+### The architect's rulings on pull request 871
+
+Read on Nov 30, 2026: the developer's two commits against H1 to H6, the body of `a_read_that_fails` against its statements, the documents and his account of the trial by hand.
+
+1. **The line says "not all could be read", and no number.** As planned and built it said how many reads failed: "0 named of 15 offered · 16 could not be read". What fails is a read of a force, a base or a ship, and what is offered is units, so the two figures count different things and the second means nothing to a player. H3, the page's `countSays`, the check and the documents say "· not all could be read". Where this section and the plan or the account above have "1 could not be read", this is what stands.
+2. **`lineSays` stands.** One place decides which lines say `countSays`; the statements had that decision in words and not as a function.
+3. **The checks test what the statements say.** The four harnesses gained the new functions' names and two quotations follow `lineSays`; nothing else of an older check moved.
+4. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with ruling 1 in is in the line below.
+
+Not tried by hand by anyone: Protected ships or a supply order's Ships with a read failing; an order signed while a read has failed; a real bridge stopped (the developer made the reads fail in the page).
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with ruling 1 in: "all held (2016 checks)".
