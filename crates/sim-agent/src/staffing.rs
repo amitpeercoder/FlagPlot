@@ -1484,7 +1484,12 @@ pub fn command_state(view: &SideView<'_>, staff: &dyn Staff, queued: &[CommandKi
         // An intent given to the area commands nothing without a forces
         // limit, its own or one above it; one given to a base may use the
         // groups based there (decision 0117, 8).
+        // Of the kinds given to the area, only a supply intent is left with no
+        // order for want of a forces limit (`doctrine::setup` returns
+        // `Setup::NoForces`); a deny, a neutralise, a patrol, a destroy, a take
+        // and an island are planned with none.
         if intent.addressee == sim_core::command::Addressee::Area
+            && matches!(intent.kind, IntentKind::KeepSupplied { .. })
             && state.forces_on_chain(intent.id).is_empty()
         {
             notes.push(format!(
@@ -3104,14 +3109,19 @@ pub(crate) fn command_answer(
                         "intent:{} covers the base from the air: its fighters fly the patrol and its search groups search. Its forces are the air groups based at the base that are not held, unless you limit them (set_limit forces with air_groups).",
                         intent.raw()
                     )),
-                    _ => {
-                        if state.forces_on_chain(*intent).is_empty() {
+                    // Only a supply intent is left with no order for want of a
+                    // forces limit (`doctrine::setup`); the other kinds of this
+                    // arm name their force or are planned with none.
+                    CommandKind::SetIntent {
+                        kind: IntentKind::KeepSupplied { .. },
+                        ..
+                    } if state.forces_on_chain(*intent).is_empty() => {
                             notes.push(format!(
                                 "intent:{} has no forces limit yet: the staff gives no order for it until you set one (set_limit forces).",
                                 intent.raw()
                             ));
-                        }
                     }
+                    _ => {}
                 }
             }
             if matches!(request.kind, CommandKind::Approve { .. }) {
