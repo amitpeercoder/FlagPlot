@@ -266,6 +266,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0249 | The Coral Sea set for a fleet that cruises | A plan by the architect, Nov 30, 2026; the third draft, amended from two independent reviews; the designer's word given on Nov 29, 2026; nothing built |
 | 0250 | A carrier force searches for carriers | A plan by the architect, Nov 30, 2026; reviewed and amended the same day; approved by the designer on Nov 30, 2026, with the second proof's start moved and its miss named; nothing built |
 | 0251 | The scale of the 39 days, set and frozen | Approved by the designer on Nov 30, 2026, with his five answers (the ships raised against men and against men only, so every weight but men is doubled, rule 5a; the rest as recommended); class 3; nothing built; history's line for the 39 days is laid out and read, and no weight moved on it; renumbered from 0250 on Nov 30, 2026 |
+| 0252 | One order paper, at full size, for every order | A plan by the architect, Nov 30, 2026; waits for an independent review and the designer's word; nothing built; would amend decision 0221, rule 8 (the parts), decision 0240 (the parts, their order, the width, rule F and two rows of the heading's table), decision 0232's as-built order of the parts, and decision 0245, rules 9 and 10 (what a list offers, and where that is worked); class 3 as a plan |
 
 <!-- End of the generated table. -->
 
