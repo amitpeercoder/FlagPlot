@@ -86,8 +86,9 @@ impl Door {
 
     /// Opens the game of a request, a JSON object with `scenario` (the path
     /// of its file in the pack), `seat` (`allied` or `japanese`) and `seed`
-    /// (a string of digits, or null or left out for the scenario's own). A
-    /// door that has a game refuses it.
+    /// (a string of digits, or null or left out for the scenario's own) and
+    /// `build` (the name of the build the game is begun on, kept in the game
+    /// file's header, or null or left out). A door that has a game refuses it.
     pub fn begin(&mut self, pack: &[u8], request: &str) -> Result<(), String> {
         self.refuse_second()?;
         let request: Value =
@@ -116,6 +117,15 @@ impl Door {
             }
             Some(_) => return Err("\"seed\" is a string of digits".to_string()),
         };
+        // The build's name (ruling 35): the engine's name and the commit that first
+        // made it, carried by the game file's header. None for a door begun without.
+        let build = match request.get("build") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(name)) if !name.is_empty() && !name.contains(['\n', '\r']) => {
+                Some(name.clone())
+            }
+            Some(_) => return Err("\"build\" is a name, as text".to_string()),
+        };
         let pack = read_pack(pack)?;
         let (session, kept) = open(&pack, scenario, seed, seat, Post::Area)?;
         let pin = Pin::of_from(&pack, scenario, &kept)?;
@@ -126,6 +136,7 @@ impl Door {
             seed,
             doctrine_version: pack::versions().doctrine,
             pin: Some(pin),
+            build,
         };
         self.held = Some(Held {
             pack,

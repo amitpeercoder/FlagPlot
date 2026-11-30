@@ -224,6 +224,12 @@ pub struct Objectives {
     /// table. It changes no game; it changes the words over a result, the
     /// batch file's header, and `sim-cli validate` refuses it.
     pub for_play: bool,
+    /// The number of the decision whose scale the objectives are, when the
+    /// scenario states it (decision 0251, rule 11): `scale_decision = 251`
+    /// in its `[objectives]` table. It changes no game and is not state; it
+    /// changes the words over a result and, when stated, the batch file's
+    /// header. The loader refuses it together with `for_play = true`.
+    pub scale_decision: Option<u32>,
     /// The hex of each base an objective of either side names, so that a
     /// side can be told where an objective is when the base is not on its
     /// map (decision 0186, 17). Bases do not move. [`World::set_objectives`]
@@ -1327,6 +1333,7 @@ mod tests {
             horizon_days: 1,
             history: None,
             for_play: false,
+            scale_decision: None,
             base_hexes: BTreeMap::new(),
         }
     }
@@ -1497,6 +1504,7 @@ mod tests {
             horizon_days: 1,
             history: None,
             for_play: false,
+            scale_decision: None,
             base_hexes: BTreeMap::new(),
         }
     }
@@ -1826,6 +1834,7 @@ mod tests {
             horizon_days: 1,
             history: None,
             for_play: false,
+            scale_decision: None,
             base_hexes: BTreeMap::new(),
         }
     }

@@ -10,11 +10,11 @@
 //! figures (`common::load_live`), as the table's files are: no number below
 //! depends on a figure of the simulation, only on the `[objectives]` table.
 //!
-//! **Not built yet.** This file holds the architect's hand calculation and
-//! no test: it was written on Nov 30, 2026, before the build was delegated,
-//! and the build adds the tests below this comment. It is declared in
-//! `tests/all.rs` from the start, as an empty module, so that the guard
-//! there needs no exemption.
+//! **Built.** This file holds the architect's hand calculation and the
+//! tests below it: it was written on Nov 30, 2026, before the build was
+//! delegated, and the build added the tests below this comment. It is
+//! declared in `tests/all.rs` from the start, as an empty module, so that
+//! the guard there needs no exemption.
 //!
 //! # Hand calculation
 //!
@@ -360,3 +360,616 @@
 //! - **5d.** The copy with `for_play = true` beside `scale_decision = 251`
 //!   does not load: `sim-cli run` fails, and what it prints on standard
 //!   error names both keys, `scale_decision` and `for_play`.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use sim_core::ids::ShipId;
+use sim_core::objectives::{
+    score, BaseDays, GameResult, Level, Objective, Objectives, OutOfAction, Outcome, ShipPoints,
+    Tally,
+};
+use sim_core::refdata::ShipKind;
+use sim_core::state::Side;
+use sim_data::{Disk, Scenario};
+
+use crate::common::values::{base, fx, n, ship};
+use crate::common::{self, data_dir};
+
+/// The four files, each with the path it is built on, as its own
+/// `built_on` writes it.
+const FILES: [(&str, &str); 4] = [
+    ("07_full_slice.toml", "../07_full_slice.toml"),
+    (
+        "07_full_slice_submarines.toml",
+        "../table-rear-bases/07_full_slice_submarines.toml",
+    ),
+    (
+        "07b_slice_submarines.toml",
+        "../table-rear-bases/07b_slice_submarines.toml",
+    ),
+    (
+        "07c_slice_submarines.toml",
+        "../table-rear-bases/07c_slice_submarines.toml",
+    ),
+];
+
+/// The digest of statement 3, written by the architect.
+const PIN: &str = "27f65d8c0812be7b";
+
+const KINDS: [(ShipKind, &str); 6] = [
+    (ShipKind::Carrier, "carrier"),
+    (ShipKind::Battleship, "battleship"),
+    (ShipKind::Cruiser, "cruiser"),
+    (ShipKind::Destroyer, "destroyer"),
+    (ShipKind::Transport, "transport"),
+    (ShipKind::Auxiliary, "auxiliary"),
+];
+
+fn file(name: &str) -> PathBuf {
+    data_dir().join("scenarios/the-scale").join(name)
+}
+
+/// A path written as a `built_on` of a file of the folder writes it.
+fn below(built_on: &str) -> PathBuf {
+    data_dir().join("scenarios/the-scale").join(built_on)
+}
+
+fn objectives_of(path: &Path) -> Objectives {
+    common::load_live(path)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .world
+        .objectives()
+        .expect("objectives")
+        .clone()
+}
+
+fn points(values: [i64; 6]) -> ShipPoints {
+    ShipPoints(
+        KINDS
+            .iter()
+            .zip(values)
+            .map(|((kind, _), p)| (*kind, n(p)))
+            .collect(),
+    )
+}
+
+fn table(path: &Path) -> toml::Table {
+    toml::from_str(&std::fs::read_to_string(path).expect("read")).expect("TOML")
+}
+
+// ------------------------------------------------------- statement 1
+
+#[test]
+fn s1a_each_file_states_three_keys_and_its_built_on() {
+    for (name, built_on) in FILES {
+        let top = table(&file(name));
+        let keys: BTreeSet<&str> = top.keys().map(String::as_str).collect();
+        assert_eq!(
+            keys,
+            BTreeSet::from(["built_on", "name", "objectives"]),
+            "{name}"
+        );
+        assert_eq!(top["built_on"].as_str(), Some(built_on), "{name}");
+    }
+}
+
+#[test]
+fn s1b_each_file_plays_the_game_of_the_file_below_it() {
+    for (name, built_on) in FILES {
+        let path = file(name);
+        let ours = common::resolved_text(&path);
+        let line = format!("built_on = \"{built_on}\"\n");
+        let theirs = Scenario::resolved_text_of(&Disk, &line, &path).expect("resolves");
+        let mut ours: toml::Table = toml::from_str(&ours).expect("TOML");
+        let mut theirs: toml::Table = toml::from_str(&theirs).expect("TOML");
+        let our_name = ours.remove("name").expect("a name");
+        let their_name = theirs.remove("name").expect("a name");
+        assert!(ours.remove("objectives").is_some(), "{name}");
+        assert!(theirs.remove("objectives").is_some(), "{name}");
+        assert_eq!(ours, theirs, "{name}");
+        // Statement 1c.
+        assert_eq!(
+            our_name.as_str().expect("text"),
+            format!(
+                "{}, on the scale of decision 0251",
+                their_name.as_str().expect("text")
+            ),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn s1c_each_name_is_the_name_below_and_the_scale() {
+    for (name, built_on) in FILES {
+        let top = table(&file(name));
+        let under: toml::Table =
+            toml::from_str(&common::resolved_text(&below(built_on))).expect("TOML");
+        assert_eq!(
+            top["name"].as_str().expect("a name"),
+            format!(
+                "{}, on the scale of decision 0251",
+                under["name"].as_str().expect("a name")
+            ),
+            "{name}"
+        );
+    }
+    let first = table(&file("07_full_slice.toml"));
+    assert_eq!(
+        first["name"].as_str(),
+        Some(
+            "Scenario 7: The full slice, 7 August to 14 September 1942, on the scale of decision 0251"
+        )
+    );
+}
+
+// ------------------------------------------------------- statement 2
+
+fn side_table(allied: bool) -> Vec<Objective> {
+    let mut list = vec![
+        Objective::ShipsSunk(points([20, 16, 8, 2, 4, 2])),
+        Objective::ShipsOutOfAction(points([10, 8, 4, 1, 2, 1])),
+        Objective::AircraftDestroyed { points: fx("0.1") },
+    ];
+    if allied {
+        list.push(Objective::CargoLanded {
+            base: base(1),
+            points_per_t: fx("0.01"),
+        });
+    }
+    list.push(Objective::BaseOpen {
+        base: base(1),
+        closed: !allied,
+        points: n(20),
+    });
+    list.push(Objective::BaseHeld {
+        base: base(1),
+        points: n(20),
+    });
+    list.push(Objective::BaseHeld {
+        base: base(4),
+        points: n(10),
+    });
+    list.push(Objective::MenLost {
+        points_per_100_men: n(1),
+    });
+    list
+}
+
+#[test]
+fn s2_the_four_files_are_one_scale() {
+    for (name, built_on) in FILES {
+        let o = objectives_of(&file(name));
+        assert_eq!(o.levels.minor, n(20), "{name}");
+        assert_eq!(o.levels.major, n(40), "{name}");
+        assert_eq!(o.levels.decisive, n(60), "{name}");
+        assert_eq!(o.horizon_days, 184, "{name}");
+        assert_eq!(o.scale_decision, Some(251), "{name}");
+        assert!(!o.for_play, "{name}");
+        assert_eq!(o.history, None, "{name}");
+        assert_eq!(o.allied.objectives.len(), 8, "{name}");
+        assert_eq!(o.japanese.objectives.len(), 7, "{name}");
+        assert_eq!(o.allied.objectives, side_table(true), "{name}");
+        assert_eq!(o.japanese.objectives, side_table(false), "{name}");
+        let under = objectives_of(&below(built_on));
+        assert_eq!(o.allied.mission, under.allied.mission, "{name}");
+        assert_eq!(o.japanese.mission, under.japanese.mission, "{name}");
+    }
+}
+
+// ------------------------------------------------------- statement 3
+
+fn six(points: &ShipPoints) -> String {
+    KINDS
+        .iter()
+        .map(|(kind, word)| format!("{word} {}", points.of(*kind)))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn line_of(side: &str, objective: &Objective) -> String {
+    let rest = match objective {
+        Objective::ShipsSunk(p) | Objective::ShipsCrippled(p) | Objective::ShipsOutOfAction(p) => {
+            six(p)
+        }
+        Objective::AircraftDestroyed { points } => points.to_string(),
+        Objective::CargoLanded { base, points_per_t } => {
+            format!("base {} {points_per_t}", base.raw())
+        }
+        Objective::BaseOpen {
+            base,
+            closed,
+            points,
+        } => format!(
+            "base {} {} {points}",
+            base.raw(),
+            if *closed { "shut" } else { "open" }
+        ),
+        Objective::BaseHeld { base, points } => format!("base {} {points}", base.raw()),
+        Objective::MenLost { points_per_100_men } => points_per_100_men.to_string(),
+        Objective::MenLanded {
+            base,
+            points_per_100_men,
+        } => format!("base {} {points_per_100_men}", base.raw()),
+        Objective::SubmarinesSunk { points } => points.to_string(),
+    };
+    format!("{side} {} {rest}\n", objective.name())
+}
+
+/// The lines the pin is of, made from the loaded objectives as the
+/// statement defines them.
+fn pin_lines(o: &Objectives) -> String {
+    let key = o
+        .scale_decision
+        .map_or("none".to_string(), |decision| decision.to_string());
+    let mut text = format!(
+        "scale_decision {key}\nhorizon_days {}\nminor {}\nmajor {}\ndecisive {}\n",
+        o.horizon_days, o.levels.minor, o.levels.major, o.levels.decisive
+    );
+    for objective in &o.allied.objectives {
+        text.push_str(&line_of("allied", objective));
+    }
+    for objective in &o.japanese.objectives {
+        text.push_str(&line_of("japanese", objective));
+    }
+    text
+}
+
+fn digest(text: &str) -> String {
+    sim_cli::save::hash_hex(text.as_bytes())
+}
+
+#[test]
+fn s3_the_pin_holds_the_figures_of_each_file() {
+    for (name, _) in FILES {
+        let text = pin_lines(&objectives_of(&file(name)));
+        assert_eq!(text.lines().count(), 20, "{name}");
+        assert_eq!(text.len(), 752, "{name}");
+        assert_eq!(digest(&text), PIN, "{name}");
+    }
+}
+
+#[test]
+fn s3_the_pin_is_no_pin_if_it_holds_the_placeholder_scale() {
+    let o = objectives_of(&data_dir().join("scenarios/07_full_slice.toml"));
+    let text = pin_lines(&o);
+    assert!(text.starts_with("scale_decision none\n"));
+    assert_ne!(digest(&text), PIN);
+}
+
+#[test]
+fn s3_the_digest_is_the_published_fnv_1a() {
+    // The published vector the architect checked the constant with.
+    assert_eq!(digest("foobar"), "85944171f73967e8");
+}
+
+/// Prints the twenty lines and the digest of one file, for the pull
+/// request's description: `cargo test --test all s3_print -- --nocapture`.
+#[test]
+fn s3_print_the_lines_of_one_file() {
+    let text = pin_lines(&objectives_of(&file("07_full_slice.toml")));
+    println!("{text}{}", digest(&text));
+}
+
+// ------------------------------------------------------- statement 4
+
+fn out_of_action(rows: &[(u32, ShipKind, u32, u32)]) -> BTreeMap<ShipId, OutOfAction> {
+    rows.iter()
+        .map(|(id, kind, at_end, left_with)| {
+            (
+                ship(*id),
+                OutOfAction {
+                    kind: *kind,
+                    at_end: *at_end,
+                    left_with: *left_with,
+                },
+            )
+        })
+        .collect()
+}
+
+fn allied_tally_a() -> Tally {
+    Tally {
+        sunk: BTreeMap::from([
+            (ShipKind::Carrier, 1),
+            (ShipKind::Battleship, 1),
+            (ShipKind::Cruiser, 2),
+            (ShipKind::Destroyer, 3),
+            (ShipKind::Transport, 2),
+            (ShipKind::Auxiliary, 1),
+        ]),
+        crippled: BTreeMap::from([(ShipKind::Carrier, 1)]),
+        aircraft: 137,
+        cargo_t: BTreeMap::from([(base(1), fx("2657.123456")), (base(4), n(500))]),
+        base_days: BTreeMap::from([(base(1), BaseDays { days: 39, open: 25 })]),
+        out_of_action: out_of_action(&[
+            (201, ShipKind::Carrier, 30, 0),
+            (202, ShipKind::Battleship, 0, 92),
+            (203, ShipKind::Cruiser, 100, 150),
+            (204, ShipKind::Destroyer, 1, 0),
+            (205, ShipKind::Transport, 7, 16),
+            (206, ShipKind::Auxiliary, 61, 0),
+        ]),
+        bases_held: BTreeSet::from([base(1), base(4)]),
+        men_lost: 1984,
+        men_landed: BTreeMap::from([(base(1), 5000)]),
+        submarines_sunk: 2,
+    }
+}
+
+fn japanese_tally_a() -> Tally {
+    Tally {
+        sunk: BTreeMap::from([
+            (ShipKind::Cruiser, 4),
+            (ShipKind::Destroyer, 1),
+            (ShipKind::Transport, 1),
+        ]),
+        aircraft: 73,
+        cargo_t: BTreeMap::from([(base(1), n(800))]),
+        base_days: BTreeMap::from([(base(1), BaseDays { days: 39, open: 25 })]),
+        out_of_action: out_of_action(&[
+            (11, ShipKind::Carrier, 40, 13),
+            (12, ShipKind::Destroyer, 184, 0),
+            (13, ShipKind::Cruiser, 0, 183),
+        ]),
+        men_lost: 1253,
+        ..Tally::default()
+    }
+}
+
+fn scored(o: &Objectives, allied: Tally, japanese: Tally) -> GameResult {
+    score(
+        o,
+        &BTreeMap::from([(Side::Allied, allied), (Side::Japanese, japanese)]),
+    )
+}
+
+#[test]
+fn s4_case_a_every_objective() {
+    for (name, _) in FILES {
+        let o = objectives_of(&file(name));
+        let result = scored(&o, allied_tally_a(), japanese_tally_a());
+
+        let allied = &result.allied;
+        let want = [
+            ("ships_sunk", "68"),
+            ("ships_out_of_action", "10.217385"),
+            ("aircraft_destroyed", "13.7"),
+            ("cargo_landed", "26.571234"),
+            ("base_open", "12.820512"),
+            ("base_held", "20"),
+            ("base_held", "10"),
+            ("men_lost", "19.84"),
+        ];
+        assert_eq!(allied.objectives.len(), want.len(), "{name}");
+        for (line, (kind, points)) in allied.objectives.iter().zip(want) {
+            assert_eq!(line.kind, kind, "{name}");
+            assert_eq!(line.points, fx(points), "{name} allied {kind}");
+        }
+        assert_eq!(allied.total, fx("181.149131"), "{name}");
+
+        let out = &allied.objectives[1];
+        assert_eq!(out.horizon_days, Some(184), "{name}");
+        let ships: Vec<_> = out
+            .ships_out
+            .iter()
+            .map(|s| (s.ship, s.days_out, s.share, s.points))
+            .collect();
+        assert_eq!(
+            ships,
+            vec![
+                (ship(201), 30, fx("0.163043"), fx("1.63043")),
+                (ship(202), 92, fx("0.5"), n(4)),
+                (ship(203), 250, n(1), n(4)),
+                (ship(204), 1, fx("0.005434"), fx("0.005434")),
+                (ship(205), 23, fx("0.125"), fx("0.25")),
+                (ship(206), 61, fx("0.331521"), fx("0.331521")),
+            ],
+            "{name}"
+        );
+
+        let japanese = &result.japanese;
+        let want = [
+            ("ships_sunk", "38"),
+            ("ships_out_of_action", "7.85869"),
+            ("aircraft_destroyed", "7.3"),
+            ("base_open", "7.179487"),
+            ("base_held", "0"),
+            ("base_held", "0"),
+            ("men_lost", "12.53"),
+        ];
+        assert_eq!(japanese.objectives.len(), want.len(), "{name}");
+        for (line, (kind, points)) in japanese.objectives.iter().zip(want) {
+            assert_eq!(line.kind, kind, "{name}");
+            assert_eq!(line.points, fx(points), "{name} japanese {kind}");
+        }
+        assert_eq!(japanese.total, fx("72.868177"), "{name}");
+
+        let out = &japanese.objectives[1];
+        assert_eq!(out.horizon_days, Some(184), "{name}");
+        let ships: Vec<_> = out
+            .ships_out
+            .iter()
+            .map(|s| (s.ship, s.days_out, s.share, s.points))
+            .collect();
+        assert_eq!(
+            ships,
+            vec![
+                (ship(11), 53, fx("0.288043"), fx("2.88043")),
+                (ship(12), 184, n(1), n(1)),
+                (ship(13), 183, fx("0.994565"), fx("3.97826")),
+            ],
+            "{name}"
+        );
+
+        assert_eq!(allied.margin, fx("108.280954"), "{name}");
+        assert_eq!(japanese.margin, fx("-108.280954"), "{name}");
+        assert_eq!(allied.outcome, Outcome::Victory(Level::Decisive), "{name}");
+        assert_eq!(japanese.outcome, Outcome::Defeat(Level::Decisive), "{name}");
+        // The two shares of base 1 sum to 19.999999, each being cut.
+        assert_eq!(fx("12.820512") + fx("7.179487"), fx("19.999999"));
+    }
+}
+
+#[test]
+fn s4_case_b_what_a_point_is() {
+    for (name, _) in FILES {
+        let o = objectives_of(&file(name));
+        let allied = Tally {
+            men_lost: 100,
+            aircraft: 10,
+            cargo_t: BTreeMap::from([(base(1), n(100))]),
+            ..Tally::default()
+        };
+        let result = scored(&o, allied, Tally::default());
+        assert_eq!(result.allied.total, n(3), "{name}");
+        assert_eq!(result.japanese.total, n(0), "{name}");
+        assert_eq!(result.allied.margin, n(3), "{name}");
+        assert_eq!(result.allied.outcome, Outcome::Stalemate, "{name}");
+        for side in [&result.allied, &result.japanese] {
+            let open = side
+                .objectives
+                .iter()
+                .find(|line| line.kind == "base_open")
+                .expect("base_open");
+            assert_eq!(open.points, n(0), "{name}");
+        }
+    }
+}
+
+fn holds(bases: &[u32]) -> Tally {
+    Tally {
+        bases_held: bases.iter().map(|b| base(*b)).collect(),
+        ..Tally::default()
+    }
+}
+
+#[test]
+fn s4_case_c_the_levels() {
+    let carriers = |count: u32| Tally {
+        sunk: BTreeMap::from([(ShipKind::Carrier, count)]),
+        ..Tally::default()
+    };
+    let aircraft = |count: u32| Tally {
+        aircraft: count,
+        ..Tally::default()
+    };
+    let c6 = Tally {
+        sunk: BTreeMap::from([(ShipKind::Cruiser, 1), (ShipKind::Destroyer, 1)]),
+        ..holds(&[1, 4])
+    };
+    struct Row {
+        case: &'static str,
+        allied: Tally,
+        japanese: Tally,
+        allied_points: &'static str,
+        japanese_points: &'static str,
+        margin: &'static str,
+        outcome: Outcome,
+    }
+    let row = |case, allied, japanese, a, j, margin, outcome| Row {
+        case,
+        allied,
+        japanese,
+        allied_points: a,
+        japanese_points: j,
+        margin,
+        outcome,
+    };
+    let none = Tally::default;
+    let rows = vec![
+        row(
+            "C1",
+            holds(&[4]),
+            none(),
+            "10",
+            "0",
+            "10",
+            Outcome::Stalemate,
+        ),
+        row(
+            "C2",
+            carriers(1),
+            none(),
+            "20",
+            "0",
+            "20",
+            Outcome::Victory(Level::Minor),
+        ),
+        row(
+            "C3",
+            carriers(1),
+            aircraft(1),
+            "20",
+            "0.1",
+            "19.9",
+            Outcome::Stalemate,
+        ),
+        row(
+            "C4",
+            holds(&[1, 4]),
+            none(),
+            "30",
+            "0",
+            "30",
+            Outcome::Victory(Level::Minor),
+        ),
+        row(
+            "C5",
+            none(),
+            holds(&[1, 4]),
+            "0",
+            "30",
+            "-30",
+            Outcome::Defeat(Level::Minor),
+        ),
+        row(
+            "C6",
+            none(),
+            c6,
+            "0",
+            "40",
+            "-40",
+            Outcome::Defeat(Level::Major),
+        ),
+        row(
+            "C7",
+            carriers(3),
+            aircraft(1),
+            "60",
+            "0.1",
+            "59.9",
+            Outcome::Victory(Level::Major),
+        ),
+        row(
+            "C8",
+            carriers(3),
+            none(),
+            "60",
+            "0",
+            "60",
+            Outcome::Victory(Level::Decisive),
+        ),
+    ];
+    for (name, _) in FILES {
+        let o = objectives_of(&file(name));
+        for r in &rows {
+            let result = scored(&o, r.allied.clone(), r.japanese.clone());
+            let case = r.case;
+            assert_eq!(result.allied.total, fx(r.allied_points), "{name} {case}");
+            assert_eq!(
+                result.japanese.total,
+                fx(r.japanese_points),
+                "{name} {case}"
+            );
+            assert_eq!(result.allied.margin, fx(r.margin), "{name} {case}");
+            assert_eq!(result.allied.outcome, r.outcome, "{name} {case}");
+            assert_eq!(
+                result.japanese.outcome,
+                r.outcome.mirror(),
+                "{name} {case} mirror"
+            );
+        }
+    }
+}

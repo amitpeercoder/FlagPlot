@@ -1,0 +1,180 @@
+# 0252, as built: One order paper at full size
+
+## Stage 1: limits stand open (Nov 30, 2026)
+
+What the pull request "order paper, stage 1" makes. It changes what the table gives and no rule; what any order sends is as it was. The statements it is held to are L1 to L12 in `limits_stand_open` in `table/check_screen.py`, with the amended notes in `the_face_and_the_fold` (B3, B4, B7, B8, B9, B13), `every_limit_is_the_commanders` (E9), `your_plan_on_the_order_paper` (P1) and `a_reason_leads_to_his_line` (R5), all written before the build. Only `table/index.html` changed among the page's files.
+
+- **No fold on LIMITS or YOUR PLAN.** `p-limits` and `p-plan` are parts (`div.pp` with a label `span.pl` and the body). Nothing sets `.open` on either; where code opened a fold (`limitRefused`, `planFocus`, `planRefused`, `landingFocus`, `askLanding`, the jump to a draft's limit line) the row is brought into view and marked as before. `openLanding` simply stops opening.
+- **LIMITS is on every new order to the staff.** `hasFold` is gone and `endChanged` shows the part for every kind. `faceKeys` is the forces lines the kind offers and its source, never the risk. The risk is the first row of LIMITS wherever the kind offers it, then the other lines in the order of `LINES`, then the row of rank. A patrol has the row of rank alone.
+- **The row of rank** says "Rank", "Not ranked" and a quiet button THE ORDERS that calls `readOrders()`. It sends nothing and is drawn on a new order to the staff only. THE ORDERS is a paper for reading that lies over the order paper, as THE DRY RUN does; putting it away leaves the draft as it was.
+- **A set narrowing row** has the class `isset`, with one style rule.
+- **The foot's line.** The foot's first child is the button `p-limits-line`: "Limits · " and `foldLine`, shown on a new order to the staff, said again at every change, hidden on every other paper and when a paper is put away. A click brings LIMITS into view and focuses its first control. `foldLine` says "nothing set" where the kind offers no risk and nothing is set.
+- **Consequence, as the plan said:** a risk set on a station order, a cover or an order against a force now draws the note "This reading is worked with the limits you set."
+- **Docs.** `table/README.md` and `docs/manual.md` no longer describe LIMITS as folded.
+
+### Found on the way
+
+- **A name was taken.** L6 names the new function `rankLine()`. The page already has `rankLine(list)`, which SIGNED uses (and `the_signed_*` checks pin by name). Two function declarations of one name would have silently replaced the old one. The new function is `limRankLine()`; the check cuts it by that name. The architect should say whether that name stands or the statement's wording is changed.
+- **L10 names `limitBodies` for the risk.** The page's `limitBodies` gives the forces and narrowing limits only; the risk's body is added by `sentLimits`. The check reads the risk from `sentLimits`, which gives exactly the lists L10 states. What is sent is unchanged.
+- **The foot at 400 px** is covered by the chart's controls when the paper is scrolled to its end, as it was before this stage; stage 2 holds the foot in view.
+- **Checks restated in their mechanics only:** B3, B4, B7, B8, B9, B13, P1 and R5 as their amended notes say. Nothing was removed, ignored or loosened.
+
+### The architect's rulings on pull request 854
+
+Read on Nov 30, 2026: the whole of `git diff origin/main...HEAD`, the page against L1 to L12 and the amended statements, each check's body against its statement, and the pictures at four widths.
+
+1. **`limRankLine()` stands.** The statement named a function the page already has for SIGNED; the developer was right not to declare it twice. L6 is mended to the name built.
+2. **L10 was the statement's fault.** `limitBodies` gives the forces and the narrowing limits; the risk is added by `sentLimits`, which is what the paper sends. L10 now names `sentLimits` for the risk and `limitBodies` for the two supply orders. No expected value moved.
+3. **`openLanding` scrolls nothing, and need not.** It opened the fold of a paper just made; there is no row to bring into view. L9 says so now.
+4. **The checks test what the statements say.** B4's old test of `hasFold` kind by kind is gone with the function, as B4's amended note has it; nothing else was removed, and none was loosened. One body is thinner than its words: L4's second check holds that "Nothing to set." is still in `drawLimits` and cannot see that it is not drawn on a new order, which follows from the row of rank being added whenever the paper is a new order to the staff (L6's second check). It stands.
+5. **Sound to merge** once CI reports success on the pushed commit. The architect ran `python3.12 table/check_screen.py` on the branch at `b0429666` with the release `sim-cli` built there: "all held (1710 checks)".
+
+Left for stage 2, which lays the parts out again: four comments in `table/index.html` still speak of a fold ("the face and the fold", "YOUR PLAN is opened at its line", "the LIMITS part is opened at its line", "a limit of the fold is set"), and the comment in the body of `limits_stand_open` that says the statement names `limitBodies`. At 400 px the paper is a short card under the stop paper's head and its foot runs under the chart's controls, as before this stage: stage 2 holds the foot and stage 3 gives the paper the window. Not tried by hand in this stage: a land unit's paper, and the give-back, change-of-limits and landing papers.
+
+## Stage 2: the seven parts in one order, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are Q1 to Q14 in `one_paper_for_every_order` in `table/check_screen.py`, with the notes of that day in `the_paper_reads_as_the_order` (A2), `the_face_and_the_fold` (B1, B12, B13), `limits_stand_open` (L1, L8), `your_plan_on_the_order_paper` (P1) and `the_empty_floor` (C7, C8). Three things of the record's tables are settled for this stage and are not built in it:
+
+1. **A landing written under an order keeps its nine lines together,** in the part YOUR PLAN has, headed "THE LANDING · " as now. The record's table divides them among THE ORDER, FORCES and LIMITS. They are drawn by `landingRows`, which the draft's YOUR PLAN and the plan's paper share, so they are divided in stage 7, when the plan's paper is laid out as the order's.
+2. **A deny has no part THE ORDER.** Its distance is the card's choice and is said in its heading; the table's "the distance (the card's choice, said)" is met there, and saying it twice on one paper adds nothing.
+3. **The force of a carrier's and of a station order stays in the heading** until stage 6 makes it a blank of THE ORDER.
+
+One label is new and was not in the record: WHAT IT DOES, over what a direct order would do as drafted and its costs, which had no label. The label THE ORDER, which decision 0240's stage A took off the paper, is on it again, as rule 1 has it.
+
+The row decision 0240 owed to `docs/rules/differences.md` for a deny's two wordings is written as row 88.
+
+## Stage 2: the seven parts in one order, as built (Nov 30, 2026)
+
+What the pull request "order paper, stage 2" makes, in `table/index.html` alone among the page's files; no rule and no tool changes, and what any order sends is as it was. It is held to Q1 to Q14 in `one_paper_for_every_order`, with the dated notes in `the_paper_reads_as_the_order` (A2), `the_face_and_the_fold` (B1, B12, B13), `limits_stand_open` (L1, L8), `your_plan_on_the_order_paper` (P1) and `the_empty_floor` (C7, C8).
+
+- **The parts** stand in Q1's order for all eight kinds of paper. `p-the` has its label THE ORDER; `p-face` is the body of the new part `p-forces` (FORCES); `p-summary` and `p-costs` are in the new part `p-does` (WHAT IT DOES); YOUR PLAN and LIMITS stand above the reading. `showParts()` hides a part with nothing in it and is called by `paperShow`, at the end of `drawLimits`, by `showPatrol` and by `showSupply`. It asks of THE ORDER's staff blanks only while `p-staff` is itself shown, so a patrol's hexes left drawn by an earlier paper cannot show the part on a paper that has none.
+- **The strip** is `stripWords(t)` (pure) and `drawStrip()`. A new order to the staff reads the draft's place: for a base of ours its men ashore (the sum the card's MEN ASHORE counts), `supply_t` and `days_of_supply` from the page's own copy of the base, for an enemy place the estimate in `M.estimates`. The miles are one `measure` `sea_route` from the source's handle (`base:N`) to the place's hex, made again when the source changes, dropped when the source has since changed and left out where no route is found; for waters the base is the nearest of ours by `hexDist`. The tool takes a base's handle as `from` and a hex as `to`, for an enemy base's hex too, as tried on the 39 days (538 miles from Espiritu Santo to Tulagi). On the other papers the strip is a link by `placeLink`: for a change of limits the order's place, for a give-back the order's place or, where the order has none (an island's), the landing's, for a written landing the landing's, for a direct order where the unit lies (a force's, a land unit's and a boat's `place`, an air group's `airPlace`, or its location's link where it has none, or "aboard ship" for a land unit). No other call is made. `holdsLine` and `o-holds` are gone.
+- **The change-of-limits paper** draws a key of `FORCES_LINES` into `p-face` and any other into `p-limits-body`; `openLimitPaper` shows LIMITS where the line is not a forces line (`$('p-limits').hidden = group === 'forces'`); a limit refused is looked for where it is drawn; it has no row of rank and no foot line of limits.
+- **The foot** holds `p-reading-line` (`sayReading`, `footReading`), `p-limits-line`, `p-needs` (`limNeeds`, `needsWords`, the last inside the limits model), `p-acts-t` and the buttons, and is held at the bottom of the paper at every width. `sayReading` is called wherever the reading's place is written or emptied: `readingView`, `limAsk`, `askPreview`, `askLimitPreview`, `askGiveBack`, `askLanding` and `endChanged`.
+- **Comments:** the four of the page that spoke of a fold and the one in `limits_stand_open` that spoke of `limitBodies` are mended.
+
+`python3.12 table/check_screen.py --port 8850` with the release `sim-cli` built on the branch: "all held (1753 checks)".
+
+### Checks touched, and why
+
+Mechanics (the statement stands as written; only the page's text the body quotes or the page's functions it cuts changed):
+
+- `limits_stand_open`: L1's order of parts is Q1's (the check now holds YOUR PLAN before LIMITS and both above the reading); L3's second check quotes `$('p-limits').hidden = group === 'forces'` (the statement defers to B12, which is amended); L6's second check expects the change-of-limits paper's risk in `p-limits-body` (`[["risk"], []]` where it was `[0, ["risk"]]`: Q9 draws the risk there and the statement's "no rank" holds as it did); L8's order of the foot's children has `p-reading-line` first; the node code stubs `showParts`, which `drawLimits` now calls.
+- `the_face_and_the_fold`: B1's check holds that `p-face` is in `p-forces` and `p-summary` and `p-costs` in `p-does`, none in `p-the`; B12 quotes `group === 'forces'`.
+- `the_empty_floor`: C7 and C8 are ended, as their note says. C7's check holds that `holdsLine` and `o-holds` are gone and that the strip reads the same `days_of_supply` as the card's row; C8's that the first thing in `o-supply` is the floor's row.
+- `your_plan_on_the_order_paper`: P1's order is `p-forces`, `p-plan`, `p-limits`, `p-acts-t`.
+- `the_paper_reads_as_the_order`: A13's body (see the next section).
+
+### Where the statements and the page disagreed
+
+1. **A13 was not amended and cannot stand beside Q12.** A13 holds that the foot is sticky inside `@media (min-width: 760px)` and not outside it; Q12 holds the opposite, and the decision's stage 2 names "the foot below 760 px" among what is restated. The page follows Q12 and A13's body now holds Q12's rule (outside every `@media`). A13's doc comment has no dated note: the architect should add one.
+2. **L3's and L6's bodies were stricter than their notes.** Neither statement was amended, and each had a body that quoted what B12 and Q9 change. The bodies were restated as above; the statements' words hold.
+3. **A1 passes as it stands**, since its parts keep their relative order; B1's note says it holds nothing of the order and its body no longer does.
+
+### Found on the way
+
+- **A band of the paper shows through under the foot.** With Q12's rule as written (`bottom: 0`, `margin-bottom: -14px`) the foot sticks 14 px above the paper's bottom edge in Chrome, where the paper's padding is, and the reading shows through that band under the buttons at 1440, 1100 and 760 px (it did at 760 px and over before this stage). A `bottom: -14px` would close it. Not changed: Q12 gives the rule exactly.
+- **At 400 px the chart's controls cover the foot** when the paper is at its end, as before this stage: the paper is a short card under the stop paper's head. The foot is held, and 265 to 275 px of the paper show above it in a window 400 by 800 (the foot is about 160 px: the reading's sentence, the limits' line, the sentence of what is not given, when it acts and the buttons). Stage 3 gives the paper the window.
+- **A change-of-limits paper on an order with no place** (an island's) has no strip, as Q5 says; the give-back falls back to the landing's place, which the table's "the order's place" does not say.
+
+### Not tried by hand in this stage
+
+The strip's link on a change-of-limits paper for an order with a place (a hold or a supply order in force): held by the check in node and not drawn. The strip for waters where `measure` finds no route.
+
+### The architect's rulings on pull request 857
+
+Read on Nov 30, 2026: the whole of `git diff origin/main...HEAD`, the page against Q1 to Q14 and the notes of that day, each check's body against its statement, the documents, and the pictures.
+
+1. **A13 is amended to Q12.** The architect wrote Q12 and left A13 saying the opposite; the developer was right to follow Q12 and to say so. A13 has its dated note now.
+2. **L3 and L6 have their dated notes.** Their bodies were restated rightly: B12 and Q9 changed what each quoted, and the architect had not carried the change into the two statements.
+3. **The band under the foot is closed, by the architect, in one line:** `bottom: -14px` in the foot's rule, where it was `bottom: 0`. Tried in the browser on a paper of the same build (a scrolling box with the paper's padding and the foot's rule): with `0` the foot stands 14 px above the edge, stuck and at the end; with `-14px` it stands at the edge in both. Q12 and the two check bodies that quote the rule (A13's and Q12's) say `-14px`. The fault was in the rule since decision 0240 and showed from 760 px; this stage made it show at every width.
+4. **The give-back's strip stands as built:** where the order has no place of its own, an island's, it is the landing's place. A unit with no place has its card's own words in the strip ("aboard ship", the ship for an air group aboard, "Not yet on the map", "Gone home"); none is a new word. Q5 says both now.
+5. **The checks test what the statements say, and none was bent.** The foot's sentence of the reading is hidden once a give-back's or a landing's reading has come and has no head line of its own; that is as Q10 has it.
+6. **Sound to merge** once CI reports success on the pushed commit. The architect ran `python3.12 table/check_screen.py --port 8870` on the tip with the foot's rule mended and the release `sim-cli` built on the branch; the result is in the line below.
+
+Left open, and not this stage's: the developer could not sign a cover order by hand on the 39 days while setting up a change-of-limits paper, and did not find why. Nothing in this stage touches signing, and the check signs through the bridge and not through the page's buttons, so it is tried again by hand in stage 3, on a cover order with its air groups named, before that stage is called sound.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with the foot's rule mended: "all held (1753 checks)".
+
+## Stage 3: two columns and the three sizes, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are T1 to T12 in `the_paper_at_three_sizes` in `table/check_screen.py`, with a note of that day in `the_paper_reads_as_the_order` (A14) and in `one_paper_for_every_order` (Q1). `the_words_and_what_the_papers_say` is not restated: the rule it pins for the prompt beside a paper stands as written, for the one-column paper.
+
+What the record's rule 7 left to this stage, as settled:
+
+1. **The breakpoints are the window's.** Two columns from 1128 px: the least window in which the paper has 720 px beside a stop column of 360 px and margins of 48 px. Under 1100 px the stop paper is a drawer and takes no room, but its head lies at the top left and a wide paper would lie over it, so from 760 px to 1127 px the paper is one column, as now. Under 760 px it takes the window.
+2. **A paper with nothing in its left column is one column** (a station order, until stage 6 gives it its force to name): half a paper left empty reads as a fault.
+3. **While a place is picked the paper is the 400 px card it was,** at every width, so that the five picks there are still work. This is by the style alone, and stands until stage 5 gives a pick its slip.
+4. **A paper that is read, opened over the order paper, puts it by** at every width, and it is there again when that paper is closed. At 820 px the order paper would otherwise show in a strip beside the paper over it.
+5. **The chart moves aside for a wide paper no further than for the card.** At full size the paper is for writing; a chart slid into the sliver beside it would be a second thing moving.
+
+### What is judged by eye, at 1440, 1128, 1100, 760, 759 and 400 px wide
+
+The check holds the rules as text. These it cannot see, and the developer shows each with a picture; where one reads badly he says so and changes no figure himself.
+
+- **Two columns** (1440 and 1128): rung 2's supply order, and on the 39 days an order to seize an island with a landing written, a hold, a patrol, a direct order to a force and to an air group, a change of limits, a give-back and a written landing. That the left column and the right read as one paper; that neither column is far longer than the other on the island's order; that the head, the strip and the foot run the full width; that the foot is held and nothing shows under it.
+- **One column** (1100 and 760): that the paper is as stage 2 left it, and a station order is one column at 1440 too.
+- **The whole window** (759 and 400): that the paper covers the stop paper's head, the menus and the chart's controls; that the foot is at the window's bottom with the chart's controls nowhere over it; how much of the paper shows above the foot at 400 by 800; the way back and TEAR UP.
+- **A pick, at each of the three sizes:** the source chosen on the chart, the middle of Keep within moved, a course set for a force, a boat's station. That the paper draws back to the card, the chart can be touched, the prompt is in sight, and the paper returns at its size with the choice made.
+- **The stop column** at 1440 and 1128: that the paper does not touch it and the clock and YOUR ORDERS are in sight beside the paper.
+- **A paper that is read over the order paper:** THE ORDERS from the row of rank, a dry run's estimate from a draft, and the plan's paper from a link in the reading, at 1440 and at 400: the order paper put by, and back with what was written. And the three papers opened from the plan's paper (a change of limits, a give-back, a written landing) lying over it.
+- **The prompt** at 1440 and 1128 with a paper open: a refusal said in the prompt, in the band above the paper and not over its heading.
+- **The chart** when a wide paper opens and closes: that it does not slide away.
+- **Signing a cover order by hand on the 39 days,** with its air groups named: stage 2's developer could not, and did not find why (the architect's rulings on pull request 857).
+
+## Stage 3: two columns and the three sizes, as built (Nov 30, 2026)
+
+Built to T1 to T12 as written, in `table/index.html` only: the two wrappers (`p-col-a`, `p-col-b`), the two wrapper rules, the one block of five rules from 1128 px, the one block of two rules under 760 px, the rule that hides the paper under a reading sheet, `showParts` toggling `single`, `dropPaper` taking it off, and `coverRight` counting a paper as at most 400 px. No word a player reads was added or removed. The body of `the_paper_at_three_sizes` holds T1 to T12 by the page's text, by the page's own markup read as a tree, and by `showParts` and `coverRight` run in node. `python3.12 table/check_screen.py --port 8850` read "all held (1772 checks)" on the final files.
+
+### Existing checks touched (mechanics only, no statement changed)
+
+- `one_paper_for_every_order`, Q3: the node code gives the stand-in `paper` a `classList` with a `toggle` that does nothing, and `p-plan` joins the ids it hides, since `showParts` now reads it.
+- `one_paper_for_every_order`, Q7 and Q9 (the node run of `drawLimits`): the `classList` stand-in gains a `toggle` that does nothing, since `showParts` is cut into that code.
+
+### Where the page and a statement disagree: for the architect
+
+1. **T6's second rule cannot win, so a paper opened from a reading paper lies under it below 760 px.** `body:not(:has(#scene.picking)) #paper` has the specificity (2,1,1) (the `:not(:has(...))` counts as its most specific argument, an id and a class); `#paper.abovesheet` has (1,1,0). The first sets `z-index: 30` and the second's 45 never applies. Measured at 400 by 800 with a change of limits opened from the plan's paper: `getComputedStyle(paper).zIndex` is "30" with `abovesheet` set, the sheet is 40, and the plan's paper lies over the change-of-limits paper, whose foot alone shows below it. This is the case T6 says "as now", and it worked before this stage (`.order.abovesheet`, 45). The same holds for a give-back and a written landing. From 760 px up nothing of T6 applies and the three papers lie over the plan's paper as they did. Nothing was changed: the statement gives both rules exactly. A rule that would hold the intent is `body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }` in the same block; it is the architect's to give.
+2. **At 1128 px the paper touches the stop column.** `.order` is `content-box`, so its 720 px of width and its 32 px of padding make a paper of 752 px, which stands 16 px from the right: its left edge is at 360 px, the stop column's right edge. There is no gap. At 1440 px the gap is 172 px. T3's own reasoning ("720 px beside a stop column of 360 and margins of 48") leaves the paper's padding out. Measured with `getBoundingClientRect` (paper left 360, stop right 360). The paper's two columns are 348 px each at 1128 px.
+3. **The columns are far from balanced on an island order with its reading.** At 1440 by 900 on the 39 days, "Seize and hold Guadalcanal" with the three forces lines left to the staff and the source named: the left column (FORCES, YOUR PLAN) is 334 px of content, the right (LIMITS 481 px, the staff's reading 1399 px) is 1880 px; below 334 px the left half of the paper is empty for the rest of the scroll (2191 px of paper in a box of 744). With a landing written the left grows (the landing's lines). On a hold at Espiritu Santo the other way: the left (the ships and air groups listed under FORCES) is the longer, about 400 px against the right's 130. On rung 2's supply order the two are within 40 px at 1440 by 900. T3 puts the reading in the right column as written, and no figure was changed. This is what the "neither column far longer than the other" test was for, and it fails on the island's order.
+
+### Judged by eye
+
+The built-in browser, a bridge on port 8860 (stopped), rung 2 and the 39 days at the first evening and the second day. Each by `getBoundingClientRect` and a picture.
+
+- **Two columns, 1440 and 1128.** Rung 2's supply order: the left THE ORDER and FORCES, the right LIMITS and the reading; the head, the strip and the foot across both; the paper 852 px at 1440 and 752 px at 1128 (content-box); the columns the same height (a grid row). A direct order to a force: THE ORDER at the left, WHAT IT DOES and IN WHOSE HANDS at the right, the right shorter. A cover order with air groups named: FORCES (one line, the air groups) at the left, LIMITS at the right. A change of limits from the plan's paper at 1440: two columns, over the plan's paper, wider than it.
+- **The foot's bottom edge.** The foot's bottom equals the paper's bottom at three scroll positions (top, middle, end) at 1440: no band, nothing shows under it.
+- **One column.** At 1100 and 760 px rung 2's supply order is one column of 400 px as stage 2 left it (the foot held, the reading below it until scrolled to). A station order (Task Force 16's, "Station night force B") has the class `single` and is one column of 400 px at 1440.
+- **The whole window, 759 and 400 px.** At 759 and 400 the paper covers the stop paper's head, the menus and the chart's controls, with the foot at the window's bottom and the chart's controls nowhere over it (`elementFromPoint` on the middle of SIGN AND SEND names `p-sign`). **At 400 by 800 the foot is 173 px, and 627 px of paper show above it** (stage 2: 265 to 275 px). The way back is at the top, TEAR UP in the foot. Below 760 px the paper is 16 px too wide for the window while a place is picked (see "Found on the way").
+- **A pick, at three sizes.** The source at 1440 (the paper draws back to the 400 px card at the right, the prompt "Touch the base the supply comes from." is above the chart at its top centre, the base is touched, the paper returns two columns with "Saltmere" in the source line); the source at 400 (the card, the prompt in sight, the chart's lower part under the card; Escape returns the whole-window paper); the middle of Keep within at 1128 (the card 432 px, the prompt in sight, the touch on the chart is taken and the paper returns at its size with the circle's place written); a course for a force at 1440 (the card while the pick is on, the waypoint drawn on the chart, DONE ON THE CHART returns the paper). Not tried by hand: a boat's station; any pick at 760 and 1100 px.
+- **The stop column.** At 1440 the paper (left 572) is 172 px clear of the stop column and the clock and YOUR ORDERS are in sight. At 1128 it touches (item 2 above).
+- **A paper read over the order paper.** THE ORDERS from the row of rank at 400: the order paper is `visibility: hidden` while it is open and visible again after Escape. A dry run's estimate at 400: the same. Focus after Escape on the sheet: `BODY` both with and without the rule (tried by overriding it in the page), so hiding the paper strands nothing that the page did not already. The plan's paper from "OPEN THE ORDER" at 1440 and a change of limits over it: see item 1 for 400. Not tried: a give-back, a written landing paper and the plan's paper from a link in a reading, at 1440 and 400.
+- **The prompt with a wide paper open.** A one-line prompt is 37 px tall and clear of the paper (which begins 60 px down). A prompt of two lines (the longest the page says) is 56 px and its bottom is 8 px below the paper's top, over the padding above the way back and not over its text. The prompt itself was set by hand with the paper open, since the pages's refusals that come while a place is picked are said when the paper is the card.
+- **The chart.** At rest the chart stands 207 px left when a wide paper is open against none, and the card (432 px) and the paper (counted as 400) differ by 16 px: opening a wide paper does not slide the chart further than the card does (the same base was at 267 with the card and 278 with the paper, in the 800 px frame of the pictures).
+
+### Signing a cover order by hand
+
+On the 39 days at the second day, a cover order on Espiritu Santo with two air groups named (VB-3 and VF-6, ticked by hand), at 1440 by 900: **it signed.** SIGN AND SEND, with "Nothing can serve this order yet." in the warning ink in the reading and the foot, was enabled and clicked; SIGNED showed "Order: Cover Espiritu Santo from the air · Air groups: VF-6, VB-3 · JUST SIGNED · Acts at 1800, with tonight's orders" with TAKE BACK. So it is not a fault of the page at 1440. What the stage 2 developer met at 400 px was very probably the chart's controls over the foot (stage 2's "found on the way": at 400 the controls covered the foot when the paper was at its end, so a press on SIGN AND SEND went to a control): with this stage's paper at z-index 30 over the menus and the controls, `elementFromPoint` on SIGN AND SEND at 400 by 800 names `p-sign`. This is a reading and was not tried on stage 2's build.
+
+### Found on the way, not this stage's
+
+- At 400 px wide, while a place is picked, the card is `min(400px, 100% - 32px)` plus 32 px of padding: 400 px in a 400 px window with its right edge 16 px in, so its left 16 px lie outside the window and the first characters of each line are cut. It was so before this stage (`.order`'s own rule, which T11 holds).
+- After Escape ends the source pick the button still reads "DONE ON THE CHART" until the line is drawn again (the label is set where the line is drawn, with `picking` then true); a touch on it starts the pick again. Before this stage too.
+- A route pick draws no prompt at the chart's top (the paper says "Touch the chart for the first waypoint." in its own text); the other picks do.
+
+### The architect's rulings on the build of stage 3
+
+Read on Nov 30, 2026, before the pull request was opened: the developer's commit `079d7e38` against T1 to T12, each check's body against its statement, the documents, and the paper in a browser on the 39 days. Three of the architect's own rules were wrong and are mended by him, in the page, the statements and the check bodies that quote them; where this section and "Stage 3, as planned" or the developer's account above differ, this section is what stands.
+
+1. **A paper opened from the plan's paper lay under it at a narrow width.** T6's second rule was out-ranked by its first. It is now `body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }`, as the developer proposed. Seen at 400 by 800 on a change of Keep within opened from the plan's paper: the paper has the window, over the plan.
+2. **Two columns begin at 1160 px, and the paper stands clear of the stop column.** T3's sum left out the paper's own padding of 32 px. The width is `min(820px, calc(100% - var(--sp-w) - 80px))` and the block opens at 1160 px, the least window at which the two columns have 720 px between them. Seen at 1160: the paper's edge is 32 px from the stop column, the columns 348 px each; at 1159 it is the one column of 400 px. "1128" in the plan above and in the list of widths to judge reads 1160.
+3. **The staff's reading runs across both columns, under them.** As planned and as the record's rule 1 has it, the reading was in the right column, under LIMITS. On an order to seize an island the right column was then 1,880 px against 334, and half the paper stood empty for most of its length. The reading is now a child of the paper after the two columns: THE ORDER, FORCES and YOUR PLAN at the left, LIMITS, WHAT IT DOES and IN WHOSE HANDS at the right, and under both the reading at the paper's full width. The order of the parts is rule 1's and is not changed; what is written stands side by side at the top, and the staff's answer has the width a tree wants. Seen at 1440 on the island's order: both columns 481 px, the reading under them. **This departs from the record's rule 1** ("the right LIMITS and THE STAFF'S READING") and from the sketch the designer was shown, in which the reading stood in the right column. It is the architect's to settle as the table's design, and the designer is told of it.
+4. **A paper with nothing in one of its columns is one column.** With the reading out of the right column a give-back, a written landing and a change of the forces have nothing at the right; they are `single`, as a station order is for its empty left. T4 says so.
+5. **A paper opens at its top.** It opened where the paper before it had been scrolled to (seen: a hold opened 337 px down, after the island's order). `openPaper` sets `$('paper').scrollTop = 0`. One line, older than this stage, mended here because a longer paper makes it plain; T12 holds it.
+6. **Three older faults the developer found, and where each goes.** While a place is picked at 400 px the card is 400 px in a window of 400 and its left 16 px are cut off; after Escape ends the source's pick its button still reads "DONE ON THE CHART"; a course's pick shows no prompt at the chart's top. All three are of the pick and go to stage 5, which gives the pick its slip and rebuilds each of these; none is mended here.
+7. **Still uneven, and left for stage 4:** a hold with its three forces lines unanswered has a left column of 910 px (three lists of 190 px) against LIMITS' 130. Stage 4 gives a line six rows and the list, which shortens it.
+8. **The checks test what the statements say.** The bodies of T1, T3, T4, T5, T6, T7 and T8 are changed by the architect only where they quote what rulings 1 to 4 change; T4's stand-in now knows the right column's parts.
+9. **Sound to merge** once CI reports success on the pushed commit. `python3.12 table/check_screen.py --port 8870` on the tip with rulings 1 to 4 in: "all held (1772 checks)"; run again with ruling 5, and that result is in the line below.
+
+Not seen by the architect: a pick at any width, a boat's station, a give-back or a written landing over the plan's paper, the prompt beside a wide paper, rung 2's order. The developer's account above has those he tried.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with every ruling in: "all held (1773 checks)".

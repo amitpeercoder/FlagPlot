@@ -398,3 +398,45 @@ fn objectives_are_checked_with_clear_errors() {
         );
     assert!(message.contains("japanese"), "{message}");
 }
+
+/// Decision 0251, 11: `scale_decision` is optional, a whole number of at
+/// least 1, and not stated together with `for_play = true`.
+#[test]
+fn scale_decision_is_an_optional_whole_number_and_not_for_play() {
+    let of = |levels: &str| {
+        parse_with(&objectives(levels, ""))
+            .expect("loads")
+            .world
+            .objectives()
+            .expect("has objectives")
+            .scale_decision
+    };
+    assert_eq!(of(LEVELS), None);
+    assert_eq!(of(&format!("{LEVELS}\nscale_decision = 251")), Some(251));
+    assert_eq!(
+        of(&format!("{LEVELS}\nscale_decision = 251\nfor_play = false")),
+        Some(251)
+    );
+    for bad in ["\"251\"", "251.0", "true"] {
+        let message = error_of(&objectives(
+            &format!("{LEVELS}\nscale_decision = {bad}"),
+            "",
+        ));
+        assert!(!message.is_empty(), "{bad}");
+    }
+    for bad in ["0", "-1"] {
+        let message = error_of(&objectives(
+            &format!("{LEVELS}\nscale_decision = {bad}"),
+            "",
+        ));
+        assert!(message.contains("scale_decision"), "{message}");
+    }
+    let message = error_of(&objectives(
+        &format!("{LEVELS}\nscale_decision = 251\nfor_play = true"),
+        "",
+    ));
+    assert!(
+        message.contains("scale_decision") && message.contains("for_play"),
+        "{message}"
+    );
+}
