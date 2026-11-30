@@ -48,12 +48,16 @@
 //! 0202 the station is (3,0), 13 hexes from C: 520 nm, 34.7 hours at
 //! cruise, more than 12, and 17.3 at full speed.
 //!
-//! 1. **One point, as today.** At balanced and at press C is given the
-//!    route (3,0) and full speed; at preserve the route (3,0) and cruise.
-//!    The reason says nothing of a way.
-//! 2. **Routed each morning, as today.** At preserve C is still under way
-//!    on the morning of day 2, and is given the route (3,0) again that
-//!    morning. A way that does not bend is not kept.
+//! 1. **One point.** At every risk C is given the route (3,0) and no order
+//!    for speed (it is at cruise); the reason says "at cruise" and nothing
+//!    of a way. It steams 180, 90 and 90 nm on day 1, to (11,0), (9,0) and
+//!    (7,0), 160 nm on day 2, and arrives after 34.67 hours, at D2 04:40,
+//!    in the night of day 2 (decision 0247).
+//! 2. **Kept while under way.** At preserve C is under way on the morning
+//!    of day 2, at (7,0), on its route that ends at (3,0), and is given no
+//!    route and no speed; it arrives at D2 04:40 (the architect's ruling
+//!    on the build: a force under way to its hex is not routed there
+//!    again).
 //!
 //! # Statements: a carrier contact across the way, at preserve
 //!
@@ -133,8 +137,8 @@
 //!     from it. The reason says so, and that a clearer way is out of
 //!     fuel.
 //! 13. **No clearer way in fuel.** With every ship at 319 t only the
-//!     shortest way is in fuel. C is given the route (3,0), and is routed
-//!     each morning as today. The reason says the way lies in the reach
+//!     shortest way is in fuel. C is given the route (3,0), and on the
+//!     morning of day 2 is under way and is given no route. The reason says the way lies in the reach
 //!     of the contact by day and that no clearer way is in fuel.
 //!
 //! # Statements: an enemy base beside the way
@@ -147,8 +151,11 @@
 //! any candidate. The shortest way is 920 nm: 61.3 hours at cruise and
 //! 30.7 at full speed.
 //!
-//! 14. **At press, as today.** C is given the route (-7,0) and full
-//!     speed, and the reason says nothing of a way.
+//! 14. **At press.** C is given the route (-7,0) and no order for speed
+//!     (cruise), and the reason says nothing of a way. 920 nm at cruise is
+//!     61.3 hours: it arrives at D3 07:20, in the morning of day 3; its fuel
+//!     need is 410.75 t (920 x 0.25 = 230 t out and 723 nm on to the base,
+//!     180.75 t). It is given no route on days 2 and 3 (under way).
 //! 15. **At balanced, the shortest way by the engine's clock.** At full
 //!     speed C enters the hex of step n after 40n less 20 nm at 30 kn:
 //!     steps 1 to 9, (15,0) to (7,0), in the night of day 1; steps 10 to
@@ -159,26 +166,20 @@
 //!     (-2,0), each 15 hexes from E; by night seven, (9,0), (8,0), (7,0)
 //!     and (-3,0) to (-6,0). It may arrive no later than the morning of
 //!     day 2.
-//! 16. **At balanced, the way taken.** C is given the route (6,1),
-//!     (-3,1), (-7,0) and full speed.
-//!     - Its legs are charged 382 nm ((16,0) to (6,1) is 40 times the
-//!       root of 91, 381.6), 360 nm and 183 nm ((-3,1) to (-7,0) is 40
-//!       times the root of 21, 183.3): 925 nm, 5 more than the shortest.
-//!     - The engine steams it along r = 0 to (7,0), then (6,1) and along
-//!       r = 1 to (-3,1), then (-3,0) and along r = 0 to (-7,0).
-//!     - It enters (7,0) after 327.5 nm, hour 10.9, in the night; (6,1)
-//!       after 362 nm, hour 12.1, in the morning; (-2,1) after 682 nm,
-//!       hour 22.7, in the afternoon; (-3,1) after 722 nm, hour 24.1, in
-//!       the night of day 2.
-//!     - It arrives after 30.8 hours, in the night of day 2, the pulse
-//!       the shortest way arrives in.
-//!     - By day it enters no hex inside E's circle. By night it enters
-//!       seven: (9,0), (8,0), (7,0), (-3,0), (-4,0), (-5,0) and (-6,0).
+//! 16. **At balanced, the way taken.** C is given the route (9,1), (-3,1),
+//!     (-7,0) and no order for speed (cruise): the way of statement 18.
+//!     Legs 262, 480 and 183 nm: 925 nm, 5 more than the shortest. It
+//!     arrives after 61.7 hours, in the morning of day 3, the pulse the
+//!     shortest way arrives in. By day it enters no hex inside E's circle,
+//!     by night four: (-3,0), (-4,0), (-5,0), (-6,0). Its fuel is 494.4 t
+//!     (231.25 t out and 180.75 t on to the base, times 1.2).
 //! 17. **At balanced, kept and reasoned.** The reason says both ways
-//!     arrive in the night of day 2; that the shortest enters nine hexes
-//!     inside the reach of E by day, the nearest 15 hexes from it; and
-//!     that the way taken enters none by day. On the morning of day 2 C
-//!     is given no route and no speed.
+//!     arrive in the morning of day 3; that the shortest, 920 nm at
+//!     cruise, enters seven hexes inside the reach of E by day, the
+//!     nearest 15 hexes from it, and nine by night; that the way taken
+//!     enters none by day (four by night); and that at the balanced risk
+//!     it may arrive no later than the afternoon of day 3. On the morning
+//!     of day 2 C is given no route and no speed.
 //! 18. **At preserve.** C goes at cruise. The shortest way arrives after
 //!     61.3 hours, in the morning of day 3, and by day enters seven hexes
 //!     inside E's circle: (9,0), (8,0) and (7,0) on day 1 and (1,0) to
@@ -186,12 +187,15 @@
 //!     cruise: 925 nm (the legs 262, 480 and 183; (16,0) to (9,1) is 40
 //!     times the root of 43, 262.3), arriving after 61.7 hours in the
 //!     morning of day 3. By day it enters no hex inside E's circle.
-//! 19. **In the dark, the shortest way.** With C at (0,0), inside E's
-//!     circle, the station is still (-7,0), 7 hexes and 280 nm: 9.3 hours
-//!     at full speed. At balanced every hex of the shortest way is
-//!     entered in the night of day 1, the six inside E's circle among
-//!     them. C is given the route (-7,0), as today, and the reason says
-//!     nothing of a way.
+//! 19. **In the dark, the shortest way.** With C at (-3,0), the station
+//!     is (-7,0), 4 hexes and 160 nm: 10.67 hours at cruise, inside the
+//!     night (12). Every hex of the shortest way is entered in day 1's
+//!     night (hex n after 40n - 20 nm: 20, 60, 100, 140 nm: 1.33, 4, 6.67,
+//!     9.33 hours), the three inside E's circle among them, (-4,0), (-5,0)
+//!     and (-6,0) ((-7,0) is outside), so none by day and three by night.
+//!     C is given the route (-7,0) and no speed order; the reason says
+//!     nothing of a way; it arrives after 10.67 hours, at D1 04:40, in the
+//!     night of day 1. Its fuel is (40 + 180.75) x 1.2 = 264.9 t.
 //!
 //! # Statements: where nothing is chosen
 //!
@@ -588,35 +592,35 @@ fn the_file_is_the_setting_the_doc_comment_describes() {
 
 /// Statement 1.
 #[test]
-fn statement_1_one_point_as_today() {
+fn statement_1_one_point() {
     for level in RISKS {
-        let played = play(&at_risk(&text(), level), 1);
+        let played = play(&at_risk(&text(), level), 2);
         assert_eq!(played.station(), Some(hex(3, 0)), "{level}");
         assert_eq!(played.route_of(1), Some(vec![hex(3, 0)]), "{level}");
-        let speed = played.speed_of(1);
-        if level == "preserve" {
-            assert_eq!(speed, None, "{level}: cruise, as it has");
-            assert_eq!(
-                played.truth[1].task_forces[&c()].speed,
-                SpeedSetting::Cruise
-            );
-        } else {
-            assert_eq!(speed, Some(SpeedSetting::Full), "{level}");
-        }
+        assert_eq!(played.speed_of(1), None, "{level}: cruise, as it has");
+        assert_eq!(
+            played.truth[1].task_forces[&c()].speed,
+            SpeedSetting::Cruise
+        );
+        assert!(played.route_reason(1).contains("at cruise"), "{level}");
         assert!(
             played.way_words(1).is_empty(),
             "{level}: {}",
             played.route_reason(1)
         );
+        assert_eq!(played.position(1), hex(7, 0), "{level}");
+        assert_eq!(played.position(2), hex(3, 0), "{level}");
     }
 }
 
 /// Statement 2.
 #[test]
-fn statement_2_routed_each_morning_as_today() {
+fn statement_2_kept_while_under_way() {
     let played = play(&at_risk(&text(), "preserve"), 2);
-    assert_ne!(played.position(1), hex(3, 0));
-    assert_eq!(played.route_of(2), Some(vec![hex(3, 0)]));
+    assert_eq!(played.position(1), hex(7, 0));
+    assert_eq!(played.route_of(2), None);
+    assert_eq!(played.speed_of(2), None);
+    assert_eq!(played.position(2), hex(3, 0));
 }
 
 // --------------------------------------- Statements: a carrier contact, preserve
@@ -876,19 +880,23 @@ fn statement_13_no_clearer_way_in_fuel() {
         said.contains("no clearer way that arrives in time is in fuel"),
         "{said}"
     );
-    assert_eq!(played.route_of(2), Some(vec![hex(3, 0)]));
+    assert_eq!(played.route_of(2), None);
 }
 
 // ------------------------------------------ Statements: an enemy base beside it
 
 /// Statement 14.
 #[test]
-fn statement_14_at_press_as_today() {
-    let played = play(&with_e("press"), 1);
+fn statement_14_at_press() {
+    let played = play(&with_e("press"), 3);
     assert_eq!(played.station(), Some(hex(-7, 0)));
     assert_eq!(played.route_of(1), Some(vec![hex(-7, 0)]));
-    assert_eq!(played.speed_of(1), Some(SpeedSetting::Full));
+    assert_eq!(played.speed_of(1), None);
     assert!(played.way_words(1).is_empty());
+    assert!(played.said(1).contains("410.75 t"));
+    assert_eq!(played.route_of(2), None);
+    assert_eq!(played.route_of(3), None);
+    assert_eq!(played.position(3), hex(-7, 0));
 }
 
 /// Statement 15.
@@ -926,22 +934,16 @@ fn statement_16_route() -> Vec<Hex> {
 fn statement_16_at_balanced_the_way_taken() {
     let t = with_e("balanced");
     let played = play(&t, 1);
-    assert_eq!(played.route_of(1), Some(statement_16_route()));
-    assert_eq!(played.speed_of(1), Some(SpeedSetting::Full));
-    assert_eq!(legs(&t, &statement_16_route()), vec![382, 360, 183]);
-    let f = forecast(&t, &statement_16_route(), SpeedSetting::Full);
+    let route = vec![hex(9, 1), hex(-3, 1), hex(-7, 0)];
+    assert_eq!(played.route_of(1), Some(route.clone()));
+    assert_eq!(played.speed_of(1), None);
+    assert_eq!(legs(&t, &route), vec![262, 480, 183]);
+    let f = forecast(&t, &route, SpeedSetting::Cruise);
     assert_eq!(f.route_nm, Fixed::from_int(925));
-    let mut way: Vec<Hex> = (7..=15).rev().map(|q| hex(q, 0)).collect();
-    way.extend((-3..=6).rev().map(|q| hex(q, 1)));
-    way.extend((-7..=-3).rev().map(|q| hex(q, 0)));
-    assert_eq!(f.hexes, way);
-    assert_eq!(entered(&f, hex(7, 0)), (1, Pulse::Night));
-    assert_eq!(entered(&f, hex(6, 1)), (1, Pulse::Morning));
-    assert_eq!(entered(&f, hex(-2, 1)), (1, Pulse::Afternoon));
-    assert_eq!(entered(&f, hex(-3, 1)), (2, Pulse::Night));
-    assert_eq!(arrives(&f), (2, Pulse::Night, hours(185, 6)));
+    assert_eq!(arrives(&f), (3, Pulse::Morning, hours(185, 3)));
     let i = inside(&f, &e_circle());
-    assert_eq!((i.by_day, i.by_night), (0, 7));
+    assert_eq!((i.by_day, i.by_night), (0, 4));
+    assert!(played.said(1).contains("494.4 t"));
 }
 
 /// Statement 17.
@@ -949,19 +951,26 @@ fn statement_16_at_balanced_the_way_taken() {
 fn statement_17_at_balanced_kept_and_reasoned() {
     let played = play(&with_e("balanced"), 2);
     let said = played.way_words(1);
-    assert!(said.contains("it arrives in the night of day 2"), "{said}");
     assert!(
-        said.contains("920 nm at full speed, arrives in the night of day 2"),
+        said.contains("it arrives in the morning of day 3"),
+        "{said}"
+    );
+    assert!(
+        said.contains("920 nm at cruise, arrives in the morning of day 3"),
         "{said}"
     );
     assert!(
         said.contains(
-            "base:2 (Placeholder base E) at (9,-15), 9 hexes by day, the nearest 15 hexes from it"
+            "base:2 (Placeholder base E) at (9,-15), 7 hexes by day, the nearest 15 hexes from it"
         ),
         "{said}"
     );
     assert!(
         said.contains("base:2 (Placeholder base E) at (9,-15), none by day"),
+        "{said}"
+    );
+    assert!(
+        said.contains("at the balanced risk it may arrive no later than the afternoon of day 3"),
         "{said}"
     );
     assert_eq!(played.route_of(2), None);
@@ -999,15 +1008,17 @@ fn statement_18_at_preserve() {
 /// Statement 19.
 #[test]
 fn statement_19_in_the_dark_the_shortest_way() {
-    let t = c_at(&with_e("balanced"), 0, 0);
+    let t = c_at(&with_e("balanced"), -3, 0);
     let played = play(&t, 1);
     assert_eq!(played.station(), Some(hex(-7, 0)));
     assert_eq!(played.route_of(1), Some(vec![hex(-7, 0)]));
+    assert_eq!(played.speed_of(1), None);
     assert!(played.way_words(1).is_empty(), "{}", played.route_reason(1));
-    let f = forecast(&t, &[hex(-7, 0)], SpeedSetting::Full);
+    assert!(played.said(1).contains("264.9 t"));
+    let f = forecast(&t, &[hex(-7, 0)], SpeedSetting::Cruise);
     assert!(f.entered_in.iter().all(|p| *p == (1, Pulse::Night)));
     let i = inside(&f, &e_circle());
-    assert_eq!((i.by_day, i.by_night), (0, 6));
+    assert_eq!((i.by_day, i.by_night), (0, 3));
 }
 
 // --------------------------------------------- Statements: nothing is chosen

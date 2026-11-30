@@ -45,10 +45,11 @@
 //!    passage, 7 hexes. Its reason gives the station, 3 hexes east of the
 //!    centre of the waters, says no circle of danger reaches it, and
 //!    gives the passage.
-//! 3. **The speed is the carrier doctrine's.** 7 hexes are 280 nm: 18.7
-//!    hours at cruise, more than 12, and 9.3 at full speed. At balanced
-//!    and at press C is ordered there at full speed; at preserve at
-//!    cruise.
+//! 3. **The speed is cruise at every risk.** 7 hexes are 280 nm: 18.7
+//!    hours at cruise, 9.3 at full. At preserve, balanced and press C is
+//!    given the route (3,0) and no order for speed (it is at cruise); the
+//!    reason says "at cruise". It arrives after 18.67 hours, in the
+//!    afternoon of day 1 (D1 12:40), having burned 70 t (930 t left).
 //! 4. **Already in reach, it stays.** With C at (2,0), the candidate with
 //!    the least passage is the hex it is in. The task names (2,0) and C
 //!    is given no route.
@@ -126,16 +127,20 @@
 //! written the way home was counted as 9 hexes of 40 nm, 360 nm, and the
 //! figures of statements 16 to 18 followed from that.)
 //!
-//! 16. **What the passage takes.** Out at full speed, 280 nm at 1 t a
-//!     mile, 280 t; home at cruise, 327 nm at 0.25 t a mile, 81.75 t:
-//!     361.75 t. At press, with every ship holding 400 t, C is sent, and
-//!     the reason gives 361.75 t needed against the least aboard.
-//! 17. **The margin.** At balanced the need is 361.75 times 1.2, 434.1 t.
-//!     With a destroyer at 400 t no candidate is in fuel: the cheapest
-//!     other, (2,1), is 302 nm out and 342 nm home, 302 t and 85.5 t,
-//!     387.5 t, and 465 t with the margin. No task is formed for C, and the reason says no
-//!     candidate is in fuel and names the destroyer. With that destroyer
-//!     at 450 t C is sent to (3,0).
+//! 16. **What the passage takes.** One measure at cruise, out and home:
+//!     280 nm at 0.25 t a mile, 70 t, and 327 nm at 0.25, 81.75 t: 151.75
+//!     t. At press, with every ship holding 400 t, C is sent, and the
+//!     reason gives 151.75 t needed (70 t out and 81.75 t home, times 1)
+//!     against the least aboard, ship:1's 400 t. With a destroyer at 151 t
+//!     no task is formed; at 152 t C is sent.
+//! 17. **The margin.** At balanced the need is (70 + 81.75) x 1.2 = 182.1
+//!     t, against 151.75 t at press. With a destroyer at 170 t, C is sent
+//!     at press and at balanced no candidate is in fuel (the cheapest
+//!     other, (2,1), needs 193.2 t: 302 nm out and 342 nm home, 644 nm at
+//!     0.25 t a mile is 161 t, times 1.2): no task is formed for C, and the
+//!     reason says no candidate is in fuel and names the destroyer
+//!     ("ship:2, 170 t aboard against 182.1 t needed"). With that
+//!     destroyer at 183 t C is sent to (3,0) at balanced.
 //! 18. **Preserve sails at cruise.** At preserve the passage out is at
 //!     cruise: 70 t out and 81.75 t home, 151.75 t, and 227.6 t with the
 //!     margin of 1.5. With every ship at 250 t C is sent.
@@ -144,8 +149,12 @@
 //!     the task is formed, the station chosen as if the ships were full,
 //!     and C fuels before it sails, as the carrier doctrine has it.
 //! 20. **No home port.** With no home port C is sent as in statement 2 at
-//!     every risk, and the reason says its fuel could not be measured
-//!     against a passage home.
+//!     every risk, and the reason says its fuel is weighed out and on to
+//!     base H, the base that would fuel it: 151.75 t at press, 182.1 t at
+//!     balanced, 227.625 t at preserve (70 t out and 81.75 t on to the
+//!     base, times the margin). No caution is handed in. With H holding no
+//!     fuel the fuel is weighed out times the margin and a quarter of
+//!     capacity: 320 t at press, 334 t at balanced.
 //!
 //! # Statements: which force, and the commander's word
 //!
@@ -215,8 +224,9 @@
 //!    stations the force has the caution that the station stands in
 //!    danger, naming the enemy place, and the tool's list for that task
 //!    holds it. A station outside every circle has none.
-//! 6. A force with no home port: the caution that its fuel was not
-//!    measured. A force with one: none.
+//! 6. A force with no home port: no caution, its fuel being weighed (out
+//!    and on to the base that would fuel it, or out and a quarter of
+//!    capacity). A force with one: none.
 //! 7. Every staffed scenario built before this gives the orders it gave
 //!    (proved by the suites and the recorded games on file).
 
@@ -673,32 +683,36 @@ fn statement_2_with_no_enemy_known_the_nearest() {
     }
 }
 
-/// Statement 3.
+/// Statement 3: cruise at every risk, no speed order, 280 nm at 15 kn.
 #[test]
-fn statement_3_the_speed_is_the_carrier_doctrines() {
-    for level in ["balanced", "press"] {
+fn statement_3_the_speed_is_cruise_at_every_risk() {
+    for level in RISKS {
         let played = play(&at_risk(&text(), level), 1);
         let orders = played.force_orders(1, c());
         assert!(
-            orders.contains(&TaskForceOrder::SetSpeed(SpeedSetting::Full)),
+            !orders
+                .iter()
+                .any(|o| matches!(o, TaskForceOrder::SetSpeed(_))),
             "{level}: {orders:?}"
         );
         assert_eq!(played.route_of(1), Some(vec![hex(3, 0)]), "{level}");
-        assert!(played
-            .said(1)
-            .contains("cruise taking 18.666666 hours, more than the night's 12"));
+        let said = played.said(1);
+        assert!(
+            said.contains("so it is routed to (3,0) at cruise"),
+            "{level}: {said}"
+        );
+        assert_eq!(
+            played.truth[1].task_forces[&c()].speed,
+            SpeedSetting::Cruise,
+            "{level}"
+        );
+        assert_eq!(played.truth[1].task_forces[&c()].position(), hex(3, 0));
+        assert_eq!(
+            played.truth[1].ships[&sim_core::ids::ShipId::new(1)].fuel_t,
+            Fixed::from_int(930),
+            "{level}"
+        );
     }
-    let played = play(&at_risk(&text(), "preserve"), 1);
-    let orders = played.force_orders(1, c());
-    assert!(
-        !orders.contains(&TaskForceOrder::SetSpeed(SpeedSetting::Full)),
-        "{orders:?}"
-    );
-    assert_eq!(played.route_of(1), Some(vec![hex(3, 0)]));
-    assert_eq!(
-        played.truth[1].task_forces[&c()].speed,
-        SpeedSetting::Cruise
-    );
 }
 
 /// Statement 4.
@@ -1006,39 +1020,44 @@ fn statement_15_the_pair_is_allowed() {
 /// (decision 0058): from (3,0) to (10,2) is 327 nm, 81.75 t, and the need at
 /// press is 361.75 t.
 /// Statement 16 as it holds: at press with 400 t aboard each, C is sent, and
-/// the reason gives 280 t out, 81.75 t home and 361.75 t against the least
-/// aboard.
+/// the reason gives 70 t out, 81.75 t home and 151.75 t against the least
+/// aboard; a destroyer at 151 t forms no task, at 152 t C is sent.
 #[test]
 fn statement_16_as_it_holds() {
     let played = play(&all_fuel(&at_risk(&text(), "press"), 400), 1);
     assert_eq!(played.station(1), Some(hex(3, 0)));
     let said = played.station_reason(1);
-    assert!(said.contains("280 nm at full speed"), "{said}");
+    assert!(said.contains("280 nm at cruise"), "{said}");
     assert!(said.contains("327 nm at cruise"), "{said}");
     assert!(
-        said.contains("361.75 t (280 t out and 81.75 t home, times 1)"),
+        said.contains("151.75 t (70 t out and 81.75 t home, times 1)"),
         "{said}"
     );
     assert!(
         said.contains("the least aboard is ship:1's 400 t"),
         "{said}"
     );
+    let press = at_risk(&text(), "press");
+    assert_eq!(play(&fuel(&press, 2, 151), 1).station(1), None);
+    assert_eq!(play(&fuel(&press, 2, 152), 1).station(1), Some(hex(3, 0)));
 }
 
-/// Statement 17 as written: 444 t and 492 t.
-/// Statement 17 as it holds: with a destroyer at 400 t no candidate is in
-/// fuel at balanced and the reason names it; at 450 t C is sent to (3,0).
+/// Statement 17 as it holds: with a destroyer at 170 t C is sent at press and
+/// at balanced no candidate is in fuel (182.1 t at (3,0), 193.2 t at (2,1)),
+/// and the reason names the destroyer; at 183 t C is sent to (3,0).
 #[test]
 fn statement_17_as_it_holds() {
-    let played = play(&fuel(&text(), 2, 400), 1);
+    let played = play(&fuel(&at_risk(&text(), "press"), 2, 170), 1);
+    assert_eq!(played.station(1), Some(hex(3, 0)));
+    let played = play(&fuel(&text(), 2, 170), 1);
     assert_eq!(played.station(1), None);
     let said = played.said(1);
     assert!(said.contains("is in fuel at the balanced risk"), "{said}");
     assert!(
-        said.contains("ship:2, 400 t aboard against 434.1 t needed"),
+        said.contains("ship:2, 170 t aboard against 182.1 t needed"),
         "{said}"
     );
-    let played = play(&fuel(&text(), 2, 450), 1);
+    let played = play(&fuel(&text(), 2, 183), 1);
     assert_eq!(played.station(1), Some(hex(3, 0)));
 }
 
@@ -1073,9 +1092,37 @@ fn statement_20_no_home_port() {
     for level in RISKS {
         let played = play(&no_home(&at_risk(&text(), level)), 1);
         assert_eq!(played.station(1), Some(hex(3, 0)), "{level}");
-        assert!(played
-            .station_reason(1)
-            .contains("its fuel could not be measured against a passage home"));
+        let said = played.station_reason(1);
+        assert!(said.contains("on to base:1"), "{level}: {said}");
+        let need = match level {
+            "press" => "151.75 t (70 t out and 81.75 t on to the base, times 1)",
+            "balanced" => "182.1 t (70 t out and 81.75 t on to the base, times 1.2)",
+            _ => "227.625 t (70 t out and 81.75 t on to the base, times 1.5)",
+        };
+        assert!(said.contains(need), "{level}: {said}");
+        assert!(station_cautions(&played, 1).is_empty(), "{level}");
+    }
+    // With H holding no fuel: out times the margin and a quarter of capacity.
+    let no_fuel = |text: &str| {
+        common::replace_once(
+            text,
+            "supply_t = 1000\nfuel_t = 5000",
+            "supply_t = 1000\nfuel_t = 0",
+        )
+    };
+    for (level, need) in [("press", "320 t"), ("balanced", "334 t")] {
+        let t = no_fuel(&no_home(&at_risk(&text(), level)));
+        let played = play(&t, 1);
+        assert_eq!(played.station(1), Some(hex(3, 0)), "{level}");
+        let said = played.station_reason(1);
+        assert!(
+            said.contains(&format!("ship:1 needs {need}")),
+            "{level}: {said}"
+        );
+        assert!(
+            said.contains("a quarter of her capacity"),
+            "{level}: {said}"
+        );
     }
 }
 
@@ -1674,33 +1721,16 @@ fn decision_0217_statement_5_a_station_in_danger_is_a_caution() {
 
 /// Decision 0217, statement 6.
 #[test]
-fn decision_0217_statement_6_no_home_port_is_a_caution() {
-    use sim_core::command::CautionKind;
-    use sim_core::ids::EntityRef;
+fn decision_0217_statement_6_no_home_port_is_no_caution() {
     for level in RISKS {
         let played = play(&no_home(&at_risk(&text(), level)), 1);
-        let cautions = station_cautions(&played, 1);
-        assert_eq!(cautions.len(), 1, "{level}: {cautions:?}");
-        assert_eq!(cautions[0].kind, CautionKind::FuelNotMeasured);
-        assert_eq!(cautions[0].of, Some(EntityRef::TaskForce(c())));
-        assert_eq!(cautions[0].hex, None);
-        assert_eq!(
-            cautions[0].words,
-            "task_force:1 has no home port the staff knows, so its fuel was not measured"
-        );
-        // The working keeps its sentence.
-        assert!(played
-            .station_reason(1)
-            .contains("its fuel could not be measured against a passage home"));
+        assert!(station_cautions(&played, 1).is_empty(), "{level}");
         // With a home port: none.
         let homed = play(&at_risk(&text(), level), 1);
         assert!(station_cautions(&homed, 1).is_empty(), "{level}");
     }
-    let listed = proposed_cautions(&proposed(&no_home(&text())));
-    assert_eq!(listed.len(), 1);
-    assert_eq!(listed[0]["kind"], "fuel_not_measured");
-    assert_eq!(listed[0]["of"]["handle"], "task_force:1");
-    assert!(listed[0].get("hex").is_none());
+    assert!(proposed_cautions(&proposed(&no_home(&text()))).is_empty());
+    assert!(proposed_cautions(&proposed(&text())).is_empty());
 }
 
 /// Statement 23, the third half (the architect's ruling I): a force named

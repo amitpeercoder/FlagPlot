@@ -89,20 +89,24 @@
 //!
 //! The side holds no contact. She has neither a find nor a contact to
 //! close on: the leave ends, and the staff hands in the notice that task
-//! force 1's pursuit is ended. She goes back as scenario 58's day 2: two
-//! orders, the route to (0,0), 400 nm, at the full speed she has, and
-//! group 2's arc, the whole circle. She sails at hour 48 and arrives at
-//! hour 61 and a third. The side's leaves by answer: none.
+//! force 1's pursuit is ended. She goes back as scenario 58's day 2, but at
+//! cruise (decision 0247): three orders, the speed to cruise (she is at
+//! full from the chase), the route to (0,0), 400 nm, and group 2's arc, the
+//! whole circle. She sails at hour 48 and arrives at hour 73, in the night
+//! of day 4, after 25 hours at 16 kn. The side's leaves by answer: none.
 //!
 //! ## Day 4
 //!
-//! She is at her hex. No order and no notice.
+//! She is under way to (0,0) on her route (in the hex, 16 nm from its
+//! centre) and is given no order and no notice.
 //!
 //! ## At the end
 //!
-//! The force is at (0,0), stopped, having steamed 800 nm at 30 kn. Her
-//! fuel is asserted as scenario 58's is: she burnt what a force of the
-//! same ship ordered over the same two passages at full speed burns. The game as answered records
+//! The force is at (0,0), stopped, at cruise speed, having steamed 400 nm
+//! at 30 kn and 400 nm at 16 kn (800 nm). Her fuel is asserted as scenario
+//! 58's is: she burnt what a force of the same ship ordered over the same
+//! two passages, the first at full speed and the second at cruise, burns:
+//! 2,397.916669 t left. The game as answered records
 //! one notice of this rule: the pursuit ended, on day 3. The asking is not
 //! recorded in it: it was shown at the stop as what the staff would hand
 //! in, and the answer came before the staff was asked. A game not answered
@@ -618,7 +622,11 @@ fn closing_orders(q: i32) -> Vec<Given> {
 }
 
 fn going_back_orders() -> Vec<Given> {
-    vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+    vec![
+        Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+        Given::Force(1, route(&[(0, 0)])),
+        Given::Air(2, arc(0, 0)),
+    ]
 }
 
 fn hours() -> Fixed {
@@ -938,7 +946,7 @@ fn the_answered_game_day_by_day() {
     assert_eq!(ended.force, force(1));
     assert_eq!(ended.find, None);
     assert_eq!(played.orders(3), going_back_orders());
-    assert_eq!(played.orders(3).len(), 2);
+    assert_eq!(played.orders(3).len(), 3);
     assert!(played.answered[3].is_empty());
     // Day 4: nothing.
     assert!(played.orders_to_force(4, 1).is_empty());
@@ -946,10 +954,7 @@ fn the_answered_game_day_by_day() {
     // Passages.
     assert_eq!(
         played.arrivals(),
-        vec![
-            (hex(10, 0), n(400) / n(30)),
-            (hex(0, 0), n(48) + n(400) / n(30))
-        ]
+        vec![(hex(10, 0), n(400) / n(30)), (hex(0, 0), n(48) + n(25))]
     );
     let at = force_by_moment(&t);
     assert_eq!(at["1 Night"], hex(0, 0));
@@ -957,7 +962,8 @@ fn the_answered_game_day_by_day() {
     assert_eq!(at["1 Afternoon"], hex(10, 0));
     assert_eq!(at["2 Night"], hex(10, 0));
     assert_eq!(at["3 Night"], hex(10, 0));
-    assert_eq!(at["3 Afternoon"], hex(0, 0));
+    assert_eq!(at["3 Morning"], hex(5, 0));
+    assert_eq!(at["3 Afternoon"], hex(3, 0));
     assert_eq!(at["4 Night"], hex(0, 0));
     // Group 3 launches nothing on any day.
     assert!(played.all_launches().is_empty());
@@ -965,7 +971,7 @@ fn the_answered_game_day_by_day() {
     let f = played.force_at_end();
     assert_eq!(f.position(), hex(0, 0));
     assert_eq!(f.toward_hex, None);
-    assert_eq!(f.speed, SpeedSetting::Full);
+    assert_eq!(f.speed, SpeedSetting::Cruise);
     assert_eq!(f.route.next_index, f.route.waypoints.len(), "{:?}", f.route);
     assert!(!matches!(
         f.status,
@@ -1027,7 +1033,7 @@ fn she_burns_what_the_same_ship_ordered_over_the_same_passages_burns() {
     let plain = format!(
         "{}{}",
         &t[..at],
-        "[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"full\"\n\n[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[10, 0]]\n\n[[order]]\nday = 3\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[0, 0]]\n"
+        "[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"full\"\n\n[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[10, 0]]\n\n[[order]]\nday = 3\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"cruise\"\n\n[[order]]\nday = 3\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[0, 0]]\n"
     );
     let by_orders = play(&plain);
     by_orders.nothing_refused();
@@ -1035,7 +1041,7 @@ fn she_burns_what_the_same_ship_ordered_over_the_same_passages_burns() {
     let a = by_staff.truth.last().expect("a state").ships[&ship(1)].fuel_t;
     let b = by_orders.truth.last().expect("a state").ships[&ship(1)].fuel_t;
     assert_eq!(a, b);
-    assert!(a < n(3000), "{a}");
+    assert_eq!(a, fx("2397.916669"));
 }
 
 // --------------------------------------------------------------- Properties
