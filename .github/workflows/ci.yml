@@ -262,6 +262,8 @@ jobs:
           done
           # The loop walks data/scenarios/*.toml only: the one game on the map about a centre (decision 0242) is in a folder of its own.
           cargo run --locked --profile checked -p sim-cli -- export data/scenarios/wide-map/placeholder_the_wide_sea.toml --out viewer/replays/placeholder_the_wide_sea.json
+          # One game with a [side] submarine doctrine and a raid on a base the enemy formed in play (a landing), held in a folder of its own: the viewer's older-file check and an intent's drawing on a side page have failed on it before.
+          cargo run --locked --profile checked -p sim-cli -- export data/scenarios/table-boats/07a_slice_submarines.toml --out viewer/replays/07a_slice_submarines.json
           node viewer/check.js viewer/replays/*.json
 
   # The browser's build and its check (decision 0229, rulings 46 and 47): the
@@ -313,6 +315,11 @@ jobs:
 
       - name: Check the module against the native door
         run: node web/check.mjs
+
+      # Statements 21 to 23 of decision 0229: the layout of the site, and the
+      # deploy's own copy of it on a fake server in a scratch folder (GNU rsync).
+      - name: Check the site's layout
+        run: python3 -I scripts/web/test_layout.py
 
   # The table's check by script (table/check_screen.py, which runs
   # check_watch.py after): it starts the table's bridge and plays every game
@@ -389,3 +396,89 @@ jobs:
               exit 1
             fi
           done
+
+  # The site at https://flagplot.lazyjack.app, put there after every push to
+  # main that passed the required check (a merge, or a merge queue's commit).
+  # It builds the site itself, as scripts/web/build.sh does, since on a push
+  # the heavy jobs above are often skipped (documents alone, or a commit the
+  # queue already tested). The copy goes over SSH to a user on the server
+  # whose one key may only run rrsync into the site's folder; the key, the
+  # host and its pinned host key are the repository's secrets. One deploy at
+  # a time, and a newer push waits for the one before it.
+  deploy:
+    name: Deploy the site to flagplot.lazyjack.app
+    needs: check
+    # `!cancelled()` and not the implicit `success()`: on a push the heavy
+    # jobs are often skipped, and a skipped job anywhere up the chain of
+    # `needs` would skip this one too. `check` passing is the gate.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: deploy-flagplot
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4.4.0
+
+      - name: Install the pinned Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: deploy
+
+      - name: Read the version of the binding the crate pins
+        id: binding
+        run: echo "version=$(sed -n 's/^wasm-bindgen = "=\([0-9][0-9.]*\)".*/\1/p' crates/sim-web/Cargo.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the binding tool built for that version
+        id: tool
+        uses: actions/cache@v4.2.0
+        with:
+          path: ~/.cargo-wasm-bindgen
+          key: wasm-bindgen-cli-${{ steps.binding.outputs.version }}-${{ runner.os }}
+
+      - name: Build the binding tool from source
+        if: steps.tool.outputs.cache-hit != 'true'
+        run: cargo install wasm-bindgen-cli --version ${{ steps.binding.outputs.version }} --locked --root ~/.cargo-wasm-bindgen
+
+      - name: Put the binding tool on the path
+        run: echo "$HOME/.cargo-wasm-bindgen/bin" >> "$GITHUB_PATH"
+
+      - name: Build the site
+        run: sh scripts/web/build.sh
+
+      # Ruling 49: the check runs on the files that are shipped, here, before
+      # anything is copied; if it fails nothing is.
+      - name: Check what is shipped
+        run: node web/check.mjs
+
+      # Ruling 43: each engine in a folder of its own, `e/<engine>/`. The list on
+      # the site is read over HTTPS as anyone may; the build is copied into its
+      # folder with --delete inside that folder alone; then the top (the page,
+      # the list, a stub for each folder gone) is copied with --delete and a
+      # filter that spares the folders the list keeps. The script stops, with
+      # nothing more changed, if the list cannot be read or a copy is refused;
+      # it tries every copy with --dry-run first. See scripts/web/publish.sh.
+      - name: Copy the site to the server
+        env:
+          DEPLOY_KEY: ${{ secrets.FLAGPLOT_DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.FLAGPLOT_DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.FLAGPLOT_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server's rrsync roots every path at the site's folder.
+          export RSYNC_RSH="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          sh scripts/web/publish.sh target/web/site "flagplot-deploy@$DEPLOY_HOST:./" https://flagplot.lazyjack.app/builds.json
+
+      # The top answers, the list answers, and the folder the list names newest answers.
+      - name: Check the site answers
+        run: |
+          curl -fsS -o /dev/null -w '%{http_code}\n' https://flagplot.lazyjack.app/
+          curl -fsS --max-time 60 -H 'Cache-Control: no-store' -o /tmp/builds.json https://flagplot.lazyjack.app/builds.json
+          newest=$(python3 -I -c 'import json; print(json.load(open("/tmp/builds.json"))["newest"])')
+          curl -fsS -o /dev/null -w '%{http_code}\n' "https://flagplot.lazyjack.app/e/$newest/build.json"

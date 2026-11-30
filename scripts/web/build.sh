@@ -64,7 +64,18 @@ cp "$out/module/sim_web.js" "$out/module/sim_web_bg.wasm" "$site/module/"
 cp "$out/pack.json" "$site/pack.json"
 cp web/door.js web/worker.js "$site/"
 cp -R table/vendor "$site/vendor"
-python3 -I scripts/web/site.py "$site"
+# The commit this is built from and its time in UTC to the second, read from git and
+# from no clock (ruling 34): the page names `door.js` by the commit, and `build.json`
+# holds both.
+commit=$(git rev-parse HEAD)
+date=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ)
+python3 -I scripts/web/site.py "$site" "$commit"
+# The licence notice (ruling 41), served at /NOTICE.
+python3 -I scripts/web/notice.py "$site"
+# The engine's name and `build.json` (decision 0229, ruling 34, stage 7): the module, its
+# glue and the pack are the engine, named by their SHA-256; the site is put on the server in
+# `e/<engine>/` by `scripts/web/publish.sh`.
+python3 -I scripts/web/layout.py info "$site" --commit "$commit" --date "$date"
 
 ls -l "$out/module/sim_web_bg.wasm" "$out/pack.json"
 echo "the site is $site: serve it with, for example, python3 -m http.server -d $site PORT"

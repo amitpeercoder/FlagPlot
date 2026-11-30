@@ -159,3 +159,4 @@ id,key,name,nation,service,parent
 14104,8th-service-group,8th Service Group,us,usaaf,
 14105,76-sqn-raaf,No. 76 Squadron RAAF (Kittyhawk fighters),au,raaf,
 14106,40th-fs,"40th Fighter Squadron, USAAF (35th Fighter Group)",us,usaaf,35th-fg
+14107,4th-air-attack-force,"4th Air Attack Force (Bates, Midway, Table 1: Wake and the Marshalls, 31 May 1942)",jp,ijn,

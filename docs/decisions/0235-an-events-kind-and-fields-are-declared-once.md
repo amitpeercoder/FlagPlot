@@ -1,10 +1,10 @@
 # 0235: An event's kind and fields are declared once
 
-Status: ruled by the architect on Nov 27, 2026, on Amit's delegation of that day (decision 0233). It is the plan for item E of the refactoring programme in `docs/open-work.md`, measured before it was planned. Class 2 as planned here: no rule, state, draw, event kind, text, export format or version moves. Amended on an independent review the same day (`as-built/`). To be built. One thing it leaves out is class 3 and is Amit's to ask for: typed fields in what a seat is told of its events ("For the designer").
+Status: ruled by the architect on Nov 27, 2026, on Amit's delegation of that day (decision 0233). It is the plan for item E of the refactoring programme in `docs/open-work.md`, measured before it was planned. Class 2 as planned here: no rule, state, draw, event kind, text, export format or version moves. Amended on an independent review the same day (`as-built/`). Built in four pull requests (`as-built/`). One thing it leaves out is class 3 and is Amit's to ask for: typed fields in what a seat is told of its events ("For the designer").
 
 Summary: An event kind's word in the export and its fields are declared with the kind, in `sim-core`'s `EventKind`, through one `macro_rules!` there, and the export reads a kind's fields by their types where it wrote each by hand: about 110 to 120 of the 179 arms of `sim-cli`'s `describe` go, some 1,400 lines (the arms of the 34 kinds no scenario fires stay until one does), and a new kind whose fields are of known types needs no line in `sim-cli`. Every export stays byte for byte what it was. Of item E as first written only this part is worth its cost: the event's text, its entities, who may see it, the briefing, the batch record and the viewer's switches stay as they are, and the record says why of each. No rule of the game changes.
 
-Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; amended on an independent review the same day; class 2; to be built in four pull requests, the first after items 2 and 3 of the programme
+Standing: Ruled by the architect on Nov 27, 2026, on Amit's delegation; amended on an independent review the same day; class 2; built in four pull requests (758, 760, 766 and 764; `as-built/`); typed fields in what a seat is told wait on the designer
 
 ## Why
 

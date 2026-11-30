@@ -659,6 +659,18 @@ Built as planned, read at commit cc43426a: `shipsNamed` and `learnNamed` beside 
 - **Seen on the page, in pictures, on rung 1:** SIGNED after the supply order is signed, and again on a page loaded fresh, reads "Order: Keep Thornwick supplied · Ships and forces: Merrowdale · Supplied from: Saltmere"; THE ORDERS on the evening after day 1 reads "Ships and forces: Merrowdale · Supplied from: Saltmere".
 - **Not tried:** rung 3's supply order on the page, and a protected ship.
 
+## Rung 3's second directive, its timing in the page's days (Nov 29, 2026)
+
+The independent review of rung 2's table plan found that its directive's sentence on a run's timing was not literally true, and the architect, mending it there, noted the same words in rung 3's second directive, which was built. The manager asked the designer "Mend rung 3's directive wording next?" and his words were "Yes, mend it". Class 2: the words of one directive, with no rule, scenario or figure. It is one sentence and its check, so the architect made the edit himself and no developer was briefed.
+
+- **As built:** "A run ordered this evening is loaded tomorrow and lands the morning after, when that night's meal is already eaten. Count the rations, and do not leave it late."
+- **As mended:** "The orders you give this evening are for the day now beginning. A run ordered now is loaded during that day, sails at the start of the next and lands in its morning, when that night's meal is already eaten: a day begins in the evening, with the night's meal. Count the rations, and do not leave it late."
+- **Why.** A day on the table begins at 1800, with the orders for that day, and its first pulse is the night, in which the men eat. By the hand calculation (`tests/scenario_140_men_then_food.rs`, "What every case shares"), a run ordered on day d loads on day d, sails at the start of day d + 1 and halts at Emberholt 13 hours into it, in the morning pulse, after that day's meal in the night pulse. So she is loaded that same night and not "tomorrow"; "the morning after" was near enough and is now said by the page's days. The sum he does is what it was.
+- **No day is given away.** The paragraph names no day by its number, as before: the directive is received on whatever evening the place becomes his.
+- **The check.** `table/check_screen.py`, statement K3, held nothing of this paragraph. It now holds that directive 2's guidance has three paragraphs, that the second is the mended one letter for letter (`RUNG_THREE_RUN_WORDS`), that it names no day by its number, and that neither directive says "tomorrow". No other expectation moves.
+- **No pin moves.** The directive's bytes are in no pin: `web/check.mjs` holds only that each game's directives are in the site, `pack_from_source.rs` reads scenario files, and no game of the browser's check reads a directive.
+- The directive shown in rung 3's section above is the one first built, and where that section says the second directive tells him that "a run is loaded the day after it is ordered and lands the morning after that", the directive now says it as above.
+
 ## Rung 2: the figures settled, and its game as planned (Nov 28, 2026)
 
 ### The designer's account of rung 1
@@ -1167,3 +1179,14 @@ Nothing new is put to him. His three answers bind this section as written: 8 day
 ### How to start it
 
 As rung 1: `cargo build --release -p sim-cli`, then `python3 table/serve.py`. The new game screen lists "Rung 2: Two mouths, two ships" second: pick it, and BEGIN.
+
+## The designer's account of the three rungs (Nov 29, 2026)
+
+All three rungs are built, each its game and its place on the table's list: rung 1 (scenario 138, pull requests 771 and 772), rung 3 (scenario 140, pull requests 787 and 790) and rung 2 (scenario 139, pull requests 801, 814 and 818).
+
+On Nov 29, 2026 the designer said, in his words: "Rung 1 works well." and "Rung 2 and 3 are already in. I don't think they need more work."
+
+- **That is his account of rung 1,** the one step 4 of the record's order of pull requests asks for and `docs/open-work.md` listed as waited on. His earlier "No, go on" of Nov 28, 2026 ("The designer's account of rung 1", above) opened the gate for rung 2; this one says what he found in playing it.
+- **Rungs 2 and 3 stand as built.** No mend of either is asked for or owed by this record.
+- **Decision 0237 is done.** Its six steps are built and nothing of it waits on him.
+- **No rung after the third is planned, and he asked for none.** `docs/design/levels.md` stays what it was, a note for discussion: its fourth rung ("The first level": two landings, on decision 0232's screen) and the rows of its ladder are neither planned nor ranked. A fourth rung begins on his word, with a record of its own.

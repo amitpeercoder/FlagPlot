@@ -96,6 +96,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper .pp { display: flex; flex-direction: column; gap: 4px; }
 #paper fieldset { border-top: 0; padding-top: 0; }
 #paper .pv { border-top: 0; padding-top: 0; }
+#p-col-a, #p-col-b { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#p-col-a:not(:has(> :not([hidden]))), #p-col-b:not(:has(> :not([hidden]))) { display: none; }
 #paper .phead { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid #8d8672; padding-bottom: 8px; }
 #paper #p-head { font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); }
 #paper #p-title { font-size: 19px; letter-spacing: 0.02em; line-height: 1.25; overflow-wrap: anywhere; }
@@ -104,7 +106,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper .pfoot { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #8d8672; padding-top: 8px; }
 #paper .pfoot #p-acts-t { color: var(--paper-ink); }
 #paper .pfoot #p-acts-t:empty { display: none; }
-@media (min-width: 760px) { #paper .pfoot { position: sticky; bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; } }
+#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }
+#p-foot #p-reading-line { text-align: left; font-size: 13px; letter-spacing: 0.02em; }
+#p-foot #p-reading-line.bad { color: var(--enemy); }
+#p-foot #p-needs { color: var(--paper-ink); }
+#paper #p-strip { font-size: 13px; color: var(--paper-dim); }
+#paper #p-strip button.ref { font-size: inherit; letter-spacing: inherit; }
 #paper input[type=number] { background: transparent; border: 0; border-bottom: 1px solid var(--paper-ink); border-radius: 0; color: var(--paper-ink); font-family: var(--f-type); padding: 2px 4px; text-align: center; }
 #paper select { background: transparent; border: 0; border-bottom: 1px solid var(--paper-ink); border-radius: 0; color: var(--paper-ink); font-family: var(--f-type); padding: 2px 4px; }
 #paper input[type=number]:focus-visible { outline: 3px solid #f0c36a; outline-offset: 1px; }
@@ -122,12 +129,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper #o-supply .fl { flex: 0 0 auto; }
 #paper #o-supply input[type=number] { width: 4.5em; min-height: 34px; font: inherit; }
 #paper #o-supply .sval { flex: 1 1 auto; text-align: left; }
-#p-limits summary, #p-plan summary { cursor: pointer; min-height: 30px; display: flex; align-items: center; font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); }
-#p-limits summary:focus-visible, #p-plan summary:focus-visible { outline: 3px solid #f0c36a; outline-offset: 1px; }
-#p-face { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+#p-face { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
 #p-face .needs .limhead .fl { flex: 0 0 auto; }
 #p-limits-body, #p-plan-body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 #p-limits .limline, #p-plan .limline, #p-face .limline { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid #cfc6a8; }
+#p-limits .limline.isset { border-left-color: var(--paper-ink); }
 #p-limits .limline.notsent, #p-plan .limline.notsent, #p-face .limline.notsent { border-left-color: var(--enemy); }
 #p-limits .limline.focus, #p-plan .limline.focus, #p-face .limline.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
 .sheet .doc .ordl.focus { outline: 2px solid #f0c36a; outline-offset: 2px; }
@@ -141,7 +147,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 #p-limits select, #p-plan select, #p-limits input[type=number], #p-plan input[type=number], #p-face select, #p-face input[type=number] { min-height: 34px; font: inherit; max-width: 100%; }
 #p-limits input[type=number], #p-plan input[type=number], #p-face input[type=number] { width: 4.5em; }
 #p-limits .limkind button, #p-plan .limkind button, #p-face .limkind button { font-size: 14px; letter-spacing: 0; }
-#p-limits button.quiet, #p-plan button.quiet, #p-face button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
+#p-limits button.quiet, #p-plan button.quiet, #p-face button.quiet, #p-foot button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
 #p-limits .sval, #p-plan .sval, #p-face .sval { font-variant-numeric: tabular-nums; }
 #p-plan .planrow { display: flex; flex-direction: column; gap: 6px; padding-left: 8px; border-left: 2px solid #8d8672; }
 #p-plan .planrow.notsent { border-left-color: var(--enemy); }
@@ -330,12 +336,18 @@ button:disabled { opacity: 0.45; cursor: default; }
 .sheet .doc .his { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
 .sheet .doc .his .hisgive { align-self: flex-start; min-height: 30px; padding: 0 10px; }
 .sheet .doc .his details.hisl { margin-top: 2px; }
-.sheet .doc .ordl { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dotted #8d8672; }
-.sheet .doc .ordl .rk { grid-column: 1; font-weight: 700; }
+.sheet .doc .ordl { position: relative; display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dotted #8d8672; }
+.sheet .doc .ordl .rk { grid-column: 1; font-weight: 700; white-space: nowrap; }
+.sheet .doc .ordl .grip { display: inline-block; width: 1.3em; margin-right: 0.2em; text-align: center; font-size: 17px; line-height: 1; font-weight: 400; color: var(--paper-ink); opacity: 0.6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sheet .doc .ordl .grip:hover { opacity: 1; }
+.sheet .doc .ordl.drag { z-index: 2; background: var(--paper); box-shadow: 0 6px 16px rgba(0,0,0,0.35); border-top-color: transparent; cursor: grabbing; }
+.sheet .doc .ordl.drag .grip { cursor: grabbing; color: var(--paper-ink); }
+.sheet .doc .ordl.dropabove::before, .sheet .doc .ordl.dropbelow::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: var(--own); }
+.sheet .doc .ordl.dropabove::before { top: -2px; }
+.sheet .doc .ordl.dropbelow::after { bottom: -2px; }
 .sheet .doc .ordl > button.ref { grid-column: 2; justify-self: start; text-align: left; }
 .sheet .doc .ordl .state { grid-column: 3; justify-self: end; white-space: nowrap; font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-dim); }
 .sheet .doc .ordl .state.bad { color: var(--enemy); }
-.sheet .doc .ordl .state.when { grid-column: 2 / -1; justify-self: start; white-space: normal; text-transform: none; font-weight: 400; letter-spacing: 0.04em; }
 .sheet .doc .ordl .work { grid-column: 2 / -1; }
 .sheet .doc .ordl .ctl { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 2px; }
 .sheet .doc .ordl .ctl button[aria-disabled="true"] { opacity: 0.35; text-decoration: none; cursor: default; }
@@ -471,7 +483,19 @@ button:disabled { opacity: 0.45; cursor: default; }
 .acts button { min-height: 46px; padding: 0 16px; background: transparent; color: var(--paper-ink); border: 2px solid var(--paper-ink); border-radius: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .acts button.main, .acts button#btn-end { flex: 1; background: var(--paper-ink); color: var(--paper); font-weight: 700; padding: 0 24px; }
 .acts button#btn-end { flex: 1 1 100%; }
-#fatal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 20px; background: var(--room); }
+#fatal, #laying, #stopped { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px; text-align: center; font-size: 20px; background: var(--room); }
+#laying { z-index: 90; }
+#stopped button { min-height: 42px; padding: 0 18px; font-size: 16px; font-weight: 600; letter-spacing: 0.08em; background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: 2px; cursor: pointer; }
+#fatal[hidden], #laying[hidden], #stopped[hidden] { display: none; }
+/* The games kept, on the new game screen (decision 0229, stage 5). */
+#newgame .keptgame { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 0; border-top: 1px solid #8d8672; font-family: var(--f-type); font-size: 14px; line-height: 1.4; }
+#newgame .keptgame .body { flex: 1 1 320px; }
+#newgame .keptgame strong { font-family: var(--f-ui); font-size: 17px; letter-spacing: 0.06em; }
+#newgame .keptgame small { color: var(--paper-dim); font-size: 12px; }
+.acts2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#newgame .keptgame button, #newgame .putin button { min-height: 36px; font-size: 14px; }
+#newgame .putin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 0; border-top: 1px solid #8d8672; font-family: var(--f-type); font-size: 14px; }
+#newgame .build { font-family: var(--f-type); font-size: 12px; color: var(--paper-dim); }
 /* A watched game (decision 0182): nothing on the table gives an order. */
 body.watched .gives { display: none !important; }
 .intray[aria-pressed="true"] { background: #6a513a; }
@@ -560,6 +584,18 @@ body.watched .gives { display: none !important; }
 body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px); }
 @media (max-width: 1099px) { #prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 8px); left: 16px; right: auto; margin: 0; max-width: min(340px, calc(100% - 32px)); } body.drawer-open #prompt { left: 416px; } }
 @media (max-width: 760px) { #prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 56px); } body.prompting .order { top: calc(var(--sp-h, 190px) + 56px + var(--pr-h, 60px) + 8px); max-height: calc(100% - var(--sp-h, 190px) - 56px - var(--pr-h, 60px) - 8px - 124px); } }
+@media (min-width: 1160px) {
+  body:not(:has(#scene.picking)) #paper:not(.single) { width: min(820px, calc(100% - var(--sp-w) - 80px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > * { grid-column: 1 / -1; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-a { grid-column: 1; }
+  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-b { grid-column: 2; }
+  body.papered #prompt { right: 200px; }
+}
+@media (max-width: 759px) {
+  body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }
+  body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }
+}
+body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
 #game-says { font-family: var(--f-type); font-size: 13px; line-height: 1.4; color: var(--ink); }
 #game-says:empty { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -573,6 +609,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 <canvas id="scene" aria-label="A chart table seen from the commander's chair. Drag to look along the table, scroll or pinch to lean in."></canvas>
 <div id="shade"></div>
 <div id="fatal" hidden></div>
+<div id="laying" hidden role="status"></div>
+<div id="stopped" hidden role="alert"></div>
 
 <div class="sheetwrap" id="newgame" hidden><section class="sheet" id="newgame-paper" aria-label="A new game"></section></div>
 
@@ -634,11 +672,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 <form class="order gives" id="paper" hidden aria-label="An order, in draft">
   <div class="cardnav"><button type="button" id="p-back" hidden></button></div>
   <div class="phead"><div id="p-head"></div><h2 id="p-title"></h2></div>
-  <div class="pp" id="p-the">
+  <div id="p-strip" hidden></div>
+<div id="p-col-a">
+  <div class="pp" id="p-the"><span class="pl" id="p-the-l">THE ORDER</span>
     <div id="p-staff" hidden>
       <div class="frow" id="o-patrol" hidden><label class="fl" for="o-dist">Patrol these waters,</label><input type="number" id="o-dist" min="1" max="6" step="1" value="2" aria-label="Hexes round the place"><span class="sval" id="o-dist-out"></span></div>
       <div id="o-supply" hidden>
-        <div id="o-holds" hidden></div>
         <div class="frow"><label class="fl" for="o-floor">Never below</label><input type="number" id="o-floor" min="1" max="99" step="1" aria-label="Days of supply never to fall below"><span class="fl">days of supply</span><span class="sval" id="need-floor">No days of supply given yet.</span></div>
         <div class="frow"><label class="fl" for="o-interval">Each run brings</label><input type="number" id="o-interval" min="1" max="99" step="1" aria-label="Days more each run brings"><span class="fl">days more</span><span class="sval" id="o-interval-out"></span></div>
       </div>
@@ -670,19 +709,31 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       </div>
       <fieldset id="f-ships" hidden><legend>DETACH AS A NEW FORCE</legend></fieldset>
       <fieldset id="f-join" hidden><legend>JOIN</legend></fieldset>
+      <div class="frow" id="f-baserow" hidden><span class="fl">Base</span><span class="seg">
+        <label><input type="checkbox" id="f-base"><span>Base the force at a port</span></label></span>
+      </div>
+      <fieldset id="f-basefrom" hidden><legend>BASE THE FORCE AT</legend></fieldset>
+      <div class="frow" id="f-yardrow" hidden><span class="fl">Yard</span><span class="seg">
+        <label><input type="checkbox" id="f-yard"><span>Send to the yard</span></label></span>
+      </div>
     </div>
     <div id="p-unit" hidden></div>
-    <div id="p-face"></div>
-    <div id="p-summary" class="asum"></div>
-    <div id="p-costs" class="costs"></div>
   </div>
+  <div class="pp" id="p-forces" hidden><span class="pl" id="p-forces-l">FORCES</span><div id="p-face"></div></div>
+  <div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>
+</div>
+<div id="p-col-b">
+  <div class="pp" id="p-limits" hidden><span class="pl" id="p-limits-sum">LIMITS</span><div id="p-limits-body"></div></div>
+  <div class="pp" id="p-does" hidden><span class="pl" id="p-does-l">WHAT IT DOES</span><div id="p-summary" class="asum"></div><div id="p-costs" class="costs"></div></div>
   <div class="pp" id="p-hands" hidden><span class="pl">IN WHOSE HANDS</span><span id="p-hands-t"></span></div>
+</div>
   <details class="pv" id="o-pv" open hidden><summary id="o-pv-sum">THE STAFF'S READING</summary><div id="o-preview" aria-live="polite">Asking the staff.</div></details>
   <div id="o-dry-says" class="pv" aria-live="polite"></div>
-  <details class="pp" id="p-limits" hidden><summary id="p-limits-sum">LIMITS</summary><div id="p-limits-body"></div></details>
-  <details class="pp" id="p-plan" hidden><summary id="p-plan-sum">YOUR PLAN</summary><div id="p-plan-body"></div></details>
   <div id="p-says" aria-live="polite"></div>
   <div class="pfoot" id="p-foot">
+    <button type="button" class="quiet" id="p-reading-line" hidden></button>
+    <button type="button" class="quiet" id="p-limits-line" hidden></button>
+    <div id="p-needs" hidden></div>
     <div id="p-acts-t"></div>
     <div class="row">
       <button type="submit" class="go" id="p-sign" disabled title="Sign and send: Ctrl+Enter anywhere in the paper">SIGN AND SEND</button>
@@ -729,6 +780,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   <div class="papers stay">
     <button type="button" id="btn-new" title="End this game and choose another" hidden>New game</button>
     <button type="button" id="btn-agent" hidden>The agent's seat</button>
+    <button type="button" id="btn-file" title="Take out the file of this game" hidden>Game file</button>
     <button type="button" id="btn-restart" title="Begin the game again from its first evening">Restart</button>
   </div>
 </div>
@@ -1466,6 +1518,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       M.air.forEach(function (x) { M.names[x.air_group.handle] = cleanName(x.air_group.name); });
       M.bases.concat(M.enemyBases).forEach(function (b) { M.names[b.base.handle] = cleanName(b.base.name); if (b.place && !/^Landing at/.test(b.base.name)) M.hexNames[b.place.q + ',' + b.place.r] = cleanName(b.base.name); });
       layPieces(); drawMarks(); showClock(); showSignals(); showSigned(); showStops();
+      if (window.flagplotDoor && !WATCH) reach('/day', { day: clock.day }).catch(function () {});
       if (planShown != null) buildPlan(planShown);
     });
   }
@@ -1702,6 +1755,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
         case 'detach': text('detach ' + plural((o.ships || []).length, 'ship') + ' as a new force'); break;
         case 'join': text('join '); ref(handle(o.into, 'task_force')); break;
         case 'stand_down': text('stand down in port'); break;
+        case 'set_home_port': text('base the force at '); ref(handle(o.base, 'base')); break;
+        case 'send_to_yard': text('go to the yard'); break;
         case 'form_task_force': text('form a force of ' + plural((o.ships || []).length, 'ship')); break;
         case 'set_air_mission': if (o.mission === 'base_strike' && o.target_base != null) { text('strike '); ref('base:' + o.target_base); } else text((MISSION[o.mission] || String(o.mission).replace(/_/g, ' ')).toLowerCase()); break;
         case 'set_search_arc': text('search ' + (+o.from_deg === +o.to_deg ? 'all round' : deg3(+o.from_deg) + ' to ' + deg3(+o.to_deg)) + ', out to ' + Math.round(+o.range_nm) + ' miles'); break;
@@ -1822,14 +1877,15 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return out;
   }
   var ro = null;
-  function ordersOfCommander() {
+  function ordersOfCommander(all) {
     var s = M.state || { intents: [] };
     var soon = signedNumbers();
-    return s.intents.filter(function (i) { return i.in_force && i.parent == null && (i.maker == null || i.maker === 'commander') && !soon[i.number]; });
+    return s.intents.filter(function (i) { return i.in_force && i.parent == null && (i.maker == null || i.maker === 'commander') && (all || !soon[i.number]); });
   }
   // `command_state` is read with the commands signed taken in, so an order signed and not yet acted on is in its list as in force.
-  // It is not: it is listed once, as signed, and is ranked and withdrawn only once it is in force.
-  function signedNumbers() { var out = {}; signedOrders().forEach(function (e) { out[e.command.intent] = true; }); return out; }
+  // It is not: YOUR ORDERS leaves it to SIGNED, and THE ORDERS (`all`) lists it once, in its place, as signed, with TAKE BACK.
+  // Each number signed, with its entry.
+  function signedNumbers() { var out = {}; signedOrders().forEach(function (e) { out[e.command.intent] = e; }); return out; }
   // The set_intent entries signed and not yet in force, and the rank entries signed and not yet in force.
   // An entry with a parent is a landing of his under an order, and no order of its own.
   function signedOrders() { return ((M.queue && M.queue.entries) || []).filter(function (e) { return e.command && e.command.kind === 'set_intent' && e.command.parent == null; }); }
@@ -1840,16 +1896,20 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   function readOrders(focus) {
     api('staff_orders').catch(function () { return {}; }).then(function (so) {
-      var mine = ordersOfCommander().slice(); mine.sort(function (a, b) { return (a.limits && a.limits.priority != null ? a.limits.priority : 1e9) - (b.limits && b.limits.priority != null ? b.limits.priority : 1e9) || a.number - b.number; });
-      var rankOf = {}; mine.forEach(function (i) { rankOf[i.number] = i.limits && i.limits.priority != null ? i.limits.priority : null; });
-      var before = mine.map(function (i) { return i.number; });
-      ro = { staff: so || {}, before: before, now: before.slice(), rankOf: rankOf, m: mine.filter(function (i) { return rankOf[i.number] != null; }).length, lines: [], shown: null };
+      ro = { staff: so || {}, before: [], now: [], rankOf: {}, lines: [], shown: null }; readRanks();
       sheetAs('THE ORDERS'); $('sheet-doc').hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false;
       drawOrders(focus || null);
       if (!focus) { var first = $('sheet-doc').querySelector('button'); (first || $('sheet-close')).focus(); }
     }).catch(function (e) { say('failed', 'The orders could not be read: ' + e.message); });
   }
   readOrders = tracked('orders', readOrders);
+  // The list as the state has it: by rank, and those not ranked after them by number, which is the order the staff serves them in.
+  // `command_state` is read with what is signed taken in, so a rank signed is in it.
+  function readRanks() {
+    var mine = ordersOfCommander(true).slice(); mine.sort(function (a, b) { return (a.limits && a.limits.priority != null ? a.limits.priority : 1e9) - (b.limits && b.limits.priority != null ? b.limits.priority : 1e9) || a.number - b.number; });
+    ro.rankOf = {}; mine.forEach(function (i) { ro.rankOf[i.number] = i.limits && i.limits.priority != null ? i.limits.priority : null; });
+    ro.before = mine.map(function (i) { return i.number; }); ro.now = ro.before.slice();
+  }
   // The state of an order in force, in a word: its plan waits for leave, was launched, cannot be met, is preparing; else in force.
   function orderState(i, st, so) {
     var under = {}; (function walk(n) { under[n] = true; st.intents.forEach(function (c) { if (c.parent === n) walk(c.number); }); })(i.number);
@@ -1867,30 +1927,41 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     return sayIntent({ number: 'signed ' + c.intent, kind: c.intent_kind, contact: c.contact, distance: c.distance, search_only: c.search_only, island: c.island, hex: c.hex, base: c.base != null ? at(c.base) : null, target: c.target != null ? at(c.target) : null }, {});
   }
   function drawOrders(focus) {
-    var doc = $('sheet-doc'), st = M.state, can = canSign(), pend = signedRanks(), by = {}, mine = ordersOfCommander(), sign = signedOrders();
+    var doc = $('sheet-doc'), st = M.state, can = canSign(), pend = signedRanks(), by = {}, mine = ordersOfCommander(true), soon = signedNumbers();
     if (!st || !ro) return; doc.textContent = '';
     mine.forEach(function (i) { by[i.number] = i; });
-    var pendRank = {}; pend.forEach(function (e) { pendRank[e.command.intent] = e.command.rank; });
-    var order = pend.length ? ro.before.slice().sort(function (a, b) { return (pendRank[a] != null ? pendRank[a] : 1e9) - (pendRank[b] != null ? pendRank[b] : 1e9); }) : ro.now;
+    // The list as read and as moved keep to the orders there are: one taken back or withdrawn leaves both, a new one joins both at the foot.
+    ['before', 'now'].forEach(function (k) { ro[k] = ro[k].filter(function (n) { return by[n]; }); mine.forEach(function (i) { if (ro[k].indexOf(i.number) < 0) ro[k].push(i.number); }); });
+    // One list, in the order the staff serves the orders: by rank, and those not ranked after them in the order they were given.
+    // Ranks signed and not yet in force are read over the ranks in force.
+    var pendRank = {}; ((M.queue && M.queue.entries) || []).filter(isRankEntry).forEach(function (e) { pendRank[e.command.intent] = e.command.rank; });
+    var rankNow = function (n) { var r = pendRank[n] !== undefined ? pendRank[n] : ro.rankOf[n]; return r == null ? 1e9 : r; };
+    var order = pend.length ? ro.before.slice().sort(function (a, b) { return rankNow(a) - rankNow(b) || a - b; }) : ro.now;
     order = order.filter(function (n) { return by[n]; }); mine.forEach(function (i) { if (order.indexOf(i.number) < 0) order.push(i.number); });
     var last = -1; ro.now.forEach(function (n, at) { if (ro.before[at] !== n) last = at; });
-    var cut = Math.max(ro.m, last + 1), changed = !pend.length && last >= 0;
+    var changed = !pend.length && last >= 0, movable = can && !pend.length && order.length > 1;
     if (pend.length) {
       var head = el('div', 'ordsigned'); head.appendChild(el('span', 'lbl', 'Ranks')); head.appendChild(el('span', '', 'Signed · ' + actsWords(pend[pend.length - 1])));
-      if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.id = 'orders-takeback'; tb.setAttribute('aria-label', 'Take back the ranks'); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries(pend.slice().reverse()).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: 'The ranks', why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { ro.now = ro.before.slice(); drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); head.appendChild(tb); }
+      if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.id = 'orders-takeback'; tb.setAttribute('aria-label', 'Take back the ranks'); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries(pend.slice().reverse()).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: 'The ranks', why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { readRanks(); drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); head.appendChild(tb); }
       doc.appendChild(head);
     }
-    if (!order.length && !sign.length) doc.appendChild(el('div', 'work', 'No order in force.'));
-    var shownRule = false;
+    if (!order.length) doc.appendChild(el('div', 'work', 'No order in force.'));
     order.forEach(function (n, k) {
-      var i = by[n], ranked = pend.length ? pendRank[n] != null : k < cut, rank = pend.length ? pendRank[n] : k + 1;
-      if (ranked && k === 0) doc.appendChild(el('div', 'ordrule', 'Ranked'));
-      if (!ranked && !shownRule) { doc.appendChild(el('div', 'ordrule', 'Not ranked')); shownRule = true; }
-      var words = sayIntent(i, {}), row = el('div', 'ordl'); row.dataset.n = n; row.tabIndex = 0; row.setAttribute('aria-label', words);
-      row.appendChild(el('span', 'rk', ranked ? rank + '.' : ''));
-      var link = el('button', 'ref', words); link.type = 'button'; link.title = 'Order ' + n + ': read the plan'; link.addEventListener('click', function () { readPlan(n); }); row.appendChild(link);
-      var stw = orderState(i, st, ro.staff); row.appendChild(el('span', stw === 'Cannot be met' ? 'state bad' : 'state', stw));
-      var lim = limitsLine(i.kind, limFromState(i.limits)); if (lim !== STAFF_ALL) row.appendChild(el('div', 'work', lim));
+      var i = by[n], e = soon[n] || null, c = e && e.command, words = e ? signedIntentWords(c) : sayIntent(i, {}), row = el('div', 'ordl'); row.dataset.n = n; row.tabIndex = 0; row.setAttribute('aria-label', (k + 1) + '. ' + words);
+      var rk = el('span', 'rk');
+      if (movable) { var grip = el('span', 'grip', '⠿'); grip.setAttribute('aria-hidden', 'true'); grip.title = 'Drag to another place in the list'; dragOrder(grip, row, n, doc); rk.appendChild(grip); }
+      rk.appendChild(document.createTextNode((k + 1) + '.')); row.appendChild(rk);
+      var link = el('button', 'ref', words); link.type = 'button';
+      if (e) { link.title = 'Show it under SIGNED'; link.addEventListener('click', function () { openOrder(c.intent); }); }
+      else { link.title = 'Order ' + n + ': read the plan'; link.addEventListener('click', function () { readPlan(n); }); }
+      row.appendChild(link);
+      if (e) row.appendChild(el('span', 'state', 'Signed'));
+      else { var stw = orderState(i, st, ro.staff); row.appendChild(el('span', stw === 'Cannot be met' ? 'state bad' : 'state', stw)); }
+      var lim;
+      if (e) { var lims = signedOwnLimits(e, (M.queue && M.queue.entries) || []); lim = lims.length ? limitsLine(c.intent_kind, limFromBodies(lims)) : STAFF_ALL; }
+      else lim = limitsLine(i.kind, limFromState(i.limits));
+      if (e) row.appendChild(el('div', 'work', actsWords(e)));
+      if (lim !== STAFF_ALL) row.appendChild(el('div', 'work', lim));
       if (can) {
         var ctl = el('span', 'ctl');
         if (!pend.length) {
@@ -1900,8 +1971,14 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
             b.addEventListener('click', function () { moveOrder(n, d[3], d[0]); }); ctl.appendChild(b);
           });
         }
-        var w = el('button', 'quiet danger', 'WITHDRAW'); w.type = 'button'; w.setAttribute('aria-label', 'Withdraw: ' + lowerFirst(words));
-        w.addEventListener('click', function () { w.disabled = true; act('withdraw_intent', { intent: n }, 'The order is withdrawn from 1800.', row).then(function (ok) { if (ok) readOrders(); else w.disabled = false; }); }); ctl.appendChild(w); row.appendChild(ctl);
+        if (e) {
+          var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.setAttribute('aria-label', 'Take back: ' + lowerFirst(words));
+          tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries([e]).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: words, why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); ctl.appendChild(tb);
+        } else {
+          var w = el('button', 'quiet danger', 'WITHDRAW'); w.type = 'button'; w.setAttribute('aria-label', 'Withdraw: ' + lowerFirst(words));
+          w.addEventListener('click', function () { w.disabled = true; act('withdraw_intent', { intent: n }, 'The order is withdrawn from 1800.', row).then(function (ok) { if (ok) readOrders(); else w.disabled = false; }); }); ctl.appendChild(w);
+        }
+        row.appendChild(ctl);
       }
       row.addEventListener('keydown', function (e) {
         if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !can || pend.length) return;
@@ -1909,18 +1986,6 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       });
       doc.appendChild(row);
     });
-    if (sign.length) {
-      doc.appendChild(el('div', 'ordrule', 'Signed · not yet in force'));
-      sign.forEach(function (e) {
-        var c = e.command, words = signedIntentWords(c), row = el('div', 'ordl'); row.dataset.n = c.intent; row.tabIndex = 0; row.setAttribute('aria-label', words); row.appendChild(el('span', 'rk', ''));
-        var link = el('button', 'ref', words); link.type = 'button'; link.title = 'Show it under SIGNED'; link.addEventListener('click', function () { openOrder(c.intent); }); row.appendChild(link);
-        row.appendChild(el('span', 'state when', 'Signed · ' + actsWords(e)));
-        var lims = signedOwnLimits(e, (M.queue && M.queue.entries) || []);
-        if (lims.length) { var said = limitsLine(c.intent_kind, limFromBodies(lims)); if (said !== STAFF_ALL) row.appendChild(el('div', 'work', said)); }
-        if (can) { var tb = el('button', 'quiet', 'TAKE BACK'); tb.type = 'button'; tb.setAttribute('aria-label', 'Take back: ' + lowerFirst(words)); tb.addEventListener('click', function () { tb.disabled = true; takeBackEntries([e]).then(function () { ro.lines = []; return signedRefresh(); }, function (err) { ro.lines = [{ ok: false, label: words, why: refusalWords(err.message) }]; return signedRefresh(); }).then(function () { drawOrders(); var f = doc.querySelector('button'); if (f) f.focus(); }); }); var tc = el('span', 'ctl'); tc.appendChild(tb); row.appendChild(tc); }
-        doc.appendChild(row);
-      });
-    }
     if (changed && can) {
       var bar = el('div', 'ordbar'); bar.appendChild(el('span', '', 'Ranks changed'));
       var go = el('button', 'primary', 'SIGN AND SEND'), back = el('button', 'quiet', 'PUT BACK'); go.type = 'button'; back.type = 'button'; go.id = 'orders-send'; back.id = 'orders-putback';
@@ -1933,18 +1998,46 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     if (focus) { var f = doc.querySelector('.ordl[data-n="' + focus.n + '"] ' + (focus.at === 'line' ? '' : 'button.' + focus.at)); if (focus.at === 'line') f = doc.querySelector('.ordl[data-n="' + focus.n + '"]'); if (f) { f.focus({ preventScroll: true }); if (focus.mark) { f.scrollIntoView({ block: 'center' }); f.classList.add('focus'); setTimeout(function () { f.classList.remove('focus'); }, 2500); } } }
   }
+  // Where a line dropped at height `y` goes among the others, given the middle of each of the others, top first: after every one whose middle is above it.
+  function dropPlace(mids, y) { var to = 0; mids.forEach(function (m) { if (y > m) to++; }); return to; }
+  // A line is dragged by its grip to another place in the list (the pointer: a mouse, a pen or a finger). The line follows the pointer,
+  // a rule shows where it would go, and letting go there moves it as the buttons do: nothing is sent until SIGN AND SEND.
+  function dragOrder(grip, row, n, doc) {
+    grip.addEventListener('pointerdown', function (ev) {
+      if (ev.button) return; ev.preventDefault();
+      var others = [].slice.call(doc.querySelectorAll('.ordl')).filter(function (r) { return r !== row; }), from = ro.now.indexOf(n), to = from, y0 = ev.clientY, box = doc.closest('.sheet') || doc;
+      var mark = function () { others.forEach(function (r) { r.classList.remove('dropabove', 'dropbelow'); }); if (to === from || !others.length) return; if (to < others.length) others[to].classList.add('dropabove'); else others[others.length - 1].classList.add('dropbelow'); };
+      var move = function (m) {
+        row.style.transform = 'translateY(' + (m.clientY - y0) + 'px)';
+        to = dropPlace(others.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), m.clientY); mark();
+        var sb = box.getBoundingClientRect(); if (m.clientY < sb.top + 40) box.scrollTop -= 12; else if (m.clientY > sb.bottom - 40) box.scrollTop += 12;
+      };
+      var end = function (done) {
+        grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', stop);
+        row.classList.remove('drag'); row.style.transform = ''; var put = to; to = from; mark();
+        if (done && put !== from) moveOrderTo(n, put);
+      };
+      var up = function () { end(true); }, stop = function () { end(false); };
+      try { grip.setPointerCapture(ev.pointerId); } catch (x) {}
+      row.classList.add('drag'); grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', stop);
+    });
+  }
+  function moveOrderTo(n, to) {
+    var k = ro.now.indexOf(n); if (k < 0 || to === k) return;
+    ro.now.splice(k, 1); ro.now.splice(Math.max(0, Math.min(to, ro.now.length)), 0, n); ro.lines = []; drawOrders({ n: n, at: 'line' });
+  }
   function moveOrder(n, dir, at) {
     var k = ro.now.indexOf(n), to = k + dir; if (k < 0 || to < 0 || to >= ro.now.length) { drawOrders({ n: n, at: at }); return; }
     ro.now.splice(k, 1); ro.now.splice(to, 0, n); ro.lines = []; drawOrders({ n: n, at: at });
   }
   function sendRanks(go, back) {
-    var bodies = rankSends(ro.before, ro.now, ro.rankOf), sayOne = function (n) { var i = ordersOfCommander().filter(function (x) { return x.number === n; })[0]; return i ? sayIntent(i, {}) : 'One of your orders'; };
+    var bodies = rankSends(ro.before, ro.now, ro.rankOf), sayOne = function (n) { var i = ordersOfCommander(true).filter(function (x) { return x.number === n; })[0]; return i ? sayIntent(i, {}) : 'One of your orders'; };
     if (!bodies.length) return; go.disabled = true; back.disabled = true; ro.lines = [];
     bodies.reduce(function (p, b) {
       return p.then(function () { return api('set_limit', b).then(function () { ro.lines.push({ ok: true, label: sayOne(b.intent) }); }, function (e) { ro.lines.push({ ok: false, label: sayOne(b.intent), why: refusalWords(e.message) }); }); });
     }, Promise.resolve()).then(function () { return signedRefresh(); }).then(function () {
       if (ro.lines.some(function (l) { return l.ok; })) say('signed', 'The ranks are signed.');
-      drawOrders(); var f = $('sheet-doc').querySelector('button'); if (f) f.focus();
+      readRanks(); drawOrders(); var f = $('sheet-doc').querySelector('button'); if (f) f.focus();
     });
   }
 
@@ -2908,6 +3001,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       body.appendChild(row); }
     var ships = el('div'); body.appendChild(ships);
     api('get_entity', { handle: h }).then(function (a) {
+      var kvg = body.querySelector('.kv'), hp = a.entity && a.entity.home_port; if (kvg && hp) { if (hp.name) M.names[hp.handle] = cleanName(String(hp.name)); kvg.appendChild(el('span', '', 'Based at')); kvg.appendChild(rich('span', '', hp.handle)); }
       var list = (a.entity && a.entity.ships) || [], mine = {}; FORCE_SHIPS[h] = list.map(function (x) { return x.ship.handle; }); list.forEach(function (x) { mine[x.ship.handle] = true; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); });
       listOf(ships, 'MEN ABOARD', M.units.filter(function (u) { return (u.aboard || []).some(function (b) { return mine[b.ship.handle]; }); }).map(function (u) { return u.land_unit.handle + ': ' + commas(u.men_aboard); }), 'men');
       airList(ships, 'AIR GROUPS ABOARD', M.air.filter(function (x) { return x.location && mine[x.location.handle]; })); showReach(M.air.filter(function (x) { return x.location && mine[x.location.handle]; }), f.place);
@@ -3298,7 +3392,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var d = paper && paper.kind === 'staff' && planEnd() && previewIntent != null ? landingsSent(previewIntent, planState.written).filter(function (x) { return x.n === n; })[0] : null; return d ? d.l.hex : null;
   }
   function planFocus(hex) {
-    $('p-plan').open = true; drawPlan();
+    drawPlan();
     var row = $('p-plan-body').querySelector('.planrow[data-hex="' + hex[0] + ',' + hex[1] + '"]');
     if (row) { Array.prototype.forEach.call($('p-plan-body').querySelectorAll('.focus'), function (x) { x.classList.remove('focus'); }); row.classList.add('focus'); if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' }); }
   }
@@ -3343,7 +3437,6 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       limMarked = null; drawLimits();
       var boxes = [$('p-face'), $('p-limits-body')], row = (l.kind === 'forces' ? FORCES_LINES : [key]).map(function (k) { return boxes.map(function (b) { return b.querySelector('[data-key="' + k + '"]'); }).filter(Boolean)[0]; }).filter(Boolean)[0];
       if (!row) return;
-      if ($('p-limits-body').contains(row)) $('p-limits').open = true;
       boxes.forEach(function (b) { Array.prototype.forEach.call(b.querySelectorAll('.focus'), function (x) { x.classList.remove('focus'); }); }); row.classList.add('focus'); row.scrollIntoView({ block: 'nearest' });
       var c = row.querySelector('input:checked, select, input, button'); if (c) c.focus({ preventScroll: true }); return;
     }
@@ -4170,18 +4263,18 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       return { draft: function () { return { orders: [], words: [] }; }, update: function () { return ''; } };
     } });
     if (!paper || paper.kind !== 'giveback') return; $('p-title').appendChild(orderLink(root)); $('paper').classList.add('abovesheet');
-    paper.give = { number: i.number, hex: hex, root: root }; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial; askGiveBack();
+    paper.give = { number: i.number, hex: hex, root: root }; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial; askGiveBack(); drawStrip();
   }
   function askGiveBack() {
     var p = paper, seq = ++previewSeq, out = $('o-preview'), g_ = p.give;
-    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', { command: 'withdraw_intent', intent: g_.number }).then(function (r) {
       if (seq !== previewSeq || paper !== p) return;
-      if (r.status === 'refused') { out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(r)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; return; }
-      out.textContent = ''; var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === r.intent; })[0];
+      if (r.status === 'refused') { sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(r)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; return; }
+      out.textContent = ''; sayReading(''); var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === r.intent; })[0];
       if (top) readingView(out, r, null, top);
       previewNo = r.preview; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   // The dry run of the landing given back: `trial` with the landing's number, which is its own question, not the reading's.
   function giveBackDry() {
@@ -4219,8 +4312,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     } });
     if (!paper || paper.kind !== 'landing') return; $('p-title').appendChild(orderLink(order)); $('paper').classList.add('abovesheet');
     paper.landing = { hex: hex, order: order, l: newLanding(hex) }; paper.write = null; planMarked = null;
-    $('p-plan').hidden = false; $('p-plan').open = true; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    drawLandingPaper(); askLanding();
+    $('p-plan').hidden = false; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
+    drawLandingPaper(); askLanding(); drawStrip();
   }
   function landingHead() {
     var c = paper && paper.landing; if (!c) return;
@@ -4237,7 +4330,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   // The paper's own lines, opened and in view; where a limit of the landing is named, at that limit's line.
   function landingFocus(kind) {
-    var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return; $('p-plan').open = true; drawLandingPaper();
+    var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return; drawLandingPaper();
     var box = $('p-plan-body'), keys = kind === 'forces' ? ['ships', 'land_units', 'source'] : kind ? [kind] : [], row = null;
     keys.some(function (k) { row = box.querySelector('[data-key="' + k + '"]'); return !!row; }); if (!row) row = box.querySelector('.planrow');
     if (row) { Array.prototype.forEach.call(box.querySelectorAll('.focus'), function (x) { x.classList.remove('focus'); }); row.classList.add('focus'); if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' }); }
@@ -4252,22 +4345,24 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // The staff reads the order with the landing in it: `preview` of the landing alone, drawn by the plan paper's own functions.
   function askLanding() {
     var p = paper, c = p.landing, seq = ++previewSeq, out = $('o-preview'), body = writtenAlone(c.order, c.l);
-    previewNo = null; p.write = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; p.write = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', body).then(function (r) {
       if (seq !== previewSeq || paper !== p) return;
       if (r.status === 'refused') {
         var said = refusedAlone(c.l, r.of_batch && r.of_batch.position, refusalWords(reasonOf(r)));
-        out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true;
-        planMarked = { hex: c.hex, key: said.key }; $('p-plan').open = true; drawLandingPaper(); return;
+        sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true;
+        planMarked = { hex: c.hex, key: said.key }; drawLandingPaper();
+        var rw = $('p-plan-body').querySelector(said.key ? '[data-key="' + said.key + '"]' : '.planrow') || $('p-plan-body').querySelector('.planrow'); if (rw && rw.scrollIntoView) rw.scrollIntoView({ block: 'nearest' });
+        return;
       }
-      p.write = { number: r.intent, hex: c.hex }; out.textContent = '';
+      p.write = { number: r.intent, hex: c.hex }; out.textContent = ''; sayReading('');
       var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === c.order; })[0], subs = readingOfLanding(r, knownLandings());
       if (top && subs) {
         var w = r.with_change || {}, wc = {}, tr = {}, pr = {}; Object.keys(w).forEach(function (k) { wc[k] = w[k]; }); Object.keys(w.tree || {}).forEach(function (k) { tr[k] = w.tree[k]; }); tr.sub_intents = subs; wc.tree = tr;
         Object.keys(r).forEach(function (k) { pr[k] = r[k]; }); pr.with_change = wc; readingView(out, pr, null, top);
       } else out.appendChild(el('div', 'work', 'The staff has made no reading of it.'));
       p.count = body.limits.length; previewNo = r.preview; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   // The dry run of the landing: `trial` of the reading, and nothing else; the second trial is the order with that place left to the staff.
   function landingDry() {
@@ -4657,8 +4752,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       });
       return;
     }
+    var lead = null; // the verdicts of the directives that are judged, drawn above the result
     var show = function () {
-      var doc = $('sheet-doc'), r = M.result; doc.textContent = '';
+      var doc = $('sheet-doc'), r = M.result; doc.textContent = ''; if (lead) doc.appendChild(lead);
       if (!r || !r.allied || !r.japanese) { doc.appendChild(el('p', '', 'The game is over. This game set no objectives, so the umpire gives no result.')); }
       else {
         var mine = r[config.seat], other = config.seat === 'allied' ? 'japanese' : 'allied', won = r.allied.result === 'victory' ? 'allied' : r.japanese.result === 'victory' ? 'japanese' : null;
@@ -4693,30 +4789,78 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var row = el('div', 'row'), b = el('button', '', 'READ THE WAR DIARY'); b.type = 'button'; b.addEventListener('click', function () { readDiary(); }); row.appendChild(b); doc.appendChild(row);
       sheetAs('HOW IT ENDED'); doc.hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false; $('sheet-close').focus();
     };
-    if (M.result && M.result.allied) { show(); return; }
-    api('get_briefing', { text: false }).then(function (b) { var r = b && (b.result || (b.objectives && b.objectives.result)); if (r) M.result = r; show(); }).catch(function () { show(); });
+    var finish = function () {
+      if (M.result && M.result.allied) { show(); return; }
+      api('get_briefing', { text: false }).then(function (b) { var r = b && (b.result || (b.objectives && b.objectives.result)); if (r) M.result = r; show(); }).catch(function () { show(); });
+    };
+    // A game whose directives carry `judged` gives each received directive's verdict first, in the file's order, and then the result as every game gives it.
+    recall(); var judges = gotOf(config.directives || []).filter(function (d) { return d.judged; });
+    if (!judges.length) { finish(); return; }
+    Promise.all(judges.map(judgedOf)).then(function (all) {
+      lead = el('div', 'est');
+      judges.forEach(function (d, i) { lead.appendChild(el('div', 'work', all[i] == null ? 'Directive ' + d.number + ' could not be judged.' : all[i] ? d.judged.met : d.judged.not_met)); });
+      finish();
+    });
   }
 
   // ---- directives from the commander above ----
   // A directive is received when its condition first holds, read from what
   // the seat's own tools say; it then stays on the desk. Its date is the day
   // it was received.
-  var received = {}, readOnes = {}, KEPT_ROOT = 'flagplot-directives-' + location.port, KEPT = KEPT_ROOT, recalled = false;
+  var received = {}, chose = {}, readOnes = {}, KEPT_ROOT = 'flagplot-directives-' + location.port, KEPT = KEPT_ROOT, recalled = false;
   // What has been received and read is remembered across a reload of the
   // page, and forgotten when a new game begins (its day is earlier).
-  function recall() { if (recalled) return; recalled = true; try { var k = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (k && k.day <= M.day) { received = k.received || {}; readOnes = k.read || {}; } } catch (e) {} }
-  function keep() { try { localStorage.setItem(KEPT, JSON.stringify({ day: M.day, received: received, read: readOnes })); } catch (e) {} }
+  function recall() { if (recalled) return; recalled = true; try { var k = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (k && k.day <= M.day) { received = k.received || {}; chose = k.chose || {}; readOnes = k.read || {}; } } catch (e) {} }
+  function keep() { try { localStorage.setItem(KEPT, JSON.stringify({ day: M.day, received: received, chose: chose, read: readOnes })); } catch (e) {} }
+  // `when` is "start", or an object of one to three conditions that must all hold: {"day": D} (the seat's day is D or later), {"base_is_yours": N}
+  // and {"base_is_not_yours": N}, read from the seat's own list of bases.
   function directiveDue(d) {
     if (location.hash === '#directives=all') return true; // to read the drafts: every directive as if received
-    if (d.when === 'start') return true;
-    if (d.when && d.when.base_is_yours != null) return M.bases.some(function (b) { return num(b.base.handle) === d.when.base_is_yours; });
-    return false;
+    var w = d.when, yours = function (n) { return M.bases.some(function (b) { return num(b.base.handle) === n; }); }, any = false;
+    if (w === 'start') return true;
+    if (!w || typeof w !== 'object') return false;
+    if (w.day != null) { if (!(M.day >= w.day)) return false; any = true; }
+    if (w.base_is_yours != null) { if (!yours(w.base_is_yours)) return false; any = true; }
+    if (w.base_is_not_yours != null) { if (yours(w.base_is_not_yours)) return false; any = true; }
+    return any;
+  }
+  // The day a directive is dated: a directive that comes on a day is dated that day, even if the page first sees it later; any other is dated the day it is
+  // first received.
+  function receivedOn(d) { var w = d.when; return w && typeof w === 'object' && w.day != null && w.base_is_yours == null && w.base_is_not_yours == null ? w.day : M.day; }
+  // Takes in every directive that is due and not yet received, in the file's order, and says which. Two directives of one number are two versions of one
+  // paper: the first whose condition holds is the one received, and the other is never shown.
+  function receive(list) { var fresh = []; list.forEach(function (d, i) { if (received[d.number] == null && directiveDue(d)) { received[d.number] = receivedOn(d); chose[d.number] = i; fresh.push(d); } }); return fresh; }
+  function directiveGot(list, d) { return received[d.number] != null && (chose[d.number] == null || list[chose[d.number]] === d); }
+  function gotOf(list) { return list.filter(function (d) { return directiveGot(list, d); }); }
+  // The verdict of a directive that carries `judged` ({base, end_of_day, met, not_met}): whether the base was the seat's at the end of day end_of_day.
+  // It is read from the seat's own events of a base changing sides ("base:N at (q,r) changed from the X side to the Y side: ..."): the first change of the
+  // base after that day says whom it was taken from, and if there is none the base is the seat's now if it is in the seat's list of bases. `days` is the list
+  // of each later day's events, the first the day after end_of_day, a day not answered being null. It answers true, false, or null where it cannot be read.
+  function judgedHeld(j, seat, days, heldNow) {
+    var i, k, list, m;
+    for (i = 0; i < days.length; i++) {
+      list = days[i]; if (!list) return null;
+      for (k = 0; k < list.length; k++) {
+        if (list[k].event_kind !== 'base_changed_side') continue;
+        m = /^base:(\d+) at \(-?\d+,-?\d+\) changed from the (\w+) side to the (\w+) side/.exec(list[k].text || '');
+        if (!m) return null;
+        if (parseInt(m[1], 10) === j.base) return m[2].toLowerCase() === seat;
+      }
+    }
+    return heldNow;
+  }
+  // Asks for it: once the day has been fought, reads the seat's events of the days since and its list of bases, and answers a promise of true, false or null.
+  function judgedOf(d) {
+    var j = d.judged, last = M.over ? M.lastDay : clock.at === 'dusk' ? M.day - 1 : M.day, asks = [], day, heldNow = M.bases.some(function (b) { return num(b.base.handle) === j.base; });
+    if (!(M.day > j.end_of_day)) return Promise.resolve(null);
+    for (day = j.end_of_day + 1; day <= last; day++) asks.push(dayEvents(day).catch(function () { return null; }));
+    return Promise.all(asks).then(function (days) { return judgedHeld(j, config.seat, days, heldNow); });
   }
   function showDirectives() {
     recall(); var list = config.directives || [], fresh = null, got = [], unread = 0;
-    list.forEach(function (d) { if (received[d.number] == null && directiveDue(d)) { received[d.number] = M.day; fresh = d; directivesNew.push(d); } });
+    receive(list).forEach(function (d) { fresh = d; directivesNew.push(d); });
     list.slice().reverse().forEach(function (d) {
-      if (received[d.number] == null) return;
+      if (!directiveGot(list, d)) return;
       var isNew = !readOnes[d.number]; got.push(d); if (!isNew) return; unread += 1;
       var a = slip('FROM ' + d.from.toUpperCase(), 'NEW', 'Directive ' + d.number + ': ' + d.subject, null, true);
       button(a, 'READ THE DIRECTIVE', true, function () { readDirective(d); });
@@ -4748,6 +4892,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     [['From', d.from], ['To', d.to], ['Date', dateOf(received[d.number] - 2, true) || 'Day ' + received[d.number]], ['Subject', d.subject]].forEach(function (r) { head.appendChild(el('span', '', r[0])); head.appendChild(el('span', '', r[1])); });
     doc.appendChild(head);
     d.parts.forEach(function (p) { p.text.forEach(function (t, i) { var para = el('p', ''); if (!i) { para.appendChild(el('b', '', p.heading + '.')); para.appendChild(document.createTextNode('  ')); } para.appendChild(document.createTextNode(t)); doc.appendChild(para); }); });
+    // A directive that is judged says, once its day is fought, which: the file's own sentence and nothing the table adds.
+    if (d.judged && M.day > d.judged.end_of_day) { var slot = el('p', ''); doc.appendChild(slot); judgedOf(d).then(function (v) { if (v != null) slot.textContent = v ? d.judged.met : d.judged.not_met; }); }
     sheetAs(String(d.subject).toUpperCase(), 'DIRECTIVE ' + d.number); doc.hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false; $('sheet-close').focus();
     if (!readOnes[d.number]) { readOnes[d.number] = true; keep(); showSignals(); }
   }
@@ -4863,7 +5009,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     row.addEventListener('click', function (ev) { if (ev.target.className !== 'ref') open(); }); row.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') open(); });
   }
-  function openDirectives() { recall(); var got = (config.directives || []).filter(function (d) { return received[d.number] != null; }); if (got.length === 1) readDirective(got[0]); else readInTray(got); }
+  function openDirectives() { recall(); var got = gotOf(config.directives || []); if (got.length === 1) readDirective(got[0]); else readInTray(got); }
   function readIntelligence() {
     say('running', 'Reading what we hold of the enemy.');
     api('intelligence', {}).then(function (a) {
@@ -5023,6 +5169,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   readOob = tracked('oob', readOob); readInTray = tracked('in', readInTray); readDirective = tracked('directive', readDirective, function (d) { return d.number; }); readReport = tracked('report', readReport); readBriefing = tracked('situation', readBriefing);
   $('sheet-back').addEventListener('click', function () { var p = sheetTrail.pop(); if (!p) return; sheetBacking = true; p.fn(); });
   $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
+  // The foot's line of the limits brings LIMITS into view and the focus to its first control (decision 0252, rule 2).
+  $('p-limits-line').addEventListener('click', function () {
+    var part = $('p-limits'), first = $('p-limits-body').querySelector('input, select, button'); if (part.scrollIntoView) part.scrollIntoView({ block: 'nearest' }); if (first) first.focus({ preventScroll: true });
+  });
+  // The foot's head sentence of the reading brings the reading into view (decision 0252, rule 1).
+  $('p-reading-line').addEventListener('click', function () { var pv = $('o-pv'); if (pv.scrollIntoView) pv.scrollIntoView({ block: 'nearest' }); });
   // The one Escape (decision 0221, stage 4): the topmost thing first. A place being picked; a paper for reading, which lies over the
   // rest; a draft (asked where something is chosen, and an empty one goes back to the card it came from); a card; a menu; the fold of
   // what stops the clock; the drawer. Nothing else listens for it.
@@ -5318,7 +5470,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function watchSide(side) {
     if (!WATCH || side === WATCH.side) return; if (playing) { say('refused', 'Stop the clock first.', $('sp-seats')); return; }
     WATCH.side = side; config.seat = side; config.directives = WATCH.directives[side] || [];
-    KEPT = KEPT_ROOT + '-' + side; received = {}; readOnes = {}; recalled = false;
+    KEPT = KEPT_ROOT + '-' + side; received = {}; chose = {}; readOnes = {}; recalled = false;
     dayCache = {}; lastTold = []; lastNotices = []; lastRun = null; stopArrive = ''; stopEvening = false; stopDirective = null; directivesNew = []; seatSeen = ''; since = { from: '', phases: [] }; showSince();
     $('sheet').hidden = true; $('card').hidden = true; clearPlan(); headSeat(); sideButtons();
     watchTools().then(refresh).then(pollSeats).catch(function (e) { say('failed', e.message, $('sp-seats')); });
@@ -5387,6 +5539,16 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var ul = el('ul'); a.notes.forEach(function (n) { ul.appendChild(el('li', '', n)); }); box.appendChild(ul);
     }).catch(function (e) { said.textContent = 'The table could not say: ' + e.message; });
   }
+  // A game file taken out is a file the player saves; one put in is read as text (decision 0229, ruling 35).
+  function saveFile(name, text) {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+  function readText(file) {
+    if (file.text) return file.text();
+    return new Promise(function (resolve, reject) { var r = new FileReader(); r.onload = function () { resolve(String(r.result)); }; r.onerror = function () { reject(new Error('it could not be read')); }; r.readAsText(file); });
+  }
   function showScreen() {
     var paper = $('newgame-paper'), pick = { scenario: null, seat: null, allied: 'engine', japanese: 'engine' }, list = [];
     $('newgame').hidden = false; $('stop').hidden = true; document.querySelector('.menus').hidden = true; document.querySelector('.view').hidden = true;
@@ -5400,8 +5562,60 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       options.forEach(function (o) { var lab = el('label'), inp = el('input'); inp.type = 'radio'; inp.name = 'ng-' + name; inp.checked = o[0] === value; inp.disabled = !o[2]; inp.addEventListener('change', function () { onPick(o[0]); }); lab.appendChild(inp); lab.appendChild(el('span', '', o[1])); span.appendChild(lab); });
       row.appendChild(span); parent.appendChild(row);
     }
-    function draw() {
+    // The games kept in the browser (decision 0229, stage 5): where the door keeps games, it lists them, each with the words
+    // that say where it stands; the bridge's page has no door of this kind and shows none of this.
+    var kept = null;
+    function note(row, words) { var n = row.querySelector('.knote'); if (!n) { n = el('div', 'says knote'); row.appendChild(n); } n.textContent = words; }
+    function keptBox() {
+      var box = el('div', 'kept');
+      if (kept.games.length) box.appendChild(el('h3', '', 'Games in hand'));
+      kept.games.forEach(function (g) {
+        var row = el('div', 'keptgame'), body = el('div', 'body'), acts = el('div', 'acts2');
+        body.appendChild(el('strong', '', g.title)); var d = el('div'); d.appendChild(el('small', '', g.detail)); body.appendChild(d); body.appendChild(el('div', '', g.says));
+        if (g.can_take) {
+          var up = el('button', '', 'TAKE UP'); up.type = 'button'; acts.appendChild(up);
+          up.addEventListener('click', function () {
+            up.disabled = true; note(row, 'Opening the game.');
+            reach('/take', { name: g.name }).then(function (a) {
+              if (a.refused != null) { up.disabled = false; note(row, a.refused); return; }
+              if (a.go) location.href = a.go; else location.reload();
+            }).catch(function (e) { up.disabled = false; note(row, 'It could not be taken up: ' + e.message); });
+          });
+        }
+        var out = el('button', '', 'TAKE OUT'); out.type = 'button'; out.title = 'Save the file of this game'; acts.appendChild(out);
+        out.addEventListener('click', function () {
+          reach('/file', { name: g.name }).then(function (a) { if (a.refused != null) note(row, a.refused); else saveFile(a.ok.name, a.ok.text); }).catch(function (e) { note(row, 'It could not be taken out: ' + e.message); });
+        });
+        if (g.can_remove) {
+          var rm = el('button', '', 'REMOVE'), asked = 0; rm.type = 'button'; acts.appendChild(rm);
+          rm.addEventListener('click', function () {
+            if (!asked) { rm.textContent = 'AGAIN TO REMOVE'; asked = setTimeout(function () { asked = 0; rm.textContent = 'REMOVE'; }, 5000); return; }
+            clearTimeout(asked); rm.disabled = true;
+            reach('/remove', { name: g.name }).then(function (a) { if (a.refused != null) { rm.disabled = false; rm.textContent = 'REMOVE'; asked = 0; note(row, a.refused); return; } loadKept(); }).catch(function (e) { rm.disabled = false; note(row, 'It could not be removed: ' + e.message); });
+          });
+        }
+        row.appendChild(body); row.appendChild(acts); box.appendChild(row);
+      });
+      if (kept.keeping && kept.keeping.ok) {
+        var put = el('div', 'putin'), inp = el('input'), lab = el('label', '', 'Put in a game file '); inp.type = 'file'; lab.appendChild(inp); put.appendChild(lab);
+        inp.addEventListener('change', function () {
+          var f = inp.files && inp.files[0]; if (!f) return;
+          readText(f).then(function (text) { return reach('/put', { text: text }); }).then(function (a) {
+            if (a.refused != null) { note(put, a.refused); inp.value = ''; return; }
+            if (a.go) location.href = a.go; else location.reload();
+          }).catch(function (e) { note(put, 'The file could not be read: ' + e.message); });
+        });
+        box.appendChild(put);
+      }
+      return box;
+    }
+    function loadKept() {
+      if (!window.flagplotDoor) return;
+      reach('/kept').then(function (a) { kept = a; draw(); }).catch(function () {});
+    }
+    function drawMain() {
       paper.textContent = ''; paper.appendChild(el('h2', '', 'A NEW GAME'));
+      if (kept) paper.appendChild(keptBox());
       paper.appendChild(el('h3', '', 'The scenario'));
       list.forEach(function (s) {
         var lab = el('label', 'pick'), inp = el('input'), body = el('div'); inp.type = 'radio'; inp.name = 'ng-scenario'; inp.checked = s.id === pick.scenario;
@@ -5439,6 +5653,13 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
           .catch(function (e) { go.disabled = false; note.textContent = 'It could not begin: ' + e.message; });
       });
     }
+    // The words that say the games are not kept here, and the build this is, at the foot of the screen.
+    function draw() {
+      drawMain();
+      if (!kept) return;
+      if (kept.keeping && !kept.keeping.ok) paper.appendChild(el('div', 'says', kept.keeping.words));
+      if (kept.build) paper.appendChild(el('div', 'build', kept.build));
+    }
     // After a choice, the first game still offered: the seat, then who plays each other side.
     function settle(v, side) {
       var ps = pairings(); if (!ps.length) return;
@@ -5447,7 +5668,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var p = ps.filter(function (q) { return fits(q) && (!side || q[side] === v); })[0] || ps.filter(fits)[0];
       SIDES.forEach(function (x) { if (x !== pick.seat) pick[x] = p[x]; });
     }
-    reach('/scenarios').then(function (a) { list = a.scenarios || []; if (list.length) pick.scenario = list[0].id; settle(); draw(); })
+    reach('/scenarios').then(function (a) { list = a.scenarios || []; if (list.length) pick.scenario = list[0].id; settle(); draw(); loadKept(); })
       .catch(function (e) { fatal('The table could not read its scenarios: ' + e.message); });
   }
   // From the table: what an agent at a seat of this game is given to copy, behind its own button.
@@ -5465,7 +5686,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // touched for a place, a course or an arc; the chart draws what is drafted while it is open. Signing closes it and the order is
   // under SIGNED; a refusal keeps it open and says NOT SENT line by line.
   var force = null, paper = null;
-  var ORDER_LABEL = { set_speed: 'Speed', set_readiness: 'Readiness', set_route: 'Course', fuel_from: 'Fuel', detach: 'Detach', join: 'Join', stand_down: 'Stand down', set_air_mission: 'Mission', set_search_arc: 'Search arc', set_posture: 'Posture', march: 'March', set_activity: 'Doing', station: 'Station' };
+  var ORDER_LABEL = { set_speed: 'Speed', set_readiness: 'Readiness', set_route: 'Course', fuel_from: 'Fuel', detach: 'Detach', join: 'Join', stand_down: 'Stand down', set_home_port: 'Base', send_to_yard: 'Yard', set_air_mission: 'Mission', set_search_arc: 'Search arc', set_posture: 'Posture', march: 'March', set_activity: 'Doing', station: 'Station' };
   var STAFF_HANDS = 'you keep it out of the staff’s plans';
   var HELD_BY_YOU = 'Yours: ' + STAFF_HANDS;
   var RETURNED = 'Returned to the staff. The staff may use it again from dusk.';
@@ -5500,13 +5721,24 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var hands = staff ? '' : handsText(d); $('p-hands').hidden = !hands; $('p-hands-t').textContent = hands;
     var acts = staff ? (clock.at === 'dusk' ? ACTS_TONIGHT : ACTS_DUSK) : actsText(d.orders); $('p-acts-t').textContent = acts; $('p-acts-t').hidden = !acts;
     if (!staff && !paper.busy) $('p-sign').disabled = !d.orders.length && !d.error;
+    showParts();
     if (g) drawMarks();
+  }
+  // A part with nothing in it is not drawn, and no line says why (decision 0252, rule 1): THE ORDER where the kind has blanks of its own,
+  // FORCES where a forces line or the source is drawn, WHAT IT DOES on a direct order.
+  function showParts() {
+    var staff = !$('p-staff').hidden && (!$('o-patrol').hidden || !$('o-supply').hidden), direct = !!paper && (paper.kind === 'force' || paper.kind === 'air' || paper.kind === 'land' || paper.kind === 'boat');
+    $('p-the').hidden = !(staff || !$('p-force').hidden || !$('p-unit').hidden);
+    $('p-forces').hidden = !$('p-face').firstChild;
+    $('p-does').hidden = !direct;
+    $('paper').classList.toggle('single', ($('p-the').hidden && $('p-forces').hidden && $('p-plan').hidden) || ($('p-limits').hidden && $('p-does').hidden && $('p-hands').hidden));
   }
   function dropPaper() {
     if (!paper) return;
     paper = null; previewIntent = null; force = null; draft = null; endMarch(); arcDraft = null; previewSeq += 1; document.body.classList.remove('papered');
-    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); limMarked = null; $('p-limits').hidden = true; $('p-limits').open = false; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
-    $('p-plan').hidden = true; $('p-plan').open = false; $('p-plan-body').textContent = ''; planReset();
+    clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); $('paper').classList.remove('single'); limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
+    stripClear(); sayReading(''); sayNeeds('');
+    $('p-plan').hidden = true; $('p-plan-body').textContent = ''; planReset();
     if (picking === 'route' || picking === 'station' || picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); }
     stationDraft = null; patrolStations = null; stationPicked = null;
     $('paper').hidden = true; $('p-says').textContent = ''; $('p-unit').textContent = '';
@@ -5540,15 +5772,17 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     dropPaper();
     paper = { kind: kind, unit: o.unit || null, from: from, dirty: false, sent: {}, done: {}, hold: o.hold || null, holdSent: false, busy: false, draft: function () { return { orders: [], words: [] }; }, update: null, onSigned: null };
     endMarch(); arcDraft = null; $('card').hidden = true; picking = false; canvas.classList.remove('picking');
-    ['p-staff', 'p-force', 'p-unit', 'p-limits', 'p-plan'].forEach(function (id) { $(id).hidden = true; });
+    ['p-staff', 'p-force', 'p-unit', 'p-limits', 'p-limits-line', 'p-plan'].forEach(function (id) { $(id).hidden = true; });
+    stripClear(); sayReading(''); sayNeeds('');
     $('p-says').textContent = ''; $('o-dry-says').textContent = ''; $('o-pv').hidden = true; $('p-dry').hidden = true; sendingOff($('p-sign')); $('p-sign').disabled = true;
     $('p-head').textContent = headLine(kind); $('p-title').textContent = ''; if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') $('p-title').appendChild(refTo(o.unit, o.name));
     var back = $('p-back'); back.hidden = !from; if (from) back.textContent = '← BACK TO ' + from.title.toUpperCase();
-    if (kind === 'force') { $('p-force').hidden = false; setupForce(o.force); paper.draft = forceDraft; }
+    if (kind === 'force') { $('p-force').hidden = false; setupForce(o.force); paper.draft = forceDraft; paper.update = forceCosts; }
     else if (kind === 'staff') { $('p-staff').hidden = false; openDraft(o.target, o.first); }
     else { var box = $('p-unit'); box.textContent = ''; box.hidden = false; var c = o.build(box); paper.draft = c.draft; paper.update = c.update; paper.onSigned = c.onSigned || null; }
-    $('paper').hidden = false; document.body.classList.add('papered'); paperShow(); say('draft', 'A draft is open.');
-    setTimeout(function () { if (paper) { var f = (!$('o-supply').hidden && !$('p-staff').hidden ? $('o-floor') : null) || Array.prototype.filter.call($('p-the').querySelectorAll('input, button'), function (c) { return !c.closest('[hidden]'); })[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
+    if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') drawStrip();
+    $('paper').hidden = false; $('paper').scrollTop = 0; document.body.classList.add('papered'); paperShow(); say('draft', 'A draft is open.');
+    setTimeout(function () { if (paper) { var f = (!$('o-supply').hidden && !$('p-staff').hidden ? $('o-floor') : null) || [$('p-the'), $('p-forces')].map(function (part) { return Array.prototype.filter.call(part.querySelectorAll('input, button'), function (c) { return !c.closest('[hidden]'); })[0]; }).filter(Boolean)[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
   }
   // A question put in the paper itself; `yes` is what TEAR UP does there.
   function paperAsk(words, yes) {
@@ -5575,6 +5809,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       if (e.type === 'change') {
         if (e.target.name === 'spd') $('f-kn').hidden = fPick('spd') !== 'knots';
         if (e.target.id === 'f-fuel') $('f-fuelfrom').hidden = !$('f-fuel').checked;
+        if (e.target.id === 'f-base') $('f-basefrom').hidden = !$('f-base').checked;
         if (e.target.name === 'shp') { $('f-ships').hidden = fPick('shp') !== 'detach'; $('f-join').hidden = fPick('shp') !== 'join'; }
         if (e.target.id === 'f-crs') { if ($('f-crs').checked) startRoute(); else { force.route = []; stopRoute(); showRoute(); } }
       }
@@ -5607,6 +5842,41 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
         var l = el('label'), c = el('input'); c.type = 'radio'; c.name = 'fuelfrom'; c.value = o.task_force.handle; c.checked = !ff.querySelector('input'); l.appendChild(c); l.appendChild(document.createTextNode(' ' + cleanName(o.task_force.name))); ff.appendChild(l); fr.hidden = false;
       }).catch(function () {});
     });
+    setupBaseAndYard(fhere);
+  }
+  // Base the force at one of the side's ports (set_home_port) and send it to the yard (send_to_yard). Nothing is chosen for him: the list of
+  // ports starts with none ticked, nearest by sea first, each with its distance; the yard is offered only where the engine accepts it, and
+  // what it costs is what `measure` says of it (rule 04, "The yard"). Where the order cannot act now it is not drawn, as Join and Stand down are not.
+  function setupBaseAndYard(fhere) {
+    var h = fhere.task_force.handle, fb = $('f-basefrom'), still = function () { return force && force.f === fhere; };
+    $('f-base').checked = false; $('f-baserow').hidden = true; fb.hidden = true; while (fb.children.length > 1) fb.removeChild(fb.lastChild);
+    $('f-yard').checked = false; $('f-yardrow').hidden = true; force.yard = null;
+    api('get_entity', { handle: h }).then(function (a) {
+      var home = a.entity && a.entity.home_port ? a.entity.home_port.handle : null;
+      var ports = M.bases.filter(function (b) { return b.base.handle !== home; });
+      return Promise.all(ports.map(function (b) {
+        return api('measure', { question: 'sea_route', from: h, to: b.base.handle }).then(function (m) { return { b: b, nm: m && m.route_found && m.distance_nm != null ? +m.distance_nm : null }; }).catch(function () { return { b: b, nm: null }; });
+      }));
+    }).then(function (rows) {
+      if (!still() || !rows.length) return;
+      rows.sort(function (x, y) { return (x.nm == null) - (y.nm == null) || x.nm - y.nm || byName({ label: cleanName(x.b.base.name) }, { label: cleanName(y.b.base.name) }); });
+      rows.forEach(function (r) {
+        var l = el('label'), c = el('input'); c.type = 'radio'; c.name = 'homeport'; c.value = num(r.b.base.handle); c.checked = false; l.appendChild(c);
+        l.appendChild(document.createTextNode(' ' + cleanName(r.b.base.name) + ', ' + (r.nm == null ? 'no way by sea' : r.nm === 0 ? 'where it lies' : commas(Math.round(r.nm)) + ' miles'))); fb.appendChild(l);
+      });
+      $('f-baserow').hidden = false;
+    }).catch(function () {});
+    if (fhere.status !== 'underway' && fhere.status !== 'away_at_yard' && M.bases.some(function (b) { return sameHex(b.place, fhere.place); })) {
+      api('measure', { question: 'yard', task_force: h }).then(function (y) { if (still() && y && y.order === 'accepted' && !y.away) { force.yard = y; $('f-yardrow').hidden = false; paperShow(); } }).catch(function () {});
+    }
+  }
+  // What the yard would cost, as `measure` says it, while "Send to the yard" is ticked. Inside a day the engine works it from a start that
+  // has passed, so the day of return is left out there and the days away stand.
+  function forceCosts() {
+    var y = force && force.yard; if (!y || !$('f-yard').checked) return '';
+    var ships = (y.ships || []).map(function (s) { return cleanName(s.ship.name) + ', ' + s.days_of_repair + (s.days_of_repair === 1 ? ' day' : ' days') + ' of repair'; }).join('; ');
+    var back = y.inside_day ? '' : y.returns_before_end === false ? ' It would not be back before the game ends.' : y.return_day != null ? ' Back on day ' + y.return_day + (dateOf(y.return_day - 1) ? ' (' + dateOf(y.return_day - 1) + ')' : '') + '.' : '';
+    return 'Away ' + y.days_away + (y.days_away === 1 ? ' day' : ' days') + ' at ' + cleanName(y.port.name) + ', the passage ' + y.passage_days + (y.passage_days === 1 ? ' day' : ' days') + '.' + back + (ships ? ' ' + ships + '.' : '');
   }
   // The course: each touch of the chart adds a waypoint, in order, while the course is being set. A waypoint but the last may be
   // marked to act at (halt for work there) or to stand at (wait out the night there). The list is in the paper, which stays open.
@@ -5646,6 +5916,10 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       orders.push({ unit: unit, order: { kind: 'detach', ships: picked } }); words.push('Detach ' + picked.length + (picked.length > 1 ? ' ships' : ' ship') + ' as a new force.'); }
     if (shp === 'join') { var into = document.querySelector('#f-join input:checked'); if (!into) return { error: 'No other force is here.', words: words }; orders.push({ unit: unit, order: { kind: 'join', into: into.value } }); words.push('Join ' + into.parentNode.textContent.trim() + '.'); reshapes = true; }
     if (shp === 'down') { orders.push({ unit: unit, order: { kind: 'stand_down' } }); words.push('Stand down in port.'); reshapes = true; }
+    if ($('f-base').checked) { var port = document.querySelector('#f-basefrom input:checked'); if (!port) return { error: 'Choose the port.', words: words.concat('Base the force: choose the port.') };
+      orders.push({ unit: unit, order: { kind: 'set_home_port', base: +port.value } }); words.push('Base the force at ' + port.parentNode.textContent.trim().replace(/, (where it lies|no way by sea|[\d,]+ miles)$/, '') + '.'); }
+    if ($('f-yard').checked) { if ($('f-crs').checked || $('f-fuel').checked || shp) return { error: 'A force goes to the yard or does something else with its ships or its course, not both.', words: words };
+      orders.push({ unit: unit, order: { kind: 'send_to_yard' } }); words.push('Send to the yard.'); }
     return { orders: orders, words: words, reshapes: reshapes };
   }
   // ---- signing: a unit's order ----
@@ -5761,7 +6035,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var where = hexWords({ q: a.q, r: a.r });
     return showHexes ? a.dist + (a.dist === 1 ? ' hex' : ' hexes') + ' round ' + where : 'within ' + a.dist * hexMiles() + ' miles of ' + where;
   }
-  function afterWords(n) { var i = ((M.state && M.state.intents) || []).filter(function (x) { return x.number === n; })[0]; return i ? sayIntent(i, {}) : 'another order'; }
+  // The order or landing an After names: an intent of the command state, or a landing signed and not yet in force, named from `queued` as the paper names it.
+  function afterWords(n) {
+    var i = ((M.state && M.state.intents) || []).filter(function (x) { return x.number === n; })[0]; if (i) return sayIntent(i, {});
+    var q = (((M.queue && M.queue.entries) || []).filter(function (e) { var c = e && e.command; return c && c.kind === 'set_intent' && c.intent === n && c.intent_kind === 'take_place' && c.hex; })[0] || {}).command;
+    return q ? 'the landing at ' + hexWords({ q: q.hex[0], r: q.hex[1] }) : 'another order';
+  }
   function knowledgeWords(k) { return k.knowledge === 'none' ? 'nothing known' : k.knowledge === 'count' ? 'a count' : 'a count no older than ' + k.within_days + (k.within_days === 1 ? ' day' : ' days'); }
   // What is set, in a line, in the table's words.
   function limitsLine(kind, lim) {
@@ -5888,19 +6167,14 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (kind === 'targets') return v != null && !(v.kinds && !v.kinds.length);
     return v != null;
   }
-  // ---- the face and the fold of an order's paper (decisions 0240, stage B, and 0245, rules 1 to 6) ----
+  // ---- the lines of an order's paper that stand under FORCES and LIMITS (decisions 0240, stage B, and 0245, rules 1 to 6) ----
   // The lines of a kind that stand on the face of its paper, under the heading: what the order is given with, its forces lines (ships and forces,
-  // from where they lie, air groups, land units, boats) and the source, each where the kind offers it, and the risk where the fold would hold it
-  // alone. The rest are in the fold, the risk first.
+  // from where they lie, air groups, land units, boats) and the source, each where the kind offers it. The rest are in LIMITS, the risk first
+  // and the row of rank last (decision 0252, rule 2): LIMITS has no fold.
   var FACE_ORDER = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];
   var FORCES_KINDS = ['ships', 'air_groups', 'land_units', 'submarines'];
-  function hasFold(kind) {
-    return ['area', 'targets', 'protected', 'landing'].some(function (k) { return offers(kind, k); });
-  }
   function faceKeys(kind) {
-    var out = FACE_ORDER.filter(function (k) { return offers(kind, k); });
-    if (!hasFold(kind) && offers(kind, 'risk')) out.push('risk');
-    return out;
+    return FACE_ORDER.filter(function (k) { return offers(kind, k); });
   }
   // Whether a forces line has a unit ticked.
   function ticked(lim, key) { var x = lim[key]; return key === 'ships' ? !!(x.task_forces.length || x.ships.length) : !!x.list.length; }
@@ -5919,11 +6193,18 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (offers(kind, 'source') && lim.source == null && lim.sourceMode === 'open') out.push('source');
     return out;
   }
+  // What `missing` gives, said in one sentence for the foot (decision 0252, rule 1): a supply order wants "a ship"; any other kind, its forces.
+  var NEEDS_WORD = { floor: 'the days of supply', ships: 'ships and forces', air_groups: 'air groups', land_units: 'land units', submarines: 'boats', source: 'the source' };
+  function needsWords(kind, keys) {
+    if (!keys || !keys.length) return '';
+    return 'Not yet given: ' + keys.map(function (k) { return k === 'ships' && kind === 'keep_supplied' ? 'a ship' : NEEDS_WORD[k]; }).join(', ') + '.';
+  }
   // The bases a source may be chosen from: the side's own, each as [number as a string, name]; a supply order is not supplied from its own place.
   function sourceChoices(kind, bases, place) {
     return (bases || []).map(function (b) { return [String(num(b.base.handle)), nm(b.base.handle)]; }).filter(function (c) { return !(kind === 'keep_supplied' && place != null && parseInt(c[0], 10) === place); });
   }
-  // The fold's closed line, without its label: the risk, then what is set in the fold (or that nothing else is); what is on the face is not said again.
+  // The limits' line, without its label (the foot says it): the risk, then what is set in LIMITS (or that nothing else is), or "nothing set" where the kind
+  // offers no risk and nothing is; what is on the face is not said again.
   function foldLine(kind, lim) {
     var rest = {}, k, on = faceKeys(kind), m = readLim();
     for (k in lim) rest[k] = lim[k];
@@ -5933,16 +6214,85 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     rest.risk = 'balanced';
     var w = limitsLine(kind, rest), parts = [];
     if (offers(kind, 'risk')) parts.push(LINE_NAME.risk + ': ' + (lim.risk || 'balanced'));
-    parts.push(w === STAFF_ALL ? 'nothing else set' : w);
+    parts.push(w === STAFF_ALL ? (parts.length ? 'nothing else set' : 'nothing set') : w);
     return parts.join(' · ');
   }
-  // The note under a reading speaks of limits only where a limit of the fold is set: a supply order's ships and source stand on its face.
+  // The note under a reading speaks of limits only where a limit of LIMITS is set: a supply order's ships and source stand on its face.
   var LIMITS_NOTE = 'This reading is worked with the limits you set.';
   function limitsNote(kind, sent) {
     var on = faceKeys(kind);
     return (sent || []).some(function (x) { return on.indexOf(x.key) < 0; }) ? LIMITS_NOTE : '';
   }
   // ---- end of the limits model ----
+  // ---- the strip of the order paper (decision 0252, rule 1) ----
+  // What is known of the place the order is about, in one line, in the words of the place's card: for a base of ours its men, its supply and its days of
+  // supply; for an enemy place what the side holds of its men and how old the report is; for waters nothing but the miles. The miles by sea from a base
+  // come from one `measure`, and are left out while it is awaited and where there is no route. The pieces are the strip's, as a list of strings.
+  function stripWords(t) {
+    var out = [];
+    if (t.kind === 'own') {
+      if (t.men > 0) out.push(commas(t.men) + ' men');
+      if (t.supply_t != null) out.push(commas(t.supply_t) + ' t of supply');
+      if (t.dos && t.dos.days != null) out.push(dayCount(t.dos.days) + ' at ' + aboutTons(t.dos.planned_use_t) + ' t a day');
+    } else if (t.kind === 'enemy' && t.est) out.push('About ' + commas(t.est.men) + ' men', daysOld(t.est));
+    if (t.from && t.from.nm != null) out.push(commas(t.from.nm) + ' miles by sea from ' + t.from.name);
+    return out;
+  }
+  var stripKey = null, stripSeq = 0, stripNm = null;
+  function stripClear() { var box = $('p-strip'); box.textContent = ''; box.hidden = true; stripKey = null; stripNm = null; stripSeq += 1; }
+  // The facts of the draft's place, as `stripWords` takes them.
+  function stripTarget() {
+    var d = draft, at = draftPlace(), t = { kind: d.kind };
+    if (d.kind === 'own') {
+      var b = (d.base && M.bases.filter(function (x) { return x.base.handle === d.base.base.handle; })[0]) || d.base || {}, men = 0;
+      M.units.forEach(function (u) { if (u.men_ashore && b.place && sameHex(u.place, b.place)) men += parseInt(u.men_ashore, 10) || 0; });
+      t.men = men; t.supply_t = b.supply_t; t.dos = b.days_of_supply || {};
+    } else if (d.kind === 'enemy') t.est = M.estimates.filter(function (e) { return sameHex(e.place, at); })[0] || null;
+    return t;
+  }
+  // The base the miles are counted from: the source once one is named, and for waters the nearest base of the side's own.
+  function stripFrom(t) {
+    var at = draftPlace(), b = null;
+    if (t.kind === 'waters') M.bases.forEach(function (x) { if (x.place && (!b || hexDist(x.place, at) < hexDist(b.place, at))) b = x; });
+    else if (lim && lim.source != null) b = M.bases.filter(function (x) { return num(x.base.handle) === lim.source; })[0] || null;
+    return b ? { handle: b.base.handle, name: nm(b.base.handle) } : null;
+  }
+  function asPlace(h) { return h ? { q: h[0], r: h[1] } : null; }
+  function drawStrip() {
+    var box = $('p-strip');
+    if (!paper) { stripClear(); return; }
+    if (paper.kind === 'staff') {
+      if (!draft) { stripClear(); return; }
+      var t = stripTarget(), from = stripFrom(t), at = draftPlace(), key = from ? from.handle + '>' + at.q + ',' + at.r : null;
+      if (key !== stripKey) {
+        stripKey = key; stripNm = null; var seq = ++stripSeq;
+        if (from) api('measure', { question: 'sea_route', from: from.handle, to: { q: at.q, r: at.r } }).then(function (a) { if (seq !== stripSeq) return; stripNm = a && a.route_found && a.distance_nm != null ? a.distance_nm : null; drawStrip(); }).catch(function () {});
+      }
+      if (from && stripNm != null) t.from = { name: from.name, nm: stripNm };
+      var words = stripWords(t); box.textContent = words.join(' \u00b7 '); box.hidden = !words.length; return;
+    }
+    // Any other paper: the place as a link, in the words its card has, and nothing where there is none.
+    var pl = null, node = null, k = paper.kind;
+    if (k === 'limit' && limCtx) pl = asPlace(taskHex(limCtx.top));
+    else if (k === 'giveback' && paper.give) { var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === paper.give.root; })[0]; pl = asPlace(top && taskHex(top)) || { q: paper.give.hex[0], r: paper.give.hex[1] }; }
+    else if (k === 'landing' && paper.landing) pl = { q: paper.landing.hex[0], r: paper.landing.hex[1] };
+    else if (k === 'force') { var f = M.forces.filter(function (x) { return x.task_force.handle === paper.unit; })[0]; pl = f && f.place; }
+    else if (k === 'air') { var a = M.air.filter(function (x) { return x.air_group.handle === paper.unit; })[0]; pl = a && airPlace(a); if (!pl && a && a.location) node = rich('span', '', a.location.handle); }
+    else if (k === 'land') { var u = M.units.filter(function (x) { return x.land_unit.handle === paper.unit; })[0]; if (u) { if (u.place) pl = u.place; else node = el('span', '', 'aboard ship'); } }
+    else if (k === 'boat') { var b = (M.boats || []).filter(function (x) { return x.submarine.handle === paper.unit; })[0]; if (b) { if (b.place) pl = b.place; else if (b.state === 'held apart') node = el('span', '', 'Not yet on the map'); else if (b.state === 'home') node = el('span', '', 'Gone home'); } }
+    if (pl) node = placeLink(pl);
+    box.textContent = ''; if (node) box.appendChild(node); box.hidden = !node;
+  }
+  // ---- the foot of the order paper (decision 0252, rule 1): the reading's head sentence, the limits' line, what is not yet given ----
+  // A sentence that ends in a colon ends in a full stop, where it stands alone.
+  function footReading(words) { return String(words == null ? '' : words).replace(/:$/, '.'); }
+  function sayReading(words, bad) {
+    var b = $('p-reading-line'), t = footReading(words); b.textContent = t; b.hidden = !t;
+    if (bad && t) b.classList.add('bad'); else b.classList.remove('bad');
+  }
+  function sayNeeds(words) { var n = $('p-needs'); n.textContent = words; n.hidden = !words; }
+  // What a new order to the staff still needs, said again at every change.
+  function limNeeds() { var k = paper && paper.kind === 'staff' && draft && lim ? limKind() : null; sayNeeds(k ? needsWords(k, missing(k, lim, supplyFloor())) : ''); }
 
   // ---- a plan the commander writes: the model (decision 0232, step 3, rules 27 to 29) ----
   // Pure, beside the limits model: the check cuts it from this text and runs it in node. A landing he writes is { hex: [q, r], lim, by_day }:
@@ -6088,18 +6438,20 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!(h in limEnt)) { limEnt[h] = null; var mine = limEnt; api('get_entity', { handle: h }).then(function (a) { mine[h] = a.entity || {}; }).catch(function () { mine[h] = {}; }).then(function () { if (mine !== limEnt) return; clearTimeout(limDraw); limDraw = setTimeout(function () { drawLimits(); }, 40); }); }
     return limEnt[h];
   }
+  // The limits' line is the foot's (decision 0252, rule 2): said for a new order to the staff, again at every change; no other paper has it.
   function limSummary() {
-    if (limCtx && lim) { var ps = limCtx.keys.map(function (k) { return limPart(limCtx.kind, lim, k); }).filter(Boolean); $('p-limits-sum').textContent = 'LIMITS · ' + (ps.length ? ps.join(' · ') : limCtx.group === 'forces' ? leftWords() : limCtx.top.parent != null ? ABOVE : NOT_SET); return; }
-    var kind = limKind(); if (!lim || !kind) return; $('p-limits-sum').textContent = 'LIMITS · ' + foldLine(kind, lim); }
+    var line = $('p-limits-line'), kind = limKind();
+    if (limCtx || !lim || !kind || !paper || paper.kind !== 'staff') { line.hidden = true; return; }
+    line.hidden = false; line.textContent = 'Limits · ' + foldLine(kind, lim); }
   // The staff reads the order again, a moment after the last change; the old reading may not be signed meanwhile.
   function limAsk() {
     var wait = paper && paper.kind === 'staff' && draft && limKind() && missing(limKind(), lim, supplyFloor()).length;
-    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; $('o-preview').textContent = wait ? '' : 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; $('o-preview').textContent = wait ? '' : 'Asking the staff.'; sayReading(wait ? '' : 'Asking the staff.'); limNeeds(); $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     clearTimeout(limTimer); limTimer = setTimeout(function () { limTimer = 0; askPreview(); }, 300);
   }
   // A change: what the player did, then the part drawn again, the summary said again and the staff asked again.
   function limSet(chosenKey, change, focusId) {
-    lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); limAsk();
+    lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); drawStrip(); limAsk();
   }
   function limRow(key, name) { var r = el('div', 'limline'); r.dataset.key = key; r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); return r; }
   function limHead(name) { var h = el('div', 'limhead'); h.appendChild(el('span', 'fl', name)); return h; }
@@ -6348,18 +6700,29 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     ['preserve', 'balanced', 'press'].forEach(function (r) { seg.appendChild(limRadio('lim-risk', 'lim-risk-' + r, r, r.charAt(0).toUpperCase() + r.slice(1), lim.risk === r, function () { limSet(null, function () { lim.risk = r; }, 'lim-risk-' + r); })); });
     head.appendChild(seg); row.appendChild(head); return row;
   }
+  var SET_LINES = ['area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge'];
+  // The row of rank, on a new order to the staff: a fact, and the way to THE ORDERS, where the ranks are set together. It sends nothing.
+  function limRankLine() {
+    var name = 'Rank', row = limRow('rank', name), head = limHead(name), b = el('button', 'quiet', 'THE ORDERS');
+    head.appendChild(el('span', 'limsaid', 'Not ranked')); b.type = 'button'; b.id = 'lim-rank-orders'; b.addEventListener('click', function () { readOrders(); });
+    head.appendChild(b); row.appendChild(head); return row;
+  }
   function drawLimits(focusId) {
     if (!paper || !lim || !(paper.kind === 'limit' ? limCtx : paper.kind === 'staff' && draft)) return;
     var kind = limKind(), fold = $('p-limits-body'), face = $('p-face'), at = document.activeElement, keep = focusId || ((fold.contains(at) || face.contains(at)) ? at.id : null), shown = 0, onFace = limCtx ? null : faceKeys(kind);
     fold.textContent = ''; face.textContent = '';
-    // The face in its own order (the forces lines, the source, and the risk where the fold would hold it alone), then the fold, the risk first.
-    (limCtx ? limCtx.keys : onFace.concat(offers(kind, 'risk') && onFace.indexOf('risk') < 0 ? ['risk'] : [], LINES.filter(function (k) { return onFace.indexOf(k) < 0; }))).forEach(function (key) {
+    // The face in its own order (the forces lines and the source), then LIMITS: the risk first where the kind offers it, the other lines, and on a new
+    // order to the staff the row of rank last (decision 0252, rule 2).
+    (limCtx ? limCtx.keys : onFace.concat(offers(kind, 'risk') ? ['risk'] : [], LINES.filter(function (k) { return onFace.indexOf(k) < 0; }))).forEach(function (key) {
       var row = key === 'risk' ? riskLine() : limLine(key, kind); if (!row) return; if (limMarked === key) row.classList.add('notsent');
-      (!onFace || onFace.indexOf(key) >= 0 ? face : fold).appendChild(row); shown += 1;
+      if (!limCtx && key !== 'risk' && onFace.indexOf(key) < 0 && SET_LINES.indexOf(key) >= 0 && limPart(kind, lim, key)) row.classList.add('isset');
+      ((onFace ? onFace.indexOf(key) >= 0 : FORCES_LINES.indexOf(key) >= 0) ? face : fold).appendChild(row); shown += 1;
     });
+    if (!limCtx && paper.kind === 'staff') { fold.appendChild(limRankLine()); shown += 1; }
     if (!shown) (limCtx ? face : fold).appendChild(el('div', '', 'Nothing to set.'));
     var f = keep && $(keep); if (!f && keep) { var m = /^lim-([^-]+)-/.exec(keep), row = m && (fold.querySelector('[data-key="' + m[1] + '"]') || face.querySelector('[data-key="' + m[1] + '"]')); f = row && row.querySelector('input, select, button'); }
     if (f && !f.disabled) f.focus({ preventScroll: true });
+    showParts();
   }
   // ---- the YOUR PLAN part of the order paper (decision 0232, step 3, rule 27) ----
   // For an order to seize and hold an island: a line for each landing the staff's reading of the order forms, each left to the staff or
@@ -6458,9 +6821,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     planHead();
     var f = keep && $(keep); if (f && !f.disabled) f.focus({ preventScroll: true });
   }
-  // A landing the staff refused: YOUR PLAN is opened at its line, which is marked and in view.
+  // A landing the staff refused: its line in YOUR PLAN is marked and brought into view.
   function planRefused(at) {
-    planMarked = { hex: at.hex, key: at.key || null }; $('p-plan').open = true; drawPlan();
+    planMarked = { hex: at.hex, key: at.key || null }; drawPlan();
     var sel = '.planrow[data-hex="' + at.hex[0] + ',' + at.hex[1] + '"]', row = $('p-plan-body').querySelector(at.key ? sel + ' [data-key="' + at.key + '"]' : sel); if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
   }
 
@@ -6469,8 +6832,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function endChanged() {
     if (!draft) return; var e = draft.ends[draft.end], kind = e[1].intent_kind, mine = ++limSeq;
     lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; nothingToName(lim); limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
-    $('p-limits').hidden = !hasFold(kind); drawLimits(); limSummary();
-    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
+    $('p-limits').hidden = false; drawLimits(); limSummary(); drawStrip();
+    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; sayReading('Asking the staff.'); limNeeds(); $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
     var go = function () { if (mine === limSeq && draft) askPreview(); };
     go();
     if (g) drawMarks();
@@ -6507,22 +6870,18 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!draft || !draft.ends) return null; var e = draft.ends[draft.end]; if (!e || e[1].intent_kind !== 'patrol') return null;
     var n = parseInt($('o-dist').value, 10); return isNaN(n) ? 2 : Math.max(1, Math.min(6, n));
   }
-  function showPatrol() { var d = patrolDistance(); $('o-patrol').hidden = d == null; if (d != null) $('o-dist-out').textContent = round(d); }
+  function showPatrol() { var d = patrolDistance(); $('o-patrol').hidden = d == null; if (d != null) $('o-dist-out').textContent = round(d); showParts(); }
   // The supply order's two numbers (decision 0237), chosen in the paper where the end chosen is to keep a place supplied: the days of
   // supply it is never to fall below (none until given: the order waits for it), and the days more that each run brings, which is sent only where set.
   function supplyFloor() { var n = parseInt($('o-floor').value, 10); return isNaN(n) ? null : Math.max(1, Math.min(99, n)); }
   function supplyInterval() { var n = parseInt($('o-interval').value, 10); return isNaN(n) ? null : Math.max(1, Math.min(99, n)); }
   function addSupplyNumbers(args) { if (args.intent_kind !== 'keep_supplied') return args; var f = supplyFloor(); if (f != null) args.floor_days = f; var d = supplyInterval(); if (d != null) args.interval_days = d; return args; }
   function supplyChosen() { if (!draft || !draft.ends) return false; var e = draft.ends[draft.end]; return !!e && e[1].intent_kind === 'keep_supplied'; }
-  function showSupply() { var on = supplyChosen(); $('o-supply').hidden = !on; if (on) { $('need-floor').hidden = supplyFloor() != null; $('o-interval-out').textContent = supplyInterval() == null ? 'left to the staff: 15 days' : ''; } }
-  // The fact of the place a supply order is written for, from the days of supply its card gives.
-  function holdsLine(name, dos) {
-    return dos && dos.days != null ? name + ' holds ' + dayCount(dos.days) + ' of supply.' : '';
-  }
+  function showSupply() { var on = supplyChosen(); $('o-supply').hidden = !on; if (on) { $('need-floor').hidden = supplyFloor() != null; $('o-interval-out').textContent = supplyInterval() == null ? 'left to the staff: 15 days' : ''; } showParts(); }
   function openDraft(best, first) {
     draft = best; draft.ends = ends(best); picking = false; canvas.classList.remove('picking');
     draft.end = first || 0; $('p-title').textContent = draftHeading(draft.ends[draft.end], best); $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    $('o-dist').value = '2'; $('o-floor').value = ''; $('o-interval').value = ''; var hl = $('o-holds'); hl.textContent = holdsLine(best.name, best.base && best.base.days_of_supply); hl.hidden = !hl.textContent; patrolStations = null; showPatrol(); showSupply(); drawMarks(); endChanged();
+    $('o-dist').value = '2'; $('o-floor').value = ''; $('o-interval').value = ''; patrolStations = null; showPatrol(); showSupply(); drawMarks(); endChanged();
   }
   // The draft as an order in force would be read, so that the plan's functions can draw its tree: its number is the next free one, and in
   // the words of the reading it is "this order".
@@ -6552,7 +6911,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!own) PAPER_TASKS[top.number] = 'this order';
     var lead = readingTop(root, top.kind, !!own), runs = lead.bad && !own ? runsLine(w, function (n) { var d = dateOf(n - 1); return d ? d + ' (day ' + n + ')' : 'day ' + n; }) : '';
     if (runs) lead = { text: runs };
-    var line = paperLine('work', lead.text, null); line.style.fontWeight = 'bold'; if (lead.bad) line.style.color = 'var(--enemy)'; out.appendChild(line);
+    var line = paperLine('work', lead.text, null); line.style.fontWeight = 'bold'; if (lead.bad) line.style.color = 'var(--enemy)'; out.appendChild(line); sayReading(lead.text, lead.bad);
     if (lead.bad === undefined && (w.no_orders || []).some(function (n) { return (n.binding || []).some(function (b) { return /^leave to launch is withheld/.test(b); }); })) out.appendChild(el('div', 'work', 'It would wait for your leave to launch.'));
     PAPER_ROOT = top.number; var shown = paperNode(root, true); PAPER_ROOT = null; shown.style.borderLeft = '0'; shown.style.paddingLeft = '0'; out.appendChild(shown);
     if (body) { var d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = 'THE STAFF\'S WORKING IN FULL'; d.className = 'fold'; d.appendChild(sm); workedView(d, '', { worked: paperPre(body) }, null, true); out.appendChild(d); }
@@ -6566,9 +6925,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   // The reason of a refusal, as the staff gave it.
   function reasonOf(p) { var r = p.reason; return r && typeof r === 'object' ? r.text || p.summary || '' : r || p.summary || ''; }
-  // A limit refused: the LIMITS part is opened at its line, marked, and in view.
+  // A limit refused: its line, in FORCES or in LIMITS, is marked and brought into view.
   function limitRefused(key) {
-    limMarked = key; var part = $('p-limits'), face = !!limCtx || faceKeys(limKind()).indexOf(key) >= 0; if (!face) part.open = true; drawLimits();
+    limMarked = key; var face = limCtx ? FORCES_LINES.indexOf(key) >= 0 : faceKeys(limKind()).indexOf(key) >= 0; drawLimits();
     var row = (face ? $('p-face') : $('p-limits-body')).querySelector('[data-key="' + key + '"]'); if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
   }
   // Where the staff refused a draft: its position in the batch (1 is the order, then its limits, then each landing followed by its own limits)
@@ -6583,13 +6942,13 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function askLimitPreview() {
     var ctx = limCtx; if (!ctx || !lim) return; var seq = ++previewSeq, out = $('o-preview'), body = limGroupBody(ctx.kind, lim, ctx.group), args = { command: 'set_limit', intent: ctx.root };
     Object.keys(body).forEach(function (k) { args[k] = body[k]; });
-    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', args).then(function (p) {
       if (seq !== previewSeq || limCtx !== ctx) return;
-      if (p.status === 'refused') { out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(p)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; limitRefused(ctx.key); return; }
-      out.textContent = ''; readingView(out, p, null, ctx.top);
+      if (p.status === 'refused') { sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(p)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; limitRefused(ctx.key); return; }
+      out.textContent = ''; sayReading(''); readingView(out, p, null, ctx.top);
       previewNo = p.preview; previewLimits = { count: 1, keys: [ctx.key] }; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   function askPreview() {
     if (paper && paper.kind === 'limit') return askLimitPreview();
@@ -6597,8 +6956,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (paper && paper.kind === 'landing') return askLanding();
     if (!draft) return; var again = arguments[0] === true, seq = ++previewSeq, out = $('o-preview'), e = draft.ends[draft.end], kind = e[1].intent_kind;
     previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
-    if (lim && missing(kind, lim, supplyFloor()).length) { $('o-preview').textContent = ''; return; }
-    out.textContent = 'Asking the staff.';
+    if (lim && missing(kind, lim, supplyFloor()).length) { $('o-preview').textContent = ''; sayReading(''); return; }
+    out.textContent = 'Asking the staff.'; sayReading('Asking the staff.');
     var args = { command: 'set_intent' }; Object.keys(e[1]).forEach(function (k) { args[k] = e[1][k]; }); if (e[1].intent_kind === 'patrol') args.distance = patrolDistance(); addSupplyNumbers(args);
     var sent = sentLimits(kind); if (sent.length) args.limits = sent.map(function (x) { return x.body; });
     // The landings he wrote are numbered from the order's number as the last reading gave it, and sent with the order as one.
@@ -6608,10 +6967,10 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     patrolStations = null; if (g) drawMarks();
     api('preview', args).then(function (p) {
       if (seq !== previewSeq) return;
-      if (p.status === 'refused') { var said = refusedWords(p, sent, landings); planState.asking = false; out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; if (said.at) planRefused(said.at); else { drawPlan(); if (said.key) limitRefused(said.key); } return; }
+      if (p.status === 'refused') { var said = refusedWords(p, sent, landings); planState.asking = false; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; if (said.at) planRefused(said.at); else { drawPlan(); if (said.key) limitRefused(said.key); } return; }
       // Another number for the order than the landings were numbered from: the staff is asked again with the number it gave.
       if (landings.length && p.intent !== asked && !again) { previewIntent = p.intent == null ? null : p.intent; return askPreview(true); }
-      out.textContent = ''; previewIntent = p.intent == null ? null : p.intent;
+      out.textContent = ''; sayReading(''); previewIntent = p.intent == null ? null : p.intent;
       // The lines of YOUR PLAN are the staff's own list of the landings it forms, read from the reading of the bare order.
       planState.asking = false; if (planEnd() && !landings.length) planState.lines = planLines((p.with_change || {}).tree, p.intent);
       planState.written = planState.written.filter(function (x) { return !!planState.lines && !!landingAt(planState.lines, x.hex); });
@@ -6621,7 +6980,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var note = limitsNote(kind, sent); if (note) out.appendChild(el('div', '', note));
       var w = p.with_change || {}; patrolStations = w.stations || p.stations || null; if (g) drawMarks();
       previewNo = p.preview; previewLimits = { count: sent.length, keys: sent.map(function (x) { return x.key; }), sent: sent, landings: landings, under: landings.map(function (s) { return s.plan.length; }) }; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq) return; planState.asking = false; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq) return; planState.asking = false; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   $('p-dry').addEventListener('click', function () {
     if (previewNo == null) return; var says = $('o-dry-says');
@@ -6641,9 +7000,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!paper || paper.kind !== 'limit') return; $('p-title').appendChild(orderLink(root)); $('paper').classList.add('abovesheet');
     var l = limFromState(top.limits); if (back) limReset(l, key);
     limCtx = { root: root, top: top, kind: top.kind, key: key, group: group, keys: keys }; lim = l; limMarked = null; limEnt = {};
-    $('p-limits').hidden = true; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    drawLimits(); limSummary(); limAsk(); if (g) drawMarks();
-    setTimeout(function () { if (paper && limCtx) { var f = $('p-face').querySelector('input:checked, select, input, button'); if (f) f.focus({ preventScroll: true }); } }, 0);
+    $('p-limits').hidden = group === 'forces'; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
+    drawLimits(); limSummary(); drawStrip(); limAsk(); if (g) drawMarks();
+    setTimeout(function () { if (paper && limCtx) { var f = [$('p-face'), $('p-limits-body')].map(function (b) { return b.querySelector('input:checked, select, input, button'); }).filter(Boolean)[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
   }
   // The staff's order is signed in one step: the preview is approved, and the risk and the limits went with it. A refusal says which
   // line it is; the count of limits that went is checked against the count sent.
@@ -6762,7 +7121,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var restartAsked = 0;
   $('btn-restart').addEventListener('click', function () {
     var b = this;
-    if (!restartAsked) { var w = document.createElement('span'); w.textContent = 'again to restart'; b.appendChild(w); b.classList.add('ask'); say('confirm', 'Touch it again to begin the game anew from its first evening. This game is not kept.'); restartAsked = setTimeout(function () { restartAsked = 0; say('confirm', ''); b.classList.remove('ask'); if (b.lastChild.tagName === 'SPAN') b.removeChild(b.lastChild); }, 5000); return; }
+    if (!restartAsked) { var w = document.createElement('span'); w.textContent = 'again to restart'; b.appendChild(w); b.classList.add('ask'); say('confirm', config.kept ? 'Touch it again to begin the game anew from its first evening. The game kept is replaced.' : 'Touch it again to begin the game anew from its first evening. This game is not kept.'); restartAsked = setTimeout(function () { restartAsked = 0; say('confirm', ''); b.classList.remove('ask'); if (b.lastChild.tagName === 'SPAN') b.removeChild(b.lastChild); }, 5000); return; }
     clearTimeout(restartAsked); b.disabled = true; say('running', 'Beginning again.');
     reach('/restart', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not begin again: ' + e.message, $('game-says')); });
   });
@@ -6770,9 +7129,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var newAsked = 0;
   $('btn-new').addEventListener('click', function () {
     var b = this;
-    if (!newAsked) { b.classList.add('ask'); say('confirm', 'Touch it again to end this game and choose another.'); newAsked = setTimeout(function () { newAsked = 0; say('confirm', ''); b.classList.remove('ask'); }, 5000); return; }
+    if (!newAsked) { b.classList.add('ask'); say('confirm', config.kept ? 'Touch it again to leave this game and choose another. It stays in the games kept.' : 'Touch it again to end this game and choose another.'); newAsked = setTimeout(function () { newAsked = 0; say('confirm', ''); b.classList.remove('ask'); }, 5000); return; }
     clearTimeout(newAsked); b.disabled = true; playing = false; say('running', 'Ending this game.');
-    reach('/new', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not end the game: ' + e.message, $('game-says')); });
+    reach('/new', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); if (!config.kept) forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not end the game: ' + e.message, $('game-says')); });
   });
   $('btn-agent').addEventListener('click', function () { shutMenus(); readAgentSeats(); });
   $('btn-back').addEventListener('click', function () { leanBy(-0.25); });
@@ -6781,7 +7140,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var viewX = null;
   function applyView() { var w = window.innerWidth, h = window.innerHeight; camera.setViewOffset(w, h, viewX || 0, 0, w, h); camera.updateProjectionMatrix(); }
   function coverLeft() { return window.innerWidth >= 1100 && !$('stop').hidden ? $('stop').offsetWidth : 0; }
-  function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden) r = Math.max(r, 16 + n.offsetWidth); }); return r; }
+  function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden) r = Math.max(r, 16 + (id === 'paper' ? Math.min(n.offsetWidth, 400) : n.offsetWidth)); }); return r; }
   function easeView() {
     var w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2;
     if (viewX === null) { viewX = want; applyView(); return; }
@@ -6852,19 +7211,40 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     renderer.render(scene, camera); requestAnimationFrame(frame);
   }
 
+  // What the worker's door says of the game in hand, once (decision 0229, stage 5, rulings 27, 32 and 33): that it is not being kept, that
+  // it is being laid out again, and that it has stopped, with the offer to take it up again from its file.
+  var keepingWords = '', started = false;
+  function showKeeping() { if (!keepingWords) return; $('game-says').textContent = keepingWords; say('hint', keepingWords); }
+  if (window.flagplotDoor) {
+    window.flagplotDoor.on('keeping', function (d) { keepingWords = d.words; if (started) showKeeping(); });
+    window.flagplotDoor.on('laying', function (d) { $('laying').textContent = d.words; $('laying').hidden = false; });
+    window.flagplotDoor.on('stopped', function (d) {
+      var box = $('stopped'); box.textContent = ''; box.appendChild(el('div', '', d.words));
+      var row = el('div', 'acts2'); box.appendChild(row);
+      if (d.kept) { var again = el('button', '', 'TAKE UP THE GAME AGAIN FROM ITS FILE'); again.type = 'button'; again.addEventListener('click', function () { location.reload(); }); row.appendChild(again); }
+      var fresh = el('button', '', 'NEW GAME'); fresh.type = 'button';
+      fresh.addEventListener('click', function () { reach('/new', {}).then(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }); });
+      row.appendChild(fresh); box.hidden = false;
+    });
+    $('btn-file').addEventListener('click', function () {
+      reach('/file', {}).then(function (a) { if (a.refused != null) say('failed', a.refused, $('game-says')); else saveFile(a.ok.name, a.ok.text); }).catch(function (e) { say('failed', 'The game file could not be taken out: ' + e.message, $('game-says')); });
+    });
+  }
   var onScreen = false;
   reach('/config').then(function (c) {
+    $('laying').hidden = true;
     if (c.screen) { onScreen = true; showScreen(); return; }
     return Promise.all([c, reach('/map'), reachIfAny('/coast'), reachIfAny('/names'), reachIfAny('/frame')]).then(function (a) {
     config = a[0]; hexes = a[1]; coast = a[2] && a[2].rings; mapFrame = a[4];
     // The hexes and the names are brought into the frame's run; the coast file is stored in it already.
     hexes.forEach(function (h) { h[4] = runLon(h[4]); }); chartNames = a[3] && a[3].map(function (n) { return { name: n.name, kind: n.kind, lat: n.lat, lon: runLon(n.lon) }; }); headSeat();
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    if (window.flagplotDoor) $('btn-file').hidden = false;
     if (config.home) { KEPT_ROOT += BASE + '-' + config.home.number; KEPT = KEPT_ROOT; $('btn-new').hidden = false; $('btn-agent').hidden = !config.home.agents.length; }
     return ready.then(function () { layChart(); cur.zoom = 0; openOnMission(); placeCamera(); requestAnimationFrame(frame); if (config.watch) return startWatch(); if (config.versus) startVersus(); return reach('/tools').then(function (names) { names.forEach(function (n) { OFFERED[n] = true; }); $('stops').classList.toggle('daily', !OFFERED.advance); recallTicks(); if (OFFERED.advance) $('btn-day').textContent = 'Next pulse'; return refresh().catch(function (e) { if (!VERSUS || !/waits for the clock/.test(e.message)) throw e; }).then(function () { return VERSUS ? resumeVersus() : false; }).then(function (held) { if (!held && !playing) recallWhy(); if (!held && !playing && !WATCH) return loadSince(); }); }); });
   });
-  }).then(function () { if (onScreen) return; atStop(); var shown = true; try { shown = localStorage.getItem('flagplot.hint.look') === '1'; localStorage.setItem('flagplot.hint.look', '1'); } catch (e) {} say('hint', shown ? '' : 'Drag to look along the table; scroll to lean in.'); })
-    .catch(function (e) { fatal('The table could not reach the game: ' + e.message); });
+  }).then(function () { if (onScreen) return; atStop(); var shown = true; try { shown = localStorage.getItem('flagplot.hint.look') === '1'; localStorage.setItem('flagplot.hint.look', '1'); } catch (e) {} say('hint', shown ? '' : 'Drag to look along the table; scroll to lean in.'); started = true; showKeeping(); })
+    .catch(function (e) { $('laying').hidden = true; fatal('The table could not reach the game: ' + e.message); });
 })();
 </script>
 </body>

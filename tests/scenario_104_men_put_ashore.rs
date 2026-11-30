@@ -336,6 +336,7 @@ fn scored(side: Side, count: u32, points: &str) -> (Fixed, Fixed) {
         horizon_days: 1,
         history: None,
         for_play: false,
+        scale_decision: None,
         base_hexes: BTreeMap::from([(b(), h())]),
     };
     let mut tally = Tally::default();
@@ -466,6 +467,7 @@ fn statement_08_men_landed_and_then_lost_still_count() {
         horizon_days: 1,
         history: None,
         for_play: false,
+        scale_decision: None,
         base_hexes: BTreeMap::from([(b(), h())]),
     };
     let allied = Tally {

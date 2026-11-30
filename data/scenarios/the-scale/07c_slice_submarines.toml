@@ -1,0 +1,99 @@
+# THE 39 DAYS ON THE SCALE OF DECISION 0251.
+# The same, the third arrangement.
+# Built on ../table-rear-bases/07c_slice_submarines.toml (`built_on`, decision 0234): the same
+# game, day for day, with its name and its whole [objectives] table replaced and
+# nothing else. Objectives are not state and are not in the hash, so this file
+# plays the same game as the file it is built on, and `sim-cli hash` gives the
+# same hash for both.
+#
+# The figures of the [objectives] table are decision 0251's (what a thing is
+# worth in points: the levels, the horizon of 184 days, and each weight), and are
+# pinned by scenario 141 (tests/scenario_141_the_scale_of_the_39_days.rs):
+# a change to any of them fails that test and moves only in a pull request the
+# architect reads. `scale_decision = 251` makes `sim-cli run` print the result
+# under "Result (the scale of decision 0251):". Each side's mission is the
+# mission of the file it is built on, word for word.
+
+built_on = "../table-rear-bases/07c_slice_submarines.toml"
+name = "Stage 3's proof, arrangement (c): Allied intents, the Japanese side given nothing; the staff's setup of the full slice, 7 August to 14 September 1942 (the table's rear bases, decision 0224), on the scale of decision 0251"
+
+[objectives]
+minor = 20
+major = 40
+decisive = 60
+horizon_days = 184
+scale_decision = 251
+
+[objectives.allied]
+mission = "Take Lunga and Tulagi, build and hold the airfield, land the convoy there, keep the field flying, and win the carrier fight. The Japanese carriers are expected to come down from the north."
+
+[[objectives.allied.objective]]
+kind = "ships_sunk"
+points = { carrier = 20, battleship = 16, cruiser = 8, destroyer = 2, transport = 4, auxiliary = 2 }
+
+[[objectives.allied.objective]]
+kind = "ships_out_of_action"
+points = { carrier = 10, battleship = 8, cruiser = 4, destroyer = 1, transport = 2, auxiliary = 1 }
+
+[[objectives.allied.objective]]
+kind = "aircraft_destroyed"
+points = "0.1"
+
+[[objectives.allied.objective]]
+kind = "cargo_landed"
+base = 1
+points_per_t = "0.01"
+
+[[objectives.allied.objective]]
+kind = "base_open"
+base = 1
+points = 20
+
+[[objectives.allied.objective]]
+kind = "base_held"
+base = 1
+points = 20
+
+[[objectives.allied.objective]]
+kind = "base_held"
+base = 4
+points = 10
+
+[[objectives.allied.objective]]
+kind = "men_lost"
+points_per_100_men = 1
+
+[objectives.japanese]
+mission = "Hold Lunga and Tulagi or take them back, close the airfield, sink what supplies it, and win the carrier fight. The American carriers are believed to be south or east of Guadalcanal."
+
+[[objectives.japanese.objective]]
+kind = "ships_sunk"
+points = { carrier = 20, battleship = 16, cruiser = 8, destroyer = 2, transport = 4, auxiliary = 2 }
+
+[[objectives.japanese.objective]]
+kind = "ships_out_of_action"
+points = { carrier = 10, battleship = 8, cruiser = 4, destroyer = 1, transport = 2, auxiliary = 1 }
+
+[[objectives.japanese.objective]]
+kind = "aircraft_destroyed"
+points = "0.1"
+
+[[objectives.japanese.objective]]
+kind = "base_open"
+base = 1
+closed = true
+points = 20
+
+[[objectives.japanese.objective]]
+kind = "base_held"
+base = 1
+points = 20
+
+[[objectives.japanese.objective]]
+kind = "base_held"
+base = 4
+points = 10
+
+[[objectives.japanese.objective]]
+kind = "men_lost"
+points_per_100_men = 1

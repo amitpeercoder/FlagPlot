@@ -104,7 +104,7 @@ Each line is a capability the step needs, where it comes from and how it stands 
 | What a land unit is good at: its skills | Decision 0098 | Built |
 | Units that work, and an airfield and defences that are built | Decision 0099 | Built |
 | A report of enemy men ashore without a landing | Not planned | Missing. Today only a side with men in the hex gets one (decision 0092). Stage 3 says whether the invasion needs it |
-| The objectives scale set from the record | `docs/open-work.md` | Open. Not a condition of stages 0 to 2. It is frozen before stage 5's games are played |
+| The objectives scale set from the record | `docs/decisions/0251-the-scale-of-the-39-days-set-and-frozen.md` | Set for the 39 days by decision 0251, built in the four files of `data/scenarios/the-scale/` and pinned by scenario 141; frozen until stage 5's last game is reported. Not a condition of stages 0 to 2 |
 
 ## The seat and the levels
 

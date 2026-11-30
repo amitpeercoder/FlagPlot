@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 23, 2026, on the designer's word
 
 Summary: A commander at the table can open a list of his own forces. Of the enemy he has a contact's card, a place's card, the chart and the evening's report, each showing one thing, and nothing that puts them together or keeps what a contact said after it is dropped. This adds one paper, THE ENEMY, opened from the STAFF menu, that gathers what the side holds of the enemy: what it was told before the game, what it has seen, what it claims to have done to him, what it believes is ashore, his bases, and his submarines. It is built from what the side's own tools already answer. It adds no knowledge and makes no estimate. The staff's estimate of what the enemy has left, and reports that say more than a count and one kind, are named as the two steps after it and are not planned here.
 
-Standing: Planned on Nov 23, 2026; to be reviewed.
+Standing: Planned on Nov 23, 2026; amended on review the same day; the tool `intelligence` and the INTELLIGENCE SUMMARY paper on the table built and read by the architect (pull request 716); what comes after it is not built.
 
 ## Why
 

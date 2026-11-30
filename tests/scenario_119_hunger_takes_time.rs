@@ -1023,6 +1023,8 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0237).
             || rel.starts_with("ladder/")
+            // The 39 days under the scale of decision 0251: games of `table-rear-bases/` and of scenario 7 under another scale.
+            || rel.starts_with("the-scale/")
             // The table's 39 days laid on the wide map for timing alone
             // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
             // a copy of a game of `table-rear-bases/`, and that one file only.
@@ -1160,8 +1162,10 @@ fn property_each_side_sees_its_own() {
 /// Properties: the table's copies are true copies. Each scenario in
 /// `data/scenarios/table-hunger/` differs from the one file of its name in
 /// another folder of `data/scenarios` (not the folder itself, whose files are
-/// of the proofs' scenarios at the top, and not `step2-frozen/`, which holds
-/// frozen copies for the tests) in the line that names its ground figures
+/// of the proofs' scenarios at the top, not `step2-frozen/`, which holds
+/// frozen copies for the tests, and not `the-scale/`, whose files are games
+/// under another scale and the source of no copy: decision 0251, on the
+/// architect's word of Nov 30, 2026) in the line that names its ground figures
 /// and in nothing else (read as tables, the source resolved: it may be built
 /// on another file, decision 0234).
 #[test]
@@ -1182,6 +1186,7 @@ fn property_the_tables_copies_are_true_copies() {
                     && !p.starts_with(&folder)
                     && p.parent() != Some(scenarios_dir().as_path())
                     && !p.starts_with(scenarios_dir().join("step2-frozen"))
+                    && !p.starts_with(scenarios_dir().join("the-scale"))
             })
             .collect();
         assert_eq!(sources.len(), 1, "one source for {name:?}: {sources:?}");

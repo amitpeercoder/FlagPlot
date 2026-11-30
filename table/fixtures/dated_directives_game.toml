@@ -1,0 +1,27 @@
+# A FIXTURE for table/check_screen.py: rung 3's scenario (140) with objectives, so that the end of a game of dated directives has a result to show
+# beside the directives' verdicts. Built on the file it copies (`built_on`); the objectives are invented points for a check and for no game offered
+# (the fixture is not on the designer's list). Kept out of the loops that walk data/scenarios/*.toml by being here, not there (decision 0072).
+
+built_on = "../../data/scenarios/ladder/140_men_then_food.toml"
+
+[objectives]
+minor = 5
+major = 10
+decisive = 20
+history = "Invented for a check."
+
+[objectives.allied]
+mission = "Take Emberholt."
+
+[[objectives.allied.objective]]
+kind = "base_held"
+base = 2
+points = 10
+
+[objectives.japanese]
+mission = "Keep Emberholt."
+
+[[objectives.japanese.objective]]
+kind = "base_held"
+base = 2
+points = 10

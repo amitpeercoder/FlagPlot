@@ -109,8 +109,10 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { checkKept } from './kept.mjs';
 import { offered, ROOT } from './offered.mjs';
 
 const OUT = `${ROOT}target/web/`;
@@ -251,7 +253,7 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const SITE = `${OUT}site/`;
   const read = (name) => readFileSync(`${SITE}${name}`, 'utf8');
   const stripped = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
-  const shipped = ['index.html', 'door.js', 'worker.js', 'pack.json', 'scenarios.json', 'module/sim_web.js', 'module/sim_web_bg.wasm', 'vendor/vendor.toml', 'vendor/three.min.js', 'vendor/fonts.css'];
+  const shipped = ['index.html', 'door.js', 'worker.js', 'pack.json', 'scenarios.json', 'module/sim_web.js', 'module/sim_web_bg.wasm', 'vendor/vendor.toml', 'vendor/three.min.js', 'vendor/fonts.css', 'build.json'];
   const missing = shipped.filter((f) => !existsSync(`${SITE}${f}`));
   check(missing.length === 0, `the site holds the page, the door, the worker, the module, the pack, the list and the vendored files${missing.length ? ` (missing ${missing})` : ''}`);
   if (missing.length) stop('the site is not assembled: run scripts/web/build.sh');
@@ -280,9 +282,23 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const table = readFileSync(`${ROOT}table/index.html`, 'utf8').split('\n');
   const made = page.split('\n');
   const differing = table.map((l, i) => [l, made[i]]).filter(([a, b]) => a !== b);
+  const buildInfo = JSON.parse(read('build.json'));
   check(
-    table.length === made.length && differing.length === 1 && differing[0][0] === '<!--@door-->' && differing[0][1] === '<script src="door.js"></script>',
-    "the site's page is table/index.html but for the one marked line, which is the script tag of door.js",
+    table.length === made.length && differing.length === 1 && differing[0][0] === '<!--@door-->' && differing[0][1] === `<script src="door.js?v=${buildInfo.commit}"></script>`,
+    "the site's page is table/index.html but for the one marked line, which is the script tag of door.js, named by the commit the site was built from",
+  );
+
+  // Statement 20 (ruling 34): the engine's name is worked out again from the three files as shipped:
+  // the SHA-256 of their three SHA-256 lines, module, glue, pack, one to a line; sixteen digits name the folder.
+  const lines = ['module/sim_web_bg.wasm', 'module/sim_web.js', 'pack.json'].map((f) => `${createHash('sha256').update(readFileSync(`${SITE}${f}`)).digest('hex')}\n`);
+  const whole = createHash('sha256').update(lines.join('')).digest('hex');
+  check(
+    buildInfo.engine_sha256 === whole && buildInfo.engine === whole.slice(0, 16),
+    `build.json names the engine the shipped module, glue and pack make (${whole.slice(0, 16)})`,
+  );
+  check(
+    /^[0-9a-f]{40}$/.test(buildInfo.commit) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(buildInfo.date),
+    "build.json holds the commit and its time in UTC to the second",
   );
 
   // Nothing is loaded from another site (ruling 40).
@@ -305,6 +321,13 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(`${dir}/${n}`).isDirectory() ? walk(`${dir}/${n}`).map((f) => `${n}/${f}`) : [n]));
   const unlisted = walk(`${SITE}vendor`).filter((f) => f !== 'vendor.toml' && !pairs.some(([p]) => p === f));
   check(unlisted.length === 0, `no vendored file is left out of vendor.toml${unlisted.length ? ` (${unlisted})` : ''}`);
+
+  // The licence notice (ruling 41): NOTICE names three.js and each font family with its licence text.
+  const notice = existsSync(`${SITE}NOTICE`) ? read('NOTICE') : '';
+  const owed = ['three.js r128', 'The MIT License', 'Barlow Condensed', 'Courier Prime', 'Libre Caslon Text', 'SIL OPEN FONT LICENSE Version 1.1', 'Natural Earth', 'serde_json', 'All rights reserved'].filter((t) => !notice.includes(t));
+  check(owed.length === 0, `the site's NOTICE names what it ships, with the licence texts${owed.length ? ` (missing ${owed})` : ''}`);
+  const unnamed = readdirSync(SITE.replace(/\/$/, '')).filter((f) => f !== 'NOTICE' && !notice.includes(f));
+  check(unnamed.length === 0, `every top-level entry of the site is named in NOTICE${unnamed.length ? ` (not named: ${unnamed})` : ''}`);
 
   // The list holds the offered games and each game's chart and directives are there.
   const list = JSON.parse(read('scenarios.json')).scenarios;
@@ -383,55 +406,11 @@ export function call(tool) {
     check(sent[0].error === ENDED, `worker.js: ${name} from the call is the fixed sentence`);
   }
 
-  // `web/door.js`, `ensure`: "where the game in hand is the one chosen and its seat has stopped,
-  // reject with the fixed sentence and make no worker. A new worker is made only for a game with a
-  // new number (`/begin`, `/restart`) or when no game is held (the page just loaded)."
-  const made = [];
-  class StubWorker {
-    constructor() {
-      made.push(this);
-      this.terminated = false;
-    }
-    postMessage({ id, fn }) {
-      const ok = fn === 'tools' ? '{"tools":[{"name":"get_briefing"}]}' : '{"ok":1}';
-      queueMicrotask(() => this.onmessage({ data: { id, ok } }));
-    }
-    terminate() {
-      this.terminated = true;
-    }
-  }
-  const store = () => {
-    const m = new Map();
-    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
-  };
-  globalThis.window = globalThis;
-  globalThis.document = { currentScript: { src: 'http://site.test/door.js' } };
-  globalThis.Worker = StubWorker;
-  globalThis.sessionStorage = store();
-  globalThis.localStorage = store();
-  globalThis.fetch = async (url) => {
-    const path = String(url).replace('http://site.test/', '');
-    const file = `${SITE}${path}`;
-    return existsSync(file) ? { ok: true, status: 200, json: async () => JSON.parse(readFileSync(file, 'utf8')) } : { ok: false, status: 404 };
-  };
-  await import(`${pathToFileURL(`${SITE}door.js`)}?check`);
-  const reach = globalThis.flagplotDoor.reach;
-  const pairing = JSON.parse(readFileSync(`${SITE}scenarios.json`, 'utf8')).scenarios[0].pairings[0];
-  const begun = await reach('/begin', { scenario: JSON.parse(readFileSync(`${SITE}scenarios.json`, 'utf8')).scenarios[0].id, allied: pairing.allied, japanese: pairing.japanese });
-  check(begun.ok === true && made.length === 0, 'door.js: begin records the choice and makes no worker');
-  const config = await reach('/config');
-  check(config.home?.number === 1 && made.length === 1, 'door.js: the game is opened, in one worker, when the page asks for it');
-  check((await reach('/call', { tool: 'get_briefing', arguments: {} })).ok === 1 && made.length === 1, 'door.js: a call is answered by the same worker');
-  made[0].onerror();
-  const stopped = await reach('/call', { tool: 'get_briefing', arguments: {} });
-  check(stopped.refused === ENDED && made.length === 1, 'door.js: a game whose seat has stopped is refused with the fixed sentence, and no worker is made');
-  check(
-    (await reach('/tools').then(() => 'answered', (e) => e.message)) === ENDED && (await reach('/config').then(() => 'answered', (e) => e.message)) === ENDED && made.length === 1,
-    'door.js: the same for every other path that needs the game, and the game is not begun again',
-  );
-  await reach('/restart', {});
-  const again = await reach('/config');
-  check(again.home?.number === 2 && made.length === 2 && made[0].terminated, 'door.js: a new game number makes a new worker');
+  // `web/door.js`: the games it keeps, and its `ensure` ("where the game in hand is the one chosen and its
+  // seat has stopped, reject with the fixed sentence and make no worker. A new worker is made only for a game
+  // with a new name (`/begin`, `/restart`) or when no game is held (the page just loaded)"). Decision 0229,
+  // stage 5; `web/kept.mjs` holds them, with stand-ins for the worker, IndexedDB, Web Locks and the host's lists.
+  await checkKept({ SITE, check });
 }
 
 // ---------------------------------------------------------------------------
@@ -624,6 +603,9 @@ for (const f of files) games[f.replace(/\.mjs$/, '')] = (await import(`${ROOT}we
   );
   const pack = JSON.parse(packBytes.toString('utf8'));
   const paths = Object.keys(pack.files);
+  // Ruling 41: every path in the pack, its `..` parts worked out, is inside data/scenarios, data/map or data/reference.
+  const outside = paths.filter((p) => !/^data\/(scenarios|map|reference)\//.test(posix.normalize(p)));
+  check(outside.length === 0, `every path in the pack is inside data/scenarios, data/map or data/reference${outside.length ? ` (${outside})` : ''}`);
   check(
     list.every((s) => paths.includes(s)),
     'the pack holds every offered scenario file',
@@ -726,6 +708,46 @@ for (const name of ordered) {
     b.close();
     ok(`${label}: cut after call ${at.i} of ${run.calls.length}, every later answer and the saved game are the straight game's (${((Date.now() - began) / 1000).toFixed(1)} s)`);
   }
+}
+
+{
+  // 19a. A door begun with a build's name gives every answer a door begun without one gives, in the
+  // native build and the module alike; its game file differs in the header's one key, `build`, and
+  // `sim-cli play` exports the same saved game from it; and a door that resumed it gives it again.
+  const game = games['orders-eastern-solomons'];
+  const run = runs['orders-eastern-solomons'];
+  const label = 'statement 19a';
+  const build = `${'0123456789abcdef'}-${'a'.repeat(40)}`;
+  const native = nativeDoor(packPath);
+  const mod = await moduleDoor(packBytes);
+  await both(native, mod, 'begin', [JSON.stringify({ scenario: game.scenario, seat: game.seat, build })], label);
+  for (const [i, c] of run.calls.entries()) {
+    const answer = await both(native, mod, 'call', [c.tool, c.text], label);
+    if (!same(answer, c.answer)) stop(`${label}: call ${i + 1} ${c.tool}: ${difference(c.answer, answer)}`);
+  }
+  const file = await both(native, mod, 'game_file', [], label);
+  const saved = await both(native, mod, 'saved_game', [], label);
+  native.close();
+  const [head, ...rest] = file.ok.split('\n');
+  const [plainHead, ...plainRest] = run.file.split('\n');
+  const named = JSON.parse(head);
+  const unnamed = { ...named };
+  delete unnamed.build;
+  check(
+    named.build === build && JSON.stringify(unnamed) === JSON.stringify(JSON.parse(plainHead)) && rest.join('\n') === plainRest.join('\n') && saved.ok === run.saved,
+    'statement 19a: a door begun with a build\'s name gives every answer, and the saved game, that a door begun without one gives; its game file differs in the header\'s one key',
+  );
+  const dir = mkdtempSync(`${tmpdir()}/flagplot-web-`);
+  writeFileSync(`${dir}/game.jsonl`, file.ok);
+  const done = spawnSync(`${OUT}sim-cli`, ['play', '--game', `${dir}/game.jsonl`, '--export-save', `${dir}/save.json`], { cwd: ROOT, encoding: 'utf8' });
+  if (done.status !== 0) stop(`${label}: sim-cli play --export-save failed: ${done.stdout}${done.stderr}`);
+  check(readFileSync(`${dir}/save.json`, 'utf8') === run.saved, 'statement 19a: `sim-cli play` exports from the file with the key the saved game it exports from the file without it');
+  const again = await moduleDoor(packBytes);
+  const resumed = await again.start('resume', [file.ok]);
+  const back = await again.start('game_file', []);
+  mod.close();
+  check(resumed.error === undefined && back.ok === file.ok, 'statement 19a: a door that resumed a file with a build gives a game file whose header still carries it');
+  again.close();
 }
 
 console.log(`\n${failures === 0 ? 'Every check held' : `${failures} check(s) failed`} after ${seconds()} s.`);

@@ -1,6 +1,7 @@
 //! Every integration test of this package, as one test program (see `Cargo.toml`).
 //! Each file is a module; the files are unchanged but for how they reach `support`.
 
+mod class_sides_replacements;
 mod frozen_figures;
 mod scenario_25_loads;
 mod scenario_26_loads;
@@ -12,6 +13,7 @@ mod scenario_31_loads;
 mod scenario_32_loads;
 mod scenario_33_loads;
 mod the_39_days_beliefs_and_sides;
+mod with_seed_keeps_the_world;
 
 /// `autotests = false` means a file with no `mod` line here would never run, and
 /// nothing would say so. This names every top-level `.rs` file of `sim-data`'s `tests/` that

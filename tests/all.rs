@@ -7,6 +7,8 @@
 
 mod common;
 
+#[path = "an_unchanged_order_gives_up_nothing.rs"]
+mod an_unchanged_order_gives_up_nothing;
 #[path = "boats_in_the_coral_sea_games.rs"]
 mod boats_in_the_coral_sea_games;
 #[path = "boats_in_the_five_days_games.rs"]
@@ -201,6 +203,8 @@ mod scenario_140_men_then_food;
 mod scenario_141_the_staff_cruises;
 #[path = "scenario_142_a_carrier_force_searches_for_carriers.rs"]
 mod scenario_142_a_carrier_force_searches_for_carriers;
+#[path = "scenario_141_the_scale_of_the_39_days.rs"]
+mod scenario_141_the_scale_of_the_39_days;
 #[path = "scenario_14a_experience.rs"]
 mod scenario_14a_experience;
 #[path = "scenario_15a_unready_fire.rs"]

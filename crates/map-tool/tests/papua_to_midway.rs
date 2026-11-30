@@ -17,7 +17,7 @@
 //!
 //! ## The marks
 //!
-//! Eight land marks, each a place whose hex the sampling finds no land in.
+//! Nine land marks, each a place whose hex the sampling finds no land in.
 //! Two were made with the map, by part 1 of `tests/about_a_centre.rs`:
 //!
 //! - Midway, row 5100 (28.232, -177.370), is in hex (31,-41).
@@ -34,9 +34,12 @@
 //! - Wotje, row 5131 (9.46667, 170.25000), is in hex (-2,-9).
 //! - Maloelap, row 5141 (8.71667, 171.23333), is in hex (-1,-8).
 //!
+//! Kwajalein, row 5120 (8.71667, 167.73333), is in hex (-6,-8): added by the
+//! architect's ruling 16 of decision 0246's stage A.
+//!
 //! Nauru (row 5125, hex (-15,8)) has no mark: the sampling finds land there.
 //!
-//! Each of the eight hexes is coast with land percentage 0, has one body of
+//! Each of the nine hexes is coast with land percentage 0, has one body of
 //! water, and is named in the header's "Marked land" line. None is counted
 //! among the hexes that have a land point and 0 percent.
 //!
@@ -44,8 +47,8 @@
 //!
 //! The sampling's result cannot be worked by hand. The architect's own run
 //! of the tool on this frame without marks or anchors gave 344 land, 363
-//! coast and 9,688 deep sea. With the eight marks, each on a hex that was
-//! deep sea, that is 344 land, 371 coast and 9,680 deep sea; the anchors change which water a hex stands for and
+//! coast and 9,688 deep sea. With the nine marks, each on a hex that was
+//! deep sea, that is 344 land, 372 coast and 9,679 deep sea; the anchors change which water a hex stands for and
 //! never its kind. The test holds the map to those three numbers. If the
 //! tool gives others, that is reported, not mended here.
 //!
@@ -56,11 +59,11 @@
 //! order of the rows' ids: `row,place,lat,lon,q,r`, with `lat` and `lon` as
 //! the row gives them and (q, r) the hex whose centre is nearest by part 1 of
 //! `tests/about_a_centre.rs`. A row outside the extent has no line. On
-//! Nov 28, 2026 the file of positions has 170 rows and every one is inside.
+//! Nov 28, 2026 the file of positions has 176 rows and every one is inside.
 //!
 //! Worked by the architect apart from the tool, each row's hex:
 //!
-//! 170 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
+//! 176 rows. The least margin between a row's nearest centre and its next nearest is 0.11 nm.
 //! 1 rabaul (-39,14); 2 rabaul (-39,14); 3 rabaul (-39,13)
 //! 4 tulagi (-32,22); 5 tulagi (-32,22); 6 lunga-point (-32,22)
 //! 7 lunga-point (-32,22); 8 henderson-field (-32,22); 9 henderson-field (-32,22)
@@ -124,6 +127,12 @@
 //! 5165 pago-pago (6,31); 5166 tongatabu (-7,42); 5167 noumea (-33,44)
 //! 5168 efate (-27,36); 5169 espiritu-santo (-27,33); 5170 wallis (-1,29)
 //!
+//! Rows 5171 to 5176 were added on Nov 29, 2026 from the two-seas pass of the
+//! outside research, each hex worked by the architect in the same way:
+//!
+//! 5171 lae (-49,18); 5172 townsville (-59,40); 5173 kwajalein (-6,-8)
+//! 5174 kwajalein (-6,-8); 5175 kwajalein (-6,-9); 5176 kwajalein (-6,-9)
+//!
 //! Two of these are land hexes on the map (row 44, Lae town; row 98,
 //! Townsville city). That is decision 0242's rule 9 and is not mended here:
 //! the file says where a position falls, not where a port is.
@@ -142,7 +151,7 @@ const FRAME_FILE: &str = "data/map/frames/papua_to_midway.toml";
 
 /// Each row of the located file as the hand calculation gives it: the row's id,
 /// its place, and its hex (q, r).
-const HAND: [(u32, &str, i32, i32); 170] = [
+const HAND: [(u32, &str, i32, i32); 176] = [
     (1, "rabaul", -39, 14),
     (2, "rabaul", -39, 14),
     (3, "rabaul", -39, 13),
@@ -313,6 +322,12 @@ const HAND: [(u32, &str, i32, i32); 170] = [
     (5168, "efate", -27, 36),
     (5169, "espiritu-santo", -27, 33),
     (5170, "wallis", -1, 29),
+    (5171, "lae", -49, 18),
+    (5172, "townsville", -59, 40),
+    (5173, "kwajalein", -6, -8),
+    (5174, "kwajalein", -6, -8),
+    (5175, "kwajalein", -6, -9),
+    (5176, "kwajalein", -6, -9),
 ];
 
 fn root() -> PathBuf {
@@ -425,7 +440,7 @@ fn the_map_has_the_10395_hexes_of_the_extent() {
         .any(|h| h.starts_with("Hexes: 10395 (")));
 }
 
-/// The eight land marks, each coast with land percentage 0 and one body of
+/// The nine land marks, each coast with land percentage 0 and one body of
 /// water, named in "Marked land"; and Nauru's hex is coast with no mark.
 #[test]
 fn the_marked_places_are_coast_with_one_body_of_water() {
@@ -444,6 +459,7 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
         ("canton", 5124, 14, 11),
         ("wotje", 5131, -2, -9),
         ("maloelap", 5141, -1, -8),
+        ("kwajalein", 5120, -6, -8),
     ] {
         let hex = hexes.iter().find(|h| (h.q, h.r) == (q, r)).unwrap();
         assert_eq!(
@@ -458,17 +474,17 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
             "{marked}"
         );
     }
-    // Only those eight are named.
+    // Only those nine are named.
     assert_eq!(
         marked.matches("(data/oob/place_positions.csv row ").count(),
-        8
+        9
     );
     // Nauru's hex is coast by the sampling and is not marked.
     let nauru = hexes.iter().find(|h| (h.q, h.r) == (-15, 8)).unwrap();
     assert_eq!(nauru.kind, "coast");
     assert!(!marked.contains("nauru"));
     // The hexes with a land point and 0 percent are 97 and do not count the
-    // marks: the map has 105 coast hexes of 0 percent.
+    // marks: the map has 106 coast hexes of 0 percent.
     assert!(header
         .iter()
         .any(|h| h.starts_with("  A hex with at least one land point but 0 percent after rounding counts as coast with land_percent 0: 97 such hexes.")));
@@ -476,10 +492,10 @@ fn the_marked_places_are_coast_with_one_body_of_water() {
         .iter()
         .filter(|h| h.kind == "coast" && h.percent == 0)
         .count();
-    assert_eq!(zero_coast, 105);
+    assert_eq!(zero_coast, 106);
 }
 
-/// The counts by kind: 344 land, 371 coast and 9,680 deep sea, as the header
+/// The counts by kind: 344 land, 372 coast and 9,679 deep sea, as the header
 /// says.
 #[test]
 fn the_counts_by_kind() {
@@ -487,11 +503,11 @@ fn the_counts_by_kind() {
     let count = |kind: &str| hexes.iter().filter(|h| h.kind == kind).count();
     assert_eq!(
         (count("land"), count("coast"), count("deep_sea")),
-        (344, 371, 9_680)
+        (344, 372, 9_679)
     );
     assert!(header_of(MAP)
         .iter()
-        .any(|h| h == "Hexes: 10395 (344 land, 371 coast, 9680 deep_sea)."));
+        .any(|h| h == "Hexes: 10395 (344 land, 372 coast, 9679 deep_sea)."));
 }
 
 /// The anchors file began as a copy of the south-west Pacific map's: its rows
@@ -524,7 +540,7 @@ fn the_anchors_file_is_the_present_maps_rows_and_the_header_has_a_line_each() {
     assert!(header[at + anchors.len()].starts_with("closed_sides:"));
 }
 
-/// Every one of the 170 rows of the located file is at the hex the hand
+/// Every one of the 176 rows of the located file is at the hex the hand
 /// calculation gives, with the row's own place, latitude and longitude text,
 /// and nothing else is in the file.
 #[test]
@@ -533,8 +549,8 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
     let mut lines = located.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(LOCATED_HEADER));
     let lines: Vec<&str> = lines.collect();
-    assert_eq!(lines.len(), 170);
-    assert_eq!(HAND.len(), 170);
+    assert_eq!(lines.len(), 176);
+    assert_eq!(HAND.len(), 176);
     // The positions file, by id.
     let positions = read(POSITIONS);
     let mut reader = csv::ReaderBuilder::new()
@@ -552,7 +568,7 @@ fn every_located_row_is_at_the_hex_of_the_hand_calculation() {
             )
         })
         .collect();
-    assert_eq!(given.len(), 170);
+    assert_eq!(given.len(), 176);
     for ((line, hand), row) in lines.iter().zip(HAND.iter()).zip(given.iter()) {
         let (id, place, q, r) = *hand;
         assert_eq!(
