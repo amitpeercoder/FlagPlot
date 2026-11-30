@@ -526,3 +526,14 @@ By the architect, under rule 7 of the plan ("a place with no row of position is 
 - **The chart's names file gains the seven atolls,** each at its row's position.
 - **The tests' figures are the architect's,** in `crates/map-tool/tests/papua_to_midway.rs`: the eight marks, the counts by kind, and 105 coast hexes of 0 percent. The rulebook's chapter 2 names the marks.
 - **Checked:** the map tool's tests, the passages check's, the two placeholder games' tests, and the laying script's `--check`. The 39 days laid on the map are untouched: no force or base of that game is near a marked hex.
+
+## Kwajalein marked (Nov 30, 2026)
+
+By the architect's ruling 16 of stage A of decision 0246, under rule 7 as the six atolls were.
+
+- **What:** a seventh atoll's land mark is added to the frame, Kwajalein, at row 5120 (8.71667, 167.73333). The row is a radiosonde station of the Marshalls, given to the minute; the position stands for the atoll.
+- **Why:** the first game of decision 0246 bases Japanese aircraft at Kwajalein, and its hex, (-6,-8), was deep sea, where no base can stand.
+- **The hex and the margin:** the row falls in hex (-6,-8), 12.9 nautical miles from its centre. The next nearest centre is (-5,-8), 27.4 nautical miles away, so the position is 14.5 nautical miles nearer its own centre than the next, and 7.2 nautical miles inside the hex's edge on that side. The neighbours of the hex, all six, are deep sea with one body of water each, so the mark joins no water to another.
+- **The map made again differs in the hex and two header lines and nothing else:** (-6,-8) goes from deep sea to coast with land percentage 0, and the lines "Marked land" and "Hexes" say so. The counts are 344 land, 372 coast and 9,679 deep sea; the marks are nine and the coast hexes of 0 percent are 106. The located file and the plane's fixture, made again, are byte for byte what they were.
+- **The chart's names file gains Kwajalein,** at its row's position.
+- **The tests' figures** in `crates/map-tool/tests/papua_to_midway.rs` are the architect's, as ruled. The rulebook's chapter 2 names the nine marks.

@@ -13,7 +13,7 @@
 #   A lattice point is land when it is inside a Natural Earth polygon (even-odd rule over the rings of each polygon record; holes work).
 # Thresholds: land_percent = 100 * land points / points, rounded down. land: 80 or more; coast: 1 to 79; deep_sea: 0 land points.
 #   A hex with at least one land point but 0 percent after rounding counts as coast with land_percent 0: 97 such hexes.
-# Marked land: midway (data/oob/place_positions.csv row 5100) hex (31,-41); wake (data/oob/place_positions.csv row 5107) hex (2,-26); eniwetok (data/oob/place_positions.csv row 5117) hex (-11,-13); johnston-island (data/oob/place_positions.csv row 5118) hex (33,-22); palmyra (data/oob/place_positions.csv row 5123) hex (36,-4); canton (data/oob/place_positions.csv row 5124) hex (14,11); wotje (data/oob/place_positions.csv row 5131) hex (-2,-9); maloelap (data/oob/place_positions.csv row 5141) hex (-1,-8). Each is coast with land_percent 0 though no lattice point of it is land: a land mark of the frame (decision 0199); its body of water is the hex's whole sea. They are not counted among the hexes above.
+# Marked land: midway (data/oob/place_positions.csv row 5100) hex (31,-41); wake (data/oob/place_positions.csv row 5107) hex (2,-26); eniwetok (data/oob/place_positions.csv row 5117) hex (-11,-13); johnston-island (data/oob/place_positions.csv row 5118) hex (33,-22); palmyra (data/oob/place_positions.csv row 5123) hex (36,-4); canton (data/oob/place_positions.csv row 5124) hex (14,11); wotje (data/oob/place_positions.csv row 5131) hex (-2,-9); maloelap (data/oob/place_positions.csv row 5141) hex (-1,-8); kwajalein (data/oob/place_positions.csv row 5120) hex (-6,-8). Each is coast with land_percent 0 though no lattice point of it is land: a land mark of the frame (decision 0199); its body of water is the hex's whole sea. They are not counted among the hexes above.
 # Bodies of water: a hex's sea points joined N/S/E/W within the hex; the main body is the largest (tie: holds the northernmost, then westernmost point).
 # Anchors: data/map/papua_to_midway_anchors.csv. A hex that holds an anchorage stands for the body of water nearest it, if that body has at least 5 points (decision 0017, decision 6); the main bodies below are worked out after that.
 #   rabaul: hex (-39,14): its body of water (186 points) was already the main body, no change
@@ -24,7 +24,7 @@
 #   espiritu-santo: hex (-27,33): ignored: its body of water has 1 points, fewer than 5; the main body stays at 249 points
 #   noumea: hex (-33,44): its body of water (194 points) was already the main body, no change
 # closed_sides: directions (0..5 in the order (1,0) (1,-1) (0,-1) (-1,0) (-1,1) (0,1)) whose neighbour is outside the extent or whose main body touches no point of this hex's main body; ships cannot cross.
-# Hexes: 10395 (344 land, 371 coast, 9680 deep_sea).
+# Hexes: 10395 (344 land, 372 coast, 9679 deep_sea).
 #   Hexes with more than one body of water: 84. Closed sides between two hexes that are both not land: 77 (each pair counted once).
 # lat and lon are the centre of the hex in degrees, south and west negative. water_bodies is the number of bodies of water in the hex.
 # Generated 2026-11-28 by `cargo run --release -p map-tool -- generate --land references/natural-earth/ne_10m_land/ne_10m_land.shp --minor-islands references/natural-earth/ne_10m_minor_islands/ne_10m_minor_islands.shp --frame data/map/frames/papua_to_midway.toml --out data/map/papua_to_midway.csv --anchors data/map/papua_to_midway_anchors.csv`
@@ -4387,7 +4387,7 @@ q,r,kind,land_percent,lat,lon,water_bodies,closed_sides
 -9,-8,deep_sea,0,8.7219,165.4143,1,
 -8,-8,deep_sea,0,8.7321,166.1131,1,
 -7,-8,deep_sea,0,8.7416,166.8119,1,
--6,-8,deep_sea,0,8.7502,167.5107,1,
+-6,-8,coast,0,8.7502,167.5107,1,
 -5,-8,deep_sea,0,8.7580,168.2096,1,
 -4,-8,deep_sea,0,8.7650,168.9085,1,
 -3,-8,deep_sea,0,8.7711,169.6074,1,
