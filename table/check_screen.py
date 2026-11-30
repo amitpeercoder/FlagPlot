@@ -2350,6 +2350,52 @@ async function main() {
           "G8: a line's head and its rows are drawn by the functions they were drawn by")
 
 
+def a_read_that_fails():
+    """A mend to the order paper's lists (decision 0252; the architect's ruling 2 on the build of stage 4b): a read of a force, a
+    base or a ship that fails is asked again and then said, and is not kept as an empty answer for the life of the draft. With it,
+    what a line says while its units are read, and a figure that left its unit on a line of its own. By the page's text and the
+    page's own functions run in node. Written by the architect before the build; the words and figures here are his and are
+    changed by nobody else.
+
+    Every word a player reads that this adds: "Reading what is offered." (H3), "1 could not be read" and "2 could not be read"
+    (H4), and READ AGAIN (H4). None goes.
+
+    The read.
+    H1. `limGet(h)` asks `get_entity` for a handle once for a draft, as now, and where the call fails asks again: three tries in
+        all, the second 500 ms after the first fails and the third 1500 ms after the second fails. An answer that comes for a draft
+        since put away is dropped, as now. While a try is awaited or to come, `limEnt[h]` is null, as now while the first is awaited.
+        When the third fails `limEnt[h]` is `{ failed: true }`, which a list reads as it reads an entity with nothing in it. The
+        page's text holds `var LIM_TRIES = 3;` and no `mine[h] = {}` in a `catch`.
+    H2. Two pure functions over what is read: `limReading(ent)` is true where any value of `ent` is null; `limFailed(ent)` is the
+        number of its values that have `failed`. Run in node: ({a: {}, b: null}) is reading, with 0 failed; ({a: {failed: true}, b:
+        {ships: []}, c: {failed: true}}) is not reading, with 2 failed; ({}) is not reading, with 0.
+
+    What a line says.
+    H3. `countSays(named, offered, reading, failed)`, a new pure function, is what a line's count says: where `reading` is true it
+        is "Reading what is offered."; else it is `countWords(named, offered)`, and where `failed` is above 0, that and " · "
+        and the number and " could not be read". (0, 0, true, 0) is "Reading what is offered."; (0, 2, false, 0) is "0 named of 2
+        offered"; (1, 14, false, 1) is "1 named of 14 offered · 1 could not be read"; (0, 13, false, 2) is "0 named of 13
+        offered · 2 could not be read". So a line never says "0 named of 0 offered" while its forces are being read.
+    H4. The two lines whose units are read through `limGet` say their count so, on the paper (`lim-KEY-count`) and in the list
+        (`p-list-count` and `p-list-count-foot`): Ships and forces (and a supply order's Ships), and Protected ships, with
+        `limReading(limEnt)` and `limFailed(limEnt)`. Every other line says `countWords` as it did. Where `limFailed(limEnt)` is
+        above 0 each of the two has, after its count on the paper, a quiet button READ AGAIN (`lim-KEY-again`): it takes every
+        failed answer out of `limEnt` and draws the lines again, which asks for each afresh, three tries as H1 has them. The
+        sentence of what is not named yet, the rows, CHOOSE FROM THE LIST and what the order needs before it is signed are as they
+        were: a read that failed does not by itself stop an order being signed.
+
+    A figure and its unit.
+    H5. What a ship carries is said with the figure and its "t" held together: `limSupplyShips` writes " · carries ", the
+        figure and " t" (a space that does not break). In the page's text the old `' t'` after the figure of that label is
+        gone. Nothing else of a label or a fact changes.
+
+    What does not change.
+    H6. What any order sends; what a list offers once its units are read; `listSync`, which draws the list again when what is
+        offered changes; every other call the page makes. No tool is asked anything new."""
+    print("-- a read that fails: asked three times, then said on the line with READ AGAIN; what a line says while it reads", flush=True)
+    check(False, "a_read_that_fails: the statements are written by the architect; the body is the developer's and is not written yet")
+
+
 def the_readings_mends():
     """Four mends to the order paper's reading, found when stages A and B of decision 0240 were tried by hand and asked for by the
     designer on Nov 28, 2026 ("Fix the flaws then start stage C"). By the page's text and its own functions run in node. Written by
@@ -8179,6 +8225,7 @@ def main():
     the_paper_at_three_sizes()
     choosing_from_a_list()
     every_line_that_names_a_unit()
+    a_read_that_fails()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()

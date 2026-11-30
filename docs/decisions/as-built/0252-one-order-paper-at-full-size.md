@@ -334,3 +334,16 @@ Small things seen by the developer on stage 4a as merged and left: for a moment 
 Not seen by the architect: rung 2's paper, the trial at size (the developer's pictures were read), Protected ships and a written landing in a browser, any paper at 1160.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every ruling in: "all held (2004 checks)".
+
+## A read that fails: a mend, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code: H1 to H6 in `a_read_that_fails` in `table/check_screen.py`. It is ruling 2 on the build of stage 4b, built as a branch of its own before stage 5; class 2, the table alone.
+
+- **A read that fails is asked again, three tries in all,** and then kept as failed and said on the line: "1 named of 14 offered · 1 could not be read", with READ AGAIN. Three tries, half a second and a second and a half apart, ride out a call dropped by a loaded bridge without holding a player long where the fault stays.
+- **A read that failed does not stop an order being signed.** The staff reads the order from the game and not from the page's lists; a short list is the page's fault to say, and the order is his to give.
+- **While its units are read a line says "Reading what is offered."** and not "0 named of 0 offered".
+- **"carries 3,000 t" keeps its "t"** with the figure.
+
+It is held here and not in `docs/open-work.md`: it is one stage of this record's work, built before the next, and the manager has it.
+
+To be tried by hand: a bridge stopped while a paper for a hold is opened on the 39 days (the three tries, the words, READ AGAIN after the bridge is back); the moment after a draft opens on a slow machine; rung 2's supply order at 400 px for the "t".
