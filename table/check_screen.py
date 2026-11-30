@@ -901,7 +901,8 @@ def limits_stand_open():
         area, targets, protected, not_before, wait_for, after and knowledge. The risk's row and the row of rank never have it. The
         page's style holds one rule for it, `#p-limits .limline.isset { border-left-color: var(--paper-ink); }`. Nothing else of a
         row's look or words changes: an unset row says "Not set" where it said it, and a set one has CLEAR IT.
-    L6. The row of rank is drawn by a new function `rankLine()`: `limRow('rank', 'Rank')`, whose head holds the label "Rank", then
+    L6. The row of rank is drawn by a new function `limRankLine()` (mended by the architect on reading pull request 854: the
+        statement first said `rankLine()`, a name SIGNED's `rankLine(list)` has): `limRow('rank', 'Rank')`, whose head holds the label "Rank", then
         `<span class="limsaid">Not ranked</span>`, then a button of the class `quiet` with the id `lim-rank-orders` and the words
         "THE ORDERS", whose click calls `readOrders()`. It has no radio, tick, list or number. It is drawn only for a new order to
         the staff (`paper.kind === 'staff'` and no `limCtx`). It sends nothing: 'rank' is not in `LINES`, `LIMITS_OFFERED` is as it
@@ -922,13 +923,17 @@ def limits_stand_open():
 
     Nothing opens, because nothing is shut.
     L9. `limitRefused`, `planFocus`, `planRefused`, `landingFocus`, `openLanding` and `askLanding` set no `.open` on `p-limits` or
-        `p-plan`; where one opened a fold it now brings the row into view, and marks it as it did.
+        `p-plan`; where one opened a fold at a row it now brings the row into view, and marks it as it did. `openLanding` opened
+        the fold of a paper just made and has no row to bring into view: the paper starts at its top (said so by the architect on
+        reading pull request 854).
 
     What does not change.
-    L10. What any order sends, key for key. Run in node: `limitBodies('stand_at', l)` with l.risk 'press' is [{limit: 'risk', risk:
-        'press'}] and with a new model is []; `limitBodies('cover', l)` with air group 4 named (air_groups.mode 'only', list [4]) and
-        risk 'preserve' holds exactly two bodies, a forces limit whose `air_groups` is [4] and {limit: 'risk', risk: 'preserve'}; the
-        two bodies of B7's supply orders are as B7 has them.
+    L10. What any order sends, key for key. Run in node, the bodies `sentLimits(kind)` gives for the draft's limits (mended by the
+        architect on reading pull request 854: the statement first named `limitBodies`, which gives the forces and the narrowing
+        limits and not the risk; `sentLimits` is what the paper sends and adds it): for 'stand_at' with l.risk 'press' they are
+        [{limit: 'risk', risk: 'press'}] and with a new model []; for 'cover' with air group 4 named (air_groups.mode 'only', list [4]) and
+        risk 'preserve' they are exactly two bodies, a forces limit whose `air_groups` is [4] and {limit: 'risk', risk: 'preserve'}; the
+        two bodies of B7's supply orders, from `limitBodies`, are as B7 has them.
     L11. `limitsNote` is not changed, and follows `faceKeys`: ('stand_at', [{key: 'risk'}]) and ('cover', [{key: 'risk'}]) are now
         "This reading is worked with the limits you set.", as ('hold', [{key: 'risk'}]) always was; ('cover', [{key:
         'air_groups'}]) is "".
