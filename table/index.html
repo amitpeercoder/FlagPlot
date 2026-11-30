@@ -104,7 +104,12 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper .pfoot { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #8d8672; padding-top: 8px; }
 #paper .pfoot #p-acts-t { color: var(--paper-ink); }
 #paper .pfoot #p-acts-t:empty { display: none; }
-@media (min-width: 760px) { #paper .pfoot { position: sticky; bottom: 0; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; } }
+#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }
+#p-foot #p-reading-line { text-align: left; font-size: 13px; letter-spacing: 0.02em; }
+#p-foot #p-reading-line.bad { color: var(--enemy); }
+#p-foot #p-needs { color: var(--paper-ink); }
+#paper #p-strip { font-size: 13px; color: var(--paper-dim); }
+#paper #p-strip button.ref { font-size: inherit; letter-spacing: inherit; }
 #paper input[type=number] { background: transparent; border: 0; border-bottom: 1px solid var(--paper-ink); border-radius: 0; color: var(--paper-ink); font-family: var(--f-type); padding: 2px 4px; text-align: center; }
 #paper select { background: transparent; border: 0; border-bottom: 1px solid var(--paper-ink); border-radius: 0; color: var(--paper-ink); font-family: var(--f-type); padding: 2px 4px; }
 #paper input[type=number]:focus-visible { outline: 3px solid #f0c36a; outline-offset: 1px; }
@@ -122,7 +127,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper #o-supply .fl { flex: 0 0 auto; }
 #paper #o-supply input[type=number] { width: 4.5em; min-height: 34px; font: inherit; }
 #paper #o-supply .sval { flex: 1 1 auto; text-align: left; }
-#p-face { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+#p-face { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
 #p-face .needs .limhead .fl { flex: 0 0 auto; }
 #p-limits-body, #p-plan-body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 #p-limits .limline, #p-plan .limline, #p-face .limline { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid #cfc6a8; }
@@ -653,11 +658,11 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 <form class="order gives" id="paper" hidden aria-label="An order, in draft">
   <div class="cardnav"><button type="button" id="p-back" hidden></button></div>
   <div class="phead"><div id="p-head"></div><h2 id="p-title"></h2></div>
-  <div class="pp" id="p-the">
+  <div id="p-strip" hidden></div>
+  <div class="pp" id="p-the"><span class="pl" id="p-the-l">THE ORDER</span>
     <div id="p-staff" hidden>
       <div class="frow" id="o-patrol" hidden><label class="fl" for="o-dist">Patrol these waters,</label><input type="number" id="o-dist" min="1" max="6" step="1" value="2" aria-label="Hexes round the place"><span class="sval" id="o-dist-out"></span></div>
       <div id="o-supply" hidden>
-        <div id="o-holds" hidden></div>
         <div class="frow"><label class="fl" for="o-floor">Never below</label><input type="number" id="o-floor" min="1" max="99" step="1" aria-label="Days of supply never to fall below"><span class="fl">days of supply</span><span class="sval" id="need-floor">No days of supply given yet.</span></div>
         <div class="frow"><label class="fl" for="o-interval">Each run brings</label><input type="number" id="o-interval" min="1" max="99" step="1" aria-label="Days more each run brings"><span class="fl">days more</span><span class="sval" id="o-interval-out"></span></div>
       </div>
@@ -691,18 +696,19 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       <fieldset id="f-join" hidden><legend>JOIN</legend></fieldset>
     </div>
     <div id="p-unit" hidden></div>
-    <div id="p-face"></div>
-    <div id="p-summary" class="asum"></div>
-    <div id="p-costs" class="costs"></div>
   </div>
+  <div class="pp" id="p-forces" hidden><span class="pl" id="p-forces-l">FORCES</span><div id="p-face"></div></div>
+  <div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>
+  <div class="pp" id="p-limits" hidden><span class="pl" id="p-limits-sum">LIMITS</span><div id="p-limits-body"></div></div>
+  <div class="pp" id="p-does" hidden><span class="pl" id="p-does-l">WHAT IT DOES</span><div id="p-summary" class="asum"></div><div id="p-costs" class="costs"></div></div>
   <div class="pp" id="p-hands" hidden><span class="pl">IN WHOSE HANDS</span><span id="p-hands-t"></span></div>
   <details class="pv" id="o-pv" open hidden><summary id="o-pv-sum">THE STAFF'S READING</summary><div id="o-preview" aria-live="polite">Asking the staff.</div></details>
   <div id="o-dry-says" class="pv" aria-live="polite"></div>
-  <div class="pp" id="p-limits" hidden><span class="pl" id="p-limits-sum">LIMITS</span><div id="p-limits-body"></div></div>
-  <div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>
   <div id="p-says" aria-live="polite"></div>
   <div class="pfoot" id="p-foot">
+    <button type="button" class="quiet" id="p-reading-line" hidden></button>
     <button type="button" class="quiet" id="p-limits-line" hidden></button>
+    <div id="p-needs" hidden></div>
     <div id="p-acts-t"></div>
     <div class="row">
       <button type="submit" class="go" id="p-sign" disabled title="Sign and send: Ctrl+Enter anywhere in the paper">SIGN AND SEND</button>
@@ -4229,18 +4235,18 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       return { draft: function () { return { orders: [], words: [] }; }, update: function () { return ''; } };
     } });
     if (!paper || paper.kind !== 'giveback') return; $('p-title').appendChild(orderLink(root)); $('paper').classList.add('abovesheet');
-    paper.give = { number: i.number, hex: hex, root: root }; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial; askGiveBack();
+    paper.give = { number: i.number, hex: hex, root: root }; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial; askGiveBack(); drawStrip();
   }
   function askGiveBack() {
     var p = paper, seq = ++previewSeq, out = $('o-preview'), g_ = p.give;
-    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', { command: 'withdraw_intent', intent: g_.number }).then(function (r) {
       if (seq !== previewSeq || paper !== p) return;
-      if (r.status === 'refused') { out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(r)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; return; }
-      out.textContent = ''; var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === r.intent; })[0];
+      if (r.status === 'refused') { sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(r)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; return; }
+      out.textContent = ''; sayReading(''); var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === r.intent; })[0];
       if (top) readingView(out, r, null, top);
       previewNo = r.preview; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   // The dry run of the landing given back: `trial` with the landing's number, which is its own question, not the reading's.
   function giveBackDry() {
@@ -4279,7 +4285,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!paper || paper.kind !== 'landing') return; $('p-title').appendChild(orderLink(order)); $('paper').classList.add('abovesheet');
     paper.landing = { hex: hex, order: order, l: newLanding(hex) }; paper.write = null; planMarked = null;
     $('p-plan').hidden = false; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    drawLandingPaper(); askLanding();
+    drawLandingPaper(); askLanding(); drawStrip();
   }
   function landingHead() {
     var c = paper && paper.landing; if (!c) return;
@@ -4311,24 +4317,24 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // The staff reads the order with the landing in it: `preview` of the landing alone, drawn by the plan paper's own functions.
   function askLanding() {
     var p = paper, c = p.landing, seq = ++previewSeq, out = $('o-preview'), body = writtenAlone(c.order, c.l);
-    previewNo = null; p.write = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; p.write = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', body).then(function (r) {
       if (seq !== previewSeq || paper !== p) return;
       if (r.status === 'refused') {
         var said = refusedAlone(c.l, r.of_batch && r.of_batch.position, refusalWords(reasonOf(r)));
-        out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true;
+        sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true;
         planMarked = { hex: c.hex, key: said.key }; drawLandingPaper();
         var rw = $('p-plan-body').querySelector(said.key ? '[data-key="' + said.key + '"]' : '.planrow') || $('p-plan-body').querySelector('.planrow'); if (rw && rw.scrollIntoView) rw.scrollIntoView({ block: 'nearest' });
         return;
       }
-      p.write = { number: r.intent, hex: c.hex }; out.textContent = '';
+      p.write = { number: r.intent, hex: c.hex }; out.textContent = ''; sayReading('');
       var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === c.order; })[0], subs = readingOfLanding(r, knownLandings());
       if (top && subs) {
         var w = r.with_change || {}, wc = {}, tr = {}, pr = {}; Object.keys(w).forEach(function (k) { wc[k] = w[k]; }); Object.keys(w.tree || {}).forEach(function (k) { tr[k] = w.tree[k]; }); tr.sub_intents = subs; wc.tree = tr;
         Object.keys(r).forEach(function (k) { pr[k] = r[k]; }); pr.with_change = wc; readingView(out, pr, null, top);
       } else out.appendChild(el('div', 'work', 'The staff has made no reading of it.'));
       p.count = body.limits.length; previewNo = r.preview; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq || paper !== p) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   // The dry run of the landing: `trial` of the reading, and nothing else; the second trial is the order with that place left to the staff.
   function landingDry() {
@@ -5088,6 +5094,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   $('p-limits-line').addEventListener('click', function () {
     var part = $('p-limits'), first = $('p-limits-body').querySelector('input, select, button'); if (part.scrollIntoView) part.scrollIntoView({ block: 'nearest' }); if (first) first.focus({ preventScroll: true });
   });
+  // The foot's head sentence of the reading brings the reading into view (decision 0252, rule 1).
+  $('p-reading-line').addEventListener('click', function () { var pv = $('o-pv'); if (pv.scrollIntoView) pv.scrollIntoView({ block: 'nearest' }); });
   // The one Escape (decision 0221, stage 4): the topmost thing first. A place being picked; a paper for reading, which lies over the
   // rest; a draft (asked where something is chosen, and an empty one goes back to the card it came from); a card; a menu; the fold of
   // what stops the clock; the drawer. Nothing else listens for it.
@@ -5634,12 +5642,22 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     var hands = staff ? '' : handsText(d); $('p-hands').hidden = !hands; $('p-hands-t').textContent = hands;
     var acts = staff ? (clock.at === 'dusk' ? ACTS_TONIGHT : ACTS_DUSK) : actsText(d.orders); $('p-acts-t').textContent = acts; $('p-acts-t').hidden = !acts;
     if (!staff && !paper.busy) $('p-sign').disabled = !d.orders.length && !d.error;
+    showParts();
     if (g) drawMarks();
+  }
+  // A part with nothing in it is not drawn, and no line says why (decision 0252, rule 1): THE ORDER where the kind has blanks of its own,
+  // FORCES where a forces line or the source is drawn, WHAT IT DOES on a direct order.
+  function showParts() {
+    var staff = !$('p-staff').hidden && (!$('o-patrol').hidden || !$('o-supply').hidden), direct = !!paper && (paper.kind === 'force' || paper.kind === 'air' || paper.kind === 'land' || paper.kind === 'boat');
+    $('p-the').hidden = !(staff || !$('p-force').hidden || !$('p-unit').hidden);
+    $('p-forces').hidden = !$('p-face').firstChild;
+    $('p-does').hidden = !direct;
   }
   function dropPaper() {
     if (!paper) return;
     paper = null; previewIntent = null; force = null; draft = null; endMarch(); arcDraft = null; previewSeq += 1; document.body.classList.remove('papered');
     clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
+    stripClear(); sayReading(''); sayNeeds('');
     $('p-plan').hidden = true; $('p-plan-body').textContent = ''; planReset();
     if (picking === 'route' || picking === 'station' || picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); }
     stationDraft = null; patrolStations = null; stationPicked = null;
@@ -5675,14 +5693,16 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     paper = { kind: kind, unit: o.unit || null, from: from, dirty: false, sent: {}, done: {}, hold: o.hold || null, holdSent: false, busy: false, draft: function () { return { orders: [], words: [] }; }, update: null, onSigned: null };
     endMarch(); arcDraft = null; $('card').hidden = true; picking = false; canvas.classList.remove('picking');
     ['p-staff', 'p-force', 'p-unit', 'p-limits', 'p-limits-line', 'p-plan'].forEach(function (id) { $(id).hidden = true; });
+    stripClear(); sayReading(''); sayNeeds('');
     $('p-says').textContent = ''; $('o-dry-says').textContent = ''; $('o-pv').hidden = true; $('p-dry').hidden = true; sendingOff($('p-sign')); $('p-sign').disabled = true;
     $('p-head').textContent = headLine(kind); $('p-title').textContent = ''; if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') $('p-title').appendChild(refTo(o.unit, o.name));
     var back = $('p-back'); back.hidden = !from; if (from) back.textContent = '← BACK TO ' + from.title.toUpperCase();
     if (kind === 'force') { $('p-force').hidden = false; setupForce(o.force); paper.draft = forceDraft; }
     else if (kind === 'staff') { $('p-staff').hidden = false; openDraft(o.target, o.first); }
     else { var box = $('p-unit'); box.textContent = ''; box.hidden = false; var c = o.build(box); paper.draft = c.draft; paper.update = c.update; paper.onSigned = c.onSigned || null; }
+    if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') drawStrip();
     $('paper').hidden = false; document.body.classList.add('papered'); paperShow(); say('draft', 'A draft is open.');
-    setTimeout(function () { if (paper) { var f = (!$('o-supply').hidden && !$('p-staff').hidden ? $('o-floor') : null) || Array.prototype.filter.call($('p-the').querySelectorAll('input, button'), function (c) { return !c.closest('[hidden]'); })[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
+    setTimeout(function () { if (paper) { var f = (!$('o-supply').hidden && !$('p-staff').hidden ? $('o-floor') : null) || [$('p-the'), $('p-forces')].map(function (part) { return Array.prototype.filter.call(part.querySelectorAll('input, button'), function (c) { return !c.closest('[hidden]'); })[0]; }).filter(Boolean)[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
   }
   // A question put in the paper itself; `yes` is what TEAR UP does there.
   function paperAsk(words, yes) {
@@ -6022,7 +6042,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (kind === 'targets') return v != null && !(v.kinds && !v.kinds.length);
     return v != null;
   }
-  // ---- the face and the fold of an order's paper (decisions 0240, stage B, and 0245, rules 1 to 6) ----
+  // ---- the lines of an order's paper that stand under FORCES and LIMITS (decisions 0240, stage B, and 0245, rules 1 to 6) ----
   // The lines of a kind that stand on the face of its paper, under the heading: what the order is given with, its forces lines (ships and forces,
   // from where they lie, air groups, land units, boats) and the source, each where the kind offers it. The rest are in LIMITS, the risk first
   // and the row of rank last (decision 0252, rule 2): LIMITS has no fold.
@@ -6048,6 +6068,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (offers(kind, 'source') && lim.source == null && lim.sourceMode === 'open') out.push('source');
     return out;
   }
+  // What `missing` gives, said in one sentence for the foot (decision 0252, rule 1): a supply order wants "a ship"; any other kind, its forces.
+  var NEEDS_WORD = { floor: 'the days of supply', ships: 'ships and forces', air_groups: 'air groups', land_units: 'land units', submarines: 'boats', source: 'the source' };
+  function needsWords(kind, keys) {
+    if (!keys || !keys.length) return '';
+    return 'Not yet given: ' + keys.map(function (k) { return k === 'ships' && kind === 'keep_supplied' ? 'a ship' : NEEDS_WORD[k]; }).join(', ') + '.';
+  }
   // The bases a source may be chosen from: the side's own, each as [number as a string, name]; a supply order is not supplied from its own place.
   function sourceChoices(kind, bases, place) {
     return (bases || []).map(function (b) { return [String(num(b.base.handle)), nm(b.base.handle)]; }).filter(function (c) { return !(kind === 'keep_supplied' && place != null && parseInt(c[0], 10) === place); });
@@ -6066,13 +6092,82 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     parts.push(w === STAFF_ALL ? (parts.length ? 'nothing else set' : 'nothing set') : w);
     return parts.join(' · ');
   }
-  // The note under a reading speaks of limits only where a limit of the fold is set: a supply order's ships and source stand on its face.
+  // The note under a reading speaks of limits only where a limit of LIMITS is set: a supply order's ships and source stand on its face.
   var LIMITS_NOTE = 'This reading is worked with the limits you set.';
   function limitsNote(kind, sent) {
     var on = faceKeys(kind);
     return (sent || []).some(function (x) { return on.indexOf(x.key) < 0; }) ? LIMITS_NOTE : '';
   }
   // ---- end of the limits model ----
+  // ---- the strip of the order paper (decision 0252, rule 1) ----
+  // What is known of the place the order is about, in one line, in the words of the place's card: for a base of ours its men, its supply and its days of
+  // supply; for an enemy place what the side holds of its men and how old the report is; for waters nothing but the miles. The miles by sea from a base
+  // come from one `measure`, and are left out while it is awaited and where there is no route. The pieces are the strip's, as a list of strings.
+  function stripWords(t) {
+    var out = [];
+    if (t.kind === 'own') {
+      if (t.men > 0) out.push(commas(t.men) + ' men');
+      if (t.supply_t != null) out.push(commas(t.supply_t) + ' t of supply');
+      if (t.dos && t.dos.days != null) out.push(dayCount(t.dos.days) + ' at ' + aboutTons(t.dos.planned_use_t) + ' t a day');
+    } else if (t.kind === 'enemy' && t.est) out.push('About ' + commas(t.est.men) + ' men', daysOld(t.est));
+    if (t.from && t.from.nm != null) out.push(commas(t.from.nm) + ' miles by sea from ' + t.from.name);
+    return out;
+  }
+  var stripKey = null, stripSeq = 0, stripNm = null;
+  function stripClear() { var box = $('p-strip'); box.textContent = ''; box.hidden = true; stripKey = null; stripNm = null; stripSeq += 1; }
+  // The facts of the draft's place, as `stripWords` takes them.
+  function stripTarget() {
+    var d = draft, at = draftPlace(), t = { kind: d.kind };
+    if (d.kind === 'own') {
+      var b = (d.base && M.bases.filter(function (x) { return x.base.handle === d.base.base.handle; })[0]) || d.base || {}, men = 0;
+      M.units.forEach(function (u) { if (u.men_ashore && b.place && sameHex(u.place, b.place)) men += parseInt(u.men_ashore, 10) || 0; });
+      t.men = men; t.supply_t = b.supply_t; t.dos = b.days_of_supply || {};
+    } else if (d.kind === 'enemy') t.est = M.estimates.filter(function (e) { return sameHex(e.place, at); })[0] || null;
+    return t;
+  }
+  // The base the miles are counted from: the source once one is named, and for waters the nearest base of the side's own.
+  function stripFrom(t) {
+    var at = draftPlace(), b = null;
+    if (t.kind === 'waters') M.bases.forEach(function (x) { if (x.place && (!b || hexDist(x.place, at) < hexDist(b.place, at))) b = x; });
+    else if (lim && lim.source != null) b = M.bases.filter(function (x) { return num(x.base.handle) === lim.source; })[0] || null;
+    return b ? { handle: b.base.handle, name: nm(b.base.handle) } : null;
+  }
+  function asPlace(h) { return h ? { q: h[0], r: h[1] } : null; }
+  function drawStrip() {
+    var box = $('p-strip');
+    if (!paper) { stripClear(); return; }
+    if (paper.kind === 'staff') {
+      if (!draft) { stripClear(); return; }
+      var t = stripTarget(), from = stripFrom(t), at = draftPlace(), key = from ? from.handle + '>' + at.q + ',' + at.r : null;
+      if (key !== stripKey) {
+        stripKey = key; stripNm = null; var seq = ++stripSeq;
+        if (from) api('measure', { question: 'sea_route', from: from.handle, to: { q: at.q, r: at.r } }).then(function (a) { if (seq !== stripSeq) return; stripNm = a && a.route_found && a.distance_nm != null ? a.distance_nm : null; drawStrip(); }).catch(function () {});
+      }
+      if (from && stripNm != null) t.from = { name: from.name, nm: stripNm };
+      var words = stripWords(t); box.textContent = words.join(' \u00b7 '); box.hidden = !words.length; return;
+    }
+    // Any other paper: the place as a link, in the words its card has, and nothing where there is none.
+    var pl = null, node = null, k = paper.kind;
+    if (k === 'limit' && limCtx) pl = asPlace(taskHex(limCtx.top));
+    else if (k === 'giveback' && paper.give) { var top = ((M.state || {}).intents || []).filter(function (x) { return x.number === paper.give.root; })[0]; pl = asPlace(top && taskHex(top)) || { q: paper.give.hex[0], r: paper.give.hex[1] }; }
+    else if (k === 'landing' && paper.landing) pl = { q: paper.landing.hex[0], r: paper.landing.hex[1] };
+    else if (k === 'force') { var f = M.forces.filter(function (x) { return x.task_force.handle === paper.unit; })[0]; pl = f && f.place; }
+    else if (k === 'air') { var a = M.air.filter(function (x) { return x.air_group.handle === paper.unit; })[0]; pl = a && airPlace(a); if (!pl && a && a.location) node = rich('span', '', a.location.handle); }
+    else if (k === 'land') { var u = M.units.filter(function (x) { return x.land_unit.handle === paper.unit; })[0]; if (u) { if (u.place) pl = u.place; else node = el('span', '', 'aboard ship'); } }
+    else if (k === 'boat') { var b = (M.boats || []).filter(function (x) { return x.submarine.handle === paper.unit; })[0]; if (b) { if (b.place) pl = b.place; else if (b.state === 'held apart') node = el('span', '', 'Not yet on the map'); else if (b.state === 'home') node = el('span', '', 'Gone home'); } }
+    if (pl) node = placeLink(pl);
+    box.textContent = ''; if (node) box.appendChild(node); box.hidden = !node;
+  }
+  // ---- the foot of the order paper (decision 0252, rule 1): the reading's head sentence, the limits' line, what is not yet given ----
+  // A sentence that ends in a colon ends in a full stop, where it stands alone.
+  function footReading(words) { return String(words == null ? '' : words).replace(/:$/, '.'); }
+  function sayReading(words, bad) {
+    var b = $('p-reading-line'), t = footReading(words); b.textContent = t; b.hidden = !t;
+    if (bad && t) b.classList.add('bad'); else b.classList.remove('bad');
+  }
+  function sayNeeds(words) { var n = $('p-needs'); n.textContent = words; n.hidden = !words; }
+  // What a new order to the staff still needs, said again at every change.
+  function limNeeds() { var k = paper && paper.kind === 'staff' && draft && lim ? limKind() : null; sayNeeds(k ? needsWords(k, missing(k, lim, supplyFloor())) : ''); }
 
   // ---- a plan the commander writes: the model (decision 0232, step 3, rules 27 to 29) ----
   // Pure, beside the limits model: the check cuts it from this text and runs it in node. A landing he writes is { hex: [q, r], lim, by_day }:
@@ -6226,12 +6321,12 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   // The staff reads the order again, a moment after the last change; the old reading may not be signed meanwhile.
   function limAsk() {
     var wait = paper && paper.kind === 'staff' && draft && limKind() && missing(limKind(), lim, supplyFloor()).length;
-    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; $('o-preview').textContent = wait ? '' : 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-dry-says').textContent = ''; $('o-preview').textContent = wait ? '' : 'Asking the staff.'; sayReading(wait ? '' : 'Asking the staff.'); limNeeds(); $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     clearTimeout(limTimer); limTimer = setTimeout(function () { limTimer = 0; askPreview(); }, 300);
   }
   // A change: what the player did, then the part drawn again, the summary said again and the staff asked again.
   function limSet(chosenKey, change, focusId) {
-    lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); limAsk();
+    lim.touched = true; limMarked = null; change(); drawLimits(focusId); limSummary(); drawStrip(); limAsk();
   }
   function limRow(key, name) { var r = el('div', 'limline'); r.dataset.key = key; r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); return r; }
   function limHead(name) { var h = el('div', 'limhead'); h.appendChild(el('span', 'fl', name)); return h; }
@@ -6496,12 +6591,13 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     (limCtx ? limCtx.keys : onFace.concat(offers(kind, 'risk') ? ['risk'] : [], LINES.filter(function (k) { return onFace.indexOf(k) < 0; }))).forEach(function (key) {
       var row = key === 'risk' ? riskLine() : limLine(key, kind); if (!row) return; if (limMarked === key) row.classList.add('notsent');
       if (!limCtx && key !== 'risk' && onFace.indexOf(key) < 0 && SET_LINES.indexOf(key) >= 0 && limPart(kind, lim, key)) row.classList.add('isset');
-      (!onFace || onFace.indexOf(key) >= 0 ? face : fold).appendChild(row); shown += 1;
+      ((onFace ? onFace.indexOf(key) >= 0 : FORCES_LINES.indexOf(key) >= 0) ? face : fold).appendChild(row); shown += 1;
     });
     if (!limCtx && paper.kind === 'staff') { fold.appendChild(limRankLine()); shown += 1; }
     if (!shown) (limCtx ? face : fold).appendChild(el('div', '', 'Nothing to set.'));
     var f = keep && $(keep); if (!f && keep) { var m = /^lim-([^-]+)-/.exec(keep), row = m && (fold.querySelector('[data-key="' + m[1] + '"]') || face.querySelector('[data-key="' + m[1] + '"]')); f = row && row.querySelector('input, select, button'); }
     if (f && !f.disabled) f.focus({ preventScroll: true });
+    showParts();
   }
   // ---- the YOUR PLAN part of the order paper (decision 0232, step 3, rule 27) ----
   // For an order to seize and hold an island: a line for each landing the staff's reading of the order forms, each left to the staff or
@@ -6600,7 +6696,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     planHead();
     var f = keep && $(keep); if (f && !f.disabled) f.focus({ preventScroll: true });
   }
-  // A landing the staff refused: YOUR PLAN is opened at its line, which is marked and in view.
+  // A landing the staff refused: its line in YOUR PLAN is marked and brought into view.
   function planRefused(at) {
     planMarked = { hex: at.hex, key: at.key || null }; drawPlan();
     var sel = '.planrow[data-hex="' + at.hex[0] + ',' + at.hex[1] + '"]', row = $('p-plan-body').querySelector(at.key ? sel + ' [data-key="' + at.key + '"]' : sel); if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
@@ -6611,8 +6707,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function endChanged() {
     if (!draft) return; var e = draft.ends[draft.end], kind = e[1].intent_kind, mine = ++limSeq;
     lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; nothingToName(lim); limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area' || picking === 'source') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
-    $('p-limits').hidden = false; drawLimits(); limSummary();
-    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
+    $('p-limits').hidden = false; drawLimits(); limSummary(); drawStrip();
+    previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; sayReading('Asking the staff.'); limNeeds(); $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
     var go = function () { if (mine === limSeq && draft) askPreview(); };
     go();
     if (g) drawMarks();
@@ -6649,22 +6745,18 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!draft || !draft.ends) return null; var e = draft.ends[draft.end]; if (!e || e[1].intent_kind !== 'patrol') return null;
     var n = parseInt($('o-dist').value, 10); return isNaN(n) ? 2 : Math.max(1, Math.min(6, n));
   }
-  function showPatrol() { var d = patrolDistance(); $('o-patrol').hidden = d == null; if (d != null) $('o-dist-out').textContent = round(d); }
+  function showPatrol() { var d = patrolDistance(); $('o-patrol').hidden = d == null; if (d != null) $('o-dist-out').textContent = round(d); showParts(); }
   // The supply order's two numbers (decision 0237), chosen in the paper where the end chosen is to keep a place supplied: the days of
   // supply it is never to fall below (none until given: the order waits for it), and the days more that each run brings, which is sent only where set.
   function supplyFloor() { var n = parseInt($('o-floor').value, 10); return isNaN(n) ? null : Math.max(1, Math.min(99, n)); }
   function supplyInterval() { var n = parseInt($('o-interval').value, 10); return isNaN(n) ? null : Math.max(1, Math.min(99, n)); }
   function addSupplyNumbers(args) { if (args.intent_kind !== 'keep_supplied') return args; var f = supplyFloor(); if (f != null) args.floor_days = f; var d = supplyInterval(); if (d != null) args.interval_days = d; return args; }
   function supplyChosen() { if (!draft || !draft.ends) return false; var e = draft.ends[draft.end]; return !!e && e[1].intent_kind === 'keep_supplied'; }
-  function showSupply() { var on = supplyChosen(); $('o-supply').hidden = !on; if (on) { $('need-floor').hidden = supplyFloor() != null; $('o-interval-out').textContent = supplyInterval() == null ? 'left to the staff: 15 days' : ''; } }
-  // The fact of the place a supply order is written for, from the days of supply its card gives.
-  function holdsLine(name, dos) {
-    return dos && dos.days != null ? name + ' holds ' + dayCount(dos.days) + ' of supply.' : '';
-  }
+  function showSupply() { var on = supplyChosen(); $('o-supply').hidden = !on; if (on) { $('need-floor').hidden = supplyFloor() != null; $('o-interval-out').textContent = supplyInterval() == null ? 'left to the staff: 15 days' : ''; } showParts(); }
   function openDraft(best, first) {
     draft = best; draft.ends = ends(best); picking = false; canvas.classList.remove('picking');
     draft.end = first || 0; $('p-title').textContent = draftHeading(draft.ends[draft.end], best); $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    $('o-dist').value = '2'; $('o-floor').value = ''; $('o-interval').value = ''; var hl = $('o-holds'); hl.textContent = holdsLine(best.name, best.base && best.base.days_of_supply); hl.hidden = !hl.textContent; patrolStations = null; showPatrol(); showSupply(); drawMarks(); endChanged();
+    $('o-dist').value = '2'; $('o-floor').value = ''; $('o-interval').value = ''; patrolStations = null; showPatrol(); showSupply(); drawMarks(); endChanged();
   }
   // The draft as an order in force would be read, so that the plan's functions can draw its tree: its number is the next free one, and in
   // the words of the reading it is "this order".
@@ -6694,7 +6786,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!own) PAPER_TASKS[top.number] = 'this order';
     var lead = readingTop(root, top.kind, !!own), runs = lead.bad && !own ? runsLine(w, function (n) { var d = dateOf(n - 1); return d ? d + ' (day ' + n + ')' : 'day ' + n; }) : '';
     if (runs) lead = { text: runs };
-    var line = paperLine('work', lead.text, null); line.style.fontWeight = 'bold'; if (lead.bad) line.style.color = 'var(--enemy)'; out.appendChild(line);
+    var line = paperLine('work', lead.text, null); line.style.fontWeight = 'bold'; if (lead.bad) line.style.color = 'var(--enemy)'; out.appendChild(line); sayReading(lead.text, lead.bad);
     if (lead.bad === undefined && (w.no_orders || []).some(function (n) { return (n.binding || []).some(function (b) { return /^leave to launch is withheld/.test(b); }); })) out.appendChild(el('div', 'work', 'It would wait for your leave to launch.'));
     PAPER_ROOT = top.number; var shown = paperNode(root, true); PAPER_ROOT = null; shown.style.borderLeft = '0'; shown.style.paddingLeft = '0'; out.appendChild(shown);
     if (body) { var d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = 'THE STAFF\'S WORKING IN FULL'; d.className = 'fold'; d.appendChild(sm); workedView(d, '', { worked: paperPre(body) }, null, true); out.appendChild(d); }
@@ -6708,9 +6800,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   }
   // The reason of a refusal, as the staff gave it.
   function reasonOf(p) { var r = p.reason; return r && typeof r === 'object' ? r.text || p.summary || '' : r || p.summary || ''; }
-  // A limit refused: the LIMITS part is opened at its line, marked, and in view.
+  // A limit refused: its line, in FORCES or in LIMITS, is marked and brought into view.
   function limitRefused(key) {
-    limMarked = key; var face = !!limCtx || faceKeys(limKind()).indexOf(key) >= 0; drawLimits();
+    limMarked = key; var face = limCtx ? FORCES_LINES.indexOf(key) >= 0 : faceKeys(limKind()).indexOf(key) >= 0; drawLimits();
     var row = (face ? $('p-face') : $('p-limits-body')).querySelector('[data-key="' + key + '"]'); if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
   }
   // Where the staff refused a draft: its position in the batch (1 is the order, then its limits, then each landing followed by its own limits)
@@ -6725,13 +6817,13 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function askLimitPreview() {
     var ctx = limCtx; if (!ctx || !lim) return; var seq = ++previewSeq, out = $('o-preview'), body = limGroupBody(ctx.kind, lim, ctx.group), args = { command: 'set_limit', intent: ctx.root };
     Object.keys(body).forEach(function (k) { args[k] = body[k]; });
-    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
+    previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; out.textContent = 'Asking the staff.'; sayReading('Asking the staff.'); $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
     api('preview', args).then(function (p) {
       if (seq !== previewSeq || limCtx !== ctx) return;
-      if (p.status === 'refused') { out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(p)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; limitRefused(ctx.key); return; }
-      out.textContent = ''; readingView(out, p, null, ctx.top);
+      if (p.status === 'refused') { sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(reasonOf(p)); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; limitRefused(ctx.key); return; }
+      out.textContent = ''; sayReading(''); readingView(out, p, null, ctx.top);
       previewNo = p.preview; previewLimits = { count: 1, keys: [ctx.key] }; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq) return; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq) return; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   function askPreview() {
     if (paper && paper.kind === 'limit') return askLimitPreview();
@@ -6739,8 +6831,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (paper && paper.kind === 'landing') return askLanding();
     if (!draft) return; var again = arguments[0] === true, seq = ++previewSeq, out = $('o-preview'), e = draft.ends[draft.end], kind = e[1].intent_kind;
     previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('p-dry').hidden = !OFFERED.trial; $('o-dry-says').textContent = ''; $('o-pv').open = true; $('o-pv-sum').textContent = 'THE STAFF\'S READING';
-    if (lim && missing(kind, lim, supplyFloor()).length) { $('o-preview').textContent = ''; return; }
-    out.textContent = 'Asking the staff.';
+    if (lim && missing(kind, lim, supplyFloor()).length) { $('o-preview').textContent = ''; sayReading(''); return; }
+    out.textContent = 'Asking the staff.'; sayReading('Asking the staff.');
     var args = { command: 'set_intent' }; Object.keys(e[1]).forEach(function (k) { args[k] = e[1][k]; }); if (e[1].intent_kind === 'patrol') args.distance = patrolDistance(); addSupplyNumbers(args);
     var sent = sentLimits(kind); if (sent.length) args.limits = sent.map(function (x) { return x.body; });
     // The landings he wrote are numbered from the order's number as the last reading gave it, and sent with the order as one.
@@ -6750,10 +6842,10 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     patrolStations = null; if (g) drawMarks();
     api('preview', args).then(function (p) {
       if (seq !== previewSeq) return;
-      if (p.status === 'refused') { var said = refusedWords(p, sent, landings); planState.asking = false; out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; if (said.at) planRefused(said.at); else { drawPlan(); if (said.key) limitRefused(said.key); } return; }
+      if (p.status === 'refused') { var said = refusedWords(p, sent, landings); planState.asking = false; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; if (said.at) planRefused(said.at); else { drawPlan(); if (said.key) limitRefused(said.key); } return; }
       // Another number for the order than the landings were numbered from: the staff is asked again with the number it gave.
       if (landings.length && p.intent !== asked && !again) { previewIntent = p.intent == null ? null : p.intent; return askPreview(true); }
-      out.textContent = ''; previewIntent = p.intent == null ? null : p.intent;
+      out.textContent = ''; sayReading(''); previewIntent = p.intent == null ? null : p.intent;
       // The lines of YOUR PLAN are the staff's own list of the landings it forms, read from the reading of the bare order.
       planState.asking = false; if (planEnd() && !landings.length) planState.lines = planLines((p.with_change || {}).tree, p.intent);
       planState.written = planState.written.filter(function (x) { return !!planState.lines && !!landingAt(planState.lines, x.hex); });
@@ -6763,7 +6855,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var note = limitsNote(kind, sent); if (note) out.appendChild(el('div', '', note));
       var w = p.with_change || {}; patrolStations = w.stations || p.stations || null; if (g) drawMarks();
       previewNo = p.preview; previewLimits = { count: sent.length, keys: sent.map(function (x) { return x.key; }), sent: sent, landings: landings, under: landings.map(function (s) { return s.plan.length; }) }; $('p-sign').disabled = false; $('p-dry').disabled = false;
-    }).catch(function (err) { if (seq !== previewSeq) return; planState.asking = false; out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
+    }).catch(function (err) { if (seq !== previewSeq) return; planState.asking = false; sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + refusalWords(err.message); $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true; });
   }
   $('p-dry').addEventListener('click', function () {
     if (previewNo == null) return; var says = $('o-dry-says');
@@ -6783,9 +6875,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     if (!paper || paper.kind !== 'limit') return; $('p-title').appendChild(orderLink(root)); $('paper').classList.add('abovesheet');
     var l = limFromState(top.limits); if (back) limReset(l, key);
     limCtx = { root: root, top: top, kind: top.kind, key: key, group: group, keys: keys }; lim = l; limMarked = null; limEnt = {};
-    $('p-limits').hidden = true; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
-    drawLimits(); limSummary(); limAsk(); if (g) drawMarks();
-    setTimeout(function () { if (paper && limCtx) { var f = $('p-face').querySelector('input:checked, select, input, button'); if (f) f.focus({ preventScroll: true }); } }, 0);
+    $('p-limits').hidden = group === 'forces'; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
+    drawLimits(); limSummary(); drawStrip(); limAsk(); if (g) drawMarks();
+    setTimeout(function () { if (paper && limCtx) { var f = [$('p-face'), $('p-limits-body')].map(function (b) { return b.querySelector('input:checked, select, input, button'); }).filter(Boolean)[0]; if (f) f.focus({ preventScroll: true }); } }, 0);
   }
   // The staff's order is signed in one step: the preview is approved, and the risk and the limits went with it. A refusal says which
   // line it is; the count of limits that went is checked against the count sent.

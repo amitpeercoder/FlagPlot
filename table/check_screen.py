@@ -308,6 +308,9 @@ def the_paper_reads_as_the_order():
     A2. Gone from the page's text: `id="p-to"`, `id="p-to-name"`, `id="o-ends"`, `id="o-place"`, `name = 'end'`, `chosen('end')`,
         "you are to:", `<legend>END</legend>`, the labels `<span class="pl">TO</span>`, `<span class="pl">THE ORDER</span>` and
         `<span class="pl">ACTS</span>`, and the heading `<h2>ORDER &middot;`. `id="p-acts"` is gone; `id="p-acts-t"` stays, in the foot.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the label THE ORDER is on the paper again, as `<span class="pl" id="p-the-l">THE ORDER</span>`, the
+        first child of `p-the` (Q2 of `one_paper_for_every_order`). The page's text still holds no `<span class="pl">THE
+        ORDER</span>` without that id, and the rest of A2 stands.)
     A3. The end of a draft is kept in the draft itself: the page's text holds `draft.end = first || 0` in `openDraft`, and every
         place that read the chosen radio reads `draft.ends[draft.end]`.
 
@@ -347,6 +350,8 @@ def the_paper_reads_as_the_order():
         answers of `actsText` are as they were. The page's text holds `$('p-acts-t').hidden = !` so that an empty line takes no room.
     A13. The style sheet holds a rule for `#paper .pfoot` with `position: sticky` and `bottom: 0` and a `background`, inside
         `@media (min-width: 760px)`; outside it `.pfoot` is not sticky.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the foot is held at every width, and the rule is Q12's, in `one_paper_for_every_order`, outside any
+        `@media`, with `bottom: -14px`.)
 
     The look.
     A14. `.order`'s width is `min(400px, calc(100% - var(--sp-w) - 48px))`, and `body.papered #prompt` has
@@ -431,11 +436,10 @@ def the_paper_reads_as_the_order():
     rules = re.findall(r"([^{}]+)\{([^{}]*)\}", css)
     def decl(sel_has):
         return [(s.strip(), b) for s, b in rules if sel_has(s)]
-    media = css[css.index("@media (min-width: 760px)"):]
-    media = media[:media.index("}", media.index("#paper .pfoot") + 20) + 1]
-    check("#paper .pfoot" in media and "position: sticky" in media and "bottom: 0" in media and "background:" in media, "A13: from 760 px the foot is held at the paper's bottom")
-    outside = css.replace(media, "")
-    check(not any("sticky" in b for s, b in re.findall(r"([^{}]+)\{([^{}]*)\}", outside) if ".pfoot" in s), "A13: below 760 px the foot is not sticky")
+    # A13 as decision 0252, stage 2, has it (Q12 of `one_paper_for_every_order`): the foot is held at the paper's bottom at every width, so the rule stands outside every @media.
+    held = "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
+    check(held in css and "@media (min-width: 760px) { #paper .pfoot {" not in css and css[:css.index(held)].count("{") == css[:css.index(held)].count("}"),
+          "A13: the foot is held at the paper's bottom at every width: its rule is outside every @media")
     check(re.search(r"\.order \{[^}]*width: min\(400px, calc\(100% - var\(--sp-w\) - 48px\)\)", css) is not None
           and "body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px); }" in css
           and not any("360px" in b for s, b in rules if s.strip() == ".order") and not any("360px" in b for s, b in rules if "#prompt" in s),
@@ -464,6 +468,9 @@ def the_face_and_the_fold():
         `id="p-hands"`, `id="o-pv"`, `id="o-dry-says"`, `id="p-limits"`, `id="p-plan"`, `id="p-says"`, `id="p-foot"`. (This takes the
         place of stage A's A1 for the order of the reading and the folds; A1's foot stands.) Inside `p-the`, `id="p-face"` comes
         after `id="o-supply"` and before `id="p-summary"`.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the order of the paper's parts is Q1's, in `one_paper_for_every_order`, and this statement holds
+        nothing of it. `p-face` is no longer inside `p-the`: it is the body of the part FORCES, `p-forces`; `p-summary` is in
+        `p-does`.)
     B2. Gone from the page's text: `id="o-risk"`, `name="risk"`, `chosen('risk')`, `<legend>RISK</legend>`. The risk of a draft is
         `lim.risk`, and `sentLimits` reads it there.
 
@@ -524,11 +531,17 @@ def the_face_and_the_fold():
         made. `signStaff` is not reached with a need unmet.
     B12. The change-of-limits paper draws its lines open in `p-face` and shows no fold (`$('p-limits').hidden = true` in
         `openLimitPaper`); what it sends is as it was.
+        (Amended Nov 30, 2026, decision 0252, stage 2: it draws its line where a new order has it (Q9): the forces lines and the source in `p-face`, under
+        FORCES, where the forces are what is changed; any other line in `p-limits-body`, under LIMITS, which is then shown
+        (`$('p-limits').hidden = group === 'forces'` in `openLimitPaper`). It has no row of rank and no line of limits in the foot.
+        What it sends is as it was.)
     B13. A limit refused is still marked at its line, on the face or in the fold, and the fold opened where the line is in it;
         a risk refused is marked at the fold's risk line (`[data-key="risk"]`).
         (Amended Nov 30, 2026, decision 0252, stage 1: there is no fold to open. A limit refused is marked at its line, in `p-face` or in `p-limits-body`,
         and the line is brought into view (`scrollIntoView`); `limitRefused` sets no `.open`. A risk refused is marked at the risk's
         row in `p-limits-body` for every kind.)
+        (Amended Nov 30, 2026, decision 0252, stage 2: on the change-of-limits paper too the row is looked for where Q9 draws it: in `p-face` for a forces
+        line or the source, in `p-limits-body` for any other.)
 
     What does not change: what any order sends, key for key (the forces limit of a supply order is the body it was: `limit:
     "forces"`, `ships`, `task_forces`, `source`); the words of every limit line but the two headings of B10; `LIMITS_OFFERED`; the
@@ -538,12 +551,13 @@ def the_face_and_the_fold():
     text = page_text()
     start = text.index('<form class="order gives" id="paper"')
     form = text[start:text.index("</form>", start)]
-    # B1
-    parts = ['id="p-back"', 'id="p-head"', 'id="p-title"', 'id="p-the"', 'id="p-hands"', 'id="o-pv"', 'id="o-dry-says"', 'id="p-limits"', 'id="p-plan"', 'id="p-says"', 'id="p-foot"']
-    at = [form.find(p) for p in parts]
-    check(all(a >= 0 for a in at) and at == sorted(at), "B1: the paper's parts are in order: the order, in whose hands, the staff's reading, the dry run's line, LIMITS, YOUR PLAN, what was sent, the foot")
-    the = form[form.index('id="p-the"'):form.index('id="p-hands"')]
-    check(the.index('id="o-supply"') < the.index('id="p-face"') < the.index('id="p-summary"'), "B1: the face of the order, p-face, is in the order's part after the supply order's blanks and before its summary")
+    # B1, as amended on Nov 30, 2026 (decision 0252, stage 2): the order of the parts is Q1's and is held there; here p-face is the body of the part p-forces
+    # and p-summary and p-costs are in p-does, none of them inside p-the.
+    the = form[form.index('id="p-the"'):form.index('id="p-forces"')]
+    forces = form[form.index('id="p-forces"'):form.index('id="p-plan"')]
+    does = form[form.index('id="p-does"'):form.index('id="p-hands"')]
+    check('id="p-face"' in forces and 'id="p-summary"' in does and 'id="p-costs"' in does and not any(i in the for i in ('id="p-face"', 'id="p-summary"', 'id="p-costs"')),
+          "B1: the face of the order, p-face, is the body of the part FORCES, and the summary and the costs are in the part WHAT IT DOES; none is inside THE ORDER")
     # B2
     gone = ['id="o-risk"', 'name="risk"', "chosen('risk')", "<legend>RISK</legend>"]
     check(not [g for g in gone if g in text] and "risk = lim.risk" in cut_function(text, "  function sentLimits(kind) {"),
@@ -650,8 +664,8 @@ function main() {
           "B11: a change does not show the staff being asked while a need is unmet, and signing is not reached without a reading")
     # B12
     lp = cut_function(text, "  function openLimitPaper(root, key, back) {")
-    check("$('p-limits').hidden = true" in lp and "$('p-limits').open" not in lp and "$('p-face')" in lp and "limitPlan(" not in lp and "limCtx = { root: root, top: top, kind: top.kind, key: key, group: group, keys: keys }" in lp,
-          "B12: the change-of-limits paper draws its lines in p-face and shows no fold; what it sends is as it was")
+    check("$('p-limits').hidden = group === 'forces'" in lp and "$('p-limits').open" not in lp and "$('p-face')" in lp and "limitPlan(" not in lp and "limCtx = { root: root, top: top, kind: top.kind, key: key, group: group, keys: keys }" in lp,
+          "B12: the change-of-limits paper draws a forces line in p-face and any other line in p-limits-body, which is then shown, and shows no fold; what it sends is as it was")
     # B13
     refused = cut_function(text, "  function limitRefused(key) {")
     check("faceKeys(limKind()).indexOf(key) >= 0" in refused and ".open" not in refused and "scrollIntoView" in refused and "(face ? $('p-face') : $('p-limits-body'))" in refused and "limMarked === key" in draw
@@ -882,12 +896,16 @@ def limits_stand_open():
         id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>`. It holds no `<details` with either id, no `<summary`
         with the id `p-limits-sum` or `p-plan-sum`, and neither `$('p-limits').open` nor `$('p-plan').open` anywhere. The order of
         the paper's parts is B1's, unchanged: this stage moves nothing.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the order of the parts is Q1's, in `one_paper_for_every_order`; the markup of the two parts is as L1
+        has it.)
     L2. `p-limits-sum` says "LIMITS" and nothing more on every paper: no function writes to it. (`limSummary` wrote the closed line
         there.) `p-plan-sum` is written as before: "YOUR PLAN \u00b7 " and the model's words on an order to seize and hold an
         island, "THE LANDING \u00b7 " and its words on the paper of a written landing.
     L3. On a new order to the staff LIMITS is shown for every kind: `endChanged` sets `$('p-limits').hidden = false` with no test of
         the kind. The page's text holds no `hasFold`. On the papers `limit`, `giveback`, `landing` and the four direct orders
         `p-limits` stays hidden, as now (B12 for the change of limits).
+        (Amended Nov 30, 2026, decision 0252, stage 2: on a change of limits LIMITS is shown where the line changed is not a forces line, as B12's note of
+        that day and Q9 have it; on the other papers named it stays hidden.)
 
     The rows.
     L4. `drawLimits`, for a new order to the staff, draws into `p-limits-body`, in this order: the risk's row where the kind offers
@@ -908,6 +926,8 @@ def limits_stand_open():
         the staff (`paper.kind === 'staff'` and no `limCtx`). It sends nothing: 'rank' is not in `LINES`, `LIMITS_OFFERED` is as it
         was, and `limitBodies` of any kind gives what it gave. Opening THE ORDERS from it tears nothing up: the draft and what was
         filled in are there when that paper is put away.
+        (Amended Nov 30, 2026, decision 0252, stage 2: the change-of-limits paper still draws no row of rank; where it changes the risk, the risk's row is
+        now in `p-limits-body`, as Q9 has it, and not in `p-face`.)
 
     The words.
     L7. `foldLine(kind, lim)` as B7 has it, with one addition: where the kind offers no risk and nothing is set it is "nothing
@@ -920,6 +940,7 @@ def limits_stand_open():
         focus on the first control in `p-limits-body`. It is hidden on every other kind of paper and when a paper is put away
         (`dropPaper`). It has no title and no other label. The style that draws a quiet button in `p-limits` draws it in the foot
         (`#p-foot button.quiet` joins that rule).
+        (Amended Nov 30, 2026, decision 0252, stage 2: it is the foot's second child, after `p-reading-line` (Q10); the rest of L8 stands.)
 
     Nothing opens, because nothing is shut.
     L9. `limitRefused`, `planFocus`, `planRefused`, `landingFocus`, `openLanding` and `askLanding` set no `.open` on `p-limits` or
@@ -953,9 +974,10 @@ def limits_stand_open():
           and not re.search(r'<details[^>]*id="p-(limits|plan)"', text) and not re.search(r'<summary[^>]*id="p-(limits|plan)-sum"', text)
           and "$('p-limits').open" not in text and "$('p-plan').open" not in text,
           "L1: LIMITS and YOUR PLAN are parts, each with its label and its body, and not folds: no details, no summary, nothing set open")
-    parts = ['id="p-back"', 'id="p-head"', 'id="p-title"', 'id="p-the"', 'id="p-hands"', 'id="o-pv"', 'id="o-dry-says"', 'id="p-limits"', 'id="p-plan"', 'id="p-says"', 'id="p-foot"']
+    # as amended on Nov 30, 2026 (decision 0252, stage 2): the order of the parts is Q1's, held whole in `one_paper_for_every_order`; here YOUR PLAN stands before LIMITS and both before the reading
+    parts = ['id="p-the"', 'id="p-forces"', 'id="p-plan"', 'id="p-limits"', 'id="p-does"', 'id="p-hands"', 'id="o-pv"', 'id="o-dry-says"', 'id="p-says"', 'id="p-foot"']
     at = [form.find(p) for p in parts]
-    check(all(a >= 0 for a in at) and at == sorted(at), "L1: the order of the paper's parts is B1's, unchanged: the reading stays above LIMITS and LIMITS above YOUR PLAN")
+    check(all(a >= 0 for a in at) and at == sorted(at), "L1: the order of the paper's parts is Q1's: YOUR PLAN before LIMITS, and both above the reading")
     # L2
     check("$('p-limits-sum')" not in text and "'YOUR PLAN · '" in cut_function(text, "  function planHead() {") and "'THE LANDING · '" in cut_function(text, "  function landingHead() {"),
           "L2: no function writes to the label LIMITS, and YOUR PLAN and THE LANDING are written as before")
@@ -963,8 +985,8 @@ def limits_stand_open():
     end = cut_function(text, "  function endChanged() {")
     check("$('p-limits').hidden = false" in end and "hasFold" not in text,
           "L3: LIMITS is shown on a new order to the staff for every kind, with no test of the kind, and the page holds no hasFold")
-    check("$('p-limits').hidden = true" in cut_function(text, "  function openLimitPaper(root, key, back) {") and "'p-limits', 'p-limits-line', 'p-plan'].forEach(function (id) { $(id).hidden = true; })" in cut_function(text, "  function openPaper(kind, o) {"),
-          "L3: on the papers limit, giveback, landing and the direct orders LIMITS stays hidden, as it was")
+    check("$('p-limits').hidden = group === 'forces'" in cut_function(text, "  function openLimitPaper(root, key, back) {") and "'p-limits', 'p-limits-line', 'p-plan'].forEach(function (id) { $(id).hidden = true; })" in cut_function(text, "  function openPaper(kind, o) {"),
+          "L3: on the papers giveback, landing and the direct orders LIMITS stays hidden, as it was; on a change of limits it is shown where the line is not a forces line (B12, as amended)")
     # the page's own functions, run in node: L4 to L8, L10, L11
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
     names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "limSummary", "toggled", "sentLimits"]
@@ -977,7 +999,7 @@ Node.prototype.querySelector = function () { return null; }; Node.prototype.focu
 document.activeElement = null; document.createElement = tag => new Node(tag);
 let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, picking = false, called = 0;
 const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units = []; M.state = { intents: [] }; M.bases = []; M.air = []; M.boats = [];
-function readOrders() { called += 1; }
+function readOrders() { called += 1; } function showParts() {}
 function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); }
 function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
 function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); }
@@ -1005,7 +1027,7 @@ function main() {
   out.isset.risk = withRisk.filter(x => x.key === 'risk')[0].cls.split(' '); out.isset.rank = withRisk.filter(x => x.key === 'rank')[0].cls.split(' ');
   // a paper that is not a new order to the staff draws no row of rank
   paper = { kind: 'limit' }; limCtx = { kind: 'hold', keys: ['risk'] }; lim = newLim(); made['p-limits-body'] = new Node('div'); made['p-face'] = new Node('div'); drawLimits();
-  out.rank.limit = [made['p-limits-body'].kids.length, made['p-face'].kids.map(k => k.dataset.key)]; limCtx = null;
+  out.rank.limit = [made['p-limits-body'].kids.map(k => k.dataset.key), made['p-face'].kids.map(k => k.dataset.key)]; limCtx = null;
   // L6
   const rk = limRankLine(), btn = []; walk(rk, n => { if (n.tag === 'button') btn.push(n); });
   const kinds = []; walk(rk, n => { kinds.push(n.tag + ':' + (n.type || '') + ':' + n.className); });
@@ -1020,7 +1042,7 @@ function main() {
   limCtx = null;
   // L10
   const mkl = (f) => { const l = newLim(); f(l); return l; };
-  // The statement names `limitBodies` for the risk's body; the page's `limitBodies` is the forces and narrowing limits alone and `sentLimits` adds the risk, so the risk is read from `sentLimits`.
+  // The statement names `sentLimits` for the risk's body and `limitBodies` for the two supply orders: `limitBodies` is the forces and narrowing limits alone and `sentLimits` adds the risk.
   const sentOf = (kind, l) => { lim = l; return sentLimits(kind).map(p => p.body); };
   out.bodies = [sentOf('stand_at', mkl(l => { l.risk = 'press'; })), sentOf('stand_at', newLim()), sentOf('cover', mkl(l => { l.air_groups = { mode: 'only', list: [4] }; l.risk = 'preserve'; })),
                 limitBodies('keep_supplied', mkl(l => { l.ships = { mode: 'only', task_forces: [], ships: [1] }; l.source = 1; })), limitBodies('keep_supplied', mkl(l => { l.ships = { mode: 'only', task_forces: [17], ships: [] }; l.source = 1; }))];
@@ -1052,7 +1074,7 @@ function main() {
     check(rk["key"] == "rank" and rk["head"] == [["span", "fl", "Rank"], ["span", "limsaid", "Not ranked"], ["button", "quiet", "THE ORDERS"]] and rk["button"] == [["lim-rank-orders", "quiet", "button", "THE ORDERS"]]
           and not any(t.startswith("input") or t.startswith("select") for t in rk["tags"]) and r["rank"]["called"] == 1,
           f"L6: the row of rank says Rank, Not ranked and a quiet button THE ORDERS (lim-rank-orders) that calls readOrders(); no radio, tick, list or number ({rk['head']})")
-    check(r["rank"]["limit"] == [0, ["risk"]] and "paper.kind === 'staff'" in cut_function(text, "  function drawLimits(focusId) {") and "!limCtx" in cut_function(text, "  function drawLimits(focusId) {"),
+    check(r["rank"]["limit"] == [["risk"], []] and "paper.kind === 'staff'" in cut_function(text, "  function drawLimits(focusId) {") and "!limCtx" in cut_function(text, "  function drawLimits(focusId) {"),
           "L6: the row of rank is drawn on a new order to the staff only: the change-of-limits paper draws its line and no rank")
     check(r["rank"]["inLines"] is False and "rank" not in re.search(r"var LINES = \[[^\]]*\]", text).group(0), "L6: 'rank' is in neither LINES nor LIMITS_OFFERED, so the row sends nothing")
     rank = cut_function(text, "  function limRankLine() {")
@@ -1067,8 +1089,8 @@ function main() {
           f"L8: limSummary gives the foot's line \"Limits · \" and foldLine for a new order to the staff, and hides it on the other papers ({r['line']})")
     foot = form[form.index('id="p-foot"'):]
     check('<button type="button" class="quiet" id="p-limits-line" hidden></button>' in foot and foot.index('id="p-limits-line"') < foot.index('id="p-acts-t"') < foot.index('id="p-sign"') < foot.index('id="p-dry"') < foot.index('id="p-cancel"')
-          and foot.index('id="p-limits-line"') < 60 and 'title=' not in re.search(r'<button[^>]*id="p-limits-line"[^>]*>', form).group(0),
-          "L8: the foot's first child is the button p-limits-line, before p-acts-t, with no title, and the foot's other lines and buttons follow as they were")
+          and foot.index('id="p-reading-line"') < foot.index('id="p-limits-line"') and 'title=' not in re.search(r'<button[^>]*id="p-limits-line"[^>]*>', form).group(0),
+          "L8: the foot's second child (after p-reading-line, Q10) is the button p-limits-line, before p-acts-t, with no title, and the foot's other lines and buttons follow as they were")
     drop = cut_function(text, "  function dropPaper() {")
     click = text[text.index("$('p-limits-line').addEventListener('click'"):]
     click = click[:click.index("\n  });") + 6]
@@ -1090,6 +1112,326 @@ function main() {
     # L12
     check(all(k in text for k in ("var FACE_ORDER = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];", "var LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source', 'area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge'];")),
           "L12: FACE_ORDER and LINES are as they were; LIMITS_OFFERED, missing, sourceChoices and limitsLine are held by B3, B5, B6 and E1 to E12, and the stop paper's fold by the_fold_and_the_keys")
+
+
+def one_paper_for_every_order():
+    """Decision 0252, stage 2: the seven parts in one order, on every paper (rule 1, in one column). The strip, the labels THE ORDER,
+    FORCES and WHAT IT DOES, the order of the parts, the foot's lines, and the foot held at every width. By the page's text and by the
+    page's own functions run in node, as `limits_stand_open` runs them. Written by the architect before the build; the expected words
+    here are his and are changed by nobody else. (The page as drawn is tried in a browser, not here.)
+
+    Every word a player reads that this stage adds is here: the labels "THE ORDER", "FORCES" and "WHAT IT DOES" (Q2); the strip's
+    pieces (Q4); the foot's two new lines (Q10, Q11). It adds no other. The words that go: "Thornwick holds 5 days of supply."
+    (`holdsLine`; the strip says it).
+
+    Three things of the plan's tables are settled here and are not built in this stage, each said in the as-built file:
+    - A landing written under an order keeps its nine lines together, in the part `p-plan`, headed "THE LANDING \u00b7 " as now.
+      They are divided among THE ORDER, FORCES and LIMITS in stage 7, with the plan paper, whose lines they share (`landingRows`).
+    - A deny's distance is said in its heading and nowhere else, so a deny has no part THE ORDER.
+    - The force of a carrier's and of a station order is in the heading, as now, until stage 6 makes it a blank of THE ORDER.
+
+    The parts.
+    Q1. Inside `<form class="order gives" id="paper"`, in this order: `id="p-back"`, `id="p-head"`, `id="p-title"`, `id="p-strip"`,
+        `id="p-the"`, `id="p-forces"`, `id="p-plan"`, `id="p-limits"`, `id="p-does"`, `id="p-hands"`, `id="o-pv"`, `id="o-dry-says"`,
+        `id="p-says"`, `id="p-foot"`. Inside `p-foot`, in this order: `id="p-reading-line"`, `id="p-limits-line"`, `id="p-needs"`,
+        `id="p-acts-t"`, `id="p-sign"`, `id="p-dry"`, `id="p-cancel"`.
+    Q2. Three parts have a label that is their first child, and each is a `div` of the class `pp`:
+        `p-the`: `<span class="pl" id="p-the-l">THE ORDER</span>`, then `p-staff` (with `o-patrol` and `o-supply`), `p-force` and
+        `p-unit`, as they were. `p-face`, `p-summary` and `p-costs` are no longer inside it.
+        `p-forces`: `<span class="pl" id="p-forces-l">FORCES</span>`, then `<div id="p-face"></div>`.
+        `p-does`: `<span class="pl" id="p-does-l">WHAT IT DOES</span>`, then `p-summary` and `p-costs`.
+        `p-hands`, `p-limits`, `p-plan` and `o-pv` keep their own labels and markup.
+    Q3. A part with nothing in it is not drawn, and no line says why. One new function, `showParts()`, called by `paperShow`, at the
+        end of `drawLimits`, by `showPatrol` and by `showSupply`, sets: `p-the` hidden unless `p-force` or `p-unit` is shown or
+        `o-patrol` or `o-supply` is shown; `p-forces` hidden unless `p-face` has a child; `p-does` hidden unless the paper is a direct
+        order (`force`, `air`, `land`, `boat`). So, of the orders to the staff, a patrol and a supply order have THE ORDER and no
+        other has; every kind with a forces line or a source has FORCES, and a station order and a carrier's order have not; a
+        change of limits, a give-back and a written landing have THE ORDER, which holds their sentence (it is in `p-unit`, as it
+        was); a direct order has THE ORDER, WHAT IT DOES and IN WHOSE HANDS and neither FORCES, YOUR PLAN nor LIMITS.
+
+    The strip.
+    Q4. `stripWords(t)`, a new pure function beside the limits model, gives the strip's pieces as a list of strings, run in node
+        with the page's own `commas`, `dayCount`, `aboutTons` and `daysOld` beside it:
+        - {kind: 'own', men: 1000, supply_t: '25', dos: {days: '5', planned_use_t: '5'}} is ["1,000 men", "25 t of supply",
+          "5 days at 5 t a day"].
+        - the same with from: {name: 'Saltmere', nm: 200} adds "200 miles by sea from Saltmere" as its last piece.
+        - {kind: 'own', men: 0, supply_t: '1200', dos: {days: null}} is ["1,200 t of supply"]: no men, no piece; no figure of
+          days, no piece.
+        - {kind: 'enemy', est: {men: 2000, day: 5, age_days: 3}} is ["About 2,000 men", "Report 3 days old"]; with est: {men:
+          2000, day: 0} it is ["About 2,000 men", "Told at the start; not seen since"]; with no `est` it is []; with from: {name:
+          'Saltmere', nm: 560} the miles are the last piece, as for a base of ours.
+        - {kind: 'waters', from: {name: 'Lunga', nm: 120}} is ["120 miles by sea from Lunga"]; with no `from` it is [].
+        Every piece but the miles is in the words the thing's card uses (`cardBase`, `cardPlace`).
+    Q5. The strip is `<div id="p-strip" hidden></div>`, drawn by one function, `drawStrip()`: its pieces joined by " \u00b7 ", and
+        hidden where there is none. For a new order to the staff the pieces are `stripWords` of the draft's place: for a base of
+        ours its men (the men ashore of the side's land units in its hex, as MEN ASHORE on its card counts them), its `supply_t`
+        and its `days_of_supply`; for an enemy place the estimate the side holds of its men, if any (`M.estimates`). `from` is,
+        for a base or an enemy place, the source once one is named (`lim.source`), and for waters the nearest base of ours by
+        `hexDist`; its miles are the `distance_nm` of one call of `measure`, `{question: 'sea_route', from: 'base:N', to: the
+        place's hex}`, and the piece is left out while the answer is awaited, where no route is found, and where no source is
+        named. The call is made again when the source changes, and an answer for a source since changed is dropped. On a change of
+        limits and a give-back the strip is the place of the order as a link (`placeLink`), on a written landing the landing's
+        place, and on a direct order where the unit lies, as the Where row of its card has it; hidden where there is no place.
+        (Said by the architect on reading pull request 857: where a unit has no place the strip says what its card's Where row
+        says, "aboard ship" for a land unit afloat, the ship for an air group aboard one, "Not yet on the map" or "Gone home" for
+        a boat; these are the cards' words and none is new. A give-back whose order has no place of its own, an island's, has the
+        landing's place.)
+        `openPaper` and `dropPaper` empty and hide it.
+    Q6. `holdsLine` and `id="o-holds"` are gone from the page's text.
+
+    What stands where.
+    Q7. On a new order to the staff `drawLimits` draws the keys of `faceKeys(kind)` into `p-face` and the rest into
+        `p-limits-body`, as L4 has them; nothing of it changes but that `p-face` is in `p-forces`.
+    Q8. YOUR PLAN is shown when it was (P1) and stands between FORCES and LIMITS. The landing's paper shows `p-plan` with its
+        nine lines, as now, and neither `p-forces` nor `p-limits`.
+    Q9. On the change-of-limits paper `drawLimits` draws a key of `FORCES_LINES` into `p-face` and any other key into
+        `p-limits-body`; `openLimitPaper` shows LIMITS where the line changed is not a forces line; no row of rank is drawn, and
+        `p-limits-line` stays hidden. On opening, the focus goes to the first control of the line, wherever it is drawn.
+
+    The foot.
+    Q10. The foot's first child is `<button type="button" class="quiet" id="p-reading-line" hidden></button>`: the reading's head
+        sentence. One new function, `sayReading(words, bad)`, gives it its words and shows it, or hides it where `words` is
+        empty, and sets the class `bad` on it where `bad` is true (drawn in the warning ink, `var(--enemy)`, by one rule,
+        `#p-foot #p-reading-line.bad`). Its words are `footReading(words)`, a new pure function: a sentence that ends in a colon
+        ends in a full stop, and any other is as it is. footReading("The staff would give these orders:") is "The staff would
+        give these orders."; footReading("The staff would take it up in these tasks:") is "The staff would take it up in these
+        tasks."; footReading("Nothing can serve this order yet.") is itself; footReading("") is "". It is called with: the
+        reading's head line and whether it is in the warning ink, in `readingView`; "Asking the staff." wherever the page writes
+        that into `o-preview`; "The staff refuses it." and true wherever the page writes "The staff refuses it: " and its reason
+        there; and "" wherever the reading's place is emptied (`limAsk` and `askPreview` while something is missing). That is in
+        `readingView`, `limAsk`, `askPreview`, `askLimitPreview`, `askGiveBack` and `askLanding`. Its click brings `o-pv` into view
+        (`scrollIntoView`). It is hidden on a direct order, and by `openPaper` and `dropPaper`.
+    Q11. `<div id="p-needs" hidden></div>` says what a new order to the staff still needs, from `needsWords(kind, keys)`, a new pure
+        function inside the limits model, `keys` being what `missing` gives: needsWords('keep_supplied', ['floor', 'ships',
+        'source']) is "Not yet given: the days of supply, a ship, the source."; ('keep_supplied', ['source']) is "Not yet given:
+        the source."; ('hold', ['ships', 'air_groups', 'land_units', 'source']) is "Not yet given: ships and forces, air groups,
+        land units, the source."; ('patrol', ['submarines']) is "Not yet given: boats."; ('deny', ['ships', 'air_groups']) is
+        "Not yet given: ships and forces, air groups."; with [] it is "". It is said again at every change (`limAsk`), in the
+        paper's plain ink, hidden where it is empty and on every other kind of paper. The sentences beside the empty blanks ("No
+        ship named yet." and the rest) stand as they were.
+    Q12. The foot is held at the bottom of the paper at every width: the page's style holds `#paper .pfoot { position: sticky;
+        bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }` outside any `@media`, and no longer
+        holds `@media (min-width: 760px) { #paper .pfoot {`. (Mended by the architect on reading pull request 857: the statement first
+        had `bottom: 0`, as the rule had from decision 0240. With that the foot is held 14 px above the paper's edge, the depth of
+        the paper's own padding, and what scrolls shows through under the buttons; tried in the browser, `-14px` holds it at the
+        edge, stuck and at the paper's end.)
+
+    What does not change.
+    Q13. What any order sends, key for key; the limits model but for `needsWords`; the head line and the heading (A4 to A11); the
+        rows of FORCES and LIMITS and how each is answered; the row of rank and the foot's line of limits (L6, L8); the reading
+        itself, its tree and its folds; SIGN AND SEND, DRY RUN and TEAR UP and their keys; NOT SENT and the question before a draft
+        is torn up, which stand directly above the foot; the paper's width and where it lies (stage 3); the cards, the plan paper
+        and THE ORDERS.
+    Q14. `docs/rules/differences.md` has row 88, written by the architect with these statements: a deny's heading on its draft says
+        its distance and its words once signed do not. This check reads no Markdown and does not hold it."""
+    print("-- one paper for every order: the seven parts in one order, the strip, the foot's lines, the foot held", flush=True)
+    import re
+    text = page_text()
+    start = text.index('<form class="order gives" id="paper"')
+    form = text[start:text.index("</form>", start)]
+    css = text[:text.index("</style>")]
+    # Q1
+    parts = ['id="p-back"', 'id="p-head"', 'id="p-title"', 'id="p-strip"', 'id="p-the"', 'id="p-forces"', 'id="p-plan"', 'id="p-limits"', 'id="p-does"', 'id="p-hands"', 'id="o-pv"', 'id="o-dry-says"', 'id="p-says"', 'id="p-foot"']
+    at = [form.find(p) for p in parts]
+    check(all(a >= 0 for a in at) and at == sorted(at), "Q1: the paper's parts are in one order: the way back, the head line, the heading, the strip, THE ORDER, FORCES, YOUR PLAN, LIMITS, WHAT IT DOES, in whose hands, the reading, the dry run's line, what was sent, the foot")
+    foot = form[form.index('id="p-foot"'):]
+    fat = [foot.find(p) for p in ('id="p-reading-line"', 'id="p-limits-line"', 'id="p-needs"', 'id="p-acts-t"', 'id="p-sign"', 'id="p-dry"', 'id="p-cancel"')]
+    check(all(a >= 0 for a in fat) and fat == sorted(fat), "Q1: the foot holds, in order, the reading's sentence, the limits' line, what is not yet given, when the order acts, SIGN AND SEND, DRY RUN and TEAR UP")
+    # Q2
+    the = form[form.index('id="p-the"'):form.index('id="p-forces"')]
+    check(form.count('<div class="pp" id="p-the">') == 1 and '<div class="pp" id="p-the"><span class="pl" id="p-the-l">THE ORDER</span>\n    <div id="p-staff"' in form
+          and the.index('id="p-staff"') < the.index('id="p-force"') < the.index('id="p-unit"') and the.index('id="o-patrol"') < the.index('id="o-supply"') < the.index('id="p-force"')
+          and not any(i in the for i in ('id="p-face"', 'id="p-summary"', 'id="p-costs"')),
+          "Q2: THE ORDER is a part with its label first, then the staff's blanks, the force's and the unit's, and holds neither the face, the summary nor the costs")
+    check('<div class="pp" id="p-forces" hidden><span class="pl" id="p-forces-l">FORCES</span><div id="p-face"></div></div>' in form
+          and re.search(r'<div class="pp" id="p-does" hidden><span class="pl" id="p-does-l">WHAT IT DOES</span><div id="p-summary"[^>]*></div><div id="p-costs"[^>]*></div></div>', form) is not None
+          and '<div class="pp" id="p-hands" hidden><span class="pl">IN WHOSE HANDS</span>' in form and 'id="p-limits-sum">LIMITS</span>' in form and 'id="p-plan-sum">YOUR PLAN</span>' in form
+          and 'id="o-pv-sum">THE STAFF' in form,
+          "Q2: FORCES holds the face and nothing else; WHAT IT DOES holds the summary then the costs; IN WHOSE HANDS, YOUR PLAN, LIMITS and the reading keep their own labels")
+    # Q3: showParts, run in node on each kind of paper
+    for caller, header in (("paperShow", "  function paperShow() {"), ("drawLimits", "  function drawLimits(focusId) {"), ("showPatrol", "  function showPatrol() {"), ("showSupply", "  function showSupply() {")):
+        check("showParts()" in cut_function(text, header), f"Q3: {caller} calls showParts()")
+    check(re.search(r"showParts\(\)", cut_function(text, "  function drawLimits(focusId) {").rstrip().rsplit("\n", 2)[-2]) is not None, "Q3: drawLimits calls showParts() at its end")
+    parts_code = cut_function(text, "  function showParts() {") + r"""
+Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
+let paper = null;
+const IDS = ['p-the', 'p-forces', 'p-does', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
+function paperOf(kind, shown, face) { IDS.forEach(i => { $(i).hidden = true; $(i).kids = []; }); shown.forEach(i => { $(i).hidden = false; }); if (face) $('p-face').appendChild(new Node('div')); paper = { kind }; showParts(); return IDS.slice(0, 3).filter(i => !$(i).hidden).map(i => i.slice(2)); }
+function main() {
+  return { patrol: paperOf('staff', ['p-staff', 'o-patrol'], true), supply: paperOf('staff', ['p-staff', 'o-supply'], true), hold: paperOf('staff', ['p-staff'], true), station: paperOf('staff', ['p-staff'], false), cover: paperOf('staff', ['p-staff'], true),
+           limitForces: paperOf('limit', ['p-unit'], true), limitOther: paperOf('limit', ['p-unit'], false), giveback: paperOf('giveback', ['p-unit'], false), landing: paperOf('landing', ['p-unit'], false),
+           force: paperOf('force', ['p-force'], false), air: paperOf('air', ['p-unit'], false), land: paperOf('land', ['p-unit'], false), boat: paperOf('boat', ['p-unit'], false),
+           staleSupply: paperOf('force', ['p-force'], false) };
+}
+"""
+    sp = run_in_node(parts_code, None)
+    want = {"patrol": ["the", "forces"], "supply": ["the", "forces"], "hold": ["forces"], "station": [], "cover": ["forces"], "limitForces": ["the", "forces"], "limitOther": ["the"], "giveback": ["the"], "landing": ["the"],
+            "force": ["the", "does"], "air": ["the", "does"], "land": ["the", "does"], "boat": ["the", "does"], "staleSupply": ["the", "does"]}
+    check(sp == want, f"Q3: showParts hides a part with nothing in it: THE ORDER where a blank of the kind is shown, FORCES where the face has a line, WHAT IT DOES on a direct order only ({sp})")
+    # Q4: stripWords, run in node with the page's own commas, dayCount, aboutTons and daysOld
+    strip_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("commas", "dayCount", "aboutTons", "daysOld", "stripWords")) + r"""
+function main() {
+  const own = { kind: 'own', men: 1000, supply_t: '25', dos: { days: '5', planned_use_t: '5' } }, enemy = { kind: 'enemy', est: { men: 2000, day: 5, age_days: 3 } };
+  return [stripWords(own), stripWords(Object.assign({}, own, { from: { name: 'Saltmere', nm: 200 } })), stripWords({ kind: 'own', men: 0, supply_t: '1200', dos: { days: null } }),
+          stripWords(enemy), stripWords({ kind: 'enemy', est: { men: 2000, day: 0 } }), stripWords({ kind: 'enemy' }), stripWords({ kind: 'enemy', est: { men: 2000, day: 5, age_days: 3 }, from: { name: 'Saltmere', nm: 560 } }),
+          stripWords({ kind: 'waters', from: { name: 'Lunga', nm: 120 } }), stripWords({ kind: 'waters' })];
+}
+"""
+    sw = run_in_node(strip_code, None)
+    check(sw == [["1,000 men", "25 t of supply", "5 days at 5 t a day"], ["1,000 men", "25 t of supply", "5 days at 5 t a day", "200 miles by sea from Saltmere"], ["1,200 t of supply"],
+                 ["About 2,000 men", "Report 3 days old"], ["About 2,000 men", "Told at the start; not seen since"], [], ["About 2,000 men", "Report 3 days old", "560 miles by sea from Saltmere"],
+                 ["120 miles by sea from Lunga"], []], f"Q4: stripWords gives a base of ours its men, supply and days of supply, an enemy place the estimate and its age, waters nothing but the miles ({sw})")
+    # Q5: the strip, drawn by drawStrip, run in node with a stand-in for the tool
+    check('<div id="p-strip" hidden></div>' in form, "Q5: the strip is <div id=\"p-strip\" hidden></div>")
+    draw_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "nm", "hexDist", "sameHex", "commas", "dayCount", "aboutTons", "daysOld", "stripWords", "stripClear", "stripTarget", "stripFrom", "asPlace", "drawStrip", "draftPlace")) \
+        + re.search(r"^  var stripKey = .*$", text, re.M).group(0) + "\n" + r"""
+function taskHex(i) { return i.hex || null; } function airPlace(x) { return x.place || null; }
+function placeLink(pl) { const n = new Node('span'); n.own = 'link:' + pl.q + ',' + pl.r; return n; } function rich(tag, cls, t) { const n = new Node(tag); n.own = 'rich:' + t; return n; }
+let paper = { kind: 'staff' }, draft = null, lim = { source: null }, limCtx = null; const calls = [], waiting = [];
+function api(tool, args) { calls.push([tool, args]); return new Promise(res => waiting.push(res)); }
+const tick = () => new Promise(r => setTimeout(r, 0));
+const shown = () => { const b = $('p-strip'); return b.hidden ? null : b.textContent; };
+async function main() {
+  const out = {}; M.names = { 'base:1': 'Saltmere', 'base:2': 'Thornwick', 'base:3': 'Lunga' }; M.estimates = []; M.units = [{ men_ashore: 1000, place: { q: 1, r: 1 } }]; M.forces = []; M.air = []; M.boats = [];
+  M.bases = [{ base: { handle: 'base:1' }, place: { q: 5, r: 5 } }, { base: { handle: 'base:2' }, place: { q: 1, r: 1 }, supply_t: '25', days_of_supply: { days: '5', planned_use_t: '5' } }, { base: { handle: 'base:3' }, place: { q: 3, r: 4 } }];
+  draft = { kind: 'own', name: 'Thornwick', base: { base: { handle: 'base:2' }, place: { q: 1, r: 1 }, supply_t: '25', days_of_supply: { days: '5', planned_use_t: '5' } } };
+  drawStrip(); out.noSource = [shown(), calls.length];
+  lim.source = 1; drawStrip(); out.asked = [shown(), calls.length, calls[0]];
+  waiting[0]({ route_found: true, distance_nm: 200 }); await tick(); out.answered = shown();
+  lim.source = 3; drawStrip(); out.changed = [shown(), calls.length, calls[1][1].from]; lim.source = 1; drawStrip(); out.back = [calls.length, calls[2][1].from];
+  waiting[1]({ route_found: true, distance_nm: 111 }); await tick(); out.stale = shown();
+  waiting[2]({ route_found: true, distance_nm: 200 }); await tick(); out.fresh = shown();
+  lim.source = 3; drawStrip(); waiting[3]({ route_found: false, distance_nm: null }); await tick(); out.noRoute = shown();
+  draft = { kind: 'waters', q: 3, r: 3 }; lim.source = null; calls.length = 0; waiting.length = 0; drawStrip(); out.watersAsked = [shown(), calls[0] && calls[0][1]];
+  waiting[0]({ route_found: true, distance_nm: 120 }); await tick(); out.waters = shown();
+  draft = { kind: 'enemy', name: 'Rabaul', base: { base: { handle: 'base:9' }, place: { q: 7, r: 7 } } }; M.estimates = [{ place: { q: 7, r: 7 }, men: 2000, day: 5, age_days: 3 }]; lim.source = 1; calls.length = 0; waiting.length = 0; drawStrip();
+  out.enemy = [shown(), calls[0] && calls[0][1]]; waiting[0]({ route_found: true, distance_nm: 560 }); await tick(); out.enemyMiles = shown();
+  const link = (kind, setup) => { paper = { kind }; limCtx = null; setup(); drawStrip(); const b = $('p-strip'); return b.hidden ? null : b.textContent; };
+  out.limit = link('limit', () => { limCtx = { top: { hex: [2, 2] } }; }); out.limitNone = link('limit', () => { limCtx = { top: { island: 1 } }; });
+  M.state = { intents: [{ number: 4, hex: [6, 6] }] };
+  out.giveback = link('giveback', () => { paper.give = { root: 4, hex: [9, 9] }; }); out.givebackLanding = link('giveback', () => { paper.give = { root: 5, hex: [9, 9] }; });
+  out.landing = link('landing', () => { paper.landing = { hex: [8, 7] }; });
+  M.forces = [{ task_force: { handle: 'task_force:1' }, place: { q: 4, r: 4 } }]; M.units = [{ land_unit: { handle: 'land_unit:1' }, place: { q: 2, r: 1 } }, { land_unit: { handle: 'land_unit:2' }, place: null }];
+  M.air = [{ air_group: { handle: 'air_group:1' }, place: { q: 1, r: 0 } }, { air_group: { handle: 'air_group:2' }, location: { handle: 'ship:3' } }];
+  M.boats = [{ submarine: { handle: 'submarine:1' }, place: { q: 0, r: 5 }, state: 'on station' }];
+  out.force = link('force', () => { paper.unit = 'task_force:1'; }); out.land = link('land', () => { paper.unit = 'land_unit:1'; }); out.landAboard = link('land', () => { paper.unit = 'land_unit:2'; });
+  out.air = link('air', () => { paper.unit = 'air_group:1'; }); out.airAboard = link('air', () => { paper.unit = 'air_group:2'; }); out.boat = link('boat', () => { paper.unit = 'submarine:1'; });
+  paper = { kind: 'staff' }; draft = { kind: 'own', base: { base: { handle: 'base:2' }, place: { q: 1, r: 1 } } }; lim.source = 1; drawStrip(); stripClear(); out.cleared = [shown(), $('p-strip').hidden]; waiting[waiting.length - 1]({ route_found: true, distance_nm: 5 }); await tick(); out.dropped = shown();
+  return out;
+}
+"""
+    ds = run_in_node(draw_code, None)
+    men = "1,000 men · 25 t of supply · 5 days at 5 t a day"
+    m_call = {"question": "sea_route", "from": "base:1", "to": {"q": 1, "r": 1}}
+    check(ds["noSource"] == [men, 0] and ds["asked"] == [men, 1, ["measure", m_call]] and ds["answered"] == men + " · 200 miles by sea from Saltmere",
+          f"Q5: a base of ours has no miles and no call while no source is named; naming one asks `measure` sea_route once, from the source's handle to the place's hex, and the miles come when it answers ({ds['noSource']}, {ds['asked']}, {ds['answered']})")
+    check(ds["changed"] == [men, 2, "base:3"] and ds["back"] == [3, "base:1"] and ds["stale"] == men and ds["fresh"] == men + " · 200 miles by sea from Saltmere" and ds["noRoute"] == men,
+          f"Q5: the call is made again when the source changes, an answer for a source since changed is dropped, and where no route is found there are no miles ({ds['changed']}, {ds['stale']}, {ds['fresh']}, {ds['noRoute']})")
+    check(ds["watersAsked"] == [None, {"question": "sea_route", "from": "base:3", "to": {"q": 3, "r": 3}}] and ds["waters"] == "120 miles by sea from Lunga",
+          f"Q5: for waters the miles are from the nearest base of ours, which is the strip's only piece ({ds['watersAsked']}, {ds['waters']})")
+    check(ds["enemy"][0] == "About 2,000 men · Report 3 days old" and ds["enemy"][1] == {"question": "sea_route", "from": "base:1", "to": {"q": 7, "r": 7}} and ds["enemyMiles"] == "About 2,000 men · Report 3 days old · 560 miles by sea from Saltmere",
+          f"Q5: an enemy place says the estimate the side holds and its age, and the miles from the source once one is named ({ds['enemy']}, {ds['enemyMiles']})")
+    check(ds["limit"] == "link:2,2" and ds["limitNone"] is None and ds["giveback"] == "link:6,6" and ds["givebackLanding"] == "link:9,9" and ds["landing"] == "link:8,7",
+          f"Q5: a change of limits and a give-back have the order's place as a link, a written landing the landing's place, and none is drawn where the order has no place ({ds['limit']}, {ds['limitNone']}, {ds['giveback']}, {ds['givebackLanding']}, {ds['landing']})")
+    check([ds["force"], ds["land"], ds["landAboard"], ds["air"], ds["airAboard"], ds["boat"]] == ["link:4,4", "link:2,1", "aboard ship", "link:1,0", "rich:ship:3", "link:0,5"],
+          f"Q5: a direct order has where the unit lies, as the Where row of its card has it ({[ds['force'], ds['land'], ds['landAboard'], ds['air'], ds['airAboard'], ds['boat']]})")
+    check(ds["cleared"] == [None, True] and ds["dropped"] is None, f"Q5: clearing the strip empties and hides it, and an answer that comes after is dropped ({ds['cleared']}, {ds['dropped']})")
+    check("stripClear()" in cut_function(text, "  function openPaper(kind, o) {") and "stripClear()" in cut_function(text, "  function dropPaper() {"), "Q5: openPaper and dropPaper empty and hide the strip")
+    check(text.count("api('measure', { question: 'sea_route'") == 1 and "api('measure'" in cut_function(text, "  function drawStrip() {") and cut_function(text, "  function drawStrip() {").count("api(") == 1,
+          "Q5: the strip makes one call of `measure` and no other call of any tool")
+    # Q6
+    check("holdsLine" not in text and "o-holds" not in text and "holds 5 days of supply" not in text, "Q6: holdsLine and o-holds are gone from the page's text")
+    # Q7 and Q9: drawLimits on a new order and on the change-of-limits paper, run in node
+    names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limRadio", "riskLine", "limRankLine", "limLine", "limPart", "limKind", "drawLimits", "limSummary", "toggled", "showParts"]
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var SET_LINES = .*$", text, re.M).group(0) + "\n" + re.search(r"^  var LINES = .*$", text, re.M).group(0) + "\n" + r"""
+function dateOf() { return ''; } const hexes = [];
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
+Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { add: c => { n.className = (n.className + ' ' + c).trim(); }, contains: c => n.className.split(' ').indexOf(c) >= 0 }; } });
+Node.prototype.addEventListener = function () {}; Node.prototype.contains = function () { return false; }; Node.prototype.querySelector = function () { return null; }; Node.prototype.focus = function () {};
+document.activeElement = null; document.createElement = tag => new Node(tag);
+let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, picking = false;
+const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units = []; M.state = { intents: [] }; M.bases = []; M.air = []; M.boats = [];
+function readOrders() {} function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); }
+function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
+function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); }
+function leftWords() { return ''; } function limSupplyShips() { return []; }
+function drawn(kind, ctx) {
+  ['p-limits-body', 'p-face', 'p-forces', 'p-limits', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-the', 'p-does'].forEach(i => { made[i] = new Node('div'); made[i].hidden = true; });
+  paper = { kind: ctx ? 'limit' : 'staff' }; limCtx = ctx; made['p-unit'].hidden = !ctx; if (!ctx) { draft = { ends: [['x', { intent_kind: kind }]], end: 0 }; made['p-staff'].hidden = false; }
+  lim = newLim(); drawLimits();
+  return { face: made['p-face'].kids.map(k => k.dataset.key), body: made['p-limits-body'].kids.map(k => k.dataset.key), forces: !made['p-forces'].hidden };
+}
+function main() {
+  const out = {};
+  out.supply = drawn('keep_supplied', null); out.hold = drawn('hold', null); out.station = drawn('stand_at', null); out.patrol = drawn('patrol', null);
+  out.limForces = drawn(null, { kind: 'hold', keys: ['ships', 'air_groups', 'land_units', 'source'] }); out.limRisk = drawn(null, { kind: 'hold', keys: ['risk'] }); out.limTargets = drawn(null, { kind: 'hold', keys: ['targets'] });
+  out.limSource = drawn(null, { kind: 'keep_supplied', keys: ['ships', 'source'] });
+  return out;
+}
+"""
+    dl = run_in_node(code, None)
+    check(dl["supply"] == {"face": ["ships", "source"], "body": ["risk", "area", "protected", "rank"], "forces": True} and dl["hold"] == {"face": ["ships", "air_groups", "land_units", "source"], "body": ["risk", "targets", "rank"], "forces": True}
+          and dl["station"] == {"face": [], "body": ["risk", "rank"], "forces": False} and dl["patrol"] == {"face": ["submarines"], "body": ["rank"], "forces": True},
+          f"Q7: on a new order to the staff the forces lines and the source are drawn into p-face (so FORCES is shown) and the rest into p-limits-body, as L4 has them; a station order has no FORCES ({dl['supply']}, {dl['hold']}, {dl['station']}, {dl['patrol']})")
+    check(dl["limForces"] == {"face": ["ships", "air_groups", "land_units", "source"], "body": [], "forces": True} and dl["limSource"] == {"face": ["ships", "source"], "body": [], "forces": True}
+          and dl["limRisk"] == {"face": [], "body": ["risk"], "forces": False} and dl["limTargets"] == {"face": [], "body": ["targets"], "forces": False},
+          f"Q9: the change-of-limits paper draws a key of FORCES_LINES into p-face and any other key into p-limits-body, and no row of rank ({dl['limForces']}, {dl['limRisk']}, {dl['limTargets']})")
+    lp = cut_function(text, "  function openLimitPaper(root, key, back) {")
+    check("$('p-limits').hidden = group === 'forces'" in lp and "p-limits-line" not in lp and "limRankLine" not in lp and "drawStrip()" in lp
+          and "[$('p-face'), $('p-limits-body')].map(function (b) { return b.querySelector('input:checked, select, input, button'); })" in lp,
+          "Q9: openLimitPaper shows LIMITS where the line changed is not a forces line, draws no foot line and no rank, and puts the focus on the first control of the line wherever it is drawn")
+    # Q8
+    land = cut_function(text, "  function openLanding(order, hex) {")
+    check("$('p-plan').hidden = false" in land and "p-limits" not in land and "p-forces" not in land and form.index('id="p-forces"') < form.index('id="p-plan"') < form.index('id="p-limits"'),
+          "Q8: YOUR PLAN stands between FORCES and LIMITS; a written landing's paper shows YOUR PLAN with its nine lines, and neither FORCES nor LIMITS")
+    # Q10
+    check('<button type="button" class="quiet" id="p-reading-line" hidden></button>' in foot and re.search(r"#p-foot #p-reading-line\.bad \{[^}]*color: var\(--enemy\)", css) is not None and css.count("#p-reading-line.bad") == 1,
+          "Q10: the foot's first child is the quiet button p-reading-line, hidden, drawn in the warning ink by one rule where it is bad")
+    say_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("footReading", "sayReading")) + r"""
+Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { add: c => { if (n.className.split(' ').indexOf(c) < 0) n.className = (n.className + ' ' + c).trim(); }, remove: c => { n.className = n.className.split(' ').filter(x => x !== c).join(' '); } }; } });
+function main() {
+  const b = $('p-reading-line'), say = (w, bad) => { sayReading(w, bad); return [b.textContent, b.hidden, b.className]; };
+  return { foot: ["The staff would give these orders:", "The staff would take it up in these tasks:", "Nothing can serve this order yet.", ""].map(footReading),
+           a: say('The staff would give these orders:'), refused: say('The staff refuses it.', true), nothing: say('Nothing can serve this order yet.', true), after: say('Asking the staff.'), emptied: say('') };
+}
+"""
+    sr = run_in_node(say_code, None)
+    check(sr["foot"] == ["The staff would give these orders.", "The staff would take it up in these tasks.", "Nothing can serve this order yet.", ""], f"Q10: footReading makes a colon a full stop and leaves any other sentence as it is ({sr['foot']})")
+    check(sr["a"] == ["The staff would give these orders.", False, ""] and sr["refused"] == ["The staff refuses it.", False, "bad"] and sr["nothing"] == ["Nothing can serve this order yet.", False, "bad"]
+          and sr["after"] == ["Asking the staff.", False, ""] and sr["emptied"][:2] == ["", True],
+          f"Q10: sayReading gives the button its words and shows it, hides it for none, and sets the class bad only where bad is true ({sr})")
+    reading = cut_function(text, "  function readingView(out, p, e, own) {")
+    refusals = text.count("'The staff refuses it: '")
+    asks = [cut_function(text, f"  function {h}(") for h in ("limAsk", "askPreview", "askLimitPreview", "askGiveBack", "askLanding", "endChanged")]
+    check("sayReading(lead.text, lead.bad)" in reading and text.count("sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: '") == refusals == 8
+          and all("sayReading('Asking the staff.')" in a or "sayReading(wait ? '' : 'Asking the staff.')" in a for a in asks) and "sayReading('')" in cut_function(text, "  function askPreview() {") and "sayReading(wait ? ''" in asks[0],
+          f"Q10: the foot says the reading's head line and whether it is bad, \"Asking the staff.\" wherever the reading's place says it, \"The staff refuses it.\" and bad wherever it says it refuses ({refusals} places), and nothing where the reading's place is emptied")
+    check("sayReading('')" in cut_function(text, "  function openPaper(kind, o) {") and "sayReading('')" in cut_function(text, "  function dropPaper() {")
+          and "$('o-pv').scrollIntoView" in text[text.index("$('p-reading-line').addEventListener('click'"):][:200] or "pv.scrollIntoView" in text[text.index("$('p-reading-line').addEventListener('click'"):][:260],
+          "Q10: openPaper and dropPaper hide the foot's sentence, and its click brings the reading into view")
+    # Q11
+    needs_code = cut_function(text, "  function needsWords(kind, keys) {") + "\n" + re.search(r"^  var NEEDS_WORD = .*$", text, re.M).group(0) + r"""
+function main() { return [needsWords('keep_supplied', ['floor', 'ships', 'source']), needsWords('keep_supplied', ['source']), needsWords('hold', ['ships', 'air_groups', 'land_units', 'source']), needsWords('patrol', ['submarines']), needsWords('deny', ['ships', 'air_groups']), needsWords('hold', [])]; }
+"""
+    nw = run_in_node(needs_code, None)
+    check(nw == ["Not yet given: the days of supply, a ship, the source.", "Not yet given: the source.", "Not yet given: ships and forces, air groups, land units, the source.", "Not yet given: boats.", "Not yet given: ships and forces, air groups.", ""],
+          f"Q11: needsWords says what the order still needs, in the order `missing` gives it ({nw})")
+    model_text = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
+    need_fn = cut_function(text, "  function limNeeds() {")
+    check('<div id="p-needs" hidden></div>' in foot and "function needsWords(" in model_text and "needsWords(k, missing(k, lim, supplyFloor()))" in need_fn and "paper.kind === 'staff'" in need_fn
+          and "limNeeds()" in cut_function(text, "  function limAsk() {") and "limNeeds()" in cut_function(text, "  function endChanged() {") and "sayNeeds('')" in cut_function(text, "  function openPaper(kind, o) {") and "sayNeeds('')" in cut_function(text, "  function dropPaper() {")
+          and text.count("No ship named yet.") == 1,
+          "Q11: p-needs is in the foot, drawn from needsWords of `missing` at every change and on a new order to the staff only, in the paper's plain ink; the sentences beside the blanks stand")
+    # Q12
+    held = "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }"
+    check(css.count(held) == 1 and css[:css.index(held)].count("{") == css[:css.index(held)].count("}") and "@media (min-width: 760px) { #paper .pfoot {" not in css,
+          "Q12: the foot is held at the bottom of the paper at every width: its rule stands outside every @media")
+    # Q13, where this check can hold it: the pieces that stay
+    check("function limRankLine()" in text and "'Limits · ' + foldLine(kind, lim)" in cut_function(text, "  function limSummary() {") and "limitBodies" in text and "sentLimits" in text
+          and "$('p-says').textContent = ''" in text and form.index('id="p-says"') < form.index('id="p-foot"') and form.index('id="o-dry-says"') < form.index('id="p-says"'),
+          "Q13: the row of rank, the foot's line of limits and what is sent stand as they were; NOT SENT and the question before a draft is torn up stand directly above the foot")
+    check("width: min(400px, calc(100% - var(--sp-w) - 48px))" in css, "Q13: the paper's width is as it was (stage 3 changes it)")
 
 
 def the_readings_mends():
@@ -1210,6 +1552,9 @@ def the_empty_floor():
         supply."; with {days: null} and with no `dos` it is "".
     C8. The line is the first thing in `o-supply` (`id="o-holds"`, before the row of `o-floor`), filled when a supply order's paper
         opens and hidden while it is empty.
+        (Amended Nov 30, 2026, decision 0252, stage 2: C7 and C8 are ended. `holdsLine` and `id="o-holds"` are gone from the page: what the place holds is
+        said in the strip (Q4 and Q5 of `one_paper_for_every_order`: "5 days at 5 t a day"), for every order about a base of ours
+        and not for a supply order alone. The first thing in `o-supply` is the row of `o-floor`.)
 
     What it sends: a supply order signed with 2 and 5, Merrowdale and Saltmere sends what it sent before this stage, key for key.
     The one change is that a paper left untouched can no longer be signed, where it sent `floor_days` 30. The interval's row still
@@ -1263,17 +1608,12 @@ function main() {
     # C6
     check("$('o-floor')" in cut_function(text, "  function openPaper(kind, o) {") and "f.focus" in cut_function(text, "  function openPaper(kind, o) {"),
           "C6: opening a supply order's paper puts the focus on the days-of-supply blank")
-    # C7
-    code = "".join(cut_function(text, h) + "\n" for h in ("  function commas(n)", "  function dayCount(", "  function holdsLine(")) + "function main() { return [holdsLine('Thornwick', { days: '5' }), holdsLine('Thornwick', { days: '1' }), holdsLine('Thornwick', { days: null }), holdsLine('Thornwick')]; }"
-    said = run_in_node(code, None)
-    check(said == ["Thornwick holds 5 days of supply.", "Thornwick holds 1 day of supply.", "", ""], f"C7: the line says what the place holds, and nothing where there is no figure ({said})")
-    check("holdsLine(best.name, best.base && best.base.days_of_supply)" in cut_function(text, "  function openDraft(best, first) {") and "dos = b.days_of_supply || {}" in text and "dos.days != null ? dayCount(dos.days)" in text,
-          "C7: the paper reads the same days_of_supply of the place that the card's \"Days of supply\" row reads")
-    # C8
-    supply = text[text.index('<div id="o-supply"'):text.index('<div id="p-face"')]
-    check(re.search(r'<div id="o-supply" hidden>\s*<div id="o-holds" hidden></div>\s*<div class="frow">', supply) is not None and supply.index('id="o-holds"') < supply.index('id="o-floor"')
-          and "hl.hidden = !hl.textContent" in cut_function(text, "  function openDraft(best, first) {"),
-          "C8: the line of what the place holds is the first thing in o-supply, before the floor's row, and hidden while empty")
+    # C7 and C8, as amended on Nov 30, 2026 (decision 0252, stage 2): the line is ended; the strip says what the place holds (Q4 and Q5 of `one_paper_for_every_order`)
+    check("holdsLine" not in text and 'id="o-holds"' not in text and "days_of_supply" in cut_function(text, "  function stripTarget() {") and "dos = b.days_of_supply || {}" in text and "dos.days != null ? dayCount(dos.days)" in text,
+          "C7: holdsLine is gone; the strip reads the same days_of_supply of the place that the card's \"Days of supply\" row reads")
+    supply = text[text.index('<div id="o-supply"'):text.index('id="p-forces"')]
+    check(re.search(r'<div id="o-supply" hidden>\s*<div class="frow"><label class="fl" for="o-floor">', supply) is not None and 'id="o-holds"' not in supply,
+          "C8: the first thing in o-supply is the row of the floor")
 
 
 def the_fold_and_the_keys():
@@ -3615,6 +3955,7 @@ def your_plan_on_the_order_paper(bridge):
         `p-acts-t`, whose first child is its label, `<span class="pl" id="p-plan-sum">YOUR PLAN</span>`. The page's text holds no
         `<details` with the id `p-plan` and no `$('p-plan').open`. `planHead` still says "YOUR PLAN \u00b7 " and the model's words
         in `p-plan-sum`, and when it is shown is as it was.)
+        (Amended Nov 30, 2026, decision 0252, stage 2: `p-plan` comes before `p-limits`, after `p-forces`: the order is Q1's.)
     P2. The page holds the functions `planLines(`, `writtenUnder(` and `planSummary(` and the words "WRITE IT", "LEAVE IT TO THE STAFF",
         "left to the staff" and "By the end of". It does not hold "Sails from": the forces' source is "Supplied from", as LIMITS has it.
 
@@ -3656,9 +3997,9 @@ def your_plan_on_the_order_paper(bridge):
     text = page_text()
     # P1
     at = lambda i: text.index(f'id="{i}"')
-    check(at("p-limits") < at("p-plan") < at("p-acts-t") and '<div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>' in text
+    check(at("p-forces") < at("p-plan") < at("p-limits") < at("p-acts-t") and '<div class="pp" id="p-plan" hidden><span class="pl" id="p-plan-sum">YOUR PLAN</span><div id="p-plan-body"></div></div>' in text
           and not re.search(r'<details[^>]*id="p-plan"', text) and "$('p-plan').open" not in text,
-          "P1: the order paper has the part p-plan, not a fold, after p-limits and before p-acts, whose label begins YOUR PLAN")
+          "P1: the order paper has the part p-plan, not a fold, after p-forces and before p-limits, whose label begins YOUR PLAN")
     end = cut_function(text, "  function planEnd() {")
     check("'control_island'" in end and "paper.kind !== 'staff'" in end and "WATCH" in end and "part.hidden = !end" in cut_function(text, "  function drawPlan(focusId) {"),
           "P1: it is shown for a new order to the staff whose end is control_island, and for no other paper and not in a watched game")
@@ -6672,6 +7013,7 @@ def main():
     the_face_and_the_fold()
     every_limit_is_the_commanders()
     limits_stand_open()
+    one_paper_for_every_order()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
