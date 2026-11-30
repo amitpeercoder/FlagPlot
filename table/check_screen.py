@@ -1343,7 +1343,10 @@ async function main() {
           f"Q5: a direct order has where the unit lies, as the Where row of its card has it ({[ds['force'], ds['land'], ds['landAboard'], ds['air'], ds['airAboard'], ds['boat']]})")
     check(ds["cleared"] == [None, True] and ds["dropped"] is None, f"Q5: clearing the strip empties and hides it, and an answer that comes after is dropped ({ds['cleared']}, {ds['dropped']})")
     check("stripClear()" in cut_function(text, "  function openPaper(kind, o) {") and "stripClear()" in cut_function(text, "  function dropPaper() {"), "Q5: openPaper and dropPaper empty and hide the strip")
-    check(text.count("api('measure', { question: 'sea_route'") == 1 and "api('measure'" in cut_function(text, "  function drawStrip() {") and cut_function(text, "  function drawStrip() {").count("api(") == 1,
+    # Scoped to drawStrip: the claim is that the strip makes one call, of `measure`, and no other. The page has other `measure sea_route`
+    # calls elsewhere (the force paper's list of bases to base a force at), so a count over the whole page would say nothing of the strip.
+    strip = cut_function(text, "  function drawStrip() {")
+    check(strip.count("api('measure', { question: 'sea_route'") == 1 and strip.count("api(") == 1,
           "Q5: the strip makes one call of `measure` and no other call of any tool")
     # Q6
     check("holdsLine" not in text and "o-holds" not in text and "holds 5 days of supply" not in text, "Q6: holdsLine and o-holds are gone from the page's text")
@@ -2942,6 +2945,87 @@ def a_refusal_at_dusk_through_a_bridge(sim_cli, port):
         finally:
             process.send_signal(signal.SIGTERM)
             process.wait(30)
+
+
+def a_force_is_based_and_sent_to_the_yard_through_a_bridge(sim_cli, port):
+    """The force card's two direct orders, base the force at a port and send it to the yard (the table's task, after decisions 0245 and 0219),
+    on scenario 20a (an anchorage, a yard port, a bare anchorage and the enemy's): the page's text, then a game played with the calls the
+    page makes, each order given and read back from the seat's own view."""
+    print("-- a force based at a port and sent to the yard: scenario 20a, the Allied seat", flush=True)
+    repo = os.path.dirname(HERE)
+    text = page_text()
+    # The paper. Nothing is chosen for him: no port ticked, no yard ticked; the list is by the sea's distance, each port with its miles; the
+    # yard is asked of the tool (`measure`) and drawn only where the engine accepts it; the orders are the engine's two kinds.
+    check('id="f-base"' in text and 'id="f-basefrom"' in text and 'id="f-yard"' in text and "Base the force at a port" in text and "Send to the yard" in text
+          and "<legend>BASE THE FORCE AT</legend>" in text, "the force's paper has Base the force at a port and Send to the yard, the first with its list of ports")
+    check("c.name = 'homeport'; c.value = num(r.b.base.handle); c.checked = false" in text and "$('f-base').checked = false" in text and "$('f-yard').checked = false" in text,
+          "no port and no yard is ticked when the paper opens: nothing is chosen for him")
+    check("question: 'sea_route', from: h, to: b.base.handle" in text and "question: 'yard', task_force: h" in text and "y.order === 'accepted'" in text,
+          "the ports are ordered by what `measure` says of the way by sea, and the yard is offered where `measure` says the engine accepts it")
+    check("port_size" not in cut_function(text, "  function setupBaseAndYard(fhere) {"), "the list of bases to base a force at asks for no port size: the engine asks only that the base be the side's")
+    check("kind: 'set_home_port', base: +port.value" in text and "kind: 'send_to_yard'" in text and "case 'set_home_port'" in text and "case 'send_to_yard'" in text,
+          "the paper sends the engine's two kinds, and an order in force of either is read in words")
+    check("'Based at'" in text and "hp.handle" in text, "the force's card gives its present base")
+    for name in ("setupBaseAndYard", "forceCosts"):
+        check(text.count("function " + name + "(") == 1, f"the helper {name} is named once among the page's functions")
+    check(len(re.findall(r"\bfunction (setupBaseAndYard|forceCosts)\b", text)) == 2 and not re.search(r"\bvar (setupBaseAndYard|forceCosts)\b", text),
+          "neither new helper is also a variable of the page")
+    # The game.
+    command = [sys.executable, os.path.join(HERE, "serve.py"), os.path.join(repo, "data", "scenarios", "20a_ship_repair.toml"), "--seat", "allied", "--port", str(port), "--sim-cli", sim_cli]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    try:
+        check(process.stdout.readline().startswith("The table is at "), "the bridge is up on scenario 20a, the Allied seat")
+        call = lambda tool, arguments=None: post(f"http://127.0.0.1:{port}/call", {"tool": tool, "arguments": arguments or {}})["ok"]
+        ports = call("list_bases")["bases"]
+        check([b["base"]["handle"] for b in ports] == ["base:1", "base:2", "base:3"], "the side's three bases are listed by the bases tool, the enemy's not among them")
+        check(call("get_entity", {"handle": "task_force:1"})["entity"]["home_port"] is None, "the force's present base is told by get_entity: none yet")
+        miles = {b["base"]["handle"]: call("measure", {"question": "sea_route", "from": "task_force:1", "to": b["base"]["handle"]})["distance_nm"] for b in ports}
+        check(miles == {"base:1": 0, "base:2": 160, "base:3": 160}, f"the way by sea from Repair force 1 to each port, from measure ({miles})")
+        yard_here = call("measure", {"question": "yard", "task_force": "task_force:1"})
+        yard_port = call("measure", {"question": "yard", "task_force": "task_force:2"})
+        check(yard_here["order"] == "refused" and yard_port["order"] == "accepted", "the yard is refused for a force at a base with no yard and accepted for one at the yard port: the second only is offered")
+        check(yard_port["days_away"] == 34 and yard_port["return_day"] == 35 and yard_port["passage_days"] == 4
+              and sorted((s["ship"]["handle"], s["days_of_repair"]) for s in yard_port["ships"]) == [("ship:3", 30), ("ship:4", 12)],
+              "what the yard costs, as measure says it: 34 days away, back on day 35, 30 and 12 days of repair")
+        given = call("issue_orders", {"orders": [{"unit": "task_force:1", "order": {"kind": "set_home_port", "base": 3}},
+                                                 {"unit": "task_force:2", "order": {"kind": "send_to_yard"}}]})
+        check([r["status"] for r in given["results"]] == ["queued", "queued"], "both direct orders are taken: set_home_port for Repair force 1, send_to_yard for Repair force 2")
+        call("end_day")
+        home = call("get_entity", {"handle": "task_force:1"})["entity"]["home_port"]
+        check(home and home["handle"] == "base:3" and home["name"] == "Placeholder bare anchorage", "read back from the seat's view: Repair force 1 is based at the bare anchorage")
+        force_two = [f for f in call("list_forces")["task_forces"] if f["task_force"]["handle"] == "task_force:2"][0]
+        check(force_two["status"] == "away_at_yard", "read back: Repair force 2 is away at the yard")
+        away = call("measure", {"question": "yard", "task_force": "task_force:2"})
+        check(away["away"] is True and away["return_day"] == 35 and away["port"]["handle"] == "base:2", "read back: it is back on day 35, as the preview said")
+        events = call("events", {"day": 1})["events"]
+        check(any("back on day 35" in e["text"] for e in events), "the war diary of the day says the force left for the yard and is back on day 35")
+    finally:
+        process.send_signal(signal.SIGTERM)
+        process.wait(30)
+
+
+def a_force_is_based_at_a_base_of_port_size_nought(sim_cli, port):
+    """On the map from Papua to Midway every hex has a port of size 0 (lighters only). The engine refuses a home port only if the base does not
+    exist or is not the side's, so a base of size 0 is offered and accepted: the wide sea's placeholder game, the Allied seat."""
+    print("-- a force based at a base of port size 0: the wide sea's placeholder game", flush=True)
+    repo = os.path.dirname(HERE)
+    scenario = os.path.join(repo, "data", "scenarios", "wide-map", "placeholder_the_wide_sea.toml")
+    command = [sys.executable, os.path.join(HERE, "serve.py"), scenario, "--seat", "allied", "--port", str(port), "--sim-cli", sim_cli,
+               "--map", os.path.join(repo, "data", "map", "papua_to_midway.csv")]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    try:
+        check(process.stdout.readline().startswith("The table is at "), "the bridge is up on the wide sea's placeholder game")
+        call = lambda tool, arguments=None: post(f"http://127.0.0.1:{port}/call", {"tool": tool, "arguments": arguments or {}})["ok"]
+        bases = call("list_bases")["bases"]
+        check(bases and all(b["port_size"] == 0 for b in bases), f"every base of the side has a port of size 0 ({[b['port_size'] for b in bases]})")
+        force = call("list_forces")["task_forces"][0]["task_force"]["handle"]
+        far = [b["base"]["handle"] for b in bases if call("measure", {"question": "sea_route", "from": force, "to": b["base"]["handle"]})["distance_nm"]]
+        check(far, "a base of port size 0 away from the force is measured by sea, as the list measures it")
+        given = call("issue_orders", {"orders": [{"unit": force, "order": {"kind": "set_home_port", "base": int(far[0].split(":")[1])}}]})
+        check(given["results"][0]["status"] == "queued", "set_home_port to a base of port size 0 is taken")
+    finally:
+        process.send_signal(signal.SIGTERM)
+        process.wait(30)
 
 
 def http(method, url, body=None):
@@ -7442,6 +7526,8 @@ def main():
     the_patrol_through_the_page(args.sim_cli, args.port)
     the_intelligence_through_a_bridge(args.sim_cli, args.port)
     a_force_followed_through_a_bridge(args.sim_cli, args.port)
+    a_force_is_based_and_sent_to_the_yard_through_a_bridge(args.sim_cli, args.port)
+    a_force_is_based_at_a_base_of_port_size_nought(args.sim_cli, args.port)
     a_refusal_at_dusk_through_a_bridge(args.sim_cli, args.port)
     dated_directives_through_a_bridge(args.sim_cli, args.port, args.hold)
     print("-- the bridge started with a scenario: table/check_watch.py", flush=True)

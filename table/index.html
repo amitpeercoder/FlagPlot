@@ -709,6 +709,13 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       </div>
       <fieldset id="f-ships" hidden><legend>DETACH AS A NEW FORCE</legend></fieldset>
       <fieldset id="f-join" hidden><legend>JOIN</legend></fieldset>
+      <div class="frow" id="f-baserow" hidden><span class="fl">Base</span><span class="seg">
+        <label><input type="checkbox" id="f-base"><span>Base the force at a port</span></label></span>
+      </div>
+      <fieldset id="f-basefrom" hidden><legend>BASE THE FORCE AT</legend></fieldset>
+      <div class="frow" id="f-yardrow" hidden><span class="fl">Yard</span><span class="seg">
+        <label><input type="checkbox" id="f-yard"><span>Send to the yard</span></label></span>
+      </div>
     </div>
     <div id="p-unit" hidden></div>
   </div>
@@ -1748,6 +1755,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         case 'detach': text('detach ' + plural((o.ships || []).length, 'ship') + ' as a new force'); break;
         case 'join': text('join '); ref(handle(o.into, 'task_force')); break;
         case 'stand_down': text('stand down in port'); break;
+        case 'set_home_port': text('base the force at '); ref(handle(o.base, 'base')); break;
+        case 'send_to_yard': text('go to the yard'); break;
         case 'form_task_force': text('form a force of ' + plural((o.ships || []).length, 'ship')); break;
         case 'set_air_mission': if (o.mission === 'base_strike' && o.target_base != null) { text('strike '); ref('base:' + o.target_base); } else text((MISSION[o.mission] || String(o.mission).replace(/_/g, ' ')).toLowerCase()); break;
         case 'set_search_arc': text('search ' + (+o.from_deg === +o.to_deg ? 'all round' : deg3(+o.from_deg) + ' to ' + deg3(+o.to_deg)) + ', out to ' + Math.round(+o.range_nm) + ' miles'); break;
@@ -2992,6 +3001,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       body.appendChild(row); }
     var ships = el('div'); body.appendChild(ships);
     api('get_entity', { handle: h }).then(function (a) {
+      var kvg = body.querySelector('.kv'), hp = a.entity && a.entity.home_port; if (kvg && hp) { if (hp.name) M.names[hp.handle] = cleanName(String(hp.name)); kvg.appendChild(el('span', '', 'Based at')); kvg.appendChild(rich('span', '', hp.handle)); }
       var list = (a.entity && a.entity.ships) || [], mine = {}; FORCE_SHIPS[h] = list.map(function (x) { return x.ship.handle; }); list.forEach(function (x) { mine[x.ship.handle] = true; if (x.ship.name) M.names[x.ship.handle] = cleanName(x.ship.name); });
       listOf(ships, 'MEN ABOARD', M.units.filter(function (u) { return (u.aboard || []).some(function (b) { return mine[b.ship.handle]; }); }).map(function (u) { return u.land_unit.handle + ': ' + commas(u.men_aboard); }), 'men');
       airList(ships, 'AIR GROUPS ABOARD', M.air.filter(function (x) { return x.location && mine[x.location.handle]; })); showReach(M.air.filter(function (x) { return x.location && mine[x.location.handle]; }), f.place);
@@ -5676,7 +5686,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // touched for a place, a course or an arc; the chart draws what is drafted while it is open. Signing closes it and the order is
   // under SIGNED; a refusal keeps it open and says NOT SENT line by line.
   var force = null, paper = null;
-  var ORDER_LABEL = { set_speed: 'Speed', set_readiness: 'Readiness', set_route: 'Course', fuel_from: 'Fuel', detach: 'Detach', join: 'Join', stand_down: 'Stand down', set_air_mission: 'Mission', set_search_arc: 'Search arc', set_posture: 'Posture', march: 'March', set_activity: 'Doing', station: 'Station' };
+  var ORDER_LABEL = { set_speed: 'Speed', set_readiness: 'Readiness', set_route: 'Course', fuel_from: 'Fuel', detach: 'Detach', join: 'Join', stand_down: 'Stand down', set_home_port: 'Base', send_to_yard: 'Yard', set_air_mission: 'Mission', set_search_arc: 'Search arc', set_posture: 'Posture', march: 'March', set_activity: 'Doing', station: 'Station' };
   var STAFF_HANDS = 'you keep it out of the staff’s plans';
   var HELD_BY_YOU = 'Yours: ' + STAFF_HANDS;
   var RETURNED = 'Returned to the staff. The staff may use it again from dusk.';
@@ -5767,7 +5777,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     $('p-says').textContent = ''; $('o-dry-says').textContent = ''; $('o-pv').hidden = true; $('p-dry').hidden = true; sendingOff($('p-sign')); $('p-sign').disabled = true;
     $('p-head').textContent = headLine(kind); $('p-title').textContent = ''; if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') $('p-title').appendChild(refTo(o.unit, o.name));
     var back = $('p-back'); back.hidden = !from; if (from) back.textContent = '← BACK TO ' + from.title.toUpperCase();
-    if (kind === 'force') { $('p-force').hidden = false; setupForce(o.force); paper.draft = forceDraft; }
+    if (kind === 'force') { $('p-force').hidden = false; setupForce(o.force); paper.draft = forceDraft; paper.update = forceCosts; }
     else if (kind === 'staff') { $('p-staff').hidden = false; openDraft(o.target, o.first); }
     else { var box = $('p-unit'); box.textContent = ''; box.hidden = false; var c = o.build(box); paper.draft = c.draft; paper.update = c.update; paper.onSigned = c.onSigned || null; }
     if (kind !== 'staff' && kind !== 'limit' && kind !== 'giveback' && kind !== 'landing') drawStrip();
@@ -5799,6 +5809,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       if (e.type === 'change') {
         if (e.target.name === 'spd') $('f-kn').hidden = fPick('spd') !== 'knots';
         if (e.target.id === 'f-fuel') $('f-fuelfrom').hidden = !$('f-fuel').checked;
+        if (e.target.id === 'f-base') $('f-basefrom').hidden = !$('f-base').checked;
         if (e.target.name === 'shp') { $('f-ships').hidden = fPick('shp') !== 'detach'; $('f-join').hidden = fPick('shp') !== 'join'; }
         if (e.target.id === 'f-crs') { if ($('f-crs').checked) startRoute(); else { force.route = []; stopRoute(); showRoute(); } }
       }
@@ -5831,6 +5842,41 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         var l = el('label'), c = el('input'); c.type = 'radio'; c.name = 'fuelfrom'; c.value = o.task_force.handle; c.checked = !ff.querySelector('input'); l.appendChild(c); l.appendChild(document.createTextNode(' ' + cleanName(o.task_force.name))); ff.appendChild(l); fr.hidden = false;
       }).catch(function () {});
     });
+    setupBaseAndYard(fhere);
+  }
+  // Base the force at one of the side's ports (set_home_port) and send it to the yard (send_to_yard). Nothing is chosen for him: the list of
+  // ports starts with none ticked, nearest by sea first, each with its distance; the yard is offered only where the engine accepts it, and
+  // what it costs is what `measure` says of it (rule 04, "The yard"). Where the order cannot act now it is not drawn, as Join and Stand down are not.
+  function setupBaseAndYard(fhere) {
+    var h = fhere.task_force.handle, fb = $('f-basefrom'), still = function () { return force && force.f === fhere; };
+    $('f-base').checked = false; $('f-baserow').hidden = true; fb.hidden = true; while (fb.children.length > 1) fb.removeChild(fb.lastChild);
+    $('f-yard').checked = false; $('f-yardrow').hidden = true; force.yard = null;
+    api('get_entity', { handle: h }).then(function (a) {
+      var home = a.entity && a.entity.home_port ? a.entity.home_port.handle : null;
+      var ports = M.bases.filter(function (b) { return b.base.handle !== home; });
+      return Promise.all(ports.map(function (b) {
+        return api('measure', { question: 'sea_route', from: h, to: b.base.handle }).then(function (m) { return { b: b, nm: m && m.route_found && m.distance_nm != null ? +m.distance_nm : null }; }).catch(function () { return { b: b, nm: null }; });
+      }));
+    }).then(function (rows) {
+      if (!still() || !rows.length) return;
+      rows.sort(function (x, y) { return (x.nm == null) - (y.nm == null) || x.nm - y.nm || byName({ label: cleanName(x.b.base.name) }, { label: cleanName(y.b.base.name) }); });
+      rows.forEach(function (r) {
+        var l = el('label'), c = el('input'); c.type = 'radio'; c.name = 'homeport'; c.value = num(r.b.base.handle); c.checked = false; l.appendChild(c);
+        l.appendChild(document.createTextNode(' ' + cleanName(r.b.base.name) + ', ' + (r.nm == null ? 'no way by sea' : r.nm === 0 ? 'where it lies' : commas(Math.round(r.nm)) + ' miles'))); fb.appendChild(l);
+      });
+      $('f-baserow').hidden = false;
+    }).catch(function () {});
+    if (fhere.status !== 'underway' && fhere.status !== 'away_at_yard' && M.bases.some(function (b) { return sameHex(b.place, fhere.place); })) {
+      api('measure', { question: 'yard', task_force: h }).then(function (y) { if (still() && y && y.order === 'accepted' && !y.away) { force.yard = y; $('f-yardrow').hidden = false; paperShow(); } }).catch(function () {});
+    }
+  }
+  // What the yard would cost, as `measure` says it, while "Send to the yard" is ticked. Inside a day the engine works it from a start that
+  // has passed, so the day of return is left out there and the days away stand.
+  function forceCosts() {
+    var y = force && force.yard; if (!y || !$('f-yard').checked) return '';
+    var ships = (y.ships || []).map(function (s) { return cleanName(s.ship.name) + ', ' + s.days_of_repair + (s.days_of_repair === 1 ? ' day' : ' days') + ' of repair'; }).join('; ');
+    var back = y.inside_day ? '' : y.returns_before_end === false ? ' It would not be back before the game ends.' : y.return_day != null ? ' Back on day ' + y.return_day + (dateOf(y.return_day - 1) ? ' (' + dateOf(y.return_day - 1) + ')' : '') + '.' : '';
+    return 'Away ' + y.days_away + (y.days_away === 1 ? ' day' : ' days') + ' at ' + cleanName(y.port.name) + ', the passage ' + y.passage_days + (y.passage_days === 1 ? ' day' : ' days') + '.' + back + (ships ? ' ' + ships + '.' : '');
   }
   // The course: each touch of the chart adds a waypoint, in order, while the course is being set. A waypoint but the last may be
   // marked to act at (halt for work there) or to stand at (wait out the night there). The list is in the paper, which stays open.
@@ -5870,6 +5916,10 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       orders.push({ unit: unit, order: { kind: 'detach', ships: picked } }); words.push('Detach ' + picked.length + (picked.length > 1 ? ' ships' : ' ship') + ' as a new force.'); }
     if (shp === 'join') { var into = document.querySelector('#f-join input:checked'); if (!into) return { error: 'No other force is here.', words: words }; orders.push({ unit: unit, order: { kind: 'join', into: into.value } }); words.push('Join ' + into.parentNode.textContent.trim() + '.'); reshapes = true; }
     if (shp === 'down') { orders.push({ unit: unit, order: { kind: 'stand_down' } }); words.push('Stand down in port.'); reshapes = true; }
+    if ($('f-base').checked) { var port = document.querySelector('#f-basefrom input:checked'); if (!port) return { error: 'Choose the port.', words: words.concat('Base the force: choose the port.') };
+      orders.push({ unit: unit, order: { kind: 'set_home_port', base: +port.value } }); words.push('Base the force at ' + port.parentNode.textContent.trim().replace(/, (where it lies|no way by sea|[\d,]+ miles)$/, '') + '.'); }
+    if ($('f-yard').checked) { if ($('f-crs').checked || $('f-fuel').checked || shp) return { error: 'A force goes to the yard or does something else with its ships or its course, not both.', words: words };
+      orders.push({ unit: unit, order: { kind: 'send_to_yard' } }); words.push('Send to the yard.'); }
     return { orders: orders, words: words, reshapes: reshapes };
   }
   // ---- signing: a unit's order ----
