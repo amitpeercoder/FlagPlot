@@ -1,8 +1,8 @@
 # History on the objectives scale: the 39 days, 7 August to 14 September 1942
 
-Status: a fact sheet for decision 0250, rule 8a ("History's line comes before the freeze"), and its "Research wanted", item 1. Gathered Nov 30, 2026, from the rows on file in `data/oob/`. It proposes no weight, level or figure and judges nothing. A dispute is shown as a range with each row. A missing fact is a named gap. No row was added and no data file changed. Nothing from `references/` was read, and no game, batch or baseline was read or cited: this is the record only. The scenario's ship list was read with `sim-cli resolve data/scenarios/07_full_slice.toml`, which prints the file and runs no game. Read against the rows by the architect on Nov 30, 2026, who worked section 7 again on the scale as the designer's second word of that day left it (every weight but men's doubled), added section 7e, and ruled on the three notes at the end; the rulings are in decision 0250, "History's line, read".
+Status: a fact sheet for decision 0251, rule 8a ("History's line comes before the freeze"), and its "Research wanted", item 1. Gathered Nov 30, 2026, from the rows on file in `data/oob/`. It proposes no weight, level or figure and judges nothing. A dispute is shown as a range with each row. A missing fact is a named gap. No row was added and no data file changed. Nothing from `references/` was read, and no game, batch or baseline was read or cited: this is the record only. The scenario's ship list was read with `sim-cli resolve data/scenarios/07_full_slice.toml`, which prints the file and runs no game. Read against the rows by the architect on Nov 30, 2026, who worked section 7 again on the scale as the designer's second word of that day left it (every weight but men's doubled), added section 7e, and ruled on the three notes at the end; the rulings are in decision 0251, "History's line, read".
 
-The scale is the one in decision 0250: rule 5 with rule 5a, the horizon of rule 4 (184 days), and rule 3 (a damaged ship is counted by the days she is away). The weights used below, as that record states them:
+The scale is the one in decision 0251: rule 5 with rule 5a, the horizon of rule 4 (184 days), and rule 3 (a damaged ship is counted by the days she is away). The weights used below, as that record states them:
 
 | Objective | Weight |
 | --- | --- |
@@ -176,7 +176,7 @@ Damaged or hurt with no days away on file, or not by the enemy: William Ward Bur
 
 ## 2. Men lost ashore, each side, in the window
 
-Counted from the fights the rows name. "Lost" is read as the baseline's sentence in decision 0250 reads it for the Japanese side: killed, taken prisoner, and died of hunger or sickness. Men lost at sea in a sunk transport are not ashore and are listed apart at the end. Nothing here is a sum the rows themselves print for the window, except where said.
+Counted from the fights the rows name. "Lost" is read as the baseline's sentence in decision 0251 reads it for the Japanese side: killed, taken prisoner, and died of hunger or sickness. Men lost at sea in a sunk transport are not ashore and are listed apart at the end. Nothing here is a sum the rows themselves print for the window, except where said.
 
 ### 2a. Japanese men lost ashore
 
@@ -395,7 +395,7 @@ So history's line on the scale, for the scenario's own ships, is an Allied margi
 
 ### 7e. The line as the architect ruled it is read: the whole record's ships, and the field by the objective's own meaning
 
-Added by the architect on Nov 30, 2026 (decision 0250, "History's line, read", rulings 1 and 3). Two things differ from 7a to 7c, and nothing else.
+Added by the architect on Nov 30, 2026 (decision 0251, "History's line, read", rulings 1 and 3). Two things differ from 7a to 7c, and nothing else.
 
 **The ships are the whole record's** (section 1e), each at the engine's kind. The scenario's invented ships stand where these ships stood, and a game can sink them, so a line of the list's 40 named ships alone would call a game that repeats Savo 32 points worse than history. The kinds, by the architect's ruling: a heavy or a light cruiser is the engine's cruiser; a destroyer-transport is a destroyer, as the scenario's own fast transports are; a seaplane carrier is an auxiliary. Left out: South Dakota's grounding and William Ward Burrows aground, which the enemy did not do and no game can; the ships with no days found. In a range: George F. Elliott (her loss is disputed, SF 1940), Yayoi (sunk off Vakuta Island in the operation against Milne Bay, which the scenario does not play), and the ships whose return rests on a row that is low and unconfirmed (Aoba, Kinugasa, Hagikaze, Shirakumo), each 0 at the low.
 
