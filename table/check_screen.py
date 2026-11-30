@@ -2357,7 +2357,7 @@ def a_read_that_fails():
     page's own functions run in node. Written by the architect before the build; the words and figures here are his and are
     changed by nobody else.
 
-    Every word a player reads that this adds: "Reading what is offered." (H3), "1 could not be read" and "2 could not be read"
+    Every word a player reads that this adds: "Reading what is offered." (H3), "not all could be read"
     (H4), and READ AGAIN (H4). None goes.
 
     The read.
@@ -2372,10 +2372,13 @@ def a_read_that_fails():
 
     What a line says.
     H3. `countSays(named, offered, reading, failed)`, a new pure function, is what a line's count says: where `reading` is true it
-        is "Reading what is offered."; else it is `countWords(named, offered)`, and where `failed` is above 0, that and " · "
-        and the number and " could not be read". (0, 0, true, 0) is "Reading what is offered."; (0, 2, false, 0) is "0 named of 2
-        offered"; (1, 14, false, 1) is "1 named of 14 offered · 1 could not be read"; (0, 13, false, 2) is "0 named of 13
-        offered · 2 could not be read". So a line never says "0 named of 0 offered" while its forces are being read.
+        is "Reading what is offered."; else it is `countWords(named, offered)`, and where `failed` is above 0, that and " \u00b7 not
+        all could be read". (0, 0, true, 0) is "Reading what is offered."; (0, 2, false, 0) is "0 named of 2 offered"; (1, 14,
+        false, 1) is "1 named of 14 offered \u00b7 not all could be read"; (0, 13, false, 2) is "0 named of 13 offered \u00b7 not
+        all could be read". So a line never says "0 named of 0 offered" while its forces are being read. (Mended by the architect
+        on reading pull request 871, Nov 30, 2026: the statement first had the number that failed, "2 could not be read". What
+        fails is a read of a force, a base or a ship, and what is offered is units: on a hold whose every read failed the line
+        said "0 named of 15 offered \u00b7 16 could not be read", two counts of different things side by side.)
     H4. The two lines whose units are read through `limGet` say their count so, on the paper (`lim-KEY-count`) and in the list
         (`p-list-count` and `p-list-count-foot`): Ships and forces (and a supply order's Ships), and Protected ships, with
         `limReading(limEnt)` and `limFailed(limEnt)`. Every other line says `countWords` as it did. Where `limFailed(limEnt)` is
@@ -2428,14 +2431,14 @@ async function main() {
 """
     r = run_in_node(code, None)
     check(r["reading"] == [True, 0, False, 2, False, 0], f"H2: limReading is true where any value is null and limFailed counts the values that failed ({r['reading']})")
-    check(r["says"] == ["Reading what is offered.", "0 named of 2 offered", "1 named of 14 offered \u00b7 1 could not be read", "0 named of 13 offered \u00b7 2 could not be read", "Reading what is offered."],
-          f"H3: countSays says \"Reading what is offered.\" while reading, else the count and where a read failed \" \u00b7 N could not be read\" ({r['says']})")
+    check(r["says"] == ["Reading what is offered.", "0 named of 2 offered", "1 named of 14 offered \u00b7 not all could be read", "0 named of 13 offered \u00b7 not all could be read", "Reading what is offered."],
+          f"H3: countSays says \"Reading what is offered.\" while reading, else the count and where a read failed \" \u00b7 not all could be read\" ({r['says']})")
     check(r["first"] == [None, None, None, 1] and r["after1"] == [None, [500]] and r["after2"] == [None, 2, [1500]] and r["after3"] == [{"failed": True}, 3, [40], 0] and r["kept"] == {"failed": True} and r["keptAsked"] == 3,
           f"H1: a failed get_entity is asked again, the second 500 ms after the first fails and the third 1500 ms after the second, three tries in all, then kept as failed and not asked a fourth time; null while a try is awaited or to come ({r['first']}, {r['after1']}, {r['after2']}, {r['after3']})")
     check(r["recovered"] == [{"ships": [1]}, 2, 500], f"H1: a try that answers is the answer ({r['recovered']})")
     check(r["putAway"] == [0, None, False, 1] and r["putAway2"] == [1, 0, 0],
           f"H1: an answer for a draft since put away is dropped and a retry that is due for it asks nothing ({r['putAway']}, {r['putAway2']})")
-    check(r["line"] == ["Reading what is offered.", "Reading what is offered.", "0 named of 0 offered", "0 named of 0 offered"] and r["line2"] == ["1 named of 14 offered \u00b7 1 could not be read", "0 named of 2 offered \u00b7 1 could not be read", "1 named of 14 offered", "1 named of 3 offered"],
+    check(r["line"] == ["Reading what is offered.", "Reading what is offered.", "0 named of 0 offered", "0 named of 0 offered"] and r["line2"] == ["1 named of 14 offered \u00b7 not all could be read", "0 named of 2 offered \u00b7 not all could be read", "1 named of 14 offered", "1 named of 3 offered"],
           f"H4: Ships and forces and Protected ships say their count by countSays and every other line by countWords ({r['line']}, {r['line2']})")
     # the page's text
     check("var LIM_TRIES = 3;" in text and not re.search(r"catch\(function \(\) \{ mine\[h\] = \{\}", text) and "mine[h] = { failed: true }" in text,
