@@ -158,6 +158,12 @@ pub struct Header {
     /// What the game was begun on (decision 0172, 1). A game file made
     /// before game files were pinned has none.
     pub pin: Option<Pin>,
+    /// The build the game was begun on (decision 0229, ruling 35): the
+    /// browser's door writes it, as the engine's name and the commit that
+    /// first made it. A game file made natively has none; a program that
+    /// reads the file leaves the key as it finds it, and `to_line` writes it
+    /// again, so a game taken up and taken out still names its build.
+    pub build: Option<String>,
 }
 
 impl Header {
@@ -190,6 +196,9 @@ impl Header {
         if let Some(pin) = &self.pin {
             header["inputs"] = pin.to_json();
         }
+        if let Some(build) = &self.build {
+            header["build"] = json!(build);
+        }
         serde_json::to_string(&header).expect("a header serialises")
     }
 
@@ -218,10 +227,15 @@ impl Header {
             None => None,
             Some(inputs) => Some(Pin::from_json(inputs).ok_or_else(bad)?),
         };
+        let build = match v.get("build") {
+            None => None,
+            Some(build) => Some(build.as_str().ok_or_else(bad)?.to_string()),
+        };
         Ok(Header {
             at,
             doctrine_version,
             pin,
+            build,
             scenario: v
                 .get("scenario")
                 .and_then(Value::as_str)
