@@ -16,7 +16,7 @@ Three things found there bear on the ruling:
 
 - **The pin does not see a change to the code alone.** It holds the rules version, the doctrine's version, the seed and the hash of the scenario and of each data file. A mend in a crate that raises neither version leaves the pin as it was, and `resume` would replay the game on the changed code with no word said. Natively that is guarded by nobody changing the program under a game; on a site rebuilt at every merge it is the common case.
 - **A game file holds calls and no answers,** so a replay on other code cannot tell by itself that it has become another game, unless a call happens to be refused.
-- **`trial` is not a read.** A kept game plays every dry run again when it is taken up (decision 0178, rule 20), and a dry run of the standard size on the 39 days is about 44 seconds natively.
+- **`trial` is not a read.** A kept game plays every dry run again when it is taken up (decision 0178, rule 20), and a dry run of the standard size on the 39 days is about 44 seconds natively. *The figure was stale when written and is corrected on Nov 30, 2026: under a second ("Stage 6 read", below, ruling 3). The ruling that rests on the sentence stands.*
 
 ### What was weighed
 
@@ -160,3 +160,45 @@ Nothing new reads enemy truth. The door is handed a seat's answers and the seat'
 - **A kept game whose record cannot be read when it is taken up** (the database opened a moment before and now refused) is begun again from its first evening, unkept, with the sentence that it is not being kept; the record is untouched. It should be refused and not begun. Rare; a developer's small job.
 - **A lock the browser refuses outright** (not one held elsewhere) is told as "open in another window". It does not arise on a page served as the site is.
 - The by-hand checks below are still owed, and "What each browser does with a site's storage" is still to be written from them.
+
+## Stage 6 read (the architect, Nov 30, 2026; pull request 856)
+
+The report is `docs/validation/web-build-speed.md`, with its harness in `scripts/web/speed/`. Read whole, with the harness, the page's rule for the sizes of a dry run, the scenario files' `trial` keys and the live site's headers. Its class is 2: a report under `docs/validation/` and scripts, no rule and no build step.
+
+### The verdict
+
+1. **Stage 6 is built: the report is written and its measure is fair.** The three marks of ruling 39 are met as measured, in headless Chrome 158 on an Apple M3 Pro: a late day 16 ms against 2 s, a game at day 39 taken up in 0.5 s against 60 s, a game opened from a cold page in 0.6 s from the machine itself and 2.9 s at 20 Mbit/s against 10 s. The machine was heavily loaded (a load average of 85 to 350 on 11 cores), which lengthens a time and never shortens one, so the figures are upper bounds for that machine. The workloads are the marks' own: the table's own 39 days (`table-rear-bases/07b_slice_submarines.toml`) with two orders and leave given, through the page's own door with the game kept after every call; a game cut at day 39 and taken up in a page opened again; a browser started with an empty cache. **The marks stay the designer's to accept or set again** (question 4), and statement 16, by hand in Chrome, Safari and Firefox, stays his.
+2. **What the measure does not reach, said so that the marks are not read for more than they hold.**
+   - *A person's game.* The script gives two orders and ends 39 days. A person's game has more calls kept, and its dry runs are played again when it is taken up: the take is the half second above and each kept dry run's own time. At the full size (2 to 5.5 s) about a dozen kept dry runs bring a reload to the minute of the mark. The amendment's "the cost of taking a game up is said, not mended" stands with this as its figure; no remedy is planned on it.
+   - *Safari and Firefox* are not timed, and the harness drives only Chrome. Not asked for: the two marks on the game's own work are met by 45 times and more, which no difference between browsers' engines closes, and the third is the transfer's. If statement 16 by hand shows a day or a reload a person can feel in either browser, that is brought to the architect.
+   - *The connection.* The rates are the developer's choice, with no latency. The architect checked the one thing they rest on: the live site sends the module gzipped (3.75 MB for the engine of the day), as the harness's server does.
+   - *The map from Papua to Midway* (decision 0242) is not on the list; when a game on it is, the days, the take and the dry runs are taken again.
+3. **The "about 44 seconds" of the amendment above was stale when it was written, and the fault is the architect's.** It is the designer's timing of Nov 27, 2026 on his machine of `scripts/time-table-dry-run.py`, a written plan played beside the staff's, taken before decision 0244's store of fields. On Nov 29, the day of the amendment, the same script had already been timed after the store at 1.8 s in a container that took 228 s before it (`as-built/0232-a-plan-the-commander-writes.md`, "The line of time, set again"). As measured now: the plain dry run of the standard size is 0.9 s from the evening before day 1 and 0.3 s from day 20, in the page and natively. Nothing was ruled on the 44 s but that the cost is said and not mended, which stands. The sentence is marked where it is and not rewritten.
+4. **Decision 0244's owed reading is taken.** The module holds 29.2 MB at the end of the 39 days, the store of fields within it, and 410 MB after a dry run of the full size, against the target's 4 GB. The reading "before" that rule 12 of that record asked for is not taken and is not owed: it was asked so that the store's cost could be seen, and the store cannot cost more than the 29 MB the whole game holds.
+
+### What differs from the record, and is accepted
+
+5. **`time.html` is not built and `check.mjs` prints no timings; the harness outside the site stands in their place.** Ruling 38 named a page of the build and the same workloads in node. The harness measures more of what a player waits for (the page's door with the keeping, a real browser's cache and compile) and adds nothing to what is published. What is given up: a page anyone can open in any browser, and a ratio printed in CI's log at every merge, so a slowing is seen only when someone runs the harness. Accepted; ruling 38's own words were that no number fails CI. `as-built/0232`'s line that "`web/time.html` reads it" names a file that was never written.
+6. **The harness belongs where it is.** `docs/engineering/layout.md` gives `scripts` to commands for working on the repository that are no part of the game, and `web` to the build and its check. `scripts/web/build.sh` copies named files and nothing from `scripts/web/speed/`; `notice.py` and the check of statement 15 read the assembled site, where it is not; no step of `.github/workflows/ci.yml` and no test walks `scripts/web/` (CI runs `build.sh` and `test_layout.py` by name). It is described in `docs/commands.md` from this pull request on, as the layout page asks of a script.
+
+### Corrected in the report by the architect
+
+7. **Where the clock is.** For a day, a quiet week and a dry run through the page, the clock is the harness's own, round its call to the page over the DevTools protocol, not the page's as the report said. Those figures hold the trip and are upper bounds; the module's own column is read in the page and is unaffected.
+8. **Midway has a dry run, and it was not measured.** The report read the key `dry_run`, which only the 39 days carry, as the list of games with a dry run. A game has one where its file names a trial's figures, and Midway, the Coral Sea and the five days do, through the files they are built on; an entry without the key is offered all three sizes. Ruling 38's "a dry run on Midway at each size" is therefore owed. It carries no mark.
+
+### The stall of 8.4 minutes
+
+9. **What is known.** One of three runs of the standard dry run from day 20, through the page, took 506,835 ms; the other two took 306 and 323 ms, ten repeats of the case 301 to 352 ms, and no other figure of any section stalled. The call answered, with a dry run's answer. The clock was the harness's (ruling 7), so the time lies somewhere among the harness, the socket, the page, the write of the game file to IndexedDB and the worker.
+10. **It is not the game's own work.** Every run of the case plays the same calls on the same seed, and the module's answers are held byte for byte to the native program's (`web/check.mjs`): the same work cannot take 0.3 s twice and 500 s once by anything the rules do. What is left is the browser around the module (the growth of its memory or its compiling under a machine short of memory, the write of the game file, a worker left unscheduled) or the harness's own trip, on a machine whose load was thirty times its cores.
+11. **It is worth one look and not a hunt.** A page that hangs for minutes after a click would matter to a player, and one sighting under such a load is not evidence that one will. The look, class 2 (the harness is a script, the report is under `docs/validation/`; no rule, no crate): done together with ruling 8's Midway dry run, on the named machine when it is quiet (a load average under its 11 cores), which the designer's times for stage 4's condition 10 also wait for.
+    - The harness reads three clocks for a dry run through the page: its own, the page's round the door's call, and, through `speed.html`'s worker, the module's alone for the same case. While a call is out more than 10 seconds it prints every 10 seconds the load, and the processor time and resident memory of each of the browser's processes, so that a stall is seen as work (processor time rising) or as waiting (not rising).
+    - The case, day 20 at the standard size, is run 100 times, and the whole harness once.
+    - **Closed if** no run of the 100 takes more than 10 seconds: the stall is then put down to the machine, in the report, and not looked at again unless it is seen on a machine that is not loaded.
+    - **Brought to the architect if** one does: with the three clocks and the processes' readings, which say whether it is the module's instance, the page's keeping or the harness. Nothing is mended before that reading.
+12. **It does not hold the stage open.** The marks are of the middle of the spread, as ruling 39 wrote them, and the stall is reported beside them, not dropped.
+
+### Owed after this pull request
+
+- The designer: the marks accepted or set again (question 4), and statement 16 by hand.
+- One class 2 job: the look of ruling 11 and the Midway dry run of ruling 8, added to the report.
+

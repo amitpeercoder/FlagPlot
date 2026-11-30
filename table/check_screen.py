@@ -1362,7 +1362,10 @@ async function main() {
           f"Q5: a direct order has where the unit lies, as the Where row of its card has it ({[ds['force'], ds['land'], ds['landAboard'], ds['air'], ds['airAboard'], ds['boat']]})")
     check(ds["cleared"] == [None, True] and ds["dropped"] is None, f"Q5: clearing the strip empties and hides it, and an answer that comes after is dropped ({ds['cleared']}, {ds['dropped']})")
     check("stripClear()" in cut_function(text, "  function openPaper(kind, o) {") and "stripClear()" in cut_function(text, "  function dropPaper() {"), "Q5: openPaper and dropPaper empty and hide the strip")
-    check(text.count("api('measure', { question: 'sea_route'") == 1 and "api('measure'" in cut_function(text, "  function drawStrip() {") and cut_function(text, "  function drawStrip() {").count("api(") == 1,
+    # Scoped to drawStrip: the claim is that the strip makes one call, of `measure`, and no other. The page has other `measure sea_route`
+    # calls elsewhere (the force paper's list of bases to base a force at), so a count over the whole page would say nothing of the strip.
+    strip = cut_function(text, "  function drawStrip() {")
+    check(strip.count("api('measure', { question: 'sea_route'") == 1 and strip.count("api(") == 1,
           "Q5: the strip makes one call of `measure` and no other call of any tool")
     # Q6
     check("holdsLine" not in text and "o-holds" not in text and "holds 5 days of supply" not in text, "Q6: holdsLine and o-holds are gone from the page's text")
@@ -3270,6 +3273,87 @@ def a_refusal_at_dusk_through_a_bridge(sim_cli, port):
             process.wait(30)
 
 
+def a_force_is_based_and_sent_to_the_yard_through_a_bridge(sim_cli, port):
+    """The force card's two direct orders, base the force at a port and send it to the yard (the table's task, after decisions 0245 and 0219),
+    on scenario 20a (an anchorage, a yard port, a bare anchorage and the enemy's): the page's text, then a game played with the calls the
+    page makes, each order given and read back from the seat's own view."""
+    print("-- a force based at a port and sent to the yard: scenario 20a, the Allied seat", flush=True)
+    repo = os.path.dirname(HERE)
+    text = page_text()
+    # The paper. Nothing is chosen for him: no port ticked, no yard ticked; the list is by the sea's distance, each port with its miles; the
+    # yard is asked of the tool (`measure`) and drawn only where the engine accepts it; the orders are the engine's two kinds.
+    check('id="f-base"' in text and 'id="f-basefrom"' in text and 'id="f-yard"' in text and "Base the force at a port" in text and "Send to the yard" in text
+          and "<legend>BASE THE FORCE AT</legend>" in text, "the force's paper has Base the force at a port and Send to the yard, the first with its list of ports")
+    check("c.name = 'homeport'; c.value = num(r.b.base.handle); c.checked = false" in text and "$('f-base').checked = false" in text and "$('f-yard').checked = false" in text,
+          "no port and no yard is ticked when the paper opens: nothing is chosen for him")
+    check("question: 'sea_route', from: h, to: b.base.handle" in text and "question: 'yard', task_force: h" in text and "y.order === 'accepted'" in text,
+          "the ports are ordered by what `measure` says of the way by sea, and the yard is offered where `measure` says the engine accepts it")
+    check("port_size" not in cut_function(text, "  function setupBaseAndYard(fhere) {"), "the list of bases to base a force at asks for no port size: the engine asks only that the base be the side's")
+    check("kind: 'set_home_port', base: +port.value" in text and "kind: 'send_to_yard'" in text and "case 'set_home_port'" in text and "case 'send_to_yard'" in text,
+          "the paper sends the engine's two kinds, and an order in force of either is read in words")
+    check("'Based at'" in text and "hp.handle" in text, "the force's card gives its present base")
+    for name in ("setupBaseAndYard", "forceCosts"):
+        check(text.count("function " + name + "(") == 1, f"the helper {name} is named once among the page's functions")
+    check(len(re.findall(r"\bfunction (setupBaseAndYard|forceCosts)\b", text)) == 2 and not re.search(r"\bvar (setupBaseAndYard|forceCosts)\b", text),
+          "neither new helper is also a variable of the page")
+    # The game.
+    command = [sys.executable, os.path.join(HERE, "serve.py"), os.path.join(repo, "data", "scenarios", "20a_ship_repair.toml"), "--seat", "allied", "--port", str(port), "--sim-cli", sim_cli]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    try:
+        check(process.stdout.readline().startswith("The table is at "), "the bridge is up on scenario 20a, the Allied seat")
+        call = lambda tool, arguments=None: post(f"http://127.0.0.1:{port}/call", {"tool": tool, "arguments": arguments or {}})["ok"]
+        ports = call("list_bases")["bases"]
+        check([b["base"]["handle"] for b in ports] == ["base:1", "base:2", "base:3"], "the side's three bases are listed by the bases tool, the enemy's not among them")
+        check(call("get_entity", {"handle": "task_force:1"})["entity"]["home_port"] is None, "the force's present base is told by get_entity: none yet")
+        miles = {b["base"]["handle"]: call("measure", {"question": "sea_route", "from": "task_force:1", "to": b["base"]["handle"]})["distance_nm"] for b in ports}
+        check(miles == {"base:1": 0, "base:2": 160, "base:3": 160}, f"the way by sea from Repair force 1 to each port, from measure ({miles})")
+        yard_here = call("measure", {"question": "yard", "task_force": "task_force:1"})
+        yard_port = call("measure", {"question": "yard", "task_force": "task_force:2"})
+        check(yard_here["order"] == "refused" and yard_port["order"] == "accepted", "the yard is refused for a force at a base with no yard and accepted for one at the yard port: the second only is offered")
+        check(yard_port["days_away"] == 34 and yard_port["return_day"] == 35 and yard_port["passage_days"] == 4
+              and sorted((s["ship"]["handle"], s["days_of_repair"]) for s in yard_port["ships"]) == [("ship:3", 30), ("ship:4", 12)],
+              "what the yard costs, as measure says it: 34 days away, back on day 35, 30 and 12 days of repair")
+        given = call("issue_orders", {"orders": [{"unit": "task_force:1", "order": {"kind": "set_home_port", "base": 3}},
+                                                 {"unit": "task_force:2", "order": {"kind": "send_to_yard"}}]})
+        check([r["status"] for r in given["results"]] == ["queued", "queued"], "both direct orders are taken: set_home_port for Repair force 1, send_to_yard for Repair force 2")
+        call("end_day")
+        home = call("get_entity", {"handle": "task_force:1"})["entity"]["home_port"]
+        check(home and home["handle"] == "base:3" and home["name"] == "Placeholder bare anchorage", "read back from the seat's view: Repair force 1 is based at the bare anchorage")
+        force_two = [f for f in call("list_forces")["task_forces"] if f["task_force"]["handle"] == "task_force:2"][0]
+        check(force_two["status"] == "away_at_yard", "read back: Repair force 2 is away at the yard")
+        away = call("measure", {"question": "yard", "task_force": "task_force:2"})
+        check(away["away"] is True and away["return_day"] == 35 and away["port"]["handle"] == "base:2", "read back: it is back on day 35, as the preview said")
+        events = call("events", {"day": 1})["events"]
+        check(any("back on day 35" in e["text"] for e in events), "the war diary of the day says the force left for the yard and is back on day 35")
+    finally:
+        process.send_signal(signal.SIGTERM)
+        process.wait(30)
+
+
+def a_force_is_based_at_a_base_of_port_size_nought(sim_cli, port):
+    """On the map from Papua to Midway every hex has a port of size 0 (lighters only). The engine refuses a home port only if the base does not
+    exist or is not the side's, so a base of size 0 is offered and accepted: the wide sea's placeholder game, the Allied seat."""
+    print("-- a force based at a base of port size 0: the wide sea's placeholder game", flush=True)
+    repo = os.path.dirname(HERE)
+    scenario = os.path.join(repo, "data", "scenarios", "wide-map", "placeholder_the_wide_sea.toml")
+    command = [sys.executable, os.path.join(HERE, "serve.py"), scenario, "--seat", "allied", "--port", str(port), "--sim-cli", sim_cli,
+               "--map", os.path.join(repo, "data", "map", "papua_to_midway.csv")]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    try:
+        check(process.stdout.readline().startswith("The table is at "), "the bridge is up on the wide sea's placeholder game")
+        call = lambda tool, arguments=None: post(f"http://127.0.0.1:{port}/call", {"tool": tool, "arguments": arguments or {}})["ok"]
+        bases = call("list_bases")["bases"]
+        check(bases and all(b["port_size"] == 0 for b in bases), f"every base of the side has a port of size 0 ({[b['port_size'] for b in bases]})")
+        force = call("list_forces")["task_forces"][0]["task_force"]["handle"]
+        far = [b["base"]["handle"] for b in bases if call("measure", {"question": "sea_route", "from": force, "to": b["base"]["handle"]})["distance_nm"]]
+        check(far, "a base of port size 0 away from the force is measured by sea, as the list measures it")
+        given = call("issue_orders", {"orders": [{"unit": force, "order": {"kind": "set_home_port", "base": int(far[0].split(":")[1])}}]})
+        check(given["results"][0]["status"] == "queued", "set_home_port to a base of port size 0 is taken")
+    finally:
+        process.send_signal(signal.SIGTERM)
+        process.wait(30)
+
+
 def http(method, url, body=None):
     """(status, answer) of one request; an answer that is not JSON is its text."""
     data = None if body is None else json.dumps(body).encode()
@@ -3312,8 +3396,10 @@ def wait_until(test, seconds=30):
 class Bridge:
     """`table/serve.py` with no scenario, read until it has printed its address."""
 
-    def __init__(self, port, sim_cli, hold, keep):
+    def __init__(self, port, sim_cli, hold, keep, scenarios=None):
         command = [sys.executable, os.path.join(HERE, "serve.py"), "--port", str(port), "--sim-cli", sim_cli, "--hold", str(hold)]
+        if scenarios:
+            command += ["--scenarios", scenarios]
         if keep:
             command += ["--keep", keep]
         self.process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
@@ -3721,6 +3807,12 @@ function main() {
   out.land = limitBodies('take_place', land); out.landLine = limitsLine('take_place', land); out.landOnHold = limitBodies('hold', land);
   out.landBack = limitBodies('take_place', limFromBodies(out.land.map(b => Object.assign({ intent: 3 }, b))));
   out.riskLine = limitsLine('hold', limFromBodies([{ limit: 'risk', risk: 'press', intent: 1 }]));
+  // An After on a landing signed and not yet in force names it from `queued`, as the paper does, and not as "another order".
+  M.queue = { entries: [{ command: { kind: 'set_intent', intent: 9, parent: 1, intent_kind: 'take_place', hex: [0, 0] } }] };
+  const qAfter = newLim(); qAfter.after = 9; out.queuedAfter = limitsLine('take_place', qAfter);
+  const gone = newLim(); gone.after = 77; out.unknownAfter = limitsLine('take_place', gone);
+  // A signed order that is no landing is not called one, though it names a hex.
+  M.queue = { entries: [{ command: { kind: 'set_intent', intent: 9, intent_kind: 'operate_carriers', hex: [0, 0] } }] }; out.noLandingAfter = limitsLine('take_place', qAfter); M.queue = null;
   const st = limFromState({ forces: { ships: [], task_forces: [1], air_groups: [], land_units: [], source: 'base:2', none_of: ['air_groups'], in_place: true }, area: [[0, 0], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]], targets: { kinds: ['carrier'], waters_first: false }, protected: [{ handle: 'ship:7' }], risk: 'preserve', knowledge: { setting: 'count', within_days: null }, wait_for: { land_unit: 4 } });
   out.state = limitsLine('take_place', st); out.stateArea = st.area;
   return out;
@@ -3775,6 +3867,8 @@ def the_limits_on_the_paper(bridge):
           and said["land"][2] == {"limit": "after", "other_intent": 5} and said["land"][3] == {"limit": "knowledge", "knowledge": "recent_count", "within_days": 3} and said["landOnHold"] == [],
           "a landing's four are sent as their own limits and only on a take or an island")
     check(said["landLine"] == "Not before: 12 May · Wait for: Task Force 11 · After: Capture Lunga · Knowledge: a count no older than 3 days · Risk: press", f"the landing's four are said as a date, names and a count's age, with the risk ({said['landLine']})")
+    check(said["queuedAfter"] == "After: the landing at Lunga" and said["unknownAfter"] == "After: another order" and said["noLandingAfter"] == "After: another order",
+          f"an After on a landing signed and not yet in force names the landing from the queue, as the paper does ({said['queuedAfter']}, {said['unknownAfter']})")
     check(said["landBack"] == said["land"] and said["riskLine"] == "Risk: press", "the landing's four read back from the queue; a risk read back is said")
     check("Task Force 17" in said["state"] and "Air groups: None" in said["state"] and "Supplied from: Lunga" in said["state"] and "Keep within: within 40 miles of Lunga" in said["state"] and "Wait for: the 1st Marines" in said["state"]
           and "Knowledge: a count" in said["state"] and "Risk: preserve" in said["state"] and said["stateArea"] == {"q": 0, "r": 0, "dist": 1},
@@ -6838,6 +6932,154 @@ def rung_three_played_five_ways(bridge):
         check(post(bridge.table + "/new") == {"ok": True}, f"{name}: the game is put away")
 
 
+# ---- A directive that comes on a day, and a verdict on a directive in words (decision 0246, rules 26 and 28). The fixture is
+# `table/fixtures/dated_directives.json`, a list of one scenario (a copy of rung 3's entry, with no mission) that is not the designer's list, and
+# `dated_directives_allied.json`, its directives: 1 at the start; 2 on day 5; and two versions of 3, on day 13 with base 2 the seat's and with it
+# not the seat's, both judged on base 2 at the end of day 14.
+FIXTURES = os.path.join(HERE, "fixtures")
+
+
+def dated_directives_in_words():
+    """The page's own `directiveDue`, `receive`, `recall`, `keep` and `judgedHeld`, cut from its text and run in node.
+
+    Z1. `when` {"day": 5} is due at day 5 and after and not before; {"day": 13, "base_is_yours": 2} only where both hold; {"day": 13,
+        "base_is_not_yours": 2} only where the day has come and base 2 is not among the seat's bases; "start" and {"base_is_yours": 2}
+        are as they were; an object with no condition, and a word that is not "start", are never due.
+    Z2. What is received is remembered as the page keeps it (a fake `localStorage`), by the fixture's directives: a page opened at day 1
+        receives 1; again at day 4, nothing; at day 5 it receives 2, dated day 5; reopened at day 5, nothing (not twice); opened with
+        nothing remembered at day 8 (a browser that has not seen the game) it receives 1 and 2 once each and 2 is still dated day 5; at
+        day 13 with base 2 it receives the version of 3 for a base that is the seat's, and where base 2 is not the seat's the other; a
+        directive of one number is received once, in one version, and once received does not change to the other when base 2 changes
+        hands; a game opened at an earlier day than the memory's forgets it (the memory is of another game) and receives again.
+    Z3. `judgedHeld` for base 2 at the end of day 14, the seat Allied: with no change of side after it, the seat's list of bases
+        decides (true where base 2 is in it, false where not); a change of base 2 on a later day from the Allied side says true, from the
+        Japanese side false, whatever the list says now; a change of base 3 is not read; the first change of base 2 is the one read; a day
+        not answered (null) before any change, or a report that does not fit, gives null."""
+    print("-- a directive that comes on a day, and the verdict on one", flush=True)
+    text = page_text()
+    code = "\n".join(cut_function(text, h) for h in ("  function num(", "  function directiveDue(d) {", "  function receivedOn(d) {", "  function receive(list) {", "  function directiveGot(list, d) {",
+                                                    "  function gotOf(list) {", "  function recall() {", "  function keep() {", "  function judgedHeld(j, seat, days, heldNow) {")) + r"""
+const location = { hash: '' };
+var received = {}, chose = {}, readOnes = {}, KEPT = 'k', recalled = false;
+const store = {}; const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+function bases(list) { return list.map(n => ({ base: { handle: 'base:' + n } })); }
+function load(list, day, mine, forget) {
+  if (forget) delete store[KEPT];
+  received = {}; chose = {}; readOnes = {}; recalled = false; M.day = day; M.bases = bases(mine);
+  recall(); const fresh = receive(list).map(d => d.number + '@' + received[d.number] + ':' + d.subject); keep();
+  return { fresh, got: gotOf(list).map(d => d.number + ':' + d.subject) };
+}
+function main(x) {
+  const due = x.due.map(c => { M.day = c.day; M.bases = bases(c.bases); return directiveDue({ when: c.when }); });
+  const list = x.list, seq = [];
+  seq.push(load(list, 1, [1], true)); seq.push(load(list, 4, [1])); seq.push(load(list, 5, [1])); seq.push(load(list, 5, [1]));
+  seq.push(load(list, 8, [1], true)); seq.push(load(list, 13, [1, 2, 3], true)); seq.push(load(list, 20, [1]));
+  seq.push(load(list, 13, [1], true)); seq.push(load(list, 6, [1]));
+  const held = x.held.map(c => judgedHeld(c.j, 'allied', c.days, c.now));
+  return { due, seq, held };
+}"""
+    j = {"base": 2, "end_of_day": 14}
+    change = lambda base, frm, to: [{"event_kind": "base_changed_side", "pulse": "night", "text": f"base:{base} at (3,3) changed from the {frm} side to the {to} side: 0 t of supply and 0 t of fuel kept, 0 t and 0 t lost"}]
+    mess = [{"event_kind": "base_changed_side", "pulse": "night", "text": "a base changed"}]
+    cases = [({"day": 5}, 4, [1]), ({"day": 5}, 5, [1]), ({"day": 5}, 9, [1]),
+             ({"day": 13, "base_is_yours": 2}, 12, [1, 2]), ({"day": 13, "base_is_yours": 2}, 13, [1]), ({"day": 13, "base_is_yours": 2}, 13, [1, 2]),
+             ({"day": 13, "base_is_not_yours": 2}, 12, [1]), ({"day": 13, "base_is_not_yours": 2}, 13, [1]), ({"day": 13, "base_is_not_yours": 2}, 13, [1, 2]),
+             ("start", 1, [1]), ({"base_is_yours": 2}, 1, [1]), ({"base_is_yours": 2}, 1, [1, 2]), ({}, 20, [1, 2]), ("later", 20, [1, 2])]
+    held = [{"j": j, "days": [[], []], "now": True}, {"j": j, "days": [[], []], "now": False}, {"j": j, "days": [], "now": True},
+            {"j": j, "days": [[], change(2, "Allied", "Japanese")], "now": False}, {"j": j, "days": [change(2, "Japanese", "Allied")], "now": True},
+            {"j": j, "days": [change(3, "Allied", "Japanese"), []], "now": True}, {"j": j, "days": [change(2, "Japanese", "Allied"), change(2, "Allied", "Japanese")], "now": False},
+            {"j": j, "days": [None, change(2, "Allied", "Japanese")], "now": True}, {"j": j, "days": [mess], "now": True}, {"j": j, "days": [change(2, "Japanese", "Allied"), None], "now": True}]
+    fixture = json.load(open(os.path.join(FIXTURES, "dated_directives_allied.json"), encoding="utf-8"))["directives"]
+    got = run_in_node(code, {"due": [{"when": w, "day": d, "bases": b} for w, d, b in cases], "list": fixture, "held": held})
+    check(got["due"] == [False, True, True, False, False, True, False, True, False, True, False, True, False, False], f"Z1: the day, the day with a base that is the seat's and with one that is not, and the old forms ({got['due']})")
+    seq = got["seq"]
+    check(seq[0]["fresh"] == ["1@1:Emberholt"] and seq[1]["fresh"] == [] and seq[2]["fresh"] == ["2@5:The fifth day"] and seq[3]["fresh"] == [] and seq[3]["got"] == ["1:Emberholt", "2:The fifth day"],
+          f"Z2: the start directive at day 1, none at day 4, the one for day 5 dated day 5 when day 5 comes, and none again when the page is opened again ({seq[:4]})")
+    check(seq[4]["fresh"] == ["1@8:Emberholt", "2@5:The fifth day"], f"Z2: with nothing remembered, at day 8, each is received once and the dated one keeps its day ({seq[4]['fresh']})")
+    check(seq[5]["fresh"] == ["1@13:Emberholt", "2@5:The fifth day", "3@13:Hold Emberholt"] and seq[5]["got"] == ["1:Emberholt", "2:The fifth day", "3:Hold Emberholt"]
+          and seq[6]["fresh"] == [] and seq[6]["got"] == ["1:Emberholt", "2:The fifth day", "3:Hold Emberholt"],
+          f"Z2: at day 13 with base 2 the seat's the one version of 3 is received, and it stays that version when the base is lost ({seq[5]['got']}, {seq[6]['got']})")
+    check(seq[7]["fresh"][2:] == ["3@13:Take Emberholt"] and seq[7]["got"][2:] == ["3:Take Emberholt"], f"Z2: at day 13 without base 2 the other version of 3 is received alone ({seq[7]['got']})")
+    check(seq[8]["fresh"] == ["1@6:Emberholt", "2@5:The fifth day"], f"Z2: a game opened at an earlier day than the memory's forgets it and receives again ({seq[8]['fresh']})")
+    check(got["held"] == [True, False, True, True, False, True, False, None, None, False], f"Z3: the verdict is read from the first change of base 2 after the day, else from the list of bases ({got['held']})")
+    end = cut_function(text, "  function readEnd(")
+    card = cut_function(text, "  function readDirective(d) {")
+    check(end.count("judges.map(judgedOf)") == 1 and card.count("judgedOf(") == 1 and "if (lead) doc.appendChild(lead);" in end and end.index("recall(); var judges") > end.index("var show = function () {")
+          and "if (!judges.length) { finish(); return; }" in end and "d.judged.met : d.judged.not_met" in card and "M.day > d.judged.end_of_day" in card,
+          "Z4: the card reads the verdict once its day is fought; the end reads each received directive's verdict, draws them above the result, and for a game with none goes straight to the result as before")
+
+
+def dated_directives_through_a_bridge(sim_cli, port, hold):
+    """The fixture played through a bridge that offers it (`--scenarios table/fixtures/dated_directives.json`), rung 3's file with the
+    Allied seat a person's: the page's own `directiveDue` and `judgedHeld`, in node, on what the seat's `get_briefing`, `list_bases` and
+    `events` answered.
+
+    Z5. The fixture's list names no mission, and its directives file is read as it is (four directives, two numbered 3, the 3s judged).
+    Z6. Played a day at a time with the capture ordered at press: after four days (day 5) directive 2 is due and was not after three; after
+        twelve (day 13) base 2 is the seat's, the version of 3 for a seat that holds it is due and the other is not; at the end the verdict
+        of 3 is true, though the supply order was never given.
+    Z7. With the capture at balanced risk and nothing else: at day 13 the other version is due; at the end the verdict is false.
+    Z8. Balanced, and press from the evening after day 16: base 2 is taken on day 18, so at the end it is the seat's by `list_bases`, and
+        the verdict is false: it was not the seat's at the end of day 14."""
+    import re
+    print("-- the fixture of dated directives, played through a bridge", flush=True)
+    text = page_text()
+    code = "\n".join(cut_function(text, h) for h in ("  function num(", "  function directiveDue(d) {", "  function judgedHeld(j, seat, days, heldNow) {")) + r"""
+const location = { hash: '' };
+function main(x) {
+  return x.map(c => { M.day = c.day; M.bases = c.bases.map(n => ({ base: { handle: 'base:' + n } })); return { due: c.whens.map(w => directiveDue({ when: w })), held: c.days ? judgedHeld(c.j, 'allied', c.days, c.bases.indexOf(c.j.base) >= 0) : null }; });
+}"""
+    listing = json.load(open(os.path.join(FIXTURES, "dated_directives.json"), encoding="utf-8"))["scenarios"]
+    directives = json.load(open(os.path.join(FIXTURES, "dated_directives_allied.json"), encoding="utf-8"))["directives"]
+    check(len(listing) == 1 and "mission" not in listing[0] and [d["number"] for d in directives] == [1, 2, 3, 3] and [bool(d.get("judged")) for d in directives] == [False, False, True, True],
+          "Z5: the fixture is one scenario with no mission, and four directives, the two numbered 3 judged")
+    whens = [d["when"] for d in directives]
+    scenario = listing[0]["id"]
+    risk_press = {"command": "set_limit", "intent": 1, "limit": "risk", "risk": "press"}
+    games = [("Z6", rung_three_take("press"), None, True), ("Z7", rung_three_take("balanced"), None, False), ("Z8", rung_three_take("balanced"), 16, False)]
+    with tempfile.TemporaryDirectory() as keep:
+        bridge = Bridge(port, sim_cli, hold, keep, scenarios=os.path.join(FIXTURES, "dated_directives.json"))
+        try:
+            for name, first, after, expected in games:
+                check(begin(bridge, scenario, "person", "engine") == {"ok": True}, f"{name}: the fixture begins")
+                person = Person(bridge.table)
+                shown = person.call("preview", first)["ok"]
+                check(shown["valid"] is True and person.call("approve", {"preview": shown["preview"]})["ok"]["status"] == "queued", f"{name}: the first evening's order is previewed and approved")
+                check(person.call("set_leave", {"leave": "launch", "given": True})["ok"]["status"] == "queued", f"{name}: leave to launch is given")
+                config = get(bridge.table + "/config")
+                check(len(config["directives"]) == 4 and config["directives"][2]["judged"]["end_of_day"] == 14 and "mission" not in config, f"{name}: /config gives the four directives, the judged one with its day, and no mission")
+                seen = {}
+                for n in range(1, 22):
+                    if name == "Z8" and n == after + 1:
+                        shown = person.call("preview", risk_press)["ok"]
+                        check(person.call("approve", {"preview": shown["preview"]})["ok"]["status"] == "queued", f"{name}: press is given on the evening after day {after}")
+                    answer = person.call("run", {"days": 1, "stop_on": []})["ok"]
+                    check(answer["game_over"] is (n == 21), f"{name}: day {n} is fought, and the game is over only after day 21")
+                    if n in (3, 4, 12, 17, 18):
+                        day = person.call("get_briefing", {"text": False})["ok"]["heading"]["day"]
+                        mine = [int(b["base"]["handle"].split(":")[1]) for b in person.call("list_bases")["ok"]["bases"]]
+                        seen[n] = {"day": day, "bases": mine, "whens": whens}
+                order = sorted(seen)
+                got = run_in_node(code, [seen[n] | {"days": None, "j": None} for n in order])
+                due = dict(zip(order, [g["due"] for g in got]))
+                check(seen[3]["day"] == 4 and seen[4]["day"] == 5 and due[3][1] is False and due[4][1] is True, f"{name}: directive 2 is due on day 5 and not on day 4 ({due[3]}, {due[4]})")
+                check(seen[12]["day"] == 13, f"{name}: after twelve days it is day 13")
+                if name == "Z6":
+                    check(seen[12]["bases"] == [1, 2, 3] and due[12][2:] == [True, False], f"{name}: at day 13 the seat holds base 2, and the version of 3 for a held base is due and the other is not ({due[12]})")
+                else:
+                    check(seen[12]["bases"] == [1] and due[12][2:] == [False, True], f"{name}: at day 13 base 2 is not the seat's, and the other version of 3 is due and the first is not ({due[12]})")
+                events = [person.call("events", {"day": d})["ok"]["events"] for d in range(15, 22)]
+                final = [int(b["base"]["handle"].split(":")[1]) for b in person.call("list_bases")["ok"]["bases"]]
+                verdict = run_in_node(code, [{"day": 22, "bases": final, "whens": [], "days": events, "j": {"base": 2, "end_of_day": 14}}])[0]["held"]
+                check(verdict is expected, f"{name}: the verdict on base 2 at the end of day 14 is {expected} ({verdict}; the seat's bases at the end are {final})")
+                if name == "Z8":
+                    took = [d for d, ev in zip(range(15, 22), events) if any(e["event_kind"] == "base_changed_side" for e in ev)]
+                    check(took == [18] and final == [1, 2, 3], f"{name}: base 2 is taken on day 18 and is the seat's at the end ({took}, {final}): the verdict is the day's, not the end's")
+                check(post(bridge.table + "/new") == {"ok": True}, f"{name}: the game is put away")
+        finally:
+            bridge.stop()
+
+
 # ---- Decision 0243, rule 6: the dry run's sheet reads the estimate's lines by their openings. The statements are the architect's,
 # written on Nov 28, 2026, before the code, on main at 32a316b3 and agent interface 58 (the build raises it to 60), and restated that
 # day on the designer's answers: the sheet has three headings in place of its one, each over its own line, and the estimate's third
@@ -7567,6 +7809,7 @@ def main():
     a_force_ordered()
     the_verdict_in_words()
     the_verdict_of_a_place_held()
+    dated_directives_in_words()
     if not os.path.exists(args.sim_cli):
         sys.exit(f"{args.sim_cli} is not built: cargo build --release -p sim-cli")
     with tempfile.TemporaryDirectory() as keep:
@@ -7618,7 +7861,10 @@ def main():
     the_patrol_through_the_page(args.sim_cli, args.port)
     the_intelligence_through_a_bridge(args.sim_cli, args.port)
     a_force_followed_through_a_bridge(args.sim_cli, args.port)
+    a_force_is_based_and_sent_to_the_yard_through_a_bridge(args.sim_cli, args.port)
+    a_force_is_based_at_a_base_of_port_size_nought(args.sim_cli, args.port)
     a_refusal_at_dusk_through_a_bridge(args.sim_cli, args.port)
+    dated_directives_through_a_bridge(args.sim_cli, args.port, args.hold)
     print("-- the bridge started with a scenario: table/check_watch.py", flush=True)
     done = subprocess.run([sys.executable, os.path.join(HERE, "check_watch.py"), "--sim-cli", args.sim_cli,
                            "--port", str(args.port + 3), "--hold", str(args.hold)])

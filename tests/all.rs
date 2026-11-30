@@ -7,6 +7,8 @@
 
 mod common;
 
+#[path = "an_unchanged_order_gives_up_nothing.rs"]
+mod an_unchanged_order_gives_up_nothing;
 #[path = "boats_in_the_coral_sea_games.rs"]
 mod boats_in_the_coral_sea_games;
 #[path = "boats_in_the_five_days_games.rs"]

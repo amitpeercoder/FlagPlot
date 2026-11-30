@@ -303,6 +303,22 @@ pub(super) fn check_class_sides(
                 }
             }
         }
+        // Nor is a replacement of a type the file gives to the other side
+        // alone (decision 0173, ruling 3). An arrival names an air group and
+        // no type of its own: the type it brings is its group's, read above.
+        for stream in &truth.replacements {
+            if let Some(side) = sides.aircraft_types.get(&stream.aircraft_type) {
+                if !side.used_by(stream.side) {
+                    return Err(fail(format!(
+                        "replacement at base {} is {} and of aircraft type {}, which the file of sides gives to the {} side alone",
+                        stream.base.raw(),
+                        stream.side.name(),
+                        stream.aircraft_type.raw(),
+                        side.name()
+                    )));
+                }
+            }
+        }
     }
     Ok(())
 }
