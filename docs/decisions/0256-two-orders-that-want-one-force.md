@@ -1,10 +1,10 @@
 # 0256: Two orders that want one force, and what an estimate says of the one that waits
 
-Status: a plan by the architect, written on Nov 30, 2026, for what decision 0176 left owed (its rulings, 3; its reading of Nov 24, 2026; `docs/open-work.md`, Next): the case of a plan displaced by a take of another place, with its figures and hand calculation; the lift and the weight of supply in what an estimate says is needed; and the end of an intent that is not a place. Class 3 (decision 0233): it changes a rule of the staff, two rules of the estimate, and adds a scenario. Read by an independent review on Nov 30, 2026 and amended on it (the last section). It waits for the designer's answers to the questions at its end. Nothing is built. Its number is 0256 because 0254 and 0255 are taken by the plans of pull request 855.
+Status: a plan by the architect, written on Nov 30, 2026, for what decision 0176 left owed (its rulings, 3; its reading of Nov 24, 2026; `docs/open-work.md`, Next): the case of a plan displaced by a take of another place, with its figures and hand calculation; the lift and the weight of supply in what an estimate says is needed; and the end of an intent that is not a place. Class 3 (decision 0233): it changes a rule of the staff, two rules of the estimate, and adds a scenario. Read by an independent review on Nov 30, 2026 and amended on it (the last section). Its four questions were answered by the designer on Nov 30, 2026, each as recommended ("Answered by the designer", below). Nothing is built. Its number is 0256 because 0254 and 0255 are taken by the plans of pull request 855.
 
 Summary: The case decision 0176 owes could not be given figures on the rules as they stand, because two orders to take two places that name one transport force fight over it each morning and the one lower in priority sails first. The staff will keep a force for the order that has it: a landing keeps its force and its units until its order's plan ends, and of two orders that name the same force the one earlier in the order of service has it. On that rule the case is worked by hand: a take of a second place is met on day 12 and not day 7, or not inside 8 days, and the estimate names it as displaced; with the priorities exchanged the course waits and nothing is displaced. With it, a plan order and an estimate say the lift and the weight of supply a landing needs, and an estimate reads an end that is kept and not reached: a base kept supplied. Waters denied are left out again, with the reason.
 
-Standing: A plan by the architect, Nov 30, 2026; class 3; reviewed and amended the same day; waits for the designer's answers to its four questions; nothing built; its build begins after decisions 0247 and 0253 are merged
+Standing: Approved by the designer on Nov 30, 2026, with his four answers (a landing being readied keeps its transports; of two orders that name one force the higher has it until it is done, and no stop for the one that goes without; the paper shows the lift and the supply; an estimate reads a base kept supplied); class 3; three steps; nothing built; step A begins after decisions 0247 and 0253 are merged
 
 ## Why
 
@@ -256,12 +256,23 @@ Not part of this plan, and not mended by it. Each is in `docs/open-work.md`.
 
 ## Questions for the designer
 
-Class 3: the plan waits for his word on each. The architect's recommendation is given with each.
+Class 3: the plan waited for his word on each. The architect's recommendation is given with each, and his answers follow.
 
 1. **Does a landing that is being readied keep its transports when you give a new order a higher rank?** The architect recommends yes: what a landing has it keeps until its order is met, cancelled or withdrawn, and a rank decides between orders that have not yet begun to load. It is how supply runs and the places of one island already work. The spec's words read the other way ("a changed priority is a new allocation from the next day"), so this is asked as a reading of the contract and not as a mend. If you want the higher order to take the ships, the rule is rewritten and the hand calculation with it.
 2. **Of two orders that name the same force, does the higher have it until it is done, even while that order waits?** The architect recommends yes. It is what makes your order of priority hold from the day you give it. Its cost: a higher order that is stuck (waiting for men, for a leave, or stopped ashore) holds the ships it named, and the lower order's reason says so each morning until you change a rank, a limit or the order. A higher order that names no force may have the staff choose one a lower order named, so long as no landing has it. With it: **are you to be stopped when an order of yours goes without its force?** The plan hands in no notice, since the order can still be met later, and the table's turns stop on a notice. The architect recommends no stop for now: the estimate shows it before you give the order, and the morning's reason after. If you want to be stopped, it is a new kind of notice with its own small plan.
 3. **Should the paper for a landing say what is to sail: the ships and berths, and the tons of supply against what the base can give?** The architect recommends yes (rule B), in the plan order and in every estimate, from the morning the landing is formed. An order that is still waiting for its force shows neither; showing them earlier is left out.
 4. **Should an estimate say, of an order to keep a base supplied, on how many days it held and on how many it did not, and name it under what the other plans lost when a course costs it days?** The architect recommends yes (rule C), for that kind and no other yet. Waters denied wait for a change of their own.
+
+## Answered by the designer on Nov 30, 2026
+
+His answers as the manager relayed them to the architect that day, each the recommendation:
+
+1. **"Does a landing that is being readied keep its transports when you give a new order a higher rank?"** Yes, as a reading of the contract. Rule 1 stands, and the spec's "a changed priority is a new allocation from the next day" is read as "What it amends" says: of what is free.
+2. **"Of two orders that name the same force, does the higher have it until it is done, even while that order waits?"** Yes. Rule 2 stands. **"Are you to be stopped when an order of yours goes without its force?"** No. Rule 4 stands: no notice, and no new kind of notice is planned.
+3. **"Should the paper for a landing say what is to sail?"** Yes: the ships, the berths and the tons against what the source can give, from the morning the landing is formed. Rule B stands.
+4. **"Should an estimate say, of an order to keep a base supplied, on how many days it held and on how many it did not, and name it under what the other plans lost?"** Yes. Rule C stands, for that kind alone.
+
+So rules 1 to 17 stand as written, in three steps, in the order of "The order of the build". The hand calculation stays in this record until step A is briefed; the first commit of that build moves it, word for word, into the test's doc comment.
 
 ## Amended on review, Nov 30, 2026
 
