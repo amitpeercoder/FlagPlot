@@ -25,6 +25,11 @@ pub struct Batch {
     /// is of record.
     #[serde(default)]
     pub for_play: bool,
+    /// The decision whose scale the scenario states (decision 0251, 11);
+    /// a file without the key states none. Read and not used.
+    #[serde(default)]
+    #[allow(dead_code)]
+    pub scale_decision: Option<u32>,
     pub runs: u64,
     pub first_seed: u64,
     pub ships: Vec<ShipIn>,

@@ -90,6 +90,9 @@ pub struct Header {
     /// True for a scenario for play (decision 0187, 22); false for one of
     /// record and for one with no objectives.
     pub for_play: bool,
+    /// The decision whose scale the scenario states (decision 0251, 11);
+    /// `None` where it states none.
+    pub scale_decision: Option<u32>,
 }
 
 /// The initial task force of each ship (none for a ship in port).
@@ -162,6 +165,7 @@ pub fn header(initial: &TruthState, world: &World) -> Header {
             .as_ref()
             .map(|figures| figures.daily_supply_t_per_man.to_string()),
         for_play: world.objectives().is_some_and(|o| o.for_play),
+        scale_decision: world.objectives().and_then(|o| o.scale_decision),
     }
 }
 

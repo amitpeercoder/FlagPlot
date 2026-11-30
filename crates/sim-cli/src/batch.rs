@@ -37,6 +37,10 @@ struct Batch {
     /// not for the record. Always written; added at version 6 with the
     /// version unchanged, so a file without it is of record.
     for_play: bool,
+    /// The decision whose scale the scenario states (decision 0251, 11).
+    /// Written only when the scenario states it; the version stays 6.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scale_decision: Option<u32>,
     runs: u64,
     first_seed: u64,
     ships: Vec<ShipOut>,
@@ -371,6 +375,7 @@ fn build(
         inputs,
         label,
         for_play: header.for_play,
+        scale_decision: header.scale_decision,
         runs,
         first_seed,
         ships,
