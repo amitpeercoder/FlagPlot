@@ -4718,8 +4718,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       });
       return;
     }
+    var lead = null; // the verdicts of the directives that are judged, drawn above the result
     var show = function () {
-      var doc = $('sheet-doc'), r = M.result; doc.textContent = '';
+      var doc = $('sheet-doc'), r = M.result; doc.textContent = ''; if (lead) doc.appendChild(lead);
       if (!r || !r.allied || !r.japanese) { doc.appendChild(el('p', '', 'The game is over. This game set no objectives, so the umpire gives no result.')); }
       else {
         var mine = r[config.seat], other = config.seat === 'allied' ? 'japanese' : 'allied', won = r.allied.result === 'victory' ? 'allied' : r.japanese.result === 'victory' ? 'japanese' : null;
@@ -4754,30 +4755,78 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var row = el('div', 'row'), b = el('button', '', 'READ THE WAR DIARY'); b.type = 'button'; b.addEventListener('click', function () { readDiary(); }); row.appendChild(b); doc.appendChild(row);
       sheetAs('HOW IT ENDED'); doc.hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false; $('sheet-close').focus();
     };
-    if (M.result && M.result.allied) { show(); return; }
-    api('get_briefing', { text: false }).then(function (b) { var r = b && (b.result || (b.objectives && b.objectives.result)); if (r) M.result = r; show(); }).catch(function () { show(); });
+    var finish = function () {
+      if (M.result && M.result.allied) { show(); return; }
+      api('get_briefing', { text: false }).then(function (b) { var r = b && (b.result || (b.objectives && b.objectives.result)); if (r) M.result = r; show(); }).catch(function () { show(); });
+    };
+    // A game whose directives carry `judged` gives each received directive's verdict first, in the file's order, and then the result as every game gives it.
+    recall(); var judges = gotOf(config.directives || []).filter(function (d) { return d.judged; });
+    if (!judges.length) { finish(); return; }
+    Promise.all(judges.map(judgedOf)).then(function (all) {
+      lead = el('div', 'est');
+      judges.forEach(function (d, i) { lead.appendChild(el('div', 'work', all[i] == null ? 'Directive ' + d.number + ' could not be judged.' : all[i] ? d.judged.met : d.judged.not_met)); });
+      finish();
+    });
   }
 
   // ---- directives from the commander above ----
   // A directive is received when its condition first holds, read from what
   // the seat's own tools say; it then stays on the desk. Its date is the day
   // it was received.
-  var received = {}, readOnes = {}, KEPT_ROOT = 'flagplot-directives-' + location.port, KEPT = KEPT_ROOT, recalled = false;
+  var received = {}, chose = {}, readOnes = {}, KEPT_ROOT = 'flagplot-directives-' + location.port, KEPT = KEPT_ROOT, recalled = false;
   // What has been received and read is remembered across a reload of the
   // page, and forgotten when a new game begins (its day is earlier).
-  function recall() { if (recalled) return; recalled = true; try { var k = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (k && k.day <= M.day) { received = k.received || {}; readOnes = k.read || {}; } } catch (e) {} }
-  function keep() { try { localStorage.setItem(KEPT, JSON.stringify({ day: M.day, received: received, read: readOnes })); } catch (e) {} }
+  function recall() { if (recalled) return; recalled = true; try { var k = JSON.parse(localStorage.getItem(KEPT) || 'null'); if (k && k.day <= M.day) { received = k.received || {}; chose = k.chose || {}; readOnes = k.read || {}; } } catch (e) {} }
+  function keep() { try { localStorage.setItem(KEPT, JSON.stringify({ day: M.day, received: received, chose: chose, read: readOnes })); } catch (e) {} }
+  // `when` is "start", or an object of one to three conditions that must all hold: {"day": D} (the seat's day is D or later), {"base_is_yours": N}
+  // and {"base_is_not_yours": N}, read from the seat's own list of bases.
   function directiveDue(d) {
     if (location.hash === '#directives=all') return true; // to read the drafts: every directive as if received
-    if (d.when === 'start') return true;
-    if (d.when && d.when.base_is_yours != null) return M.bases.some(function (b) { return num(b.base.handle) === d.when.base_is_yours; });
-    return false;
+    var w = d.when, yours = function (n) { return M.bases.some(function (b) { return num(b.base.handle) === n; }); }, any = false;
+    if (w === 'start') return true;
+    if (!w || typeof w !== 'object') return false;
+    if (w.day != null) { if (!(M.day >= w.day)) return false; any = true; }
+    if (w.base_is_yours != null) { if (!yours(w.base_is_yours)) return false; any = true; }
+    if (w.base_is_not_yours != null) { if (yours(w.base_is_not_yours)) return false; any = true; }
+    return any;
+  }
+  // The day a directive is dated: a directive that comes on a day is dated that day, even if the page first sees it later; any other is dated the day it is
+  // first received.
+  function receivedOn(d) { var w = d.when; return w && typeof w === 'object' && w.day != null && w.base_is_yours == null && w.base_is_not_yours == null ? w.day : M.day; }
+  // Takes in every directive that is due and not yet received, in the file's order, and says which. Two directives of one number are two versions of one
+  // paper: the first whose condition holds is the one received, and the other is never shown.
+  function receive(list) { var fresh = []; list.forEach(function (d, i) { if (received[d.number] == null && directiveDue(d)) { received[d.number] = receivedOn(d); chose[d.number] = i; fresh.push(d); } }); return fresh; }
+  function directiveGot(list, d) { return received[d.number] != null && (chose[d.number] == null || list[chose[d.number]] === d); }
+  function gotOf(list) { return list.filter(function (d) { return directiveGot(list, d); }); }
+  // The verdict of a directive that carries `judged` ({base, end_of_day, met, not_met}): whether the base was the seat's at the end of day end_of_day.
+  // It is read from the seat's own events of a base changing sides ("base:N at (q,r) changed from the X side to the Y side: ..."): the first change of the
+  // base after that day says whom it was taken from, and if there is none the base is the seat's now if it is in the seat's list of bases. `days` is the list
+  // of each later day's events, the first the day after end_of_day, a day not answered being null. It answers true, false, or null where it cannot be read.
+  function judgedHeld(j, seat, days, heldNow) {
+    var i, k, list, m;
+    for (i = 0; i < days.length; i++) {
+      list = days[i]; if (!list) return null;
+      for (k = 0; k < list.length; k++) {
+        if (list[k].event_kind !== 'base_changed_side') continue;
+        m = /^base:(\d+) at \(-?\d+,-?\d+\) changed from the (\w+) side to the (\w+) side/.exec(list[k].text || '');
+        if (!m) return null;
+        if (parseInt(m[1], 10) === j.base) return m[2].toLowerCase() === seat;
+      }
+    }
+    return heldNow;
+  }
+  // Asks for it: once the day has been fought, reads the seat's events of the days since and its list of bases, and answers a promise of true, false or null.
+  function judgedOf(d) {
+    var j = d.judged, last = M.over ? M.lastDay : clock.at === 'dusk' ? M.day - 1 : M.day, asks = [], day, heldNow = M.bases.some(function (b) { return num(b.base.handle) === j.base; });
+    if (!(M.day > j.end_of_day)) return Promise.resolve(null);
+    for (day = j.end_of_day + 1; day <= last; day++) asks.push(dayEvents(day).catch(function () { return null; }));
+    return Promise.all(asks).then(function (days) { return judgedHeld(j, config.seat, days, heldNow); });
   }
   function showDirectives() {
     recall(); var list = config.directives || [], fresh = null, got = [], unread = 0;
-    list.forEach(function (d) { if (received[d.number] == null && directiveDue(d)) { received[d.number] = M.day; fresh = d; directivesNew.push(d); } });
+    receive(list).forEach(function (d) { fresh = d; directivesNew.push(d); });
     list.slice().reverse().forEach(function (d) {
-      if (received[d.number] == null) return;
+      if (!directiveGot(list, d)) return;
       var isNew = !readOnes[d.number]; got.push(d); if (!isNew) return; unread += 1;
       var a = slip('FROM ' + d.from.toUpperCase(), 'NEW', 'Directive ' + d.number + ': ' + d.subject, null, true);
       button(a, 'READ THE DIRECTIVE', true, function () { readDirective(d); });
@@ -4809,6 +4858,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     [['From', d.from], ['To', d.to], ['Date', dateOf(received[d.number] - 2, true) || 'Day ' + received[d.number]], ['Subject', d.subject]].forEach(function (r) { head.appendChild(el('span', '', r[0])); head.appendChild(el('span', '', r[1])); });
     doc.appendChild(head);
     d.parts.forEach(function (p) { p.text.forEach(function (t, i) { var para = el('p', ''); if (!i) { para.appendChild(el('b', '', p.heading + '.')); para.appendChild(document.createTextNode('  ')); } para.appendChild(document.createTextNode(t)); doc.appendChild(para); }); });
+    // A directive that is judged says, once its day is fought, which: the file's own sentence and nothing the table adds.
+    if (d.judged && M.day > d.judged.end_of_day) { var slot = el('p', ''); doc.appendChild(slot); judgedOf(d).then(function (v) { if (v != null) slot.textContent = v ? d.judged.met : d.judged.not_met; }); }
     sheetAs(String(d.subject).toUpperCase(), 'DIRECTIVE ' + d.number); doc.hidden = false; $('sheet-text').hidden = true; $('sheet').hidden = false; $('sheet-close').focus();
     if (!readOnes[d.number]) { readOnes[d.number] = true; keep(); showSignals(); }
   }
@@ -4924,7 +4975,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     }
     row.addEventListener('click', function (ev) { if (ev.target.className !== 'ref') open(); }); row.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') open(); });
   }
-  function openDirectives() { recall(); var got = (config.directives || []).filter(function (d) { return received[d.number] != null; }); if (got.length === 1) readDirective(got[0]); else readInTray(got); }
+  function openDirectives() { recall(); var got = gotOf(config.directives || []); if (got.length === 1) readDirective(got[0]); else readInTray(got); }
   function readIntelligence() {
     say('running', 'Reading what we hold of the enemy.');
     api('intelligence', {}).then(function (a) {
@@ -5383,7 +5434,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   function watchSide(side) {
     if (!WATCH || side === WATCH.side) return; if (playing) { say('refused', 'Stop the clock first.', $('sp-seats')); return; }
     WATCH.side = side; config.seat = side; config.directives = WATCH.directives[side] || [];
-    KEPT = KEPT_ROOT + '-' + side; received = {}; readOnes = {}; recalled = false;
+    KEPT = KEPT_ROOT + '-' + side; received = {}; chose = {}; readOnes = {}; recalled = false;
     dayCache = {}; lastTold = []; lastNotices = []; lastRun = null; stopArrive = ''; stopEvening = false; stopDirective = null; directivesNew = []; seatSeen = ''; since = { from: '', phases: [] }; showSince();
     $('sheet').hidden = true; $('card').hidden = true; clearPlan(); headSeat(); sideButtons();
     watchTools().then(refresh).then(pollSeats).catch(function (e) { say('failed', e.message, $('sp-seats')); });
