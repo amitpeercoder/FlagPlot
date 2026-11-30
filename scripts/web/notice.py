@@ -80,7 +80,7 @@ def main(out):
         "project's own; every section after it is a third-party thing, with its version,\n"
         "where it was taken from and its licence, and the licence text follows.\n",
         f"{RULE}\nThe project's own files\n"
-        "index.html, door.js, worker.js, scenarios.json, directives/*.json and pack.json\n"
+        "index.html, door.js, worker.js, build.json, scenarios.json, directives/*.json and pack.json\n"
         "(the page, its scripts, the list of games, the directives and the data of the\n"
         "games), chart/*.json (the charts, see Data below), module/sim_web.js and\n"
         "module/sim_web_bg.wasm (the project's code, with the Rust crates listed below),\n"

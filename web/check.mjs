@@ -252,7 +252,7 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const SITE = `${OUT}site/`;
   const read = (name) => readFileSync(`${SITE}${name}`, 'utf8');
   const stripped = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
-  const shipped = ['index.html', 'door.js', 'worker.js', 'pack.json', 'scenarios.json', 'module/sim_web.js', 'module/sim_web_bg.wasm', 'vendor/vendor.toml', 'vendor/three.min.js', 'vendor/fonts.css'];
+  const shipped = ['index.html', 'door.js', 'worker.js', 'pack.json', 'scenarios.json', 'module/sim_web.js', 'module/sim_web_bg.wasm', 'vendor/vendor.toml', 'vendor/three.min.js', 'vendor/fonts.css', 'build.json'];
   const missing = shipped.filter((f) => !existsSync(`${SITE}${f}`));
   check(missing.length === 0, `the site holds the page, the door, the worker, the module, the pack, the list and the vendored files${missing.length ? ` (missing ${missing})` : ''}`);
   if (missing.length) stop('the site is not assembled: run scripts/web/build.sh');
@@ -281,9 +281,23 @@ const compiled = new WebAssembly.Module(wasmBytes);
   const table = readFileSync(`${ROOT}table/index.html`, 'utf8').split('\n');
   const made = page.split('\n');
   const differing = table.map((l, i) => [l, made[i]]).filter(([a, b]) => a !== b);
+  const buildInfo = JSON.parse(read('build.json'));
   check(
-    table.length === made.length && differing.length === 1 && differing[0][0] === '<!--@door-->' && differing[0][1] === '<script src="door.js"></script>',
-    "the site's page is table/index.html but for the one marked line, which is the script tag of door.js",
+    table.length === made.length && differing.length === 1 && differing[0][0] === '<!--@door-->' && differing[0][1] === `<script src="door.js?v=${buildInfo.commit}"></script>`,
+    "the site's page is table/index.html but for the one marked line, which is the script tag of door.js, named by the commit the site was built from",
+  );
+
+  // Statement 20 (ruling 34): the engine's name is worked out again from the three files as shipped:
+  // the SHA-256 of their three SHA-256 lines, module, glue, pack, one to a line; sixteen digits name the folder.
+  const lines = ['module/sim_web_bg.wasm', 'module/sim_web.js', 'pack.json'].map((f) => `${createHash('sha256').update(readFileSync(`${SITE}${f}`)).digest('hex')}\n`);
+  const whole = createHash('sha256').update(lines.join('')).digest('hex');
+  check(
+    buildInfo.engine_sha256 === whole && buildInfo.engine === whole.slice(0, 16),
+    `build.json names the engine the shipped module, glue and pack make (${whole.slice(0, 16)})`,
+  );
+  check(
+    /^[0-9a-f]{40}$/.test(buildInfo.commit) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(buildInfo.date),
+    "build.json holds the commit and its time in UTC to the second",
   );
 
   // Nothing is loaded from another site (ruling 40).

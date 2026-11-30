@@ -21,7 +21,10 @@
   'use strict';
 
   var HERE = document.currentScript.src;
-  function at(path) { return new URL(path, HERE).href; }
+  // The page names this file with `?v=<its commit>`; every address made here carries it
+  // on, so a file put in place in this folder is not met by an older one the browser kept.
+  var VERSION = new URL(HERE).search;
+  function at(path) { return new URL(path, HERE).href + VERSION; }
   var SIDES = ['allied', 'japanese'];
   var CHOSEN = 'flagplot-chosen';
   var COUNT = 'flagplot-games-begun';
