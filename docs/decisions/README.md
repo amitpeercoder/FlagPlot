@@ -270,6 +270,7 @@ A record that adds a rule to the simulation ends with a rule card: the state the
 | 0253 | The supplies of one order share its ships | Approved by the designer on Nov 30, 2026, with his three answers (this is the rule; by rank; a force he named stays whole); class 3; nothing built; the build begins after decision 0247 is merged |
 | 0254 | The enemy's aircraft at a base, in a trial | Approved by the designer on Nov 30, 2026, with his two answers (this is the rule; the 39 days are given no such beliefs yet); class 3; nothing built; not built at once with decision 0176's figures |
 | 0255 | Fighters over the transports of a landing | Approved by the designer on Nov 30, 2026, with his answers (the carriers come in under "take a place" only, and "preserve the force" keeps them out; half the patrol, a placeholder); class 3; nothing built; the build begins after decisions 0247 and 0253 are merged and, by the architect's recommendation, after the last of stage 5's games |
+| 0257 | The proof of stage 5: the 39 days by intent and by unit orders | A plan by the architect, Nov 30, 2026; reviewed and amended the same day; class 3; waits on the designer's answers; nothing built, nothing played, the build not fixed |
 
 <!-- End of the generated table. -->
 
