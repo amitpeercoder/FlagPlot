@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>speed</title>
+<script type="module">
+// The module alone, in the site's own worker (through `speed-worker.js`): the same workloads as the
+// page's, without the page's keeping, and the module's memory.
+import { giveOrders, endDays, quietWeek, dryRun } from './workloads.mjs';
+
+function open() {
+  const worker = new Worker('speed-worker.js', { type: 'module' });
+  let n = 0;
+  const pending = new Map();
+  worker.onmessage = (e) => { const p = pending.get(e.data.id); pending.delete(e.data.id); p(e.data); };
+  const ask = (fn, ...args) => new Promise((resolve) => { const id = ++n; pending.set(id, resolve); worker.postMessage({ id, fn, args }); });
+  const call = async (tool, args) => {
+    const a = await ask('call', tool, JSON.stringify(args));
+    if (a.error !== undefined) return { refused: a.error };
+    return JSON.parse(a.ok);
+  };
+  return { worker, ask, call };
+}
+
+const FILE = 'data/scenarios/table-rear-bases/07b_slice_submarines.toml';
+
+window.begin = async (file, seat) => {
+  const door = open();
+  const t0 = performance.now();
+  await door.ask('versions');
+  const ready = performance.now() - t0;
+  const t1 = performance.now();
+  const a = await door.ask('begin', JSON.stringify({ scenario: file, seat }));
+  if (a.error !== undefined) throw new Error(a.error);
+  const begun = performance.now() - t1;
+  door.worker.terminate();
+  return { ready, begun };
+};
+
+// The module's memory at four points: loaded, a game begun, the 39 days played (the page is left with
+// that worker alive so that the browser's own memory can be read from outside), then each size of dry run.
+let held = null;
+window.memoryTo39 = async () => {
+  const door = (held = open());
+  const mem = async (d = door) => JSON.parse((await d.ask('memory')).ok);
+  await door.ask('versions');
+  const out = { loaded: await mem() };
+  await door.ask('begin', JSON.stringify({ scenario: FILE, seat: 'allied' }));
+  out.begun = await mem();
+  await giveOrders(door.call, { leave: true });
+  out.days = (await endDays(door.call)).length;
+  out.after39 = await mem();
+  return out;
+};
+window.memoryDry = async (size) => {
+  // a dry run of one size, in a game of its own, from the evening before day 1; the worker is left alive
+  held?.worker.terminate();
+  const d = (held = open());
+  await d.ask('begin', JSON.stringify({ scenario: FILE, seat: 'allied' }));
+  await giveOrders(d.call);
+  const ms = await dryRun(d.call, size);
+  return { ms, memory: JSON.parse((await d.ask('memory')).ok) };
+};
+
+window.workloads = async () => {
+  const door = open();
+  await door.ask('versions');
+  await door.ask('begin', JSON.stringify({ scenario: FILE, seat: 'allied' }));
+  await giveOrders(door.call, { leave: true });
+  const week = await quietWeek(door.call);
+  door.worker.terminate();
+  const d2 = open();
+  await d2.ask('versions');
+  await d2.ask('begin', JSON.stringify({ scenario: FILE, seat: 'allied' }));
+  await giveOrders(d2.call, { leave: true });
+  const days = await endDays(d2.call);
+  d2.worker.terminate();
+  return { week, days };
+};
+window.ready = true;
+</script>
