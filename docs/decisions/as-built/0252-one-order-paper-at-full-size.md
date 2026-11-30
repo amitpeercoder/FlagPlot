@@ -347,3 +347,29 @@ Written by the architect with the statements, before any code: H1 to H6 in `a_re
 It is held here and not in `docs/open-work.md`: it is one stage of this record's work, built before the next, and the manager has it.
 
 To be tried by hand: a bridge stopped while a paper for a hold is opened on the 39 days (the three tries, the words, READ AGAIN after the bridge is back); the moment after a draft opens on a slow machine; rung 2's supply order at 400 px for the "t".
+
+## Stage 5: choosing on the chart, as planned, in two parts (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The designer's words for it: "Need to also cater for large/huge scenario where there are hundreds of ships. Maybe the user can set ports and ships/task forces from the map?" The stage is cut in two, as stage 4 was: naming units on the chart is new, and moving the picks the page has is a change to what works.
+
+**Stage 5a, naming units and bases on the chart.** The statements are K1 to K17 in `choosing_on_the_chart` in `table/check_screen.py`, with notes of that day in `the_face_and_the_fold` (B10), `every_limit_is_the_commanders` (E7) and `choosing_from_a_list` (F3). `the_submarines` quotes the line of `up` that hands a touch to a pick, which gains `units: pickUnits` and loses `source: pickSource`: it is restated in its quotation only. Class 2, the table alone.
+
+What is settled for it:
+
+1. **Every line that the list serves is answered on the chart too,** on every paper that has it: the five lines of an order to the staff and of a change of limits, Protected ships, Wait for, and a written landing's four. A unit with no place of its own (aboard, with no hex) is in the list and not on the chart. The source's own pick goes: the source is a line like the rest.
+2. **The slip is along the top:** between the stop column and the menus from 1100 px, and the window's width under that, over the stop paper's head. The record had it "along the bottom" under 760 px in one place; the chart's own controls are at the bottom, and a player leaning in to find a force needs them.
+3. **What is offered is ringed, in the side's blue, dashed; what is named is drawn whole,** as a march's places are drawn now: one way of saying "you may choose here" and "chosen" on the chart. The chart under the rings is washed with the paper's colour, and the pieces the line does not offer are faint.
+4. **A place with several things names none at a touch:** it shows them in the slip, each with its tick. A port with a force and four ships is five things, and a touch must not guess.
+5. **The staff is asked once, at DONE,** and not at each touch: a reading that changes under a paper nobody sees is work thrown away.
+6. **Escape ends the pick and keeps what was named.** A pick is not a draft: what is named is on the paper to be taken off.
+
+**Stage 5b, one way to pick.** The four picks of a place (a course's points, a march's place, a boat's station, the middle of Keep within) move to the slip: the paper draws back for them as for units, the slip says what is being picked and has DONE, and stage 3's rule that makes the paper a card during a pick goes. With them the three older faults stage 3 sent here, each of those picks: the card cut off by 16 px at 400 px while a place is picked; a button that still reads "DONE ON THE CHART" after Escape ends its pick; no prompt for a course's pick. Its statements are written when 5a is read.
+
+### What is judged by eye in stage 5a, at 1440, 1160, 760 and 400 px wide
+
+- **On the 39 days, a hold at Espiritu Santo:** CHOOSE ON THE CHART on ships and forces: where the slip lies and that it covers neither the stop column nor the menus; the chart eased down under it; the rings, dashed and whole, the counts ("3", "1/3"); the wash, and whether the chart can still be read under it; the faint pieces; a touch on a force alone at sea, on Espiritu Santo with its forces and ships (the rows in the slip), on empty sea; ALL IN VIEW after leaning in on one port, and TAKE BACK THE LAST; DONE, and the paper back at its line with the rows named and the staff's reading asked once. The same for air groups, land units and boats.
+- **The source,** on rung 2 and on the 39 days: one touch names the base and brings the paper back.
+- **Protected ships** on a supply order, and **a written landing's ships and its Wait for.**
+- **Escape** in a pick; a pick begun from a change of limits over the plan's paper.
+- **At 760 and 400:** the slip across the top with the names cut, the three buttons in reach, the chart's controls at the bottom still in reach, pinching to lean in with the slip up.
+- **At size, through `flagplotTrial()`,** with a picture of each: 80 ringed places sat right back and leaned in; a port with a force and three ships, its count and its rows in the slip; twenty forces named and how the chart tells named from offered; ALL IN VIEW over a dozen ports; whether rings of neighbouring hexes run together sat right back, and at what lean they part; how long the chart takes to draw again after a touch, as it feels and in milliseconds.

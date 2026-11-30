@@ -531,6 +531,9 @@ def the_face_and_the_fold():
         both sentences once.
         (Amended Nov 30, 2026, decision 0252, stage 4a: the two headings and the two sentences stand. The ships are the rows of F3 and not every ship as
         a tick, and the source is rows and not a list that drops down; neither offers "None", "Leave to the staff" or "None named".)
+        (Amended Nov 30, 2026, decision 0252, stage 5a: the source's CHOOSE ON THE CHART is no longer in its head with a pick of its own. It is in the
+        line's foot, as every line's is (`lim-source-chart`), and opens the slip: K2 and K3 of `choosing_on_the_chart`. `pickSource`,
+        `stopSource`, `id="lim-source-pick"` and "Touch the base the supply comes from." are gone from the page.)
     B11. `askPreview` asks nothing while the order needs something: before `api('preview'` it tests `missing(kind, lim, 30).length` (stage C: `supplyFloor()` for the 30), and
         then the reading's place is empty (`$('o-preview').textContent = ''`), `p-sign` and `p-dry` are disabled, and no call is
         made. `signStaff` is not reached with a need unmet.
@@ -704,6 +707,7 @@ def every_limit_is_the_commanders():
         (Amended Nov 30, 2026, decision 0252, stage 4a: the source is no longer a list that drops down. Its bases are rows with a tick, of which one may be
         ticked, by F3 and F5 of `choosing_from_a_list`; "None named" is a choice in the line's head, as "None" is on a forces line,
         on every kind but a supply order. What starts unanswered, what is said and what is sent are as E7 has them.)
+        (Amended Nov 30, 2026, decision 0252, stage 5a: CHOOSE ON THE CHART stays, in the line's foot beside CHOOSE FROM THE LIST, as on every line: K2.)
     E8. A landing (`landingLim`) and a paper opened under an order above it: every line starts "As the order above", nothing is missing,
         nothing is sent for a line left so, and `landingLim` never sends `none_of`.
         (Amended Nov 30, 2026, decision 0252, stage 4b: a landing's Ships and forces and its Land units have no choice "Use only these" and draw no unit
@@ -1735,7 +1739,8 @@ def choosing_from_a_list():
         the count and the buttons under the rows stand on one line, the count first: G9 of `every_line_that_names_a_unit`.) Where `more`
         is above 0 a quiet button under the rows says "and 2 more" (`lim-KEY-more`) and opens the list. Under them a quiet button,
         CHOOSE FROM THE LIST (`lim-KEY-list`), on every one of the six lines whatever the count. CHOOSE ON THE CHART is on the
-        source alone, as now, until stage 5; the other lines have nothing in its place.
+        source alone, as now, until stage 5; the other lines have nothing in its place. (Amended Nov 30, 2026, decision 0252, stage
+        5a: it is on every line, after CHOOSE FROM THE LIST: K2 of `choosing_on_the_chart`.)
     F4. Under the rows, before the buttons, the count: `countWords(named, offered)`, a new pure function: (2, 41) is "2 named of 41
         offered"; (0, 2) is "0 named of 2 offered"; (1, 1) is "1 named of 1 offered". It is `id="lim-KEY-count"`, in the dim ink.
     F5. A forces line answered "None" or "Leave to the staff" shows that word and CHOOSE UNITS and no row, count or button, as now
@@ -2394,6 +2399,118 @@ def a_read_that_fails():
         offered changes; every other call the page makes. No tool is asked anything new."""
     print("-- a read that fails: asked three times, then said on the line with READ AGAIN; what a line says while it reads", flush=True)
     check(False, "a_read_that_fails: the statements are written by the architect; the body is the developer's and is not written yet")
+
+
+def choosing_on_the_chart():
+    """Decision 0252, stage 5a: a line that names units is answered on the chart as it is from the list (rule 3). The paper draws
+    back to a slip, what the line offers is ringed on the chart and what is named is drawn whole, a touch names or takes off, and
+    DONE brings the paper back. By the page's text and by the page's own pure functions run in node, over small lists and over
+    `trialModel`'s side. Written by the architect before the build; the words and figures here are his and are changed by nobody
+    else. This is the stage a script reads least of: what the chart looks like under a pick is judged by eye, by the list in the
+    as-built file ("Stage 5, as planned"), on the 39 days and at size through `flagplotTrial()`.
+
+    The stage is cut in two, and this is the first part: naming units and bases on the chart. Stage 5b moves the four picks of a
+    place that the page already has (a course's points, a march's place, a boat's station, the middle of Keep within) to the slip,
+    so that there is one way to pick, and mends three older faults of those picks. Until then those four are as they are.
+
+    Every word a player reads that this stage adds: TAKE BACK THE LAST, ALL IN VIEW (K7); "Nothing offered lies there." (K9); and
+    CHOOSE ON THE CHART on every line (it was on the source). Words that go: DONE ON THE CHART and "Touch the base the supply comes
+    from." of the source's old pick, and "Touch one of the bases the list offers."
+
+    Which lines.
+    K1. Every line registered for the list (`listLine[id]`, G1) can be answered on the chart: ships and forces, air groups, land
+        units, boats and the source of an order to the staff and of a change of limits; Protected ships; Wait for; and a written
+        landing's four lines. Each item a line offers has `hex`, `{q, r}`, where it lies, or none: a task force its place; a single
+        ship and a ship of a force her port's or her force's; an air group where `airPlace` has it; a land unit its place where it
+        has one; a boat hers; a base its own. An item with no `hex` (a unit aboard with no place of its own) is not on the chart
+        and is named from the list.
+    K2. In the foot of each such line (`limfoot`, G9), after CHOOSE FROM THE LIST, a quiet button CHOOSE ON THE CHART
+        (`P-chart`, P the line's id as `lineId` gives it: `lim-ships-chart`, `lim-source-chart`, `pl-3_3-ships-chart`), on every
+        paper that has the line, at every count. Its click is `startPick(id)`.
+    K3. The source's old pick is gone: `pickSource`, `stopSource`, `picking === 'source'` and `id="lim-source-pick"` are not in the
+        page's text. The source is picked as every line is; it takes one, and K10 ends its pick at the first base named.
+
+    The slip.
+    K4. `<div id="slip" hidden>` is a child of the body, after the paper. `startPick(id)` sets `picking = 'units'` and `pickLine =
+        id`, gives the canvas the class `picking` as every pick does, gives the paper the class `slipped`, shows the slip and draws
+        the chart's marks. The style holds `#paper.slipped { display: none; }`. `endPick()` undoes each: `picking = false`, the
+        classes off, the slip hidden and emptied, the paper shown, `drawLimits` or the plan drawn again with the focus on the
+        line's CHOOSE ON THE CHART, the line brought into view, and the staff asked once (K12). `dropPaper` ends a pick.
+    K5. Where the slip lies, by the style: `#slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }` and, in one block
+        `@media (min-width: 1100px) {`, `#slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }`. So from 1100 px it is
+        a bar along the top of the chart, between the stop column and the menus; under 1100 px it runs the window's width along
+        the top, over the stop paper's head and the menus, and the chart's own controls at the bottom right stay in reach. Under
+        760 px the chart has the whole window but for it.
+    K6. `coverTop()`, a new function, is the slip's `offsetHeight` where it is shown and 0 where it is not, and `easeView` eases
+        a second offset, `viewY`, to half of it, which `applyView` gives the camera with `viewX`: the chart's view is moved down so
+        that what was at the middle of the window is at the middle of the part below the slip. `coverRight` counts a paper that
+        is `slipped` as 0.
+    K7. What the slip holds, in this order, each with the id given: `slip-title`, the order's heading and the line's name with
+        " · " between ("Hold Espiritu Santo · Ships and forces"); `slip-count`, the count as the paper says it; `slip-named`,
+        the labels of the first three named, in the list's order, with ", " between, and where more are named a quiet button "and
+        N more" (`slip-more`), which ends the pick and opens the line's list; `slip-here`, what lies at the place last touched
+        (K9); and three buttons, TAKE BACK THE LAST (`slip-undo`, disabled while nothing has been done in this pick), ALL IN VIEW
+        (`slip-all`, not drawn where the line takes one) and DONE (`slip-done`). `slipNames(labels, most)`, a new pure function:
+        (['A', 'B'], 3) is {said: 'A, B', more: 0}; (five labels, 3) is the first three and more 2; ([], 3) is {said: '', more: 0}.
+
+    The chart under a pick.
+    K8. `litPlaces(items, has)`, a new pure function, is what the chart draws and what a touch reads, from the same items the
+        list draws: for each hex that holds an item with a `hex`, {q, r, n: how many items lie there, named: how many of them are
+        named, items}, in the order each hex first comes in the list. `drawMarks`, while `picking === 'units'`, first lays a wash
+        over the chart (`rgba(232, 226, 205, 0.45)`, the paper's colour, over the whole of it), then for each lit place a ring in
+        the side's own blue `#1f4e8c`: dashed, of radius 10, where nothing there is named; whole and of width 3.4, of radius 12,
+        with a disc of the same blue at 0.25 inside it, where all there are named; whole with no disc where some are. Beside a
+        ring whose `n` is above 1, the count: "3" where none is named and "1/3" where one of three is. The pieces of the side's
+        things that the line does not offer are drawn faint (their group's `visible` is not changed; their tile's material is set
+        to 0.35 and put back by `endPick`), and those it offers are as they are. Nothing of the enemy is drawn differently.
+    K9. A touch, while `picking === 'units'`: `up` hands the point to `pickUnits(p)`, which finds the hex nearest it as the other
+        picks do and the lit place there. Where there is none, `slip-here` says "Nothing offered lies there." and nothing changes.
+        Where one item lies there, it is named, or taken off if it was named, and `slip-here` shows it as a row with its tick and
+        its facts, as the list shows a row. Where several lie there none is changed, and `slip-here` shows them all as rows with
+        their ticks under a head that says the place ("At Saltmere", or its position where it has no name of ours), in the list's
+        order, and a tick there names or takes off as a tick in the list does. A touch elsewhere replaces what `slip-here` shows.
+    K10. A line that takes one (`one`): naming a unit, by a touch or by a tick in `slip-here`, unticks any other and ends the pick
+        (`endPick`), as the source's pick did. ALL IN VIEW is not offered.
+    K11. ALL IN VIEW names every item of every lit place that is in view. `inView(x, y, box)`, a new pure function: a point of the
+        window is in view where it is inside the window, right of `box.left`, below `box.top`, and left of `box.right` and above
+        `box.bottom`; the page gives it each lit place's hex's centre as the camera has it and a box whose left is `coverLeft()`,
+        whose top is the slip's bottom edge and whose right and bottom are the window's. (100, 100, {left: 0, top: 60, right: 800,
+        bottom: 600}) is in view; (100, 40, the same) is not; (-5, 100) is not; (800, 100) is not. TAKE BACK THE LAST undoes the
+        last thing done in this pick, whole: a touch, a tick in `slip-here`, or an ALL IN VIEW with every unit it named; pressed
+        again it undoes the one before. `pickDone`, the list of what was done, each {h: [handles], was: [whether each was named]},
+        is emptied by `startPick`.
+
+    One draft.
+    K12. A touch, a tick in the slip, ALL IN VIEW and TAKE BACK THE LAST change the draft through the line's `set` (G1), and so
+        through `draftSet` (G7), which takes a fourth argument, `quiet`: while `picking === 'units'` the page passes true, and then
+        the staff is not asked and no reading is drawn. `endPick` asks the staff once, by one `draftSet` of the line's scope with
+        no change, where anything was done in the pick; where nothing was, it asks nothing. After each change the slip's count and
+        names and the chart's marks are drawn again from the draft.
+    K13. What is named on the chart is what is named: after `endPick` the line's rows on the paper are F3's of the draft, and the
+        list opened then shows the same ticks. Run in node with stand-ins for the page: over a line of five items at three hexes,
+        a touch on a hex of one names it, a second takes it off; a touch on a hex of three changes nothing and gives three rows;
+        a tick of one of them names it; ALL IN VIEW with two of the three hexes in view names the items of those two and no other;
+        TAKE BACK THE LAST then leaves what was named before it; and in each case `has` of the line answers as the draft does.
+
+    Escape, the keys, the sizes.
+    K14. Escape, while units are picked, ends the pick as DONE does and keeps what was named: the one listener answers "a place
+        being picked" first, as now, and for `picking === 'units'` calls `endPick()`. Tab moves among the slip's buttons and the
+        ticks of `slip-here`; Space ticks; Enter on a button presses it and signs nothing (the slip is not in the paper's form).
+    K15. While units are picked the paper is not on the screen at any width (`slipped`), so the rule of stage 3 that makes the
+        paper a 400 px card while `#scene.picking` holds does not show for this pick; it stands for the four picks of a place
+        until stage 5b.
+
+    At size.
+    K16. `litPlaces` over `trialModel`'s side, in node: for ships and forces, 80 lit places (the 60 ports and the 20 hexes of the
+        forces at sea), 160 items in all and none twice; a port of the first 40 holds its force and its single ships; for air
+        groups 30 places of four; for the source 60 places of one. Each call returns in under 50 ms.
+
+    What does not change.
+    K17. What any order sends; what a line offers and its order; the list, the rows and the count; the paper when no pick is on;
+        the four picks of a place and their prompts (stage 5b); a touch on the chart when no paper is open; the cards; no tool is
+        asked anything new."""
+    print("-- choosing on the chart: the slip, what is ringed and what is named, a touch, all in view, one draft", flush=True)
+    check(False, "choosing_on_the_chart: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -8226,6 +8343,7 @@ def main():
     choosing_from_a_list()
     every_line_that_names_a_unit()
     a_read_that_fails()
+    choosing_on_the_chart()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
