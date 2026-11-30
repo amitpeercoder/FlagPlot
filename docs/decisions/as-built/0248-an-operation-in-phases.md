@@ -24,6 +24,26 @@ Written with the scenario's file and its test, before any code is delegated. Eac
 
 9. **The comparison of games on file does not read every game.** `scripts/compare-scenarios.sh` walks `data/scenarios/*.toml` and `data/scenarios/step2-frozen`, and no other folder. Five files in which a commander states a supply lie in folders it does not walk: `stage-2b-proof/07a_week.toml` and `second-proof/07a_week.toml`, `07b_week.toml`, `07d_week.toml` and `07m_model_week.toml`. The developer runs each of the five with `sim-cli run --events` on the build the branch starts from and on the branch, and shows the architect the two outputs compared, beside the script's count. The test's doc comment says what the comparison is read for.
 
+## The architect's rulings before the build: scenario 143 (Nov 30, 2026)
+
+Written with scenario 143's file and its test (`tests/scenario_143_an_operation.rs`, which holds the hand calculation), before step 2's code is delegated. The numbers go on from the nine above.
+
+10. **"Meets its floor" is read from the morning's days of supply** (rule 17). The record says "its days of supply, by the reading the supply doctrine checks", and the doctrine checks two readings: the morning's, and the projected reading of the day after a run would arrive. The end is the first: the side's stock in the base's hex over that day's planned use, as `days_of_supply` gives it that morning, at or above the supply's floor. Where the hex has no planned use there is no figure and the end is met, as the doctrine reads no figure as not below the floor. In the scenario the floor of the supply of B is met on the morning of day 7 by the 80 t the landing's own ship put ashore the night before, a day before the supply's first run arrives: the second landing turns on the stock at the place and not on the run.
+
+11. **The operation's plan is made ready and released before any order under it is served that morning,** in both doctrines, the supply's as well as the air doctrine's, and a plan just released is read as released the same morning, as a hold's is. Without this a supply under an operation would be made ready a morning later than a root, and the record's statement that the four roots are the first way day for day could not hold. In the hand-in of day 1 the operation's two approvals are the staff's first two commands.
+
+12. **"Ready, and nothing but the go keeps it"** (rule 18, the operation's one `waits_for_leave_to_launch`): the first morning on which the doctrine of an order under it would release that order's plan were the operation's plan released: the order's plan is preparing, every wait read up its tree is met, and for a landing it is ready. It is handed in once for the operation's plan, in the game's life, and not again if that order is then released by his own `approve`. In the scenario: day 2 where the go is withheld (the landing at B is ready); day 6 where he approves the landing's plan himself on day 2 (the supply of B, its wait met).
+
+13. **A supply under an operation that is preparing forms and loads its first run once its base is the side's and its waits are met, and does not sail,** as rule 2 has it for a root under leave to launch withheld. Stopped (rule 19), an order whose plan is preparing forms nothing new from that morning.
+
+14. **Keys the record did not name.** A scenario's list of names is the table `[operation_names]` with a list for each side, `allied` and `japanese`, either or both left out. The loader takes `name` on any `set_intent` and takes any text, so that a scenario may state a name the game refuses; the game refuses it, "Bad name", `CommandRefusal::BadName`. In the seat's tools: `command_state` gives each operation's name as `name` on the intent's entry and the name offered as `operation_name_offered`; where the list is used up, or there is none, the offer is "Operation N", N the number the next intent stated would take. `plan_order` of an operation gives `orders`, a list in the order they begin, each with `intent`, `plan_state` and `waits_for` beside what rule 22 lists.
+
+15. **The second place and the two pools.** The scenario gives each supply a cargo ship of its own (task forces 3 and 6), so that no order's run turns on another's ship; and the supply of C a floor of 20 days, so that a run is needed on the morning C is the side's with the landing's fifteen days ashore. Neither is the record's.
+
+16. **Withdrawing the operation** ends its own plan as any intent's is ended: complete where it was released, else cancelled; and each order's likewise (rule 19 says only that each plan is ended).
+
+17. **What the test cannot name before the build.** The kind and the new refusal are asserted by how they print (`Operation`, `BadName`); the developer keeps those two names. If he must name them otherwise he stops and asks.
+
 ## A finding for the designer from the hand calculation (Nov 30, 2026)
 
 The record asks whether the men are fed on every day between the landing and the first run's arrival. **They are,** with a wide margin: the lift lands 90 t with the 1,200 men, fifteen days at 6 t a day, and the first run arrives two days after the landing.

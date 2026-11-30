@@ -199,6 +199,8 @@ mod scenario_13b_afternoon_base_strike;
 mod scenario_140_men_then_food;
 #[path = "scenario_142_capture_then_supply.rs"]
 mod scenario_142_capture_then_supply;
+#[path = "scenario_143_an_operation.rs"]
+mod scenario_143_an_operation;
 #[path = "scenario_14a_experience.rs"]
 mod scenario_14a_experience;
 #[path = "scenario_15a_unready_fire.rs"]
