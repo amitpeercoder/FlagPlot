@@ -309,7 +309,7 @@ const compiled = new WebAssembly.Module(wasmBytes);
 
   // The licence notice (ruling 41): NOTICE names three.js and each font family with its licence text.
   const notice = existsSync(`${SITE}NOTICE`) ? read('NOTICE') : '';
-  const owed = ['three.js r128', 'The MIT License', 'Barlow Condensed', 'Courier Prime', 'Libre Caslon Text', 'SIL OPEN FONT LICENSE Version 1.1', 'Natural Earth', 'serde_json'].filter((t) => !notice.includes(t));
+  const owed = ['three.js r128', 'The MIT License', 'Barlow Condensed', 'Courier Prime', 'Libre Caslon Text', 'SIL OPEN FONT LICENSE Version 1.1', 'Natural Earth', 'serde_json', 'All rights reserved'].filter((t) => !notice.includes(t));
   check(owed.length === 0, `the site's NOTICE names what it ships, with the licence texts${owed.length ? ` (missing ${owed})` : ''}`);
   const unnamed = readdirSync(SITE.replace(/\/$/, '')).filter((f) => f !== 'NOTICE' && !notice.includes(f));
   check(unnamed.length === 0, `every top-level entry of the site is named in NOTICE${unnamed.length ? ` (not named: ${unnamed})` : ''}`);
