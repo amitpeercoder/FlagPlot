@@ -1,6 +1,7 @@
 //! Every integration test of this package, as one test program (see `Cargo.toml`).
 //! Each file is a module; the files are unchanged but for how they reach `support`.
 
+mod class_sides_replacements;
 mod frozen_figures;
 mod scenario_25_loads;
 mod scenario_26_loads;
