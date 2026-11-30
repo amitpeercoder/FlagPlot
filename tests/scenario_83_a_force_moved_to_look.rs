@@ -85,7 +85,7 @@
 //!
 //! | Day | Hour | The landing | The carrier and the looking | What happens |
 //! | --- | --- | --- | --- | --- |
-//! | 1 | 0 | Approves plan 1 to preparing. Forms intent 2, ready a landing by task force 2 at B, with a forces limit of units 1 and 2. Orders `prepare_landing` at B, roster 1 and 2 | Forms intent 3, operate task force 1 from (4,0), under intent 1. The force: rules of engagement, avoid, break-off level 0.5; a route to (4,0). Group 1: combat air patrol; a patrol share of 0.5. Group 2: the search mission; the arc 050 to 120 at 300 nm. Group 3: the naval strike mission; strike sizing on | The carrier sails at hour 0 and arrives at hour 10. Loading 100; each unit's rehearsal 100 |
+//! | 1 | 0 | Approves plan 1 to preparing. Forms intent 2, ready a landing by task force 2 at B, with a forces limit of units 1 and 2. Orders `prepare_landing` at B, roster 1 and 2 | Forms intent 3, operate task force 1 from (4,0), under intent 1. The force: rules of engagement, avoid, break-off level 0.5; a route to (4,0). Group 1: combat air patrol; a patrol share of 0.5. Group 2: the search mission; the arc 000 to 180 at 300 nm (the narrow arc is 080 to 090; no carrier contact is held; middle 80 + ((10/2 + 5) div 10) x 10 = 90, half circle 000 to 180, decision 0250). Group 3: the naval strike mission; strike sizing on | The carrier sails at hour 0 and arrives at hour 10. Loading 100; each unit's rehearsal 100 |
 //! | 2 | 24 | Notice: intent 2 is ready. The plan is not released: a group is looking | The force: battle readiness. Group 2: reconnaissance of B | In the morning one scout flies 240 nm and reports 0 men, seen from the air |
 //! | 3 | 48 | Sets the forces limit of intent 2 to unit 1. Orders `prepare_landing` at B, roster 1. The landing was ordered again and is not ready this morning | Group 2: the search mission | |
 //! | 4 | 72 | Approves plan 1 to released. Orders a load of supply to a weight of 45 t | Group 3: base strike at base 2 | Group 3 strikes base 2 |
@@ -749,7 +749,7 @@ fn carrier_formed_orders() -> Vec<Given> {
         mission(1, CAP),
         share(1, "0.5"),
         mission(2, SEARCH),
-        arc(2, 50, 120),
+        arc(2, 0, 180),
         mission(3, STRIKE),
         sizing(3),
     ]
