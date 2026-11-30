@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""The seat of stage 5's games (decision 0257, "The two ways" and "What is
+built for it", 2). Python 3, standard library only.
+
+    seat SETTINGS_DIR TOOL [ARGUMENTS_JSON]
+    seat SETTINGS_DIR --tools
+
+SETTINGS_DIR holds `settings.json` and the game's own file of calls,
+`game.jsonl`, which the player's leave does not reach. `settings.json`:
+
+    way           "intent" or "orders"
+    scenario      the scenario file the game is played on
+    seat          "allied" or "japanese"
+    seed          the game's seed (a whole number)
+    sim_cli       the path of the release `sim-cli`
+    repo          the checkout `sim-cli` is run in (the scenario's path and
+                  the data it reads are found from there)
+    budget        the calls the game keeps (1500)
+    call_seconds  the time allowed one call (120)
+    warn_at       optional: the calls left at which the seat says so (150)
+
+A player's call is passed to `sim-cli play --game SETTINGS_DIR/game.jsonl`,
+with `--scenario`, `--seat` and `--seed` added on the first call only, and
+`sim-cli`'s standard output and standard error are printed unchanged, with
+its exit code. No argument is changed. The seat adds one line on standard
+output, after the answer of the call that leaves `warn_at` calls, and
+refuses (calling nothing) a tool not of the way, a call past the budget, and
+a call that runs out of time.
+
+The count is the lines of `game.jsonl` less its header: what `sim-cli play`
+keeps. A call the game refuses is kept; a mistake in the command line is not.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+# The record's table, "The two ways", word for word.
+READS = ['get_briefing', 'list_forces', 'list_contacts', 'list_bases', 'get_entity',
+         'measure', 'explain', 'events', 'intelligence', 'queued', 'report']
+CLOCK = ['end_day', 'run', 'set_interrupt', 'acknowledge']
+COMMANDING_BY_INTENT = ['set_intent', 'withdraw_intent', 'set_limit', 'set_leave', 'hold',
+                        'release', 'approve', 'cancel_plan', 'set_pursuit', 'answer_pursuit',
+                        'take_back']
+COMMANDING_BY_ORDERS = ['issue_orders', 'take_back']
+ASKING_THE_STAFF = ['command_state', 'plans', 'preview', 'propose', 'order', 'staff_orders',
+                    'why', 'trial', 'trials']
+
+WAYS = {
+    'intent': READS + CLOCK + COMMANDING_BY_INTENT + ASKING_THE_STAFF,
+    'orders': READS + CLOCK + COMMANDING_BY_ORDERS,
+}
+
+BLOCK_START = re.compile(r'^TOOL (\S+)$')
+
+
+def fail(message, code=1):
+    sys.stderr.write(message + '\n')
+    sys.exit(code)
+
+
+def read_settings(directory):
+    path = os.path.join(directory, 'settings.json')
+    try:
+        with open(path) as f:
+            settings = json.load(f)
+    except (OSError, ValueError) as e:
+        fail(f'seat: cannot read {path}: {e}')
+    for key in ('way', 'scenario', 'seat', 'seed', 'sim_cli', 'repo', 'budget', 'call_seconds'):
+        if key not in settings:
+            fail(f'seat: {path} has no "{key}"')
+    if settings['way'] not in WAYS:
+        fail(f'seat: {path}: "way" is "intent" or "orders", not "{settings["way"]}"')
+    settings.setdefault('warn_at', 150)
+    return settings
+
+
+def kept_calls(game_file):
+    """The calls the game keeps: the lines of the file less its header."""
+    try:
+        with open(game_file, 'rb') as f:
+            lines = f.read().count(b'\n')
+    except FileNotFoundError:
+        return 0
+    return max(lines - 1, 0)
+
+
+def run_sim_cli(settings, arguments, seconds):
+    """Runs `sim-cli play` with the arguments; returns (stdout, stderr, code)
+    as bytes and an int, or None when it ran out of time (it is then killed:
+    `play` keeps a call only when the game has answered it, in one append at
+    its end, so a call stopped before that leaves the file as it was)."""
+    command = [settings['sim_cli'], 'play'] + arguments
+    process = subprocess.Popen(command, cwd=settings['repo'], stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               start_new_session=True)
+    try:
+        out, err = process.communicate(timeout=seconds)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, 9)
+        except OSError:
+            process.kill()
+        process.communicate()
+        return None
+    return out, err, process.returncode
+
+
+def first_call_arguments(settings):
+    return ['--scenario', settings['scenario'], '--seat', settings['seat'],
+            '--seed', str(settings['seed'])]
+
+
+def tool_blocks(text):
+    """Splits the output of `play --tools` into (name, text) blocks, each
+    kept exactly as printed. A block starts at a line `TOOL name`."""
+    blocks, current, name = [], [], None
+    for line in text.splitlines(keepends=True):
+        m = BLOCK_START.match(line.rstrip('\n'))
+        if m:
+            if name is not None:
+                blocks.append((name, ''.join(current)))
+            name, current = m.group(1), [line]
+        else:
+            current.append(line)
+    if name is not None:
+        blocks.append((name, ''.join(current)))
+    return blocks
+
+
+def listed_tools(settings, game_file):
+    """The output of `sim-cli play --tools` for this seat, as blocks; stops
+    the seat if it lists a tool that is in neither list."""
+    arguments = ['--game', game_file, '--tools']
+    if not os.path.exists(game_file):
+        arguments += first_call_arguments(settings)
+    result = run_sim_cli(settings, arguments, settings['call_seconds'])
+    if result is None:
+        fail('seat: the call ran out of time and was not made.')
+    out, err, code = result
+    if code != 0:
+        sys.stderr.buffer.write(err)
+        sys.exit(code)
+    blocks = tool_blocks(out.decode())
+    known = set(WAYS['intent']) | set(WAYS['orders'])
+    for name, _ in blocks:
+        if name not in known:
+            fail(f'seat: sim-cli lists the tool "{name}", which is in neither way\'s list: '
+                 'the architect places it. Nothing was called.')
+    return blocks
+
+
+def show_tools(settings, game_file):
+    allowed = set(WAYS[settings['way']])
+    text = ''.join(block for name, block in listed_tools(settings, game_file) if name in allowed)
+    sys.stdout.write(text)
+    sys.stdout.flush()
+
+
+def main(argv):
+    if len(argv) < 3 or len(argv) > 4:
+        fail('usage: seat SETTINGS_DIR TOOL [ARGUMENTS_JSON]\n       seat SETTINGS_DIR --tools')
+    directory, tool = argv[1], argv[2]
+    settings = read_settings(directory)
+    game_file = os.path.join(os.path.abspath(directory), 'game.jsonl')
+
+    if tool == '--tools':
+        if len(argv) != 3:
+            fail('usage: seat SETTINGS_DIR --tools')
+        show_tools(settings, game_file)
+        return 0
+
+    if tool not in WAYS[settings['way']]:
+        fail(f'seat: {tool} is not among your tools.')
+
+    before = kept_calls(game_file)
+    if before >= settings['budget']:
+        fail(f'seat: you have used all {settings["budget"]} calls.')
+
+    arguments = ['--game', game_file]
+    if not os.path.exists(game_file):
+        # The first call begins the game; the tools it lists are checked
+        # against the two lists once, here.
+        listed_tools(settings, game_file)
+        arguments += first_call_arguments(settings)
+    arguments += argv[2:]
+
+    result = run_sim_cli(settings, arguments, settings['call_seconds'])
+    if result is None:
+        fail('seat: the call ran out of time and was not made.')
+    out, err, code = result
+    sys.stdout.buffer.write(out)
+    sys.stdout.buffer.flush()
+    sys.stderr.buffer.write(err)
+    sys.stderr.buffer.flush()
+    after = kept_calls(game_file)
+    if after > before and settings['budget'] - after == settings['warn_at']:
+        sys.stdout.write(f'seat: {settings["warn_at"]} calls left.\n')
+        sys.stdout.flush()
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

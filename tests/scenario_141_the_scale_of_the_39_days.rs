@@ -508,6 +508,38 @@ fn s1c_each_name_is_the_name_below_and_the_scale() {
     );
 }
 
+/// Statement 1d: the file stage 5's games are played on.
+const IN_FULL: &str = "07b_slice_submarines_in_full.toml";
+
+#[test]
+fn s1d_the_file_in_full_is_its_overlay_written_out() {
+    let text = std::fs::read_to_string(file(IN_FULL)).expect("read");
+    // The header comment: the lines at the top that begin with `#`, and
+    // the one empty line after them.
+    let mut body = text.as_str();
+    let mut comment_lines = 0;
+    while body.starts_with('#') {
+        let end = body.find('\n').expect("a comment line ends") + 1;
+        body = &body[end..];
+        comment_lines += 1;
+    }
+    assert!(comment_lines > 0, "a header comment");
+    let body = body
+        .strip_prefix('\n')
+        .expect("one empty line after the comment");
+    assert!(!body.starts_with('\n'), "only one empty line");
+    assert_eq!(
+        body,
+        common::resolved_text(&file("07b_slice_submarines.toml")),
+        "the text after the header is its overlay's resolved text"
+    );
+    let top = table(&file(IN_FULL));
+    assert!(!top.contains_key("built_on"), "no built_on");
+    let lines = pin_lines(&objectives_of(&file(IN_FULL)));
+    assert_eq!(lines.lines().count(), 20);
+    assert_eq!(digest(&lines), PIN);
+}
+
 // ------------------------------------------------------- statement 2
 
 fn side_table(allied: bool) -> Vec<Objective> {

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Starts a player's session, and continues one: the same line both times
+# (decision 0257, "By whom": a session that ends before the game does is
+# followed by another of the same model with the same prompt in the same
+# folder, where the player's notes.md is). Needs `claude` on the PATH.
+#
+#     session PLAYER_DIR SETTINGS_DIR RECORD_FILE [PROMPT_FILE]
+#
+# PROMPT_FILE is for a trial of the session's leave and is never given for a game.
+#
+# The prompt is the record's, word for word, from the file of the game's way
+# (prompt-intent.txt or prompt-orders.txt, chosen by settings.json). The
+# client's whole stream is written to RECORD_FILE: the manager's record of what
+# the session did, which is read for a spoiled game and is never the player's.
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+PLAYER=$(cd "$1" && pwd -P)
+SETTINGS=$(cd "$2" && pwd -P)
+RECORD=$3
+WAY=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["way"])' "$SETTINGS/settings.json")
+cd "$PLAYER"
+exec claude -p --model claude-sonnet-5-5 --restricted --settings "$SETTINGS/client-settings.json" \
+    --add-dir "$HOME/.claude/projects/$(pwd -P | sed 's/[^A-Za-z0-9]/-/g')" \
+    --tools "Bash,Read,Write,Edit" --permission-mode dontAsk --permission-prompts none \
+    --strict-mcp-config --disable-slash-commands --output-format stream-json --verbose \
+    < "${4:-$HERE/prompt-$WAY.txt}" > "$RECORD"
