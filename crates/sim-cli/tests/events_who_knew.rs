@@ -433,7 +433,12 @@ fn why_a_launch_follows_a_report_only_along_the_road_to_the_command_that_decided
         );
         String::from_utf8(output.stdout).expect("utf-8")
     };
-    let events: Vec<(u32, String)> = run(&["run", &file_name, "--events", "--seed", "3"])
+    // Seed 1, not 3 (remade on Nov 30, 2026, for decisions 0247 and 0250 and
+    // the second proof's Japanese carriers' start at (9,-13): they changed
+    // which seeds show a launch resting on a report that was passed on more
+    // than one road; under seed 3 the first such report now has one passing,
+    // under seeds 1, 2, 4 and 5 two).
+    let events: Vec<(u32, String)> = run(&["run", &file_name, "--events", "--seed", "1"])
         .lines()
         .filter_map(|line| {
             let number = line.strip_prefix('#')?.split(' ').next()?.parse().ok()?;
@@ -466,7 +471,7 @@ fn why_a_launch_follows_a_report_only_along_the_road_to_the_command_that_decided
         "events",
         &file_name,
         "--seed",
-        "3",
+        "1",
         "--why",
         &launch.to_string(),
     ]);
@@ -474,7 +479,7 @@ fn why_a_launch_follows_a_report_only_along_the_road_to_the_command_that_decided
         "events",
         &file_name,
         "--seed",
-        "3",
+        "1",
         "--why",
         &report.to_string(),
     ]);
@@ -508,7 +513,7 @@ fn why_a_launch_follows_a_report_only_along_the_road_to_the_command_that_decided
         "events",
         &file_name,
         "--seed",
-        "3",
+        "1",
         "--report",
         &report.to_string(),
         "--command",
@@ -696,7 +701,12 @@ fn the_review_agrees_with_the_log_on_scenarios_62_63_and_64_and_the_eastern_solo
         "command_levels = true\nreports = \"{}/data/reference/reports.toml\"\n{text}",
         root.display()
     );
-    for seed in 1..=5 {
+    // Seeds 1 to 11, not 1 to 5 (remade on Nov 30, 2026, for decisions 0247
+    // and 0250 and the second proof's start at (9,-13): they changed which
+    // seeds meet the fate "came first", which seed 2 alone met before; of
+    // seeds 1 to 24 it is met at 11, 13, 18 and 22, and 11 is the smallest
+    // range that covers it).
+    for seed in 1..=11 {
         let scenario = Scenario::from_text(&text, &path)
             .expect("the scenario loads")
             .with_seed(seed)

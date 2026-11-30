@@ -563,7 +563,9 @@ fn digests(relative: &str, days: u32) -> Vec<(u64, u64)> {
 /// state's layout v58 (decision 0223, stage 0), v59 (decision 0228) and v60 (decision
 /// 0220); every digest is as it was, a notice's `follow: None`, the field
 /// decision 0220 added, being left out of the text digested (the architect's
-/// ruling of Nov 24, 2026, in decision 0220).
+/// ruling of Nov 24, 2026, in decision 0220). 116's rows were remade after
+/// decisions 0247 and 0250 moved its game; the proof "taken before rule 5"
+/// holds in 54, 86, 81 and 82.
 #[test]
 fn statement_20_changes_no_order_no_command_and_no_hash() {
     for (relative, days, expected) in PINNED {
@@ -589,10 +591,10 @@ const PINNED: &[Pinned] = &[
         S116,
         4,
         &[
-            (0x3e9471db3f271f83, 0x661cd42fbafd2b5e),
-            (0x95b0d40d764b58df, 0x71194a63e9b46cf1),
-            (0x52d252dc0c6e9693, 0x342f60124116d86f),
-            (0x638dde120404fd8f, 0x656027b30b72d70a),
+            (0x736e535376d1b4ea, 0xa9a01159df7b19fb),
+            (0x1e2ddc43762b98db, 0x900c113799ef687b),
+            (0x2adb19965f55385b, 0xe8440e34be305962),
+            (0x983a07f9d1d4f483, 0x7b2162603fb0c5c1),
         ],
     ),
     (

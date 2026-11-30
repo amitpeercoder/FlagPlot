@@ -2132,6 +2132,7 @@ fn statement_16_scenario_5_and_the_39_days_first_week_give_the_hashes_they_gave(
     // The pinned expectations are the daily hashes of the recorded games'
     // saved files, which no commit of decision 0195 changed (git: the
     // `hashes` of each file are the same at 1f62ae07, before it, and now).
+    // (the second proof's week was remade after decision 0250 moved the Japanese carriers' start, and proves only that it replays; the other three saves carry the proof)
     for save in [
         "eastern_solomons_haiku/save.json",
         "eastern_solomons_sonnet/save.json",

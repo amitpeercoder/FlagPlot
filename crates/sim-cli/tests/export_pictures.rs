@@ -431,6 +431,9 @@ fn a_step_carries_only_the_pictures_that_changed() {
 /// into the ground files): the exports of the scenarios that name a ground file
 /// change in that file's hash under `inputs` and nothing else: checked against
 /// the exports of d4d1ff2d.
+/// Remade again for decision 0247 (the staff cruises): scenario 58 alone, its
+/// day-2 return to (0,0) (a speed order to cruise, the route, 192 and 48 nm at
+/// 16 kn), as the run baseline shows.
 #[test]
 fn a_scenario_with_command_levels_off_exports_as_it_did() {
     fn fnv(bytes: &[u8]) -> u64 {
@@ -448,7 +451,7 @@ fn a_scenario_with_command_levels_off_exports_as_it_did() {
         ("36_one_convoy", 0x973c_ddfc_7158_e6e8),
         ("43_keep_two_bases_fed", 0x4081_388c_af5c_8774),
         ("50_neutralise_a_base", 0x9cf8_d365_d290_174d),
-        ("58_a_carrier_force_closes", 0x6281_26b2_f513_db13),
+        ("58_a_carrier_force_closes", 0xf66e_36f2_7298_2e8c),
     ];
     let prefix6 = br#"{"format":"flagplot-replay","version":6,"#;
     let prefix5 = br#"{"format":"flagplot-replay","version":5,"#;

@@ -1453,7 +1453,12 @@ fn it_can_be_played_from_a_seat() {
 /// The second proof's 05a and 05b and stage 2b's three were given `none_of`
 /// on their denies' forces limits by the architect's ruling B of decision
 /// 0222, which says the same order in the new language; their digests are
-/// remade for it, and their games are what they were.
+/// remade for it, and their games are what they were. The second proof's
+/// 05a to 05e were changed again by decision 0250 (the Japanese carrier
+/// forces start at (9,-13), engagement position 414, and their comments
+/// were rewritten on Nov 30, 2026); their digests are remade for it, and
+/// their games are not what they were. Scenario 5, its frozen copy and the
+/// other variants are untouched, and their twelve digests still match.
 #[test]
 fn scenario_5_is_untouched() {
     let pinned: [(&str, u64); 17] = [
@@ -1476,23 +1481,23 @@ fn scenario_5_is_untouched() {
         ),
         (
             "scenarios/second-proof/05a_eastern_solomons.toml",
-            0xd64d_53ab_74f6_bcc0,
+            0x669c9a8af14daf2e,
         ),
         (
             "scenarios/second-proof/05b_eastern_solomons.toml",
-            0xaebb_1fe1_89ce_7edc,
+            0xd9ff6e209cb45602,
         ),
         (
             "scenarios/second-proof/05c_eastern_solomons.toml",
-            0xffee21cdec4cd934,
+            0xfb77a8080537bcd2,
         ),
         (
             "scenarios/second-proof/05d_eastern_solomons.toml",
-            0xd75e56a0c1d93dbf,
+            0xfed2077c1a0f9855,
         ),
         (
             "scenarios/second-proof/05e_eastern_solomons.toml",
-            0xbbeb57e5cf77c5f3,
+            0x81db3e1bffab5935,
         ),
         (
             "scenarios/stage-2b-proof/05a_eastern_solomons.toml",
