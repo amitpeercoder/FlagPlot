@@ -262,6 +262,8 @@ jobs:
           done
           # The loop walks data/scenarios/*.toml only: the one game on the map about a centre (decision 0242) is in a folder of its own.
           cargo run --locked --profile checked -p sim-cli -- export data/scenarios/wide-map/placeholder_the_wide_sea.toml --out viewer/replays/placeholder_the_wide_sea.json
+          # One game with a [side] submarine doctrine and a raid on a base the enemy formed in play (a landing), held in a folder of its own: the viewer's older-file check and an intent's drawing on a side page have failed on it before.
+          cargo run --locked --profile checked -p sim-cli -- export data/scenarios/table-boats/07a_slice_submarines.toml --out viewer/replays/07a_slice_submarines.json
           node viewer/check.js viewer/replays/*.json
 
   # The browser's build and its check (decision 0229, rulings 46 and 47): the
