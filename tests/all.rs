@@ -197,6 +197,8 @@ mod scenario_13a_target_priority;
 mod scenario_13b_afternoon_base_strike;
 #[path = "scenario_140_men_then_food.rs"]
 mod scenario_140_men_then_food;
+#[path = "scenario_141_the_scale_of_the_39_days.rs"]
+mod scenario_141_the_scale_of_the_39_days;
 #[path = "scenario_14a_experience.rs"]
 mod scenario_14a_experience;
 #[path = "scenario_15a_unready_fire.rs"]
