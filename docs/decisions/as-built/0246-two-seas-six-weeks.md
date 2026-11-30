@@ -1,0 +1,93 @@
+# 0246 as built: two seas, six weeks
+
+What was built for decision 0246 and the rulings made on it, stage by stage (decision 0233). The plan is in the record; this file does not restate it.
+
+## Stage A: the architect's rulings on the data (Nov 30, 2026)
+
+Made by the architect on the facts of `docs/research/two-seas-stage-a.md` and of the two-seas pass of outside research (`docs/research/oob/outside-research-nov-28.md`, "The two-seas pass"), brought together on Nov 30, 2026. Data is the architect's to settle; each ruling has its reason. Row ids: SF ship facts, PF place facts, AU air unit facts, LU land unit facts, EE engagement events, EP engagement positions, PP place positions. Hexes are the wide map's (`data/map/papua_to_midway.csv`). Dates are the game's, zone 11 hours east of Greenwich, as the plan's rule 6 fixes: a Tokyo hour plus 2; a zone -10 hour plus 1; a Midway (+12) hour plus 23; a Pearl Harbor hour plus 21 and a half.
+
+Nothing here invents a figure. A start that no row gives is a placeholder at the force's base, marked, as the plan's rule 11 has it. A ship or an aircraft type that cannot be derived is left out and named, as its rule 18 has it.
+
+### Where the plan is amended by what the rows say
+
+1. **One bomb hit does not keep a carrier away for the game** (the plan's rule 15 said one system out does; that takes two hits on one system). On the yard's figures one hit costs 0, 5, 11 or 16 days. Yorktown's record is a day and a half in Dry Dock No. 1 and a sortie on the morning of 30 May by Pearl Harbor's clock (SF 18178 to 18181), with an estimate of 90 days for a full repair in the same source. The yard's placeholder figures stand for this game: the record lies inside their range and nothing on file supports others. Pearl Harbor's yard is at the port, so its passage is 0 days. In May and June 1942 only Dry Dock No. 1 was complete (PF 18125 to 18129); the game does not limit how many ships the yard holds, and that is named.
+2. **Myoko and Haguro did not go home on 11 May.** They covered the Ocean and Nauru force from 13 to 16 May, were at Truk on 17 May and at Kure on 22 May (SF 12851, 12852, 3403, 3404, 18176, 18177), and sailed again with the Second Fleet on 29 May. The game cannot take a ship off the map and bring her back. The plan's rule 14 stands as written: they go to the yard at Truk with the rest and the force at Midway is two heavy cruisers fewer. Their day is moved to 17 May, the day the row has Myoko at Truk.
+3. **Shokaku went to Kure, not to Truk** (SF 18169: Kure on the evening of 17 May; EE 2517 has her leave "for Truk" at 1300 on 8 May). Kure is off the map. She is routed to Truk and to its yard, as rule 14 has it, from the day after she is damaged or from 11 May, whichever comes first. Zuikaku has no row of arrival anywhere; she goes with the Striking Force on 11 May, the day it left the Coral Sea (SF 3401), and that day is marked as worked from the escorts' rows.
+4. **Saipan and Guam are on the map** ((-30,-20) and (-33,-18)), which the plan did not know. The plan's rule 13 still stands: the Midway forces enter a short passage from where they fought. A passage of 2,147 miles by transports whose speed rests on two positions is not played in the first game.
+5. **No row puts Enterprise and Hornet at sea on 1 May.** Task Force 16 "sailed for the South Pacific" on 30 April by Pearl Harbor's date, with no hour (EE 18203), which is 30 April or 1 May on the game's calendar. It starts in port at Pearl Harbor at 1800 on 30 April, which the row allows, and is the player's from the first morning.
+
+### The ships
+
+6. **A new derivation list, `data/derivation/two_seas.toml`, of 1 May 1942,** holds every ship of the Coral Sea's and Midway's lists and their oilers' lists once, under class ids of its own in the next free block. The fourteen ships in both lists take one state for the whole game. The two lists already give every one of them the same figures, but for the Myoko class's surface weapons, which the Coral Sea's list did not model (decision 0188, ruling 5) and Midway's did.
+7. **Surface weapons are modelled wherever the rows allow,** as Midway's list has them, and a class whose rows do not allow it stands with none and is named in the list's header. Reason: over six weeks and four thousand miles a force will meet another by night, and a cruiser with no guns is a worse error than a rate of fire that is a placeholder.
+8. **The TBD-1 takes Midway's reading, 175 miles** (aircraft type fact 12210, Bates, of 4 June) and not the Coral Sea's 180 (row 648). One type has one figure in one game; the reading dated to the battle the game is likeliest to turn on is taken, and the difference is five miles.
+9. **Left out, with what each absence does:**
+   - Salt Lake City and Monssen, with Task Force 16 on 16 May (SF 18150 to 18161), are derived only for later months. Task Force 16 is a heavy cruiser and a destroyer short.
+   - Cimarron and Platte, its oilers from 18 May, are derived only for August. Task Force 16 fuels in port.
+   - Tippecanoe has no class. The Allied fuelling group is Neosho, Sims and Worden.
+   - The Support Force of the first operation: the two seaplane tenders have no class and their floatplanes no figures; Tatsuta has no derivation. The whole force is left out, and Tenryu with it. The seaplane base it made at Deboyne is not in the game.
+   - The submarines I-22 and I-24, whose class is not derived.
+   - Saratoga, as the plan has it.
+10. **The Tulagi force.** Okinoshima is a placeholder ship, marked, as decision 0188 made the transports: her class is a minelayer, which the tool cannot derive, and her fuel, mounts and rounds are not on file (SF 18171 to 18173 are a recognition manual's). Kikuzuki and Yuzuki join the list under the Mutsuki class. The lift is two placeholder transports. The minesweepers and subchasers of Bates's list (engagement forces 14314 to 14318) are left out: none has a class. The men are 400 of the Kure 3rd Special Naval Landing Force (LU 18106 and 1831, which are one source).
+11. **No change to `oob-derive` in stage A.** A kind for a minelayer and roles for the medium bomber, the light bomber, the patrol bomber, the observation floatplane and the floatplane fighter wait until figures for those ships and types are on file; a role with nothing to derive is not built.
+
+### Where each force is at 1800 on 30 April
+
+12. **Allied.**
+
+| Force | Ships | Start | Home port | From |
+| --- | --- | --- | --- | --- |
+| Task Force 17 | Yorktown and Lexington with the screens the Coral Sea's scenario gives them | (-34,34), at sea | Noumea | EP 558 (high) and 559: the two carrier forces met at 16-16 S 162-20 E on 1 May, no hour. The evening before is not on file; the row's place stands for it and is marked |
+| The fuelling group | Neosho, Sims, Worden | (-34,34), at sea | Noumea | SF 14378: Neosho met the carriers there; the order of 1 May (SF 18004 to 18007) |
+| The support group | Australia, Chicago, Hobart, Perkins, Walke | Noumea (-33,44), in port: placeholder | Noumea | Chicago "at Noumea" on 1 May (SF 18129), disputed by the Phelps diary (SF 18138); Australia and Hobart left Sydney on 1 May (SF 18145, 18147), which is off the map; Walke has no row. No one hex fits; the force's base stands |
+| Task Force 16 | Enterprise, Hornet and the ships Midway's list gives it that are not with Task Force 17 on 1 May | Pearl Harbor (53,-31), in port | Pearl Harbor | Ruling 5. Atlanta joined on 19 May (SF 18166) and starts with it, marked |
+| Hughes and Gwin | | Pearl Harbor, in port: placeholder | Pearl Harbor | No row of 1 May; Gwin sailed from Pearl Harbor on 23 May (SF 8887) |
+| Submarines | the boats the two battles' submarine files hold | as those files place them, their positions carried to this map | | stage B lists them |
+
+   A ship is in one force. New Orleans, Minneapolis, Astoria, Portland, Phelps, Monaghan, Aylwin and the four Sims class destroyers are with Task Force 17, where 1 May has them, though in June most sailed with Task Force 16 or screened Yorktown. How the player moves a ship from one force to another is stage B's to state.
+
+13. **Japanese, the first operation.**
+
+| Force | Start | Home port | From |
+| --- | --- | --- | --- |
+| The Striking Force and its oiler | Truk (-29,-7), in port | Truk | Sailed from Truk on 1 May, the date only (EE 18206 to 18208; SF 3503) |
+| The Main Force | Truk, in port: placeholder for the hour | Truk | Sailed from Truk on 30 April, the date only (EE 18116, 18210) |
+| The Port Moresby invasion force | Rabaul (-39,14), in port | Rabaul | Embarking from 2 May (EE 18051); sailed at 1800 on 4 May (EE 2478) |
+| The Tulagi force | Rabaul, in port: placeholder | Rabaul | From Rabaul on 29 to 30 April (EE 18211, Bates) against from Truk on 28 April (EE 18212; SF 18175). Bates's is taken, as the nearer to the landing it made at about 0820 on 3 May (EE 2469, 18214): 520 miles by sea in the 62 hours from the opening is 8.4 knots |
+| Rabaul's and Lae's air groups | as the Coral Sea's scenario has them | | decision 0188 |
+| Submarines | as the Coral Sea's submarine file has them, less I-22 and I-24 | | |
+
+14. **The Midway operation's forces enter on the track the rows give,** and stage B's hand calculation picks the hex and the day of each so that, at the staff's cruise, the carriers are in reach of Midway on 5 June and the lift lands on 7 June. The rows of each track, with their hexes, are the table of the facts brought together on Nov 30 (the carrier force from (23,-55) at 1530 on 3 June, EP 5700, to (29,-45) at 0330 on 5 June, EP 5703; the transports from (20,-37) at 2300 on 2 June, EP 17283, to (16,-37) at 2300 on 4 June, EP 17284; the Second Fleet's main body at (17,-38) at 2300 on 4 June, EP 17285; the Close Support Group 50 to 75 miles ahead of the transports, SF 9296 and EP 17287). The Main Body, the Aleutian forces, the minesweeping group and the submarine cordons stay out.
+
+15. **Midway.** On the first morning the island holds what the rows give it before 21 May: 21 F2A-3 and 21 SB2U-3, of which 17 can fly (AU 18062 to 18064), and the men decision 0198's scenario gives it, a placeholder. What reached it after comes as arrivals on its days, converted: the patrol amphibians on 23 and 24 May (AU 12666, 12667); the dive bombers and fighters of 26 May on the 27th (AU 5790 to 5792, taken as 19 SBD-2 and 7 F4F-3, which the count of 29 May bears out, AU 12652 to 12655); the flying boats of 29 May on the 30th (AU 5793, 5794); the heavy bombers of 30 and 31 May on 31 May and 1 June (AU 5809 to 5814, 12688, 12689). By 4 June the island holds exactly what decision 0198's scenario gives it; where the arrivals on file do not add up to that, the developer says so and the architect rules. The B-26 and the TBF-1 are left out as that scenario leaves them.
+
+### The bases
+
+16. **Hexes.**
+
+| Base | Hex | Note |
+| --- | --- | --- |
+| Pearl Harbor | (53,-31) | two rows of three (PP 5130, 5138); the third falls in deep sea |
+| Midway | (31,-41) | marked land |
+| Port Moresby | (-51,23) | |
+| Noumea | (-33,44) | |
+| Efate | (-27,36) | no airfield in this game: it was in use only from late May (PF 18021, 18076, against PF 9) and no group in the game flies from it |
+| Townsville | (-58,39) | PP 98 and 5172 fall in a land hex, (-59,40). The nearest coast hex, 24 miles from the row, stands for it (decision 0242, rule 9) |
+| Rabaul | (-39,14) | |
+| Truk | (-29,-7) | |
+| Lae | (-48,18) | PP 44 and 5171 fall in a land hex, (-49,18). The nearest coast hex, 29 miles from the row |
+| Wake | (2,-26) | marked land |
+| Kwajalein | (-6,-8) | deep sea today. It takes a land mark in the map's frame file citing PP 5120, as decision 0242's rule 7 has it: five rows of position fall in this hex (PP 5120, 5143, 5146, and the anchorages 5173, 5174) against two in (-6,-9) (5175, 5176, Roi and the atoll's centre). A change of class 2 to the map, as the six atolls were |
+| Tulagi | (-32,22) | no base at the start |
+
+17. **Stock.** No row gives any of these bases a stock in tons on any day of the six weeks. Every figure of stock is a placeholder, marked, set in stage B by a written rule from what the two battles' scenarios give the same places, scaled to the game's length. Pearl Harbor, Noumea and Truk have supply lines, as the plan's rule 17 has it. Truk's 50,000 tons of oil (PF 18130) is an undated planning figure for another operation and is not a stock.
+18. **Yards.** Pearl Harbor: a yard with a passage of 0 days (ruling 1). Truk: a yard whose passage is longer than the days left (the plan's rule 14).
+19. **Aircraft ashore.** Derived today and in the game: at Midway, ruling 15; at Rabaul and Lae, the Coral Sea's groups; at Wake and Kwajalein, the fighters and land attack planes of 31 May (AU 18041 to 18046), from their day, 1 June, if stage B finds their types on file, and left out if not. Left out and named, because no figure of theirs is on file or the tool has no role for them: every Allied group at Port Moresby and Townsville (the P-39, the Kittyhawk, the A-24, the Hudson, the B-25 and B-26; the B-17s of Townsville are not named by mark); the Japanese flying boats of Tulagi, Rabaul and Shortland; the floatplanes. Port Moresby therefore has no air defence of its own in the first game, and Tulagi, once taken, flies nothing. That is the largest thing this game lacks, and research for it is sent (`docs/research/prompts-two-seas-aircraft.md`).
+
+### What stage A builds
+
+20. **Two pieces, each its own pull request:** the derivation list of ruling 6 with the files it generates, and Kwajalein's land mark with the map's files remade. No scenario is written or run. Everything else here is read by stage B.
+
+### Still gaps, kept open
+
+The sailing hour of every force on 30 April and 1 May; every position of Task Force 16 before 16 May, and its recall; Zuikaku's passage home; the marks and figures of the land-based aircraft; stock in tons at every base; Midway's garrison on 1 May. `data/oob/gaps.csv` keeps them.
