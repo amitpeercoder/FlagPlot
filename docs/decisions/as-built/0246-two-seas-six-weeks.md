@@ -91,3 +91,69 @@ Nothing here invents a figure. A start that no row gives is a placeholder at the
 ### Still gaps, kept open
 
 The sailing hour of every force on 30 April and 1 May; every position of Task Force 16 before 16 May, and its recall; Zuikaku's passage home; the marks and figures of the land-based aircraft; stock in tons at every base; Midway's garrison on 1 May. `data/oob/gaps.csv` keeps them.
+
+## Stage B: the architect's design and hand calculation (Nov 30, 2026)
+
+Written before any code, on a worksheet of the forces' figures and the engine's own measure of every passage. The scenario is number 143, in `data/scenarios/two-seas/`; its test is `tests/scenario_143_two_seas.rs`, whose doc comment carries the statements below. Nothing here is a rule.
+
+### The calendar
+
+The game opens at 1800 on 30 April 1942, zone 11 hours east of Greenwich, and runs 43 days. Day d begins at 1800 on the evening before its date: the night is 12 hours, the morning 6, the afternoon 6. Day 1 is 1 May, day 36 is 5 June, day 38 is 7 June, and day 43 ends at 1800 on 12 June.
+
+### Where the plan could not be met as written, and what stands instead
+
+1. **One take cannot sail the carriers before the convoy.** A take gives its carriers their task on the morning its plan is released, which is the morning the lift sails. So each carrier force of the first operation has an order of its own from the day it sailed, withdrawn on a day; from then the take, already released, gives it its task near Port Moresby.
+2. **The staff is asked once a day, at dusk,** so a carrier force raids on the day after it is in reach at a dusk. For the carriers to raid Midway on 5 June and the lift to land on 7 June at the 8.8 knots of decision 0198, each enters about a day ahead of its row: the carriers at (28,-47), the hex of engagement position 5701, on day 35, and the transports at (12,-36), the hex of engagement event 7699, on day 35. The plan's rule 13 has them enter "on a day worked from its track"; these are the days worked.
+3. **A take orders only its lift and its carriers.** The Second Fleet's main body and the Close Support Group each have a route of their own.
+4. **Okinoshima is left out,** amending ruling 10: neither battle's decision wrote her as a placeholder, and a placeholder transport of 6.5 knots cannot land at Tulagi on 3 May. The Tulagi lift is two placeholder transports of decision 0198's class, 8.8 knots, with Kikuzuki and Yuzuki.
+5. **Pearl Harbor's yard has a passage of one day,** the least the loader takes (ruling 1 said none).
+6. **The Midway forces' home port is Kwajalein.** Saipan is not a base of this game and nothing leaves the map.
+7. **A force cannot be sent from Noumea to Pearl Harbor by the staff while Noumea is its home port:** the staff weighs the passage out and home. The pairing file changes Task Force 17's home port to Pearl Harbor by an order when it turns north, and a player does the same.
+
+### The enemy's timetable
+
+| Day | Command |
+| --- | --- |
+| 1 | Take Tulagi (-32,22) by day 3, with the Tulagi force and its 400 men. |
+| 1 | Take Port Moresby (-51,23) by day 10, not before day 5, with the invasion force and its men, the Striking Force and the Main Force. |
+| 1 | Deny the waters about the Jomard passage, 2 hexes of (-45,26), with Rabaul's air groups and no ship. Withdrawn on day 14. |
+| 1 | The Main Force operates from (-36,22), where engagement position 604 has it "over 150 miles to the westward of Tulagi" on 3 May. Withdrawn on day 5, when the convoy sails. |
+| 2 | The Striking Force operates from (-28,27), south-east of San Cristobal, the hex nearest 11 S 163 E in open water. Withdrawn on day 6. |
+| 11 | The take of Port Moresby is withdrawn. By the commander's own orders the Striking Force is routed to Truk at cruise, and the Main Force and the invasion force to Rabaul. |
+| 17 | The Striking Force is sent to the yard at Truk, whose passage is 43 days: it does not return. |
+| 35 | The Midway forces enter. Take Midway (31,-41) by day 38, with the carrier force, the transports with their screen and the landing force; no count of the enemy is asked. The Close Support Group is routed to (29,-41) and the Second Fleet's main body to (27,-40), by the commander's own orders. |
+
+The Main Force stays at Rabaul from day 11: its cruisers did not go home (the plan's rule 14 sends home only what went). Shoho's groups fly their standing missions from there.
+
+### The Allied orders of the pairing file
+
+Day 1: Task Force 17 denies the waters within 2 hexes of (-45,26); the support group and the fuelling group as the Coral Sea's file has them, their hexes carried to this map. Day 11: the deny is withdrawn and Task Force 17 is routed to Noumea. Day 15: its home port is made Pearl Harbor and it is routed there. Day 32: both carrier forces are released and operate from (40,-47), 325 miles north-east of Midway. Task Force 16 lies at Pearl Harbor until then: its sortie to the South Pacific in May reached nothing.
+
+### The statements
+
+1. **The game.** 43 days from 1800 on 30 April 1942; day 1 is 1 May; for play.
+2. **Each ship is in one force,** and the forces are those of rulings 12 to 14 as amended above.
+3. **Starts.** Task Force 17 and the fuelling group at (-34,34); the support group at Noumea (-33,44); Task Force 16 and the two destroyers at Pearl Harbor (53,-31); the Striking Force and the Main Force at Truk (-29,-7); the invasion force and the Tulagi force at Rabaul (-39,14). The Midway forces enter on day 35: the carriers at (28,-47), the transports at (12,-36), the Close Support Group at (14,-36), two hexes ahead of them, and the Second Fleet's main body at (12,-38).
+4. **Bases** as ruling 16; Truk's yard passage 43 days, Pearl Harbor's 1; supply lines at Pearl Harbor, Noumea and Truk.
+5. **Tulagi.** Rabaul to Tulagi is 520 miles: at 8.8 knots 59.09 hours. Sailing at the opening it arrives at 0505 on 3 May, in the night of day 3.
+6. **The convoy.** Rabaul to Port Moresby is 652 miles: at 6.5 knots 100.31 hours. Sailing at the start of day 5 it arrives at 2218 on 8 May, in the night of day 9.
+7. **The Striking Force.** Truk to (-28,27) is 1,380 miles: at 14 knots 98.57 hours. Sailing at the start of day 2 it arrives at 2034 on 5 May, in the night of day 6. Out and home is 2,760 miles; with the margin of 1.2, 3,312 miles of its shortest-legged ship's 4,000: at 0.123 tons a mile, 407.4 tons of 492.
+8. **The Main Force.** Truk to (-36,22) is 1,048 miles: at 14 knots 74.86 hours. Sailing at the opening it arrives at 2051 on 3 May, in the night of day 4.
+9. **To Port Moresby's waters.** From (-28,27) the first hex within its bombers' reach of Port Moresby is (-48,25), 843 miles: 60.21 hours at 14 knots.
+10. **Home to the yard.** From (-48,25) Truk is 1,151 miles, 82.21 hours: routed at the start of day 11 it is at Truk at 0412 on 14 May. From (-28,27) it is 1,380 miles and it is there at 2034 on 14 May. Day 17 is past both.
+11. **Task Force 17 to the Jomard waters.** (-34,34) to (-45,26) is 661 miles: 44.07 hours at 15 knots, 1404 on 2 May. Out and home to Noumea is 661 and 1,046 miles; with the margin, 2,048 of the Sims class's 5,010.
+12. **North.** (-45,26) to Noumea is 1,046 miles, 69.73 hours: routed at the start of day 11 it arrives at 1544 on 13 May. Noumea to Pearl Harbor is 3,242 miles, 216.13 hours: routed at the start of day 15 it arrives at 1808 on 23 May. With Pearl Harbor its home port the need is 3,242 with the margin, 3,890 of 5,010; with Noumea its home port it is 7,781 and the staff does not send it.
+13. **To Midway.** Pearl Harbor to (40,-47) is 1,006 miles, 67.07 hours: sent at the start of day 32 a force is there at 1304 on 3 June. Day 33 is the last day that has it there before the morning of 5 June.
+14. **The carriers at Midway.** From (28,-47) the first hex within 175 miles of Midway, the reach of the B5N2, is (31,-45), 160 miles from the island and 174 miles off: 11.6 hours at 15 knots, 0536 on 4 June. They are in reach at the dusk that begins day 36 and raid on the morning of 5 June.
+15. **The lift at Midway.** (12,-36) to Midway is 682 miles: at 8.8 knots 77.5 hours, 2330 on 6 June, in the night of day 38.
+16. **Home ports.** With Kwajalein, the carriers' need is 174 out and 1,480 on, with the margin 1,985 of 5,000; the transports' 682 and 1,407, 2,507 of 5,000.
+17. **Midway's aircraft.** On day 1: 21 F2A-3; 21 SB2U-3, 17 of them able to fly. Arriving: day 23, 6 PBY-5A; day 24, 6 PBY-5A; day 27, 19 SBD-2 and 7 F4F-3; day 31, 7 B-17E; day 32, 9 B-17E; day 34, 4 PBY-5A and 1 B-17E, which the count of 3 June holds (air unit facts 5754, 5755) and no row of arrival gives.
+18. **Objectives.** Ships sunk, ships out of action, aircraft destroyed and men lost at the two battles' figures. Port Moresby held, 30 points, and Midway held, 30 points, to the side that holds each at the end: 30 is the decisive level of Midway's own game, and a place the directive names is its operation's decisive result. Men landed, 1 point for each 1,000: a tenth of the battles' figure, so that the landing is little beside the place (5.4 at Port Moresby, 4.5 at Midway). The horizon is 99 days, from the opening to the landings of 7 August, the next carrier operation. Levels: minor 10, a carrier sunk; major 30, a place; decisive 60, both. Every figure is a placeholder.
+19. **Stock,** each a placeholder by this rule: a garrison's 0.005 tons a man a day for 43 days (Port Moresby 645 tons); for Midway decision 0198's 4,000 tons for its battle and 38 days of upkeep before it at the first day's strength, 19.29 tons a day: 4,733 tons; Rabaul as the 39 days have it; Wake 860 tons, its 100 for five days scaled.
+20. **The last day an attack ashore may begin is day 41.**
+
+Properties: each pairing file loads and plays 43 days, the same twice on one seed; in the file where both sides are given orders no order is refused.
+
+### What one game read through must show before any run of many
+
+Every Japanese force under an order or in the yard on every day; no force dry at sea; each landing's course; the three commands no scenario has used before (`withdraw_intent`, `by_day`, a deny with no ship); what a withdrawn take leaves its convoy doing; and each directive's sentences against what happened.
