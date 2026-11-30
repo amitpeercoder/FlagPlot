@@ -393,18 +393,42 @@ fn an_intent_is_refused_for_a_bad_number_base_or_days_and_nothing_changes() {
         CommandRefusal::IntentNumberNotUsable(intent(0)),
     );
     // A base of the other side and a base that does not exist are alike.
-    refused(
-        &mut world,
-        Issuer::Player,
-        bad(1, 9, 10, None),
-        CommandRefusal::NotYourBase(base(9)),
-    );
+    // Restated by the architect on Nov 30, 2026 (decision 0248, rule 7): a
+    // commander's supply may name the other side's base where it is on the
+    // map, which has a test of its own below, so the base that is refused
+    // here beside the one that does not exist is the other side's base that
+    // is not on the map; and for a kind the rule does not open, a cover, the
+    // other side's base on the map is refused as it was.
     refused(
         &mut world,
         Issuer::Player,
         bad(1, 77, 10, None),
         CommandRefusal::NotYourBase(base(77)),
     );
+    for base_id in [9, 77] {
+        refused(
+            &mut world,
+            Issuer::Player,
+            CommandKind::SetIntent {
+                parent: None,
+                intent: intent(1),
+                kind: IntentKind::Cover {
+                    base: base(base_id),
+                },
+            },
+            CommandRefusal::NotYourBase(base(base_id)),
+        );
+    }
+    let mut hidden = self::world();
+    hidden.truth.bases.get_mut(&base(9)).unwrap().on_map = false;
+    for base_id in [9, 77] {
+        refused(
+            &mut hidden,
+            Issuer::Player,
+            bad(1, base_id, 10, None),
+            CommandRefusal::NotYourBase(base(base_id)),
+        );
+    }
     refused(
         &mut world,
         Issuer::Player,
@@ -432,6 +456,52 @@ fn an_intent_is_refused_for_a_bad_number_base_or_days_and_nothing_changes() {
     );
     // An interval of None is allowed: the staff proposes it.
     player(&mut world, bad(2, 1, 10, None)).unwrap();
+}
+
+/// Decision 0248, rule 7, written by the architect on Nov 30, 2026: a "keep
+/// supplied" the commander states may name a base on the map that is not the
+/// side's, and is in force with a plan drafted; the same kind formed by the
+/// staff, under a hold of that base by the commander whose plan is released,
+/// is refused as it was. The world's base 9 is the Japanese side's, on the
+/// map.
+#[test]
+fn a_commanders_supply_may_name_a_base_not_the_sides_and_a_staffs_may_not() {
+    let mut world = world();
+    player(
+        &mut world,
+        CommandKind::SetIntent {
+            parent: None,
+            intent: intent(1),
+            kind: keep_supplied(9),
+        },
+    )
+    .unwrap();
+    let taken = &state(&world, A).intents[&intent(1)];
+    assert_eq!(taken.kind, keep_supplied(9));
+    assert_eq!(taken.maker, Maker::Commander);
+    assert_eq!(state(&world, A).plans[&taken.plan].state, PlanState::Draft);
+    assert!(state(&world, J).is_empty());
+    player(
+        &mut world,
+        CommandKind::SetIntent {
+            parent: None,
+            intent: intent(2),
+            kind: IntentKind::Hold { base: base(9) },
+        },
+    )
+    .unwrap();
+    let hold_plan = state(&world, A).intents[&intent(2)].plan;
+    player(&mut world, CommandKind::Approve { plan: hold_plan }).unwrap();
+    player(&mut world, CommandKind::Approve { plan: hold_plan }).unwrap();
+    refused(
+        &mut world,
+        Issuer::Staff,
+        CommandKind::FormIntent {
+            parent: intent(2),
+            kind: keep_supplied(9),
+        },
+        CommandRefusal::NotYourBase(base(9)),
+    );
 }
 
 #[test]

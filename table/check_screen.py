@@ -5263,8 +5263,8 @@ def the_orders_of_rung_three(bridge):
 
     In the page's text (none of this is changed by the build: it is what the rung rests on):
     P1. `ends` offers for an enemy base 'Capture ' + its name + ' only' with {intent_kind 'take_place', base n} and 'Neutralise ' + its
-        name, and no hold and no supply; for a base of the seat's it offers 'Hold ' + its name, 'Keep it supplied' and 'Cover it from
-        the air'. `LIMITS_OFFERED.take_place` holds ships, land_units, source and risk, and `LIMITS_OFFERED.hold` holds ships and
+        name, then 'Keep it supplied' (decision 0248, rule 11; restated by the architect on Nov 30, 2026: until then it offered no
+        supply), and no hold; for a base of the seat's it offers 'Hold ' + its name, 'Keep it supplied' and 'Cover it from the air'. `LIMITS_OFFERED.take_place` holds ships, land_units, source and risk, and `LIMITS_OFFERED.hold` holds ships and
         source.
 
     The page's own limits model, cut from its text and run in node:
@@ -5277,9 +5277,9 @@ def the_orders_of_rung_three(bridge):
     P3. A preview of `rung_three_take("press")` is valid and not refused; its `command` has `intent_kind` "take_place", `hex` [3, 3]
         and `intent` 1 and no key `base`; its `shown_limits` has two entries. A preview of `rung_three_take("balanced")` is valid and
         its `shown_limits` has one.
-    P4. A preview of `rung_three_supply()` is refused, with the reason "base:2 is not one of the side's bases" and `of_batch.position`
-        1: the supply order cannot be given while the place is the enemy's (case D of the hand calculation), and P1 is why the page
-        never asks.
+    P4. A preview of `rung_three_supply()` is valid and not refused, and its `command` has `base` 2: the supply order may be given
+        while the place is the enemy's and waits for it (decision 0248, rule 7; case D of the hand calculation as restated on Nov 30,
+        2026, by the architect: until then it was refused with "base:2 is not one of the side's bases").
     P5. Nothing is signed (`queued` has no entry), and the game is put away.
 
     The mend to SIGNED (found on rung 1 as `main` stands: a supply order signed from the page leaves SIGNED saying "NOT READ Could not
@@ -5299,9 +5299,9 @@ def the_orders_of_rung_three(bridge):
     enemy_line = [l for l in ends.split("\n") if "target.kind === 'enemy'" in l][0]
     own_line = [l for l in ends.split("\n") if "target.kind === 'own'" in l][0]
     check("'Capture ' + target.name + ' only', { intent_kind: 'take_place', base: n }" in enemy_line and "'Neutralise ' + target.name" in enemy_line
-          and "hold" not in enemy_line.replace("holds", "") and "keep_supplied" not in enemy_line
+          and "hold" not in enemy_line.replace("holds", "") and "['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide]" in enemy_line
           and all(w in own_line for w in ("'Hold ' + target.name", "'Keep it supplied'", "'Cover it from the air'")),
-          "P1: an enemy base's card offers capture and neutralise, with no hold and no supply; the seat's own offers hold, keep it supplied and cover")
+          "P1: an enemy base's card offers capture, neutralise and keep it supplied, with no hold; the seat's own offers hold, keep it supplied and cover")
     offered = text[text.index("  var LIMITS_OFFERED"):text.index("  var TARGET_KINDS")]
     check("take_place: ['ships', 'air_groups', 'land_units', 'source', 'area', 'targets', 'landing', 'risk']" in offered and "hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']" in offered,
           "P1: LIMITS_OFFERED for the capture holds ships, land units, source and risk, and for the hold ships and source")
@@ -5325,9 +5325,9 @@ function main(x) {
     check(press["valid"] is True and press.get("status") != "refused" and press["command"]["intent_kind"] == "take_place" and press["command"]["hex"] == [3, 3] and press["command"]["intent"] == 1
           and "base" not in press["command"] and len(press["shown_limits"]) == 2 and balanced["valid"] is True and len(balanced["shown_limits"]) == 1,
           "P3: a preview of the capture is valid, takes the base as its hex (3,3) and shows two limits at press and one at balanced")
-    refused = person.call("preview", rung_three_supply())["ok"]
-    check(refused["status"] == "refused" and refused["reason"] == "base:2 is not one of the side's bases" and refused["of_batch"]["position"] == 1,
-          "P4: the supply order is refused while the place is the enemy's, as the first of its batch")
+    supply = person.call("preview", rung_three_supply())["ok"]
+    check(supply["valid"] is True and supply.get("status") != "refused" and supply["command"]["base"] == 2,
+          "P4: a preview of the supply order is valid while the place is the enemy's")
     check(person.call("queued")["ok"]["entries"] == [] and post(bridge.table + "/new") == {"ok": True}, "P5: nothing was signed, and the game is put away")
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "hexDist", "nm", "unitNo", "nameText", "sayIntent", "signedWith", "signedOwnLimits", "signedPlanWords", "signedLine")) + re.search(r"^  var WORD = \{.*?\};$", text, re.M).group(0) + "\n" + model + r"""
 const config = { islands: [] }; let hexRaw = false;

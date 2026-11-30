@@ -271,6 +271,8 @@ The manager asked whether rung 3 may be built before rung 2, since it does not w
 | F | Balanced | None: no man is ever ashore there | The enemy's at the end; the men are aboard at S |
 | G | Balanced, then press on day 17; no supply | None; landed on day 18 and fed by the rations on the nights of days 19 to 21 | Ours from day 18 |
 
+**Case D changed on Nov 30, 2026, by decision 0248, rule 7.** A supply order for a base that is not yet the side's is no longer refused: it is taken in, waits for the base and is served from the morning the base is the side's. Case D is now case A in everything carried (runs of 15 t on days 13 and 18, nobody unfed), its pin `scenario_140_d` moved, and what it was is kept as "press with no supply order". Wherever this page says below that the order is refused before the place is his, read this; the ruling and what it means for the rung are in `docs/decisions/as-built/0248-an-operation-in-phases.md`, "The architect's rulings on step 1's build".
+
 ### Three things found while writing it
 
 1. **A ship is charged 208 nm from S to E, not 240.** The map's comment and the record count six hex steps of 40 nm. On open water a step is charged the miles it brings the force closer in a straight line (chapter 2), so the passage is 40 times the square root of 27: 208 nm, 13 hours at 16 kn. Nothing of the rung turns on it: a passage is one day either way. The map file is not changed, since its bytes are in rung 1's pins; the scenario file and the test give the 208.
