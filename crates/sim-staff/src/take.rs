@@ -479,12 +479,7 @@ impl Day<'_, '_> {
 
     /// Item 3: the side holds a base in the hex and the enemy holds none.
     pub(crate) fn place_is_ours(&self, place: Hex) -> bool {
-        let side = self.view.side();
-        self.view.bases().any(|b| b.hex == place)
-            && !self
-                .view
-                .enemy_bases()
-                .any(|b| b.hex == place && b.side != side)
+        crate::told::place_is_ours(self.view, place)
     }
 
     #[allow(clippy::too_many_lines)]

@@ -677,11 +677,11 @@ impl World {
                             return Err(CommandRefusal::AlreadyPlanned(other.id, *hex));
                         }
                     }
-                    self.check_intent_kind(side, kind)?;
+                    self.check_intent_kind_by(side, kind, issuer)?;
                 } else {
                     // "Search waters" stands under "deny an area" only
                     // (decision 0123, 11); then the kind itself.
-                    self.check_root_intent(side, kind)?;
+                    self.check_root_intent_by(side, kind, issuer)?;
                 }
                 // An order to destroy a force names a contact the
                 // commander's picture holds (decision 0220, R12); one the
@@ -820,12 +820,15 @@ impl World {
                     }
                     // Decision 0159, 9: the limits that tell a plan to wait
                     // stand only on a "take a place" or a "control an
-                    // island" of the commander's.
+                    // island" of the commander's, and, since decision 0248,
+                    // rule 1, on a "keep supplied" of his.
                     if limit.is_wait()
                         && (found.maker != Maker::Commander
                             || !matches!(
                                 found.kind,
-                                IntentKind::TakePlace { .. } | IntentKind::ControlIsland { .. }
+                                IntentKind::TakePlace { .. }
+                                    | IntentKind::ControlIsland { .. }
+                                    | IntentKind::KeepSupplied { .. }
                             ))
                     {
                         return Err(CommandRefusal::NoWaitLimitOn(intent));
@@ -1286,10 +1289,20 @@ impl World {
     /// as the command's. The loader checks a believed intent with it, for the
     /// believing side's enemy (decision 0173, 7).
     pub fn check_root_intent(&self, side: Side, kind: &IntentKind) -> Result<(), CommandRefusal> {
+        self.check_root_intent_by(side, kind, Issuer::Staff)
+    }
+
+    /// As [`World::check_root_intent`], for an intent stated by `issuer`.
+    fn check_root_intent_by(
+        &self,
+        side: Side,
+        kind: &IntentKind,
+        issuer: Issuer,
+    ) -> Result<(), CommandRefusal> {
         if !kind.may_be_root() {
             return Err(CommandRefusal::NotARoot);
         }
-        self.check_intent_kind(side, kind)
+        self.check_intent_kind_by(side, kind, issuer)
     }
 
     /// Checks the kind of an intent set or formed: its own base is the
@@ -1297,16 +1310,36 @@ impl World {
     /// map that is not the side's, the hex of its waters (decision 0123, 1)
     /// is on the map, and a supply intent's days are at least 1.
     fn check_intent_kind(&self, side: Side, kind: &IntentKind) -> Result<(), CommandRefusal> {
+        self.check_intent_kind_by(side, kind, Issuer::Staff)
+    }
+
+    /// As [`World::check_intent_kind`], for an intent stated by `issuer`: the
+    /// commander's "keep supplied" may name a base on the side's map that is
+    /// not the side's, as a hold may, and the staff's may not.
+    fn check_intent_kind_by(
+        &self,
+        side: Side,
+        kind: &IntentKind,
+        issuer: Issuer,
+    ) -> Result<(), CommandRefusal> {
         // A hold may name a base on the side's map that is not the side's:
-        // it waits for the base to be the side's (decision 0144, 1).
-        let enemy_hold = match kind {
-            IntentKind::Hold { base } => self
-                .truth
-                .bases
-                .get(base)
-                .is_some_and(|found| found.side != side && found.on_map),
+        // it waits for the base to be the side's (decision 0144, 1). So may a
+        // supply the commander states, which waits for it (decision 0248,
+        // rule 7); the exception is not made for a supply the staff forms. A
+        // base that is not on the map and one that does not exist are refused
+        // alike, as one that is not the side's.
+        let may_wait_for_it = match kind {
+            IntentKind::Hold { .. } => true,
+            IntentKind::KeepSupplied { .. } => issuer == Issuer::Player,
             _ => false,
         };
+        let enemy_hold = may_wait_for_it
+            && kind.own_base().is_some_and(|base| {
+                self.truth
+                    .bases
+                    .get(&base)
+                    .is_some_and(|found| found.side != side && found.on_map)
+            });
         if let Some(base) = kind.own_base().filter(|_| !enemy_hold) {
             if !self.own_base(side, base) {
                 return Err(CommandRefusal::NotYourBase(base));

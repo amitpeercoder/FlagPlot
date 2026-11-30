@@ -21,17 +21,26 @@
 //!   intent cannot be met; the reason names the limit and the plan stays
 //!   preparing.
 //!
+//! A "keep supplied" the commander made reads the same limits (decision 0248,
+//! step 1, rules 1 to 6) through the same function: the supply doctrine holds
+//! its release and the plan order lists them. A supply the staff formed reads
+//! none, its own or one above it.
+//!
 //! The doctrine reads the side's own view and its planned command state and
 //! nothing else.
 
-use sim_core::command::{Awaited, Intent, IntentKind, LimitKind, NoticeKind, Plan, WaitedFor};
+use sim_core::command::{
+    Awaited, CommandState, Intent, IntentKind, LimitKind, Maker, NoticeKind, Plan, PlanId,
+    PlanState, WaitedFor,
+};
 use sim_core::hex::Hex;
 use sim_core::ids::{EntityRef, IntentId};
+use sim_core::view::SideView;
 
 use crate::air::Day;
 use crate::available;
 use crate::fleet::force_stopped_at;
-use crate::reasons::serving;
+use crate::reasons::{serving, ReasonBuilder};
 
 /// One limit that tells a take to wait, as the morning reads it: what it
 /// waits for, whether it is met, whether it can never be met as it stands,
@@ -48,33 +57,70 @@ pub(crate) struct Told {
     pub(crate) limit: (LimitKind, IntentId),
 }
 
-impl Day<'_, '_> {
-    /// Item 9: each limit "not before", "wait for" and "after" read up the
-    /// tree of the take `end`, in that order, as this morning finds it. Read
-    /// by [`Day::told_to_wait`] and by the plan order (decision 0159, 15).
-    /// Empty for an intent that is not a take, or with no such limit.
-    pub(crate) fn told_limits(&self, end: &Intent) -> Vec<Told> {
-        let limits = self.state.waits_read_up(end.id);
-        let mut found: Vec<Told> = Vec::new();
-        if limits.is_empty() {
-            return found;
-        }
-        let IntentKind::TakePlace { .. } = end.kind else {
-            return found;
-        };
-        let today = self.today;
-        let view = self.view;
-        let set_on = |on: sim_core::ids::IntentId| {
-            if on == end.id {
-                String::new()
-            } else {
-                format!(", set on {on}")
-            }
-        };
+/// Whether the place at `place` is the side's: it has a base of its own
+/// there and the enemy holds none there. Read from the side's own view.
+pub(crate) fn place_is_ours(view: &SideView<'_>, place: Hex) -> bool {
+    let side = view.side();
+    view.bases().any(|b| b.hex == place)
+        && !view.enemy_bases().any(|b| b.hex == place && b.side != side)
+}
 
-        if let Some((day, on)) = limits.not_before {
-            let met = today >= day;
-            found.push(Told {
+/// Whether a notice of `kind` was handed in for `plan` on an earlier morning,
+/// read from the side's own events: what makes a notice handed in once, for
+/// the take's doctrine and the supply's alike (decision 0248, rule 4).
+pub(crate) fn notice_given(
+    events: &[sim_core::side_events::SideEvent],
+    kind: NoticeKind,
+    plan: PlanId,
+) -> bool {
+    use sim_core::events::EventKind;
+    use sim_core::side_events::SideEventKind;
+    events.iter().any(|event| {
+        matches!(
+            &event.kind,
+            SideEventKind::Whole(EventKind::StaffNotice { kind: k, plan: p, .. })
+                if *k == kind && *p == plan
+        )
+    })
+}
+
+/// Item 9: each limit "not before", "wait for" and "after" read up the tree
+/// of the order `end`, in that order, as this morning (`today`) finds it, from
+/// the side's own view and its planned command state. Of a "take a place"
+/// (the commander's, or the staff's under an island) and of a "keep supplied"
+/// the commander made (decision 0248, rule 1); empty for any other intent, for
+/// a supply whose maker is the staff, and where no such limit is set. Read by
+/// the take's doctrine, the supply's and the plan order (decision 0159, 15).
+pub(crate) fn told_limits(
+    view: &SideView<'_>,
+    state: &CommandState,
+    today: u32,
+    end: &Intent,
+) -> Vec<Told> {
+    let limits = state.waits_read_up(end.id);
+    let mut found: Vec<Told> = Vec::new();
+    if limits.is_empty() {
+        return found;
+    }
+    let applies = match end.kind {
+        IntentKind::TakePlace { .. } => true,
+        IntentKind::KeepSupplied { .. } => end.maker == Maker::Commander,
+        _ => false,
+    };
+    if !applies {
+        return found;
+    }
+    let set_on = |on: sim_core::ids::IntentId| {
+        if on == end.id {
+            String::new()
+        } else {
+            format!(", set on {on}")
+        }
+    };
+
+    if let Some((day, on)) = limits.not_before {
+        let met = today >= day;
+        found.push(Told {
                 thing: WaitedFor::Day(day),
                 met,
                 never: false,
@@ -87,161 +133,187 @@ impl Day<'_, '_> {
                 }),
                 limit: (LimitKind::NotBefore, on),
             });
-        }
+    }
 
-        let source = self
-            .state
-            .forces_as_bound(end)
-            .and_then(|f| f.source)
-            .and_then(|s| view.bases().find(|b| b.id == s).map(|b| (s, b.hex)));
-        let never = |thing: WaitedFor, words: String, limit: (LimitKind, IntentId)| Told {
+    let source = state
+        .forces_as_bound(end)
+        .and_then(|f| f.source)
+        .and_then(|s| view.bases().find(|b| b.id == s).map(|b| (s, b.hex)));
+    let never = |thing: WaitedFor, words: String, limit: (LimitKind, IntentId)| Told {
+        thing,
+        met: false,
+        never: true,
+        expected_day: None,
+        words: Some(words),
+        limit,
+    };
+    let waiting = |thing: WaitedFor,
+                   words: Option<String>,
+                   from: Option<u32>,
+                   at: bool,
+                   limit: (LimitKind, IntentId)| {
+        let met = words.is_none();
+        Told {
             thing,
-            met: false,
-            never: true,
-            expected_day: None,
-            words: Some(words),
+            met,
+            never: false,
+            expected_day: if met || !at { None } else { from },
+            words,
             limit,
-        };
-        let waiting = |thing: WaitedFor,
-                       words: Option<String>,
-                       from: Option<u32>,
-                       at: bool,
-                       limit: (LimitKind, IntentId)| {
-            let met = words.is_none();
-            Told {
-                thing,
-                met,
-                never: false,
-                expected_day: if met || !at { None } else { from },
-                words,
-                limit,
-            }
-        };
-        for (awaited, on) in &limits.wait_for {
-            let limit = (LimitKind::WaitFor, *on);
-            let limit_words = format!("the commander's limit wait for {awaited}{}", set_on(*on));
-            let thing = WaitedFor::Force(*awaited);
-            match *awaited {
-                Awaited::TaskForce(id) => {
-                    // A force held apart until its day (decision 0195, 13) is
-                    // awaited, not gone: it is not yet on the map.
-                    if let Some(day) = available::entering_on(view, EntityRef::TaskForce(id)) {
-                        found.push(waiting(
-                            thing,
-                            Some(format!(
-                                "{limit_words}: {}",
-                                available::enters_words(awaited, day)
-                            )),
-                            Some(day),
-                            false,
-                            limit,
-                        ));
-                        continue;
-                    }
-                    let Some(force) = view
-                        .task_forces()
-                        .find(|f| f.id == id && !f.ships.is_empty())
-                    else {
-                        found.push(never(
-                            thing,
-                            format!("{limit_words}: the side no longer has {awaited}"),
-                            limit,
-                        ));
-                        continue;
-                    };
-                    let from = available::force_waiting(view, id);
-                    let at = source.is_some_and(|(_, hex)| force_stopped_at(force, hex));
-                    let words = awaited_words(&limit_words, *awaited, from, at, source);
-                    found.push(waiting(thing, words, from, at, limit));
-                }
-                Awaited::LandUnit(id) => {
-                    if let Some(day) = available::entering_on(view, EntityRef::LandUnit(id)) {
-                        found.push(waiting(
-                            thing,
-                            Some(format!(
-                                "{limit_words}: {}",
-                                available::enters_words(awaited, day)
-                            )),
-                            Some(day),
-                            false,
-                            limit,
-                        ));
-                        continue;
-                    }
-                    let Some(unit) = view.land_units().find(|u| u.id == id) else {
-                        found.push(never(
-                            thing,
-                            format!("{limit_words}: the side no longer has {awaited}"),
-                            limit,
-                        ));
-                        continue;
-                    };
-                    let aboard = view
-                        .ships()
-                        .any(|s| s.troops.as_ref().is_some_and(|t| t.unit == id && t.men > 0));
-                    if unit.men_ashore == 0 && !aboard {
-                        found.push(never(
-                            thing,
-                            format!("{limit_words}: the side no longer has a man of {awaited}"),
-                            limit,
-                        ));
-                        continue;
-                    }
-                    let from = available::not_before(view, EntityRef::LandUnit(id));
-                    let at =
-                        source.is_some_and(|(_, hex)| unit.men_ashore > 0 && unit.hex == Some(hex));
-                    let words = awaited_words(&limit_words, *awaited, from, at, source);
-                    found.push(waiting(thing, words, from, at, limit));
-                }
-            }
         }
-
-        for (other, on) in &limits.after {
-            let limit = (LimitKind::After, *on);
-            let limit_words = format!("the commander's limit after {other}{}", set_on(*on));
-            let thing = WaitedFor::Intent(*other);
-            let named = self.state.intents.get(other).cloned();
-            let places: Vec<Hex> = match named.as_ref().map(|i| i.kind) {
-                Some(IntentKind::TakePlace { hex, .. }) => vec![hex],
-                Some(IntentKind::ControlIsland { island, .. }) => view
-                    .island(island)
-                    .map(|found| found.places.iter().map(|p| p.hex).collect())
-                    .unwrap_or_default(),
-                _ => Vec::new(),
-            };
-            let met = !places.is_empty() && places.iter().all(|hex| self.place_is_ours(*hex));
-            if met {
-                found.push(waiting(thing, None, None, false, limit));
-                continue;
-            }
-            match named {
-                Some(found_intent) if found_intent.in_force() => {
-                    let not_yet: Vec<String> = places
-                        .iter()
-                        .filter(|hex| !self.place_is_ours(**hex))
-                        .map(ToString::to_string)
-                        .collect();
+    };
+    for (awaited, on) in &limits.wait_for {
+        let limit = (LimitKind::WaitFor, *on);
+        let limit_words = format!("the commander's limit wait for {awaited}{}", set_on(*on));
+        let thing = WaitedFor::Force(*awaited);
+        match *awaited {
+            Awaited::TaskForce(id) => {
+                // A force held apart until its day (decision 0195, 13) is
+                // awaited, not gone: it is not yet on the map.
+                if let Some(day) = available::entering_on(view, EntityRef::TaskForce(id)) {
                     found.push(waiting(
                         thing,
                         Some(format!(
-                            "{limit_words}: the place of {other} at {} is not yet the side's",
-                            not_yet.join(" and ")
+                            "{limit_words}: {}",
+                            available::enters_words(awaited, day)
                         )),
-                        None,
+                        Some(day),
                         false,
                         limit,
                     ));
+                    continue;
                 }
-                _ => found.push(never(
-                    thing,
-                    format!(
-                        "{limit_words}: {other} is withdrawn, so its place will not be taken for it"
-                    ),
-                    limit,
-                )),
+                let Some(force) = view
+                    .task_forces()
+                    .find(|f| f.id == id && !f.ships.is_empty())
+                else {
+                    found.push(never(
+                        thing,
+                        format!("{limit_words}: the side no longer has {awaited}"),
+                        limit,
+                    ));
+                    continue;
+                };
+                let from = available::force_waiting(view, id);
+                let at = source.is_some_and(|(_, hex)| force_stopped_at(force, hex));
+                let words = awaited_words(&limit_words, *awaited, from, at, source);
+                found.push(waiting(thing, words, from, at, limit));
+            }
+            Awaited::LandUnit(id) => {
+                if let Some(day) = available::entering_on(view, EntityRef::LandUnit(id)) {
+                    found.push(waiting(
+                        thing,
+                        Some(format!(
+                            "{limit_words}: {}",
+                            available::enters_words(awaited, day)
+                        )),
+                        Some(day),
+                        false,
+                        limit,
+                    ));
+                    continue;
+                }
+                let Some(unit) = view.land_units().find(|u| u.id == id) else {
+                    found.push(never(
+                        thing,
+                        format!("{limit_words}: the side no longer has {awaited}"),
+                        limit,
+                    ));
+                    continue;
+                };
+                let aboard = view
+                    .ships()
+                    .any(|s| s.troops.as_ref().is_some_and(|t| t.unit == id && t.men > 0));
+                if unit.men_ashore == 0 && !aboard {
+                    found.push(never(
+                        thing,
+                        format!("{limit_words}: the side no longer has a man of {awaited}"),
+                        limit,
+                    ));
+                    continue;
+                }
+                let from = available::not_before(view, EntityRef::LandUnit(id));
+                let at =
+                    source.is_some_and(|(_, hex)| unit.men_ashore > 0 && unit.hex == Some(hex));
+                let words = awaited_words(&limit_words, *awaited, from, at, source);
+                found.push(waiting(thing, words, from, at, limit));
             }
         }
-        found
+    }
+
+    for (other, on) in &limits.after {
+        let limit = (LimitKind::After, *on);
+        let limit_words = format!("the commander's limit after {other}{}", set_on(*on));
+        let thing = WaitedFor::Intent(*other);
+        let named = state.intents.get(other).cloned();
+        let places: Vec<Hex> = match named.as_ref().map(|i| i.kind) {
+            Some(IntentKind::TakePlace { hex, .. }) => vec![hex],
+            Some(IntentKind::ControlIsland { island, .. }) => view
+                .island(island)
+                .map(|found| found.places.iter().map(|p| p.hex).collect())
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        };
+        let met = !places.is_empty() && places.iter().all(|hex| place_is_ours(view, *hex));
+        if met {
+            found.push(waiting(thing, None, None, false, limit));
+            continue;
+        }
+        match named {
+            // Decision 0248, rule 4: an "after" whose intent is in force
+            // with its plan failed or cancelled and its place not the
+            // side's is never, as one whose intent is withdrawn is.
+            Some(found_intent)
+                if found_intent.in_force()
+                    && state.plans.get(&found_intent.plan).is_some_and(|plan| {
+                        matches!(plan.state, PlanState::Failed | PlanState::Cancelled)
+                    }) =>
+            {
+                let ended = state
+                    .plans
+                    .get(&found_intent.plan)
+                    .map_or("ended", |plan| plan.state.name());
+                found.push(never(
+                        thing,
+                        format!(
+                            "{limit_words}: the plan of {other} is {ended} and its place is not the side's, so its place will not be taken for it as it stands"
+                        ),
+                        limit,
+                    ));
+            }
+            Some(found_intent) if found_intent.in_force() => {
+                let not_yet: Vec<String> = places
+                    .iter()
+                    .filter(|hex| !place_is_ours(view, **hex))
+                    .map(ToString::to_string)
+                    .collect();
+                found.push(waiting(
+                    thing,
+                    Some(format!(
+                        "{limit_words}: the place of {other} at {} is not yet the side's",
+                        not_yet.join(" and ")
+                    )),
+                    None,
+                    false,
+                    limit,
+                ));
+            }
+            _ => found.push(never(
+                thing,
+                format!(
+                    "{limit_words}: {other} is withdrawn, so its place will not be taken for it"
+                ),
+                limit,
+            )),
+        }
+    }
+    found
+}
+
+impl Day<'_, '_> {
+    /// [`told_limits`] on this morning's planned state.
+    pub(crate) fn told_limits(&self, end: &Intent) -> Vec<Told> {
+        told_limits(self.view, &self.state, self.today, end)
     }
 
     /// Items 9 to 11, for a "take a place" whose landing is ready and whose
@@ -315,6 +387,82 @@ impl Day<'_, '_> {
             self.notice(in_scope, reason, NoticeKind::CannotMeet, plan);
         }
         true
+    }
+}
+
+/// What a morning found the limits of an order that tell it to wait to say,
+/// for a reason: what is waited for, what can never be met as it stands, and
+/// the limits the reason speaks of (decision 0222, rule 5).
+#[derive(Default)]
+pub(crate) struct Waiting {
+    pub(crate) unmet: Vec<String>,
+    pub(crate) never: Vec<String>,
+    limits: Vec<(LimitKind, IntentId)>,
+}
+
+impl Waiting {
+    pub(crate) fn of(told: Vec<Told>) -> Self {
+        let mut found = Self::default();
+        for told in told {
+            match (told.never, told.words) {
+                (true, Some(words)) => found.never.push(words),
+                (false, Some(words)) => found.unmet.push(words),
+                (_, None) => continue,
+            }
+            found.limits.push(told.limit);
+        }
+        found
+    }
+
+    /// Whether any limit is unmet or can never be met: the plan is not
+    /// released this morning.
+    pub(crate) fn holds(&self) -> bool {
+        !self.unmet.is_empty() || !self.never.is_empty()
+    }
+
+    /// Whether a limit can never be met as it stands.
+    pub(crate) fn never_met(&self) -> bool {
+        !self.never.is_empty()
+    }
+
+    /// The words that say what the plan waits for, for the reason's working;
+    /// empty where nothing holds it. `noticed` says whether the notice that
+    /// it cannot meet the intent was handed in on an earlier morning.
+    pub(crate) fn sentence(&self, plan: PlanId, noticed: bool) -> String {
+        if self.never.is_empty() {
+            if self.unmet.is_empty() {
+                return String::new();
+            }
+            return format!(
+                "The commander has told the staff to wait: {}. It does not release {plan} until then.",
+                self.unmet.join("; ")
+            );
+        }
+        let also = if self.unmet.is_empty() {
+            String::new()
+        } else {
+            format!(" It also waits for this: {}.", self.unmet.join("; "))
+        };
+        format!(
+            "A limit the commander set can never be met as it stands: {}.{also} The staff does not release {plan}{}.",
+            self.never.join("; "),
+            if noticed {
+                ""
+            } else {
+                ", and hands in the notice that it cannot meet the intent"
+            }
+        )
+    }
+
+    /// The words as bindings of the reason, each limit as one it speaks of.
+    pub(crate) fn bind(&self, mut reason: ReasonBuilder) -> ReasonBuilder {
+        for words in self.never.iter().chain(self.unmet.iter()) {
+            reason = reason.binding(words.clone());
+        }
+        for (kind, on) in &self.limits {
+            reason = reason.speaks_of_on(*kind, *on);
+        }
+        reason
     }
 }
 

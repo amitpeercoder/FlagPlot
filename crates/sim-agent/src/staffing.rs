@@ -3114,6 +3114,26 @@ pub(crate) fn command_answer(
                     }
                 }
             }
+            // Decision 0248, rule 5: a wait set on a plan that is released is
+            // taken in and holds nothing.
+            if let CommandKind::SetLimit(limit) = &request.kind {
+                let state = after.command_state();
+                let released = limit
+                    .intent()
+                    .filter(|_| limit.is_wait())
+                    .and_then(|on| state.intents.get(&on))
+                    .map(|on| on.plan)
+                    .filter(|plan| {
+                        state.plans.get(plan).is_some_and(|found| {
+                            found.state == sim_core::command::PlanState::Released
+                        })
+                    });
+                if let Some(plan) = released {
+                    notes.push(format!(
+                        "{plan} is released: this limit holds nothing now. A plan you want stopped you cancel."
+                    ));
+                }
+            }
             if matches!(request.kind, CommandKind::Approve { .. }) {
                 notes.push(
                     "approve prepares a draft plan, or releases a plan that is preparing."

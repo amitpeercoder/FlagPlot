@@ -1188,6 +1188,10 @@ day), `wait_for` (`{"task_force": n}` or `{"land_unit": n}`, `command_defs.schem
 the intent waited for as `intent`). A take held by one of them gives a reason that names what it waits for, and one
 that can never be met as it stands hands in `cannot_meet` once.
 
+## A plan told to wait, on a supply (decision 0248, step 1)
+
+The version is unchanged until the first build of decision 0248 raises it once: fields and values are added and none changes its meaning. `set_limit` takes `not_before`, `wait_for` and `after` also on a `keep_supplied` the commander made (refused on any other kind of intent, and on a supply the staff formed, as `NoWaitLimitOn`, whose words are "intent:N is not an order of the commander's that can be told to wait"). A `set_intent` of `keep_supplied` may name a base on the side's map that is not the side's. The answer to a queued `set_limit` of one of the three says in its `notes`, where the plan of the intent it is set on is released, "plan:P is released: this limit holds nothing now": the limit is taken in and holds nothing, and a plan he wants stopped he cancels. The plan order of a supply gains `waits_for`, as a take's has it.
+
 ## How much must be known (decision 0159, rule D, items 12 and 13)
 
 The version is unchanged, 25: fields and values are added and none changes its meaning. `set_limit` takes the

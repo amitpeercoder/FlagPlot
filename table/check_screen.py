@@ -5460,6 +5460,65 @@ function main(x) { return x.map(function (c) { M.bases = c.bases.map(n => ({ bas
           f"S8: no directive file but rung 3's and the 39 days' Allied one has a directive whose `when` is not \"start\" ({whens})")
 
 
+def the_supply_order_may_be_told_to_wait():
+    """Decision 0248, step 1, rule 11: a supply order's three lines of waits and its place a base that is not the side's, by the page's
+    text and by the page's own functions run in node. Written for the build; the architect reads it.
+
+    The model (between `var LIMITS_OFFERED` and its end marker), run in node:
+    Y1. `lineOffered` says yes to `not_before`, `wait_for` and `after` for `keep_supplied`, `take_place`, `control_island` and
+        `written_landing`, and no for every other kind; `knowledge` is offered to a landing's kinds and not to a supply order.
+    Y2. `limitBodies` of a `keep_supplied` draft with "not before 8", a task force to wait for and "after" order 1 is the three
+        `set_limit` bodies, in that order, after the forces body and the source's; the same draft as a `hold` sends none of the three.
+    Y3. `limitsLine` of that draft says them in the table's words ("Not before", "Wait for", "After"); of a supply draft with none set
+        it says nothing of them (the fold's rows say "Not set").
+    Y4. `limitPlan` keys them `not_before`, `wait_for` and `after`, one body each, so that the plan paper changes each by itself.
+
+    In the page's text:
+    Y5. The ends of a base that is the enemy's offer "Keep it supplied" (`keep_supplied`, the base) after "Neutralise", as the side's own
+        base's ends offer it, so that the order is given from the chart's base as any is.
+    Y6. The fold's line for `keep_supplied` is drawn from `LINES` by `limLine`, which returns no row for a kind that offers no waits
+        (`offersWaits`), and `knowledge` stays a landing's."""
+    print("-- the supply order may be told to wait", flush=True)
+    text = page_text()
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "hexDist", "hexWords"]) + model + r"""
+function dateOf(d) { return 'day ' + (d + 1); } function sayIntent() { return 'Capture Thornwick'; } const hexes = [];
+function main() {
+  M.names['task_force:2'] = 'Task Force 2'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick';
+  M.state = { intents: [{ number: 1, kind: 'take_place', in_force: true, hex: [4, 0] }] };
+  const out = {}, kinds = ['keep_supplied', 'take_place', 'control_island', 'written_landing', 'hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'patrol', 'stand_at', 'destroy_force'];
+  out.offered = {}; kinds.forEach(k => out.offered[k] = ['not_before', 'wait_for', 'after', 'knowledge'].map(key => lineOffered(k, key)));
+  const draft = kind => { const l = newLim(); l.ships = { mode: 'only', task_forces: [3], ships: [] }; l.source = 1; l.not_before = 8; l.wait_for = { task_force: 2 }; l.after = 1; return l; };
+  const some = draft(), none = newLim(); none.ships = some.ships; none.source = 1;
+  out.bodies = { keep_supplied: limitBodies('keep_supplied', some).map(b => b.limit), hold: limitBodies('hold', some).map(b => b.limit) };
+  out.after = limitBodies('keep_supplied', some).filter(b => b.limit === 'after')[0];
+  out.line = limitsLine('keep_supplied', some);
+  out.bare = limitsLine('keep_supplied', none);
+  out.keys = limitPlan('keep_supplied', some).map(p => p.key);
+  return out;
+}
+"""
+    said = run_in_node(code, None)
+    yes = {"keep_supplied", "take_place", "control_island", "written_landing"}
+    check(all(said["offered"][k][:3] == [k in yes] * 3 for k in said["offered"]) and said["offered"]["keep_supplied"][3] is False
+          and said["offered"]["take_place"][3] is True and said["offered"]["written_landing"][3] is True and said["offered"]["control_island"][3] is True,
+          f"Y1: the three lines of waits are offered to a supply order and to a landing's kinds, and to no other; knowledge only to a landing's ({said['offered']})")
+    check(said["bodies"]["keep_supplied"] == ["forces", "not_before", "wait_for", "after"] and said["bodies"]["hold"] == ["forces"]
+          and said["after"] == {"limit": "after", "other_intent": 1},
+          f"Y2: a supply draft sends the forces body then its three waits; a hold sends none of them ({said['bodies']})")
+    check("Not before: " in said["line"] and "Wait for: Task Force 2" in said["line"] and "After: " in said["line"] and "Not before" not in said["bare"] and "After" not in said["bare"],
+          f"Y3: the supply draft's limits are said in the table's words, and none set says nothing of them ({said['line']!r}, {said['bare']!r})")
+    check(said["keys"] == ["ships", "not_before", "wait_for", "after"], f"Y4: each wait is one body under its own key ({said['keys']})")
+    ends = cut_function(text, "  function ends(target) {")
+    enemy = ends[ends.index("if (target.kind === 'enemy')"):ends.index("if (target.kind === 'own')")]
+    check("['Neutralise ' + target.name" in enemy and "['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide]" in enemy
+          and enemy.index("Neutralise") < enemy.index("Keep it supplied"),
+          "Y5: the ends of the enemy's base offer \"Keep it supplied\" after \"Neutralise\"")
+    row = cut_function(text, "  function limLine(key, kind) {")
+    check("if (!offersWaits(kind) || (key === 'knowledge' && !o('landing'))) return null;" in row and "function offersWaits(kind) { return offers(kind, 'landing') || offers(kind, 'waits'); }" in text,
+          "Y6: limLine draws the three waits for a kind that offers waits and knowledge for a landing's only")
+
+
 def the_verdict_of_a_place_held():
     """The verdict's words for the measure `held_and_fed`: the page's own `missionLines(mission, days, bases)`, cut from its text with
     `commas` and run in node. It draws nothing and asks nothing. `days` is as in `the_verdict_in_words`. `bases` is the list of the
@@ -6433,6 +6492,7 @@ def main():
     a_force_ordered()
     the_verdict_in_words()
     the_verdict_of_a_place_held()
+    the_supply_order_may_be_told_to_wait()
     if not os.path.exists(args.sim_cli):
         sys.exit(f"{args.sim_cli} is not built: cargo build --release -p sim-cli")
     with tempfile.TemporaryDirectory() as keep:

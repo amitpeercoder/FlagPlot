@@ -6,8 +6,9 @@
 //!    ended: no order, a reason. A plan whose pool has no ship afloat is
 //!    marked failed.
 //! 2. A draft with leave to prepare is approved; a plan preparing with
-//!    leave to launch is released, the same day. Without the leave, a
-//!    no-order reason says what waits.
+//!    leave to launch is released, the same day, unless a limit that tells a
+//!    supply the commander made to wait is unmet (decision 0248, rules 1 to
+//!    6). Without the leave, a no-order reason says what waits.
 //! 3. Each run not finished is carried on: on the first day its load is
 //!    complete, and the plan is released, a route to the destination and
 //!    back, acting at the destination, and an unload order.
@@ -52,8 +53,11 @@ use crate::morning::{priority_order, protected_for_others, Morning, TakenRun};
 use crate::planner::DEFAULT_INTERVAL_DAYS;
 use crate::planner::{Blocker, Evaluation, Params, Planner, RunPlan, Timing, Unit};
 use crate::projection::Readings;
-use crate::reasons::{as_of_note, hold_words, plan_for, serving, ships_as_of_note, ReasonBuilder};
+use crate::reasons::{
+    as_of_note, base_words, hold_words, plan_for, serving, ships_as_of_note, ReasonBuilder,
+};
 use crate::route::route_between;
+use crate::told::{notice_given, told_limits, Waiting};
 use crate::units::{days_word, over, tons, whole};
 
 /// The days the staff looks ahead, to size a run and to say when the next
@@ -105,6 +109,10 @@ pub(crate) fn decide(view: SideView<'_>) -> StaffDecisions {
 /// none (as a reason's first words).
 pub(crate) enum Setup<'a> {
     Ready(Params<'a>),
+    /// A supply the commander made whose destination is not one of the side's
+    /// bases (decision 0248, rule 8): its parameters, to be served after the
+    /// leaves, when it weighs no run and waits for the base.
+    WaitsForBase(Params<'a>),
     NoForces,
     BaseNotYours(&'static str),
 }
@@ -141,18 +149,30 @@ pub(crate) fn setup<'a>(
     else {
         return Setup::NoForces;
     };
-    let Some(destination) = view.bases().find(|b| b.id == base) else {
+    // Decision 0248, rule 8: of a supply the commander made, a destination that
+    // is not the side's is waited for and not failed, and its set-up is tried
+    // after the leaves. The base is one of the side's map (intake allows no
+    // other), so its hex is a public fact.
+    let destination_hex = match view.bases().find(|b| b.id == base) {
+        Some(destination) => Some((destination.hex, false)),
+        None if intent.maker == sim_core::command::Maker::Commander => view
+            .enemy_bases()
+            .find(|b| b.id == base)
+            .map(|b| (b.hex, true)),
+        None => None,
+    };
+    let Some((destination_hex, waits)) = destination_hex else {
         return Setup::BaseNotYours("the destination");
     };
     let Some(source) = view.bases().find(|b| b.id == source_id) else {
         return Setup::BaseNotYours("the source");
     };
-    Setup::Ready(Params {
+    let params = Params {
         intent,
         plan,
         forces,
         destination: base,
-        destination_hex: destination.hex,
+        destination_hex,
         source: source_id,
         source_hex: source.hex,
         floor_days,
@@ -161,7 +181,12 @@ pub(crate) fn setup<'a>(
         area: intent.limits.area.as_ref(),
         staff_source: view.staff_chooses_sources()
             && state.commander_source_on_chain(intent.id).is_none(),
-    })
+    };
+    if waits {
+        Setup::WaitsForBase(params)
+    } else {
+        Setup::Ready(params)
+    }
 }
 
 /// Whether a forces limit of the commander's on `intent`'s chain binds ships
@@ -221,8 +246,9 @@ pub(crate) fn serve(
     let Some(plan) = state.plans.get(&intent.plan) else {
         return Served::default();
     };
-    let params = match setup(view, state, intent, plan) {
-        Setup::Ready(params) => params,
+    let (params, waits_for_base) = match setup(view, state, intent, plan) {
+        Setup::Ready(params) => (params, false),
+        Setup::WaitsForBase(params) => (params, true),
         Setup::NoForces => {
             out.no_order(
                 serving(intent, plan)
@@ -394,6 +420,16 @@ pub(crate) fn serve(
     } else {
         plan.state
     };
+    // Decision 0248, rules 1 to 6: a limit that tells a supply the commander
+    // made to wait is read while its plan is a draft or preparing, each
+    // morning until it is released. The function gives none for a supply the
+    // staff formed.
+    let told =
+        if mode == Mode::Live && matches!(plan.state, PlanState::Draft | PlanState::Preparing) {
+            Waiting::of(told_limits(view, state, today, intent))
+        } else {
+            Waiting::default()
+        };
     if eff == PlanState::Draft {
         if !leaves.prepare {
             let waits = out.no_order(
@@ -430,7 +466,7 @@ pub(crate) fn serve(
         );
         eff = PlanState::Preparing;
     }
-    if eff == PlanState::Preparing && leaves.launch && mode == Mode::Live {
+    if eff == PlanState::Preparing && leaves.launch && mode == Mode::Live && !told.holds() {
         out.command(
             CommandKind::Approve { plan: plan.id },
             serving(intent, plan)
@@ -446,6 +482,40 @@ pub(crate) fn serve(
         eff = PlanState::Released;
     }
 
+    // Decision 0248, rule 8: a supply the commander made for a base that is not
+    // the side's weighs no run, loads nothing and marks nothing failed: one
+    // reason, that the base is not the side's and the supply waits for it.
+    if waits_for_base {
+        let base = base_words(view, params.destination);
+        let noticed =
+            told.never_met() && notice_given(&view.events(), NoticeKind::CannotMeet, plan.id);
+        let sentence = told.sentence(plan.id, noticed);
+        let mut reason = serving(intent, plan)
+            .evidence(format!("{base} is not one of the side's bases"), today)
+            .binding(format!("{} is not the side's", params.destination))
+            .would_change("the base becoming the side's");
+        if told.holds() {
+            reason = reason.would_change("the limit met, or the commander clearing it");
+        }
+        let reason = told
+            .bind(reason)
+            .worked(format!(
+                "{base} is not one of the side's bases, so the staff weighs no run for {} and loads nothing: the supply waits for the base.{}{sentence}",
+                intent.id,
+                if sentence.is_empty() { "" } else { " " }
+            ))
+            .done();
+        let index = out.no_order(reason);
+        if told.never_met() && !noticed {
+            out.notice(
+                NoticeKind::CannotMeet,
+                plan.id,
+                None,
+                NoticeBasis::NoOrder(index),
+            );
+        }
+        return Served::default();
+    }
     let planner = Planner::new(view, fleet, params, morning);
     let params = &planner.params;
     let Some(readings) = Readings::build(
@@ -502,9 +572,16 @@ pub(crate) fn serve(
                     ));
                 } else if eff != PlanState::Released {
                     loading = true;
-                    waiting_for_launch = true;
+                    // While a limit that tells the plan to wait is unmet it is
+                    // not leave to launch the run waits for (rule 2).
+                    let what = if told.holds() {
+                        "the limit that tells the plan to wait"
+                    } else {
+                        waiting_for_launch = true;
+                        "leave to launch"
+                    };
                     underway.push(format!(
-                        "Run {} is loaded ({} aboard{}) and waits for leave to launch.",
+                        "Run {} is loaded ({} aboard{}) and waits for {what}.",
                         run.number,
                         tons(found.aboard_t),
                         ships_as_of_note(planner.view, &found.afloat)
@@ -602,9 +679,13 @@ pub(crate) fn serve(
     // 6. No order: one reason. A day a loaded run is dispatched and a new
     // run is needed and can be had by none gives one too, about the next
     // run, for the cannot-meet notice to rest on.
-    if !served.ordered || cannot_meet {
+    let told_never = told.never_met();
+    let never_noticed = told_never && notice_given(&view.events(), NoticeKind::CannotMeet, plan.id);
+    if !served.ordered || cannot_meet || (told_never && !never_noticed) {
         let dispatched = served.ordered;
         let idle = IdleFacts {
+            never_noticed,
+            told,
             eff,
             underway,
             loading,
@@ -621,7 +702,7 @@ pub(crate) fn serve(
             idle_why.worked = format!("No new run: {}", idle_why.worked);
         }
         let idle_index = out.no_order(idle_why);
-        if cannot_meet {
+        if cannot_meet || (told_never && !never_noticed) {
             out.notice(
                 NoticeKind::CannotMeet,
                 plan.id,
@@ -1233,6 +1314,10 @@ fn form_or_join(
 
 /// What the staff found on a day it gave an intent no order.
 struct IdleFacts {
+    /// What the limits that tell the plan to wait say this morning, and
+    /// whether the notice that one can never be met was handed in before.
+    told: Waiting,
+    never_noticed: bool,
     eff: PlanState,
     underway: Vec<String>,
     loading: bool,
@@ -1429,6 +1514,11 @@ fn idle_reason(
         today + 1
     };
     let next = planner.next_needed(readings, from, &units, idle.pending_t);
+    let told_words = idle.told.sentence(params.plan.id, idle.never_noticed);
+    if !told_words.is_empty() {
+        worked.push(' ');
+        worked.push_str(&told_words);
+    }
     let mut builder = serving(params.intent, params.plan).evidence(
         format!(
             "{}{} holds {} and uses {} a day{}",
@@ -1468,7 +1558,12 @@ fn idle_reason(
             ));
         }
     }
-    if idle.waiting_for_launch || idle.eff == PlanState::Preparing {
+    if idle.told.holds() {
+        builder = idle
+            .told
+            .bind(builder)
+            .would_change("the limit met, or the commander clearing it");
+    } else if idle.waiting_for_launch || idle.eff == PlanState::Preparing {
         builder = builder
             .binding("leave to launch is withheld")
             .would_change("leave to launch given, or the commander approving the plan");

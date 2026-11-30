@@ -88,6 +88,21 @@ fn order_of(view: &SideView<'_>, day: Option<&Day<'_, '_>>, intent: &Intent) -> 
         IntentKind::Hold { base } => {
             order.phases = hold_phases(view, plan.state, base);
         }
+        // Decision 0248, rule 10: a supply the commander made lists what it
+        // waits for as a take's order does, while its plan is a draft or
+        // preparing; once it is released it waits for nothing.
+        IntentKind::KeepSupplied { .. }
+            if intent.maker == Maker::Commander
+                && matches!(plan.state, PlanState::Draft | PlanState::Preparing) =>
+        {
+            for told in crate::told::told_limits(view, state, view.day() + 1, intent) {
+                order.waits_for.push(Waited {
+                    thing: told.thing,
+                    met: told.met,
+                    expected_day: told.expected_day,
+                });
+            }
+        }
         _ => {}
     }
     let under_way = order

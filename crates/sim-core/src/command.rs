@@ -3155,7 +3155,7 @@ impl core::fmt::Display for CommandRefusal {
             }
             CommandRefusal::NoWaitLimitOn(id) => write!(
                 f,
-                "{id} is not a take_place or a control_island of the commander's: only those may be told to wait"
+                "{id} is not an order of the commander's that can be told to wait"
             ),
             CommandRefusal::NotAnEndToWaitFor(id) => write!(
                 f,
