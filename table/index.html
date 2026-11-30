@@ -1143,6 +1143,11 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   window.flagplotTrial = function (counts) {
     var m = trialModel(counts || { ships: 400, forces: 60, ports: 60, air: 120, units: 80, boats: 40 }), target, list, first = 0;
     TRIAL = true; trialHeld = m;
+    // The model's hexes are its own and need not be the chart's: each is seated on a hex of the chart in hand, spread over it, so that the pieces can be laid.
+    var seats = {}, order = [], step;
+    [m.bases, m.forces, m.units, m.boats].forEach(function (list) { list.forEach(function (x) { var p = x.place; if (p && !(p.q + ',' + p.r in seats)) { seats[p.q + ',' + p.r] = order.length; order.push(p); } }); });
+    step = Math.max(1, Math.floor(hexes.length / Math.max(1, order.length)));
+    [m.bases, m.forces, m.units, m.boats].forEach(function (list) { list.forEach(function (x) { if (x.place) { var h = hexes[(seats[x.place.q + ',' + x.place.r] * step) % hexes.length]; x.place.q = h[0]; x.place.r = h[1]; } }); });
     M.forces = m.forces; M.bases = m.bases; M.enemyBases = []; M.air = m.air; M.units = m.units; M.boats = m.boats; M.names = {}; M.hexNames = {};
     m.forces.forEach(function (f) { M.names[f.task_force.handle] = f.task_force.name; });
     m.units.forEach(function (u) { M.names[u.land_unit.handle] = u.land_unit.name; });
