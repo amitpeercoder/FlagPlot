@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 30, 2026. Class 3 (decision 0233
 
 Summary: The staff points a carrier force's search at the threats it knows: the enemy's bases, the contacts it holds and the waters it is to deny. It never looks for a carrier it has not seen, so whether two carrier forces find each other rests on where each happens to stand from the base it points at. Decision 0247's cruising speed moved where they stand and showed it: at Midway no American carrier was found in 1,000 games. The staff will search a half circle, centred where it looks today, for as long as its side holds no contact on an enemy carrier. The same group searches. Measured on a prototype, every battle tried has a carrier fight on both sides again.
 
-Standing: A plan by the architect, Nov 30, 2026; reviewed and amended the same day; waits for the designer's word; nothing built
+Standing: A plan by the architect, Nov 30, 2026; reviewed and amended the same day; approved by the designer on Nov 30, 2026, with the second proof's start moved and its miss named; nothing built
 
 ## Why
 
@@ -96,6 +96,10 @@ Worked by the architect, to be written into the test's doc comment before the bu
 
 1. **The rule itself:** a half circle until a carrier is found. Recommended: yes.
 2. **The second proof:** its Japanese carriers started from the row, which changes a scenario of record and turns the Japanese strike count from a pass (979) into a named miss (760 against 800). The other course is to leave the file and record that the proof no longer shows a battle. Recommended: start them from the row.
+
+## The designer's answers
+
+On Nov 30, 2026 the designer answered both questions as recommended: the rule is approved, and the second proof's Japanese carriers start from the row, with the Japanese strike count a named miss at 760 against 800.
 
 ## Amended on review
 
