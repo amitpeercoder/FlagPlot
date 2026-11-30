@@ -199,6 +199,8 @@ mod scenario_13b_afternoon_base_strike;
 mod scenario_140_men_then_food;
 #[path = "scenario_141_the_staff_cruises.rs"]
 mod scenario_141_the_staff_cruises;
+#[path = "scenario_142_a_carrier_force_searches_for_carriers.rs"]
+mod scenario_142_a_carrier_force_searches_for_carriers;
 #[path = "scenario_14a_experience.rs"]
 mod scenario_14a_experience;
 #[path = "scenario_15a_unready_fire.rs"]

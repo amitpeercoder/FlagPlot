@@ -1983,7 +1983,25 @@ impl Day<'_, '_> {
                 }
                 let hexes: Vec<Hex> = threats.iter().map(|t| t.hex).collect();
                 let arc = arc_for(here, &hexes);
-                let arc_text = crate::air::arc_working(&arc, &threats);
+                let mut arc_text = crate::air::arc_working(&arc, &threats);
+                // While the picture of the force's command holds no contact
+                // believed a carrier, the staff searches a half circle about
+                // the middle of the narrow arc (decision 0250, 1 to 3 and 5).
+                let holds_carrier = crate::picture::picture_of(view, task.kind.addressee())
+                    .contacts()
+                    .any(|c| c.estimated_kind == ShipKind::Carrier);
+                let arc = match crate::air::half_circle(&arc).filter(|_| !holds_carrier) {
+                    Some((half, middle)) => {
+                        arc_text = format!(
+                            "{arc_text}; the picture of its command holds no contact believed a carrier, so it searches the half circle about {}, the middle of that narrow arc, {} to {}",
+                            crate::air::bearing(middle),
+                            crate::air::bearing(half.from),
+                            crate::air::bearing(half.to)
+                        );
+                        half
+                    }
+                    None => arc,
+                };
                 let figure = view
                     .air_combat_figures()
                     .map_or(0, |f| f.strike_contact_max_age_pulses);

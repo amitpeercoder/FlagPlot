@@ -362,7 +362,7 @@ One meaning for each word the rules use. The complexity review after scenario 5 
 | **Figures of an airfield's damage** | Three figures in `ground.toml`: `airfield_damage_per_hit`, `work_per_airfield_damage_point` and `airfield_landing_refused_at`, and the share `air_combat.toml: [base_hit] airfield`. All placeholders (decision 0103) | The figures of work |
 | **Figures of work** | Seven figures in `ground.toml`: `work_per_man_day`, `airfield_work`, `work_to_double_unloading`, `work_per_aircraft_repair`, `work_per_defence_point`, `defences_strength` and `fighting_unit_work_share`. All placeholders (decision 0099) | The strengths of the skills |
 | **Group lost with its base** | An air group at a base that changed side: its aircraft and pilots go to 0 and its place is lost. It flies nothing, receives nothing, and an order to it is refused (decision 0090) | A group lost with its ship |
-| **Arc** | The sector an air group searches: a from bearing, a to bearing and a range in miles | |
+| **Arc** | The sector an air group searches: a from bearing, a to bearing and a range in miles. The staff sets a carrier force's search arc each morning from its hex: the narrowest arc that holds its threats, widened by 30 degrees at each end, or, while its command's picture holds no contact believed a carrier, the half circle about the middle of that narrow arc (decision 0250) | |
 | **Bearing** | Degrees clockwise from north, in whole multiples of ten | |
 | **Sweep width** | The width of sea one aircraft of a type sees (`aircraft_types*.csv: sweep_width_nm`) | |
 | **Starting contact** | A contact a scenario gives a side at the start. It is entered as a report with the stated hex, count and kind, then aged (decision 0021) | A report with errors |

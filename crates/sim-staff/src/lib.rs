@@ -453,7 +453,12 @@ use sim_core::view::SideView;
 /// gives the orders `supply-63` gave to a side whose staff never sent a
 /// carrier force or a force with no home port over more than a night's
 /// cruise.
-pub const DOCTRINE_VERSION: &str = "supply-64";
+/// `supply-65` adds decision 0250: while the picture of its command holds no
+/// contact believed a carrier, a carrier force searches the half circle about
+/// the middle of its narrow arc. It gives the orders `supply-64` gave to a
+/// side whose carrier forces held a carrier contact, or whose arc was already
+/// a half circle or more.
+pub const DOCTRINE_VERSION: &str = "supply-65";
 
 /// The staff: the doctrine for keeping a base supplied (stage 1) and, after
 /// it, the air doctrine for holding a place and covering a base from the air
