@@ -77,3 +77,12 @@ name = "maloelap"
 lat = "8.71667"
 lon = "171.23333"
 row = "5141"
+
+# Kwajalein marked by the architect's ruling 16 of decision 0246's stage A:
+# the first game bases Japanese aircraft there, and its hex, (-6,-8), was deep
+# sea.
+[[land_mark]]
+name = "kwajalein"
+lat = "8.71667"
+lon = "167.73333"
+row = "5120"

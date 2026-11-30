@@ -1025,6 +1025,9 @@ fn print_result(world: &sim_core::World) {
     // A scenario for play has a scale of its own (decision 0187, 22).
     if world.objectives().is_some_and(|o| o.for_play) {
         println!("Result (the scenario's own scale, for play):");
+    } else if let Some(decision) = world.objectives().and_then(|o| o.scale_decision) {
+        // A scale the scenario names by its decision (decision 0251, 11).
+        println!("Result (the scale of decision {decision:04}):");
     } else {
         println!("Result (the placeholder scale of decision 0054):");
     }
