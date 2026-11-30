@@ -256,6 +256,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
             seed,
             doctrine_version: DOCTRINE_VERSION.to_string(),
             pin: None,
+            build: None,
         };
         (header, Vec::new())
     };

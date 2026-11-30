@@ -477,7 +477,19 @@ button:disabled { opacity: 0.45; cursor: default; }
 .acts button { min-height: 46px; padding: 0 16px; background: transparent; color: var(--paper-ink); border: 2px solid var(--paper-ink); border-radius: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .acts button.main, .acts button#btn-end { flex: 1; background: var(--paper-ink); color: var(--paper); font-weight: 700; padding: 0 24px; }
 .acts button#btn-end { flex: 1 1 100%; }
-#fatal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 20px; background: var(--room); }
+#fatal, #laying, #stopped { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px; text-align: center; font-size: 20px; background: var(--room); }
+#laying { z-index: 90; }
+#stopped button { min-height: 42px; padding: 0 18px; font-size: 16px; font-weight: 600; letter-spacing: 0.08em; background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: 2px; cursor: pointer; }
+#fatal[hidden], #laying[hidden], #stopped[hidden] { display: none; }
+/* The games kept, on the new game screen (decision 0229, stage 5). */
+#newgame .keptgame { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 0; border-top: 1px solid #8d8672; font-family: var(--f-type); font-size: 14px; line-height: 1.4; }
+#newgame .keptgame .body { flex: 1 1 320px; }
+#newgame .keptgame strong { font-family: var(--f-ui); font-size: 17px; letter-spacing: 0.06em; }
+#newgame .keptgame small { color: var(--paper-dim); font-size: 12px; }
+.acts2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#newgame .keptgame button, #newgame .putin button { min-height: 36px; font-size: 14px; }
+#newgame .putin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 9px 0; border-top: 1px solid #8d8672; font-family: var(--f-type); font-size: 14px; }
+#newgame .build { font-family: var(--f-type); font-size: 12px; color: var(--paper-dim); }
 /* A watched game (decision 0182): nothing on the table gives an order. */
 body.watched .gives { display: none !important; }
 .intray[aria-pressed="true"] { background: #6a513a; }
@@ -579,6 +591,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 <canvas id="scene" aria-label="A chart table seen from the commander's chair. Drag to look along the table, scroll or pinch to lean in."></canvas>
 <div id="shade"></div>
 <div id="fatal" hidden></div>
+<div id="laying" hidden role="status"></div>
+<div id="stopped" hidden role="alert"></div>
 
 <div class="sheetwrap" id="newgame" hidden><section class="sheet" id="newgame-paper" aria-label="A new game"></section></div>
 
@@ -735,6 +749,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   <div class="papers stay">
     <button type="button" id="btn-new" title="End this game and choose another" hidden>New game</button>
     <button type="button" id="btn-agent" hidden>The agent's seat</button>
+    <button type="button" id="btn-file" title="Take out the file of this game" hidden>Game file</button>
     <button type="button" id="btn-restart" title="Begin the game again from its first evening">Restart</button>
   </div>
 </div>
@@ -1472,6 +1487,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       M.air.forEach(function (x) { M.names[x.air_group.handle] = cleanName(x.air_group.name); });
       M.bases.concat(M.enemyBases).forEach(function (b) { M.names[b.base.handle] = cleanName(b.base.name); if (b.place && !/^Landing at/.test(b.base.name)) M.hexNames[b.place.q + ',' + b.place.r] = cleanName(b.base.name); });
       layPieces(); drawMarks(); showClock(); showSignals(); showSigned(); showStops();
+      if (window.flagplotDoor && !WATCH) reach('/day', { day: clock.day }).catch(function () {});
       if (planShown != null) buildPlan(planShown);
     });
   }
@@ -5431,6 +5447,16 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var ul = el('ul'); a.notes.forEach(function (n) { ul.appendChild(el('li', '', n)); }); box.appendChild(ul);
     }).catch(function (e) { said.textContent = 'The table could not say: ' + e.message; });
   }
+  // A game file taken out is a file the player saves; one put in is read as text (decision 0229, ruling 35).
+  function saveFile(name, text) {
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+  function readText(file) {
+    if (file.text) return file.text();
+    return new Promise(function (resolve, reject) { var r = new FileReader(); r.onload = function () { resolve(String(r.result)); }; r.onerror = function () { reject(new Error('it could not be read')); }; r.readAsText(file); });
+  }
   function showScreen() {
     var paper = $('newgame-paper'), pick = { scenario: null, seat: null, allied: 'engine', japanese: 'engine' }, list = [];
     $('newgame').hidden = false; $('stop').hidden = true; document.querySelector('.menus').hidden = true; document.querySelector('.view').hidden = true;
@@ -5444,8 +5470,60 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       options.forEach(function (o) { var lab = el('label'), inp = el('input'); inp.type = 'radio'; inp.name = 'ng-' + name; inp.checked = o[0] === value; inp.disabled = !o[2]; inp.addEventListener('change', function () { onPick(o[0]); }); lab.appendChild(inp); lab.appendChild(el('span', '', o[1])); span.appendChild(lab); });
       row.appendChild(span); parent.appendChild(row);
     }
-    function draw() {
+    // The games kept in the browser (decision 0229, stage 5): where the door keeps games, it lists them, each with the words
+    // that say where it stands; the bridge's page has no door of this kind and shows none of this.
+    var kept = null;
+    function note(row, words) { var n = row.querySelector('.knote'); if (!n) { n = el('div', 'says knote'); row.appendChild(n); } n.textContent = words; }
+    function keptBox() {
+      var box = el('div', 'kept');
+      if (kept.games.length) box.appendChild(el('h3', '', 'Games in hand'));
+      kept.games.forEach(function (g) {
+        var row = el('div', 'keptgame'), body = el('div', 'body'), acts = el('div', 'acts2');
+        body.appendChild(el('strong', '', g.title)); var d = el('div'); d.appendChild(el('small', '', g.detail)); body.appendChild(d); body.appendChild(el('div', '', g.says));
+        if (g.can_take) {
+          var up = el('button', '', 'TAKE UP'); up.type = 'button'; acts.appendChild(up);
+          up.addEventListener('click', function () {
+            up.disabled = true; note(row, 'Opening the game.');
+            reach('/take', { name: g.name }).then(function (a) {
+              if (a.refused != null) { up.disabled = false; note(row, a.refused); return; }
+              if (a.go) location.href = a.go; else location.reload();
+            }).catch(function (e) { up.disabled = false; note(row, 'It could not be taken up: ' + e.message); });
+          });
+        }
+        var out = el('button', '', 'TAKE OUT'); out.type = 'button'; out.title = 'Save the file of this game'; acts.appendChild(out);
+        out.addEventListener('click', function () {
+          reach('/file', { name: g.name }).then(function (a) { if (a.refused != null) note(row, a.refused); else saveFile(a.ok.name, a.ok.text); }).catch(function (e) { note(row, 'It could not be taken out: ' + e.message); });
+        });
+        if (g.can_remove) {
+          var rm = el('button', '', 'REMOVE'), asked = 0; rm.type = 'button'; acts.appendChild(rm);
+          rm.addEventListener('click', function () {
+            if (!asked) { rm.textContent = 'AGAIN TO REMOVE'; asked = setTimeout(function () { asked = 0; rm.textContent = 'REMOVE'; }, 5000); return; }
+            clearTimeout(asked); rm.disabled = true;
+            reach('/remove', { name: g.name }).then(function (a) { if (a.refused != null) { rm.disabled = false; rm.textContent = 'REMOVE'; asked = 0; note(row, a.refused); return; } loadKept(); }).catch(function (e) { rm.disabled = false; note(row, 'It could not be removed: ' + e.message); });
+          });
+        }
+        row.appendChild(body); row.appendChild(acts); box.appendChild(row);
+      });
+      if (kept.keeping && kept.keeping.ok) {
+        var put = el('div', 'putin'), inp = el('input'), lab = el('label', '', 'Put in a game file '); inp.type = 'file'; lab.appendChild(inp); put.appendChild(lab);
+        inp.addEventListener('change', function () {
+          var f = inp.files && inp.files[0]; if (!f) return;
+          readText(f).then(function (text) { return reach('/put', { text: text }); }).then(function (a) {
+            if (a.refused != null) { note(put, a.refused); inp.value = ''; return; }
+            if (a.go) location.href = a.go; else location.reload();
+          }).catch(function (e) { note(put, 'The file could not be read: ' + e.message); });
+        });
+        box.appendChild(put);
+      }
+      return box;
+    }
+    function loadKept() {
+      if (!window.flagplotDoor) return;
+      reach('/kept').then(function (a) { kept = a; draw(); }).catch(function () {});
+    }
+    function drawMain() {
       paper.textContent = ''; paper.appendChild(el('h2', '', 'A NEW GAME'));
+      if (kept) paper.appendChild(keptBox());
       paper.appendChild(el('h3', '', 'The scenario'));
       list.forEach(function (s) {
         var lab = el('label', 'pick'), inp = el('input'), body = el('div'); inp.type = 'radio'; inp.name = 'ng-scenario'; inp.checked = s.id === pick.scenario;
@@ -5483,6 +5561,13 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
           .catch(function (e) { go.disabled = false; note.textContent = 'It could not begin: ' + e.message; });
       });
     }
+    // The words that say the games are not kept here, and the build this is, at the foot of the screen.
+    function draw() {
+      drawMain();
+      if (!kept) return;
+      if (kept.keeping && !kept.keeping.ok) paper.appendChild(el('div', 'says', kept.keeping.words));
+      if (kept.build) paper.appendChild(el('div', 'build', kept.build));
+    }
     // After a choice, the first game still offered: the seat, then who plays each other side.
     function settle(v, side) {
       var ps = pairings(); if (!ps.length) return;
@@ -5491,7 +5576,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
       var p = ps.filter(function (q) { return fits(q) && (!side || q[side] === v); })[0] || ps.filter(fits)[0];
       SIDES.forEach(function (x) { if (x !== pick.seat) pick[x] = p[x]; });
     }
-    reach('/scenarios').then(function (a) { list = a.scenarios || []; if (list.length) pick.scenario = list[0].id; settle(); draw(); })
+    reach('/scenarios').then(function (a) { list = a.scenarios || []; if (list.length) pick.scenario = list[0].id; settle(); draw(); loadKept(); })
       .catch(function (e) { fatal('The table could not read its scenarios: ' + e.message); });
   }
   // From the table: what an agent at a seat of this game is given to copy, behind its own button.
@@ -6806,7 +6891,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var restartAsked = 0;
   $('btn-restart').addEventListener('click', function () {
     var b = this;
-    if (!restartAsked) { var w = document.createElement('span'); w.textContent = 'again to restart'; b.appendChild(w); b.classList.add('ask'); say('confirm', 'Touch it again to begin the game anew from its first evening. This game is not kept.'); restartAsked = setTimeout(function () { restartAsked = 0; say('confirm', ''); b.classList.remove('ask'); if (b.lastChild.tagName === 'SPAN') b.removeChild(b.lastChild); }, 5000); return; }
+    if (!restartAsked) { var w = document.createElement('span'); w.textContent = 'again to restart'; b.appendChild(w); b.classList.add('ask'); say('confirm', config.kept ? 'Touch it again to begin the game anew from its first evening. The game kept is replaced.' : 'Touch it again to begin the game anew from its first evening. This game is not kept.'); restartAsked = setTimeout(function () { restartAsked = 0; say('confirm', ''); b.classList.remove('ask'); if (b.lastChild.tagName === 'SPAN') b.removeChild(b.lastChild); }, 5000); return; }
     clearTimeout(restartAsked); b.disabled = true; say('running', 'Beginning again.');
     reach('/restart', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not begin again: ' + e.message, $('game-says')); });
   });
@@ -6814,9 +6899,9 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
   var newAsked = 0;
   $('btn-new').addEventListener('click', function () {
     var b = this;
-    if (!newAsked) { b.classList.add('ask'); say('confirm', 'Touch it again to end this game and choose another.'); newAsked = setTimeout(function () { newAsked = 0; say('confirm', ''); b.classList.remove('ask'); }, 5000); return; }
+    if (!newAsked) { b.classList.add('ask'); say('confirm', config.kept ? 'Touch it again to leave this game and choose another. It stays in the games kept.' : 'Touch it again to end this game and choose another.'); newAsked = setTimeout(function () { newAsked = 0; say('confirm', ''); b.classList.remove('ask'); }, 5000); return; }
     clearTimeout(newAsked); b.disabled = true; playing = false; say('running', 'Ending this game.');
-    reach('/new', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not end the game: ' + e.message, $('game-says')); });
+    reach('/new', {}).then(function (a) { if (a.refused != null) throw new Error(a.refused); if (!config.kept) forgetKept(); try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }).catch(function (e) { b.disabled = false; say('failed', 'It could not end the game: ' + e.message, $('game-says')); });
   });
   $('btn-agent').addEventListener('click', function () { shutMenus(); readAgentSeats(); });
   $('btn-back').addEventListener('click', function () { leanBy(-0.25); });
@@ -6896,19 +6981,40 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
     renderer.render(scene, camera); requestAnimationFrame(frame);
   }
 
+  // What the worker's door says of the game in hand, once (decision 0229, stage 5, rulings 27, 32 and 33): that it is not being kept, that
+  // it is being laid out again, and that it has stopped, with the offer to take it up again from its file.
+  var keepingWords = '', started = false;
+  function showKeeping() { if (!keepingWords) return; $('game-says').textContent = keepingWords; say('hint', keepingWords); }
+  if (window.flagplotDoor) {
+    window.flagplotDoor.on('keeping', function (d) { keepingWords = d.words; if (started) showKeeping(); });
+    window.flagplotDoor.on('laying', function (d) { $('laying').textContent = d.words; $('laying').hidden = false; });
+    window.flagplotDoor.on('stopped', function (d) {
+      var box = $('stopped'); box.textContent = ''; box.appendChild(el('div', '', d.words));
+      var row = el('div', 'acts2'); box.appendChild(row);
+      if (d.kept) { var again = el('button', '', 'TAKE UP THE GAME AGAIN FROM ITS FILE'); again.type = 'button'; again.addEventListener('click', function () { location.reload(); }); row.appendChild(again); }
+      var fresh = el('button', '', 'NEW GAME'); fresh.type = 'button';
+      fresh.addEventListener('click', function () { reach('/new', {}).then(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); }); });
+      row.appendChild(fresh); box.hidden = false;
+    });
+    $('btn-file').addEventListener('click', function () {
+      reach('/file', {}).then(function (a) { if (a.refused != null) say('failed', a.refused, $('game-says')); else saveFile(a.ok.name, a.ok.text); }).catch(function (e) { say('failed', 'The game file could not be taken out: ' + e.message, $('game-says')); });
+    });
+  }
   var onScreen = false;
   reach('/config').then(function (c) {
+    $('laying').hidden = true;
     if (c.screen) { onScreen = true; showScreen(); return; }
     return Promise.all([c, reach('/map'), reachIfAny('/coast'), reachIfAny('/names'), reachIfAny('/frame')]).then(function (a) {
     config = a[0]; hexes = a[1]; coast = a[2] && a[2].rings; mapFrame = a[4];
     // The hexes and the names are brought into the frame's run; the coast file is stored in it already.
     hexes.forEach(function (h) { h[4] = runLon(h[4]); }); chartNames = a[3] && a[3].map(function (n) { return { name: n.name, kind: n.kind, lat: n.lat, lon: runLon(n.lon) }; }); headSeat();
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    if (window.flagplotDoor) $('btn-file').hidden = false;
     if (config.home) { KEPT_ROOT += BASE + '-' + config.home.number; KEPT = KEPT_ROOT; $('btn-new').hidden = false; $('btn-agent').hidden = !config.home.agents.length; }
     return ready.then(function () { layChart(); cur.zoom = 0; openOnMission(); placeCamera(); requestAnimationFrame(frame); if (config.watch) return startWatch(); if (config.versus) startVersus(); return reach('/tools').then(function (names) { names.forEach(function (n) { OFFERED[n] = true; }); $('stops').classList.toggle('daily', !OFFERED.advance); recallTicks(); if (OFFERED.advance) $('btn-day').textContent = 'Next pulse'; return refresh().catch(function (e) { if (!VERSUS || !/waits for the clock/.test(e.message)) throw e; }).then(function () { return VERSUS ? resumeVersus() : false; }).then(function (held) { if (!held && !playing) recallWhy(); if (!held && !playing && !WATCH) return loadSince(); }); }); });
   });
-  }).then(function () { if (onScreen) return; atStop(); var shown = true; try { shown = localStorage.getItem('flagplot.hint.look') === '1'; localStorage.setItem('flagplot.hint.look', '1'); } catch (e) {} say('hint', shown ? '' : 'Drag to look along the table; scroll to lean in.'); })
-    .catch(function (e) { fatal('The table could not reach the game: ' + e.message); });
+  }).then(function () { if (onScreen) return; atStop(); var shown = true; try { shown = localStorage.getItem('flagplot.hint.look') === '1'; localStorage.setItem('flagplot.hint.look', '1'); } catch (e) {} say('hint', shown ? '' : 'Drag to look along the table; scroll to lean in.'); started = true; showKeeping(); })
+    .catch(function (e) { $('laying').hidden = true; fatal('The table could not reach the game: ' + e.message); });
 })();
 </script>
 </body>
