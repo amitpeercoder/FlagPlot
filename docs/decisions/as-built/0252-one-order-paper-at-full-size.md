@@ -599,6 +599,10 @@ Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a c
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2127 checks)".
 
+### The check's two bounds of time, loosened on the architect's word (Dec 1, 2026)
+
+`main`'s own run on the merge of stage 5a failed at K16, "each call returns in under 50 ms (the slowest took 98.89 ms)", on a shared runner, the same check having held on the pull request's run and on every run before; the deploy was skipped for it. F14 has the same bound. Both now make each call five times and hold its best time to 250 ms, by a note of this day in each statement. A bound of time in this check is to catch a list or a pick grown slow enough for a player to feel, and not to measure the machine it runs on; no other check of `table/check_screen.py` holds a time.
+
 ## Stage 6: every order to the staff on the paper, as planned (Dec 1, 2026)
 
 Written by the architect with the statements, before any code: V1 to V13 in `every_order_has_a_paper` in `table/check_screen.py`, with notes of that day in `the_paper_reads_as_the_order` (A9), `the_face_and_the_fold` (B5), `one_paper_for_every_order` (Q3) and `the_paper_at_three_sizes` (T4). Class 2, the table alone; no crate changes. The designer's answer to question 2 is its leave: an order against an enemy force opens the paper.

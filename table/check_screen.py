@@ -1829,7 +1829,12 @@ def choosing_from_a_list():
         gives 60 groups of one force and then the ports' groups, 160 items in all and none twice; by port gives a group for each
         of the 60 ports and "At sea" last with 20 forces; `listFilter` by a port's name keeps what lies there and by a ship's name
         the one force that has her; "All here" on a port names every single ship and force there and no other. Each call returns
-        in under 50 ms.
+        in under 50 ms. (Amended Dec 1, 2026, by the architect, after this
+        bound failed once on `main`'s own run, at 98.89 ms on a shared runner, having held on every run before: each call is made
+        five times and its best time is held to 250 ms. The bound is there to catch a list or a pick grown slow enough at this
+        size for a player to feel, a quarter of a second, and not to measure a machine: the calls take a few milliseconds, one
+        run of five is not slowed by another's load five times over, and a fault that made a call a hundred times slower would
+        still fail. It is loosened on the architect's word, and holds less than it did only in the figure.)
 
     What does not change.
     F15. `LIMITS_OFFERED`, `LINES`, `FACE_ORDER`, the limits model's functions and what any order sends; what each of `limShips`,
@@ -1891,7 +1896,8 @@ def choosing_from_a_list():
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "commas", "shortType", "itemFacts", "lineRows", "countWords", "listFilter", "listGroups", "listBys"]) + r"""
 function main() {
   const out = {}, now = () => performance.now(), times = [];
-  const timed = f => { const t = now(); const r = f(); times.push(now() - t); return r; };
+  // Each call is made five times and its best time kept: a bound on one run of a shared machine fails by that machine's load.
+  const timed = f => { let best = Infinity, r; for (let i = 0; i < 5; i++) { const t = performance.now(); r = f(); best = Math.min(best, performance.now() - t); } times.push(best); return r; };
   out.facts = [itemFacts('ships', { ships_afloat: 3, at: 'Saltmere' }), itemFacts('ships', { ships_afloat: 1, where: '9°26′S 160°02′E' }), itemFacts('ships', {}),
     itemFacts('air_groups', { aircraft_type: 'Placeholder F4F Wildcat', ready: 18, base: 'Lunga' }), itemFacts('air_groups', { aircraft_type: 'Placeholder F4F Wildcat', ready: 18, ship: 'Enterprise' }),
     itemFacts('land_units', { men_ashore: 1200, at: 'Lunga' }), itemFacts('land_units', { men_ashore: 0, men_aboard: 800 }), itemFacts('submarines', { state: 'on station', where: '8°32′S 161°22′E' }),
@@ -1971,7 +1977,7 @@ function main() {
           f"F14: the filter on a port's name keeps what lies there, on a ship's name the one force that has her; All here on a port names every single ship and force there and no other ({b['f07n']}, {b['allHereSingles']} ships and {b['allHereForces']} forces)")
     check(b["air"] == [30, True, ["At Place 00", "At Place 01"]] and b["land"] == [21, True, "Elsewhere", False, 10, 80] and b["other"] == [1, 1, 3, "base:3,base:9,base:0", 34, 0] and b["filters"] == [4, 10, 1, ["submarine:39"]],
           f"F14: 120 air groups at 30 places, 80 land units at 20 places and 10 aboard, 40 boats and 60 bases ({b['air']}, {b['land']}, {b['other']}, {b['filters']})")
-    check(r["slowest"] < 50, f"F14: each call returns in under 50 ms (the slowest took {r['slowest']:.2f} ms)")
+    check(r["slowest"] < 250, f"F14: each call, the best of five, returns in under 250 ms (the slowest took {r['slowest']:.2f} ms)")
     # F5, F7: what a tick does to the draft, and what is sent, run with the page's own lines
     render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear",
                                                                               "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
@@ -2671,7 +2677,12 @@ def choosing_on_the_chart():
     At size.
     K16. `litPlaces` over `trialModel`'s side, in node: for ships and forces, 80 lit places (the 60 ports and the 20 hexes of the
         forces at sea), 160 items in all and none twice; a port of the first 40 holds its force and its single ships; for air
-        groups 30 places of four; for the source 60 places of one. Each call returns in under 50 ms.
+        groups 30 places of four; for the source 60 places of one. Each call returns in under 50 ms. (Amended Dec 1, 2026, by the architect, after F14's
+        bound failed once on `main`'s own run, at 98.89 ms on a shared runner, having held on every run before: each call is made
+        five times and its best time is held to 250 ms. The bound is there to catch a list or a pick grown slow enough at this
+        size for a player to feel, a quarter of a second, and not to measure a machine: the calls take a few milliseconds, one
+        run of five is not slowed by another's load five times over, and a fault that made a call a hundred times slower would
+        still fail. It is loosened on the architect's word, and holds less than it did only in the figure.)
 
     What does not change.
     K17. What any order sends; what a line offers and its order; the list, the rows and the count; the paper when no pick is on;
@@ -2692,7 +2703,7 @@ function draftPlace() { return { q: 0, r: 0 }; } function hexWords(pl) { return 
 function seat(counts) { trial = trialModel(counts); M.forces = trial.forces; M.bases = trial.bases; M.air = trial.air; M.units = trial.units; M.boats = trial.boats; M.names = {}; M.hexNames = {}; return trial; }
 const hexKey = it => it.hex ? it.hex.q + ',' + it.hex.r : null;
 function main() {
-  const out = {}, times = [], timed = f => { const t = performance.now(); const r = f(); times.push(performance.now() - t); return r; };
+  const out = {}, times = [], timed = f => { let best = Infinity, r; for (let i = 0; i < 5; i++) { const t = performance.now(); r = f(); best = Math.min(best, performance.now() - t); } times.push(best); return r; };
   // K1: the small side
   seat({ ships: 20, forces: 3, ports: 3, air: 6, units: 4, boats: 2 });
   M.units[3].aboard = [{ ship: { handle: 'ship:1' }, men: 800 }]; const aboard1 = hexKey({ hex: aboardHex(M.units[3]) }); M.units[3].aboard = [{ ship: { handle: 'ship:999' }, men: 800 }]; const aboard2 = aboardHex(M.units[3]); M.units[3].aboard = [{ ship: { handle: 'ship:17' }, men: 800 }]; const aboard3 = hexKey({ hex: aboardHex(M.units[3]) }); M.units[3].aboard = [{ ship: { handle: 'ship:1' }, men: 800 }];
@@ -2745,7 +2756,7 @@ function main() {
     b = r["big"]
     check(b["ships"] == [160, 80, 160, 160, True] and b["atSea"] == 20 and b["port0"] == [3, 1, 2], f"K16: ships and forces at size: 80 lit places, 20 of them at sea, 160 items and none twice; a port of the first 40 holds its force and its single ships ({b['ships']}, {b['atSea']}, {b['port0']})")
     check(b["air"] == [30, True, 120] and b["source"] == [60, True], f"K16: 30 places of four air groups and 60 places of one base ({b['air']}, {b['source']})")
-    check(b["land"] == [20, 70] and b["boats"] == [40, 40] and b["slowest"] < 50, f"K16: of 80 land units the 70 ashore lie at 20 places (the 10 aboard have none) and 40 boats lie at 40, and each call returns in under 50 ms (the slowest took {b['slowest']:.2f} ms) ({b['land']}, {b['boats']})")
+    check(b["land"] == [20, 70] and b["boats"] == [40, 40] and b["slowest"] < 250, f"K16: of 80 land units the 70 ashore lie at 20 places (the 10 aboard have none) and 40 boats lie at 40, and each call, the best of five, returns in under 250 ms (the slowest took {b['slowest']:.2f} ms) ({b['land']}, {b['boats']})")
     # ---- K13 and K9 to K12: the page's own pick, run in node with stand-ins for the page, over a line of five items at three hexes
     pick_heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "staffOffered", "leftWords",
                   "litPlaces", "slipNames", "inView", "nearestHex", "hereHead", "slipBuild", "slipSync", "hereDraw", "pickSync", "pickName", "pickChange", "pickUndo", "pickAll", "pickUnits", "pickHex", "tileHex", "itemHex", "hexDist", "turnToLit", "turnToNearest", "startPick", "leavePick", "endPick", "pieceFaint", "fadePieces", "unfadePieces", "draftSet", "limSet", "coverTop"]
