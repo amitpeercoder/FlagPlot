@@ -4093,8 +4093,24 @@ def the_landings_of_his_read_as_the_paper():
          gives a landing back, and the change of a landing's limit, each opened over the plan's paper and signed as now, with
          the plan's paper read again after; every other part of the plan's paper as IF1 to IF12 have it; the order paper for
          every kind of order but in where a landing's lines stand; `LIMITS_OFFERED`; SIGNED's words for a landing; no tool is
-         asked anything new, and no crate changes."""
+         asked anything new, and no crate changes.
+         (Amended Dec 1, 2026, by the architect on reading the build of stage 7b: three faults older than the stage, which its YOUR PLAN made plain, are mended
+         with it. YP13. A change to a line of a landing of his, once signed, reads the paper of the order the landing is under,
+         at the landing's row of YOUR PLAN, marked: `signStaff` reads `readPlan(top, N)`, `top` the root `orderFound` gives for
+         the landing N, and for a change to the order itself `readPlan` of the order as before. YP14. A landing given back keeps
+         its row until 1800, as W10's note of this day has it. YP15. `draftPlace()` gives the landing's own hex on the paper of
+         a written landing, and (0, 0) where there is neither a draft nor an order whose limits are changed, so that CHOOSE ON
+         THE CHART from a line of that paper turns to the nearest lit place and throws nothing; before, it read a draft that
+         paper does not have.)"""
     print("-- the landings of his read as the paper: YOUR PLAN on the plan's paper, and a landing's nine lines in the paper's order", flush=True)
+    _t = page_text()
+    check("var f = orderFound(ctx.root), top = f && f.root != null ? f.root : ctx.root; readPlan(top, top !== ctx.root ? ctx.root : null);" in cut_function(_t, "  function signStaff() {"),
+          "YP13: a change to a landing's line, once signed, reads the paper of the order above it, at the landing's row")
+    check("var held = giveBackQueued(i && i.number, entries);" in cut_function(_t, "  function hisLine(") and "(i.in_force === false && !held)) return null;" in cut_function(_t, "  function hisLine(")
+          and "(!i.in_force && t.his && t.his.held) ? 'GIVEN BACK FROM 1800' : !i.in_force ? 'ENDED'" in _t,
+          "YP14: a landing given back keeps its row while its give-back is queued, and its line of the tree says GIVEN BACK FROM 1800")
+    check("function draftPlace() { if (paper && paper.kind === 'landing' && paper.landing) return { q: paper.landing.hex[0], r: paper.landing.hex[1] }; if (!limCtx && !draft) return { q: 0, r: 0 };" in _t,
+          "YP15: the landing's own paper has a place for a pick to turn to, and draftPlace throws nothing where there is no draft")
     import re
     text = page_text()
     css = text[:text.index("</style>")]
@@ -7488,6 +7504,12 @@ def the_plan_paper_marks_whose_line(bridge):
         marked YOURS and offers no GIVE IT BACK TO THE STAFF, no CHANGE and no LEAVE TO THE STAFF; the line of his landing at
         Tulagi offers them as W6 has it. After the `take_back` Lunga's line offers them again. The page learns that a give-back is
         queued from `queued` alone: an entry whose command is a `withdraw_intent` of that landing's number.
+        (Amended Dec 1, 2026, by the architect on reading the build of stage 7b: in a live game the state has a landing out of force as soon as its give-back is
+        signed, since `command_state` is read with what is signed taken in, so the line W10 describes was never drawn: the landing
+        left the paper at once. `hisLine` now gives a line for a landing of his that is out of force while its give-back is
+        queued, and for no other landing out of force; its row of YOUR PLAN says "Given back to the staff from 1800." and
+        offers nothing, and its line of the tree says GIVEN BACK FROM 1800 where it said ENDED. After a `take_back` it is in
+        force again and offers what it did.)
     The game is put away."""
     import re
     print("-- the plan's paper marks whose line: whoseLine in node, the lines of his, the give-back, and the engine's plan before and after", flush=True)
