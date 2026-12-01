@@ -145,7 +145,7 @@ def the_stop_paper():
     check("right: 16px" in css(".order") and "setViewOffset" in text,
           "cards and order forms open at the right, and the chart turns to the middle of what is not covered")
     check("pressed[p.number]" in text and text.count("press('APPROVE PLAN '") == 1 and text.count("press('CANCEL PLAN '") == 1
-          and text.index("doc.appendChild(first)") < text.index("doc.appendChild(shown)") and "needSaid[" in text and "taskWords('strong'" in text,
+          and text.index("staff.appendChild(first)") < text.index("staff.appendChild(shown)") and "needSaid[" in text and "taskWords('strong'" in text,
           "the plan's paper gives each plan's APPROVE and CANCEL once, under the plan's line at the top and before the tree, says a need once, and names a task's places")
 
 
@@ -751,7 +751,7 @@ def every_limit_is_the_commanders():
     text = page_text()
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
     names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limSelect", "limCheck", "limRadio", "toggled", "needLine", "kindLine", "staffOffered", "leftWords", "byName", "byNear", "farFrom", "limPortShips",
-             "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "limGroup", "lineOffered", "landingLim",
+             "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "planLimitRow", "planPart", "pursuitRow", "rankRow", "limGroup", "lineOffered", "landingLim",
              "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
@@ -761,7 +761,7 @@ let lim = null, limCtx = null, draft = null, picking = false, here = { q: 0, r: 
 let listLine = {}; function openList() {} function stopSource() {} function say() {} function drawLimits() {} const canvas = { classList: { add() {} } }; const limEnt = new Proxy({}, { get: (t, k) => limEnts[k] });
 function limKind() { return limCtx ? limCtx.kind : 'hold'; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function limSet(key, change) { sets.push(key); change(); }
 function draftPlace() { return here; } function limGet(h) { return limEnts[h] || null; } let limEnts = {};
-function canSign() { return true; } function orderLink() { return el('a', '', 'order'); } function openLimitPaper() {}
+function canSign() { return true; } function orderLink() { return el('a', '', 'order'); } function openLimitPaper() {} const WATCH = false; function readOrders() {} function act() {} function readPlan() {}
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
 const all = (row, test) => { const out = []; walk(row, n => { if (test(n)) out.push(n); }); return out; };
 const draw = (key, kind, setup) => { lim = newLim(); if (setup) setup(); const mode = lim[key].mode, setMode = m => { lim[key].mode = m; }, items = [{ h: key + ':1', label: 'First' }, { h: key + ':2', label: 'Second' }];
@@ -830,7 +830,7 @@ let limKindName = null;
   // E11, on the plan's paper
   M.names['task_force:1'] = 'Task Force 17'; M.names['task_force:2'] = 'Task Force 11';
   const plans = {};
-  const read = (name, top) => { const d = planLimits(top); const rows = {}; all(d, n => n.className === 'limrow').forEach(r => { rows[r.dataset.key] = { said: all(r, n => n.className === 'limsaid')[0].textContent, buttons: all(r, n => n.tag === 'button').map(b => b.textContent) }; }); plans[name] = rows; };
+  const read = (name, top) => { const d = planLimits(top); const rows = {}; [d.forces, d.limits].filter(Boolean).forEach(part => all(part, n => n.className === 'limrow').forEach(r => { rows[r.dataset.key] = { said: all(r, n => n.className === 'limsaid')[0].textContent, buttons: all(r, n => n.tag === 'button').map(b => b.textContent) }; })); plans[name] = rows; };
   read('bound', { number: 1, kind: 'hold', in_force: true, limits: { forces: { task_forces: [1], ships: [], air_groups: [], land_units: [], submarines: [], none_of: ['air_groups'] } }, limits_read_up: {} });
   read('bare', { number: 2, kind: 'hold', in_force: true, limits: {}, limits_read_up: {} });
   out.e11 = plans;
@@ -910,8 +910,8 @@ let limKindName = null;
     check(text.count("NOT_SET") >= 5 and "NOT_SET, !a," in cut_function(text, "  function areaLine() {") and "NOT_SET, !on," in cut_function(text, "  function targetsLine(kind) {") and "el('span', 'limsaid', NOT_SET)" in cut_function(text, "  function protectedLine() {") and "el('span', 'limsaid', NOT_SET)" in cut_function(text, "  function limLine(key, kind) {")
           and "blank || NOT_SET" in cut_function(text, "  function chooseLine(key, options, value, change, reset, more, blank) {"),
           "E9: an unset narrowing limit (area, targets, protected, not before, wait for, after, knowledge) says Not set")
-    check(e9["cleared"] == {"limit": "forces", "cleared": True} and e9["clearedRead"] == e9["cleared"] and e9["none"] == {"limit": "forces", "none_of": ["ships"]} and "'LEAVE TO THE STAFF'" in cut_function(text, "  function planLimits(top) {")
-          and "openLimitPaper(top.number, key, true)" in cut_function(text, "  function planLimits(top) {"),
+    check(e9["cleared"] == {"limit": "forces", "cleared": True} and e9["clearedRead"] == e9["cleared"] and e9["none"] == {"limit": "forces", "none_of": ["ships"]} and "'LEAVE TO THE STAFF'" in cut_function(text, "  function planLimitRow(")
+          and "openLimitPaper(top.number, key, true)" in cut_function(text, "  function planLimitRow("),
           f"E9: the plan paper's way back reads LEAVE TO THE STAFF and sends cleared for the forces limit whole ({e9['cleared']}, {e9['none']})")
     # E10
     check(r["e10ships"] == ["Port Near, at Saltmere", "Zulu", "Port Far, at Thornwick", "Alpha", "Beta"] and r["e10air"] == ["VB-1", "VB-2", "VF-9", "VT-8"] and r["e10units"] == ["First", "Second", "Third"] and r["e10boats"] == ["Near boat", "Far boat"]
@@ -3421,7 +3421,7 @@ function main() {
     check(said == [c[2] for c in for_heading] and head == "ORDER TO THE STAFF · DRAFT" and not any(re.search(r"within|miles|hexes|\bhere\b", s) for s in said[:2]),
           f"V3, V9: an order against a contact is headed with the place of the report and no distance, a carrier's and a station order with the kind and the waters, under the head line ORDER TO THE STAFF · DRAFT ({said})")
     # V4: the choice of the distance round the force
-    check('<div class="frow" id="o-follow" hidden><span class="fl">Round the force</span>' in text and text.count("Round the force") == 1
+    check('<div class="frow" id="o-follow" hidden><span class="fl">Round the force</span>' in text and text.count('<span class="fl">Round the force</span>') == 1
           and re.search(r'id="o-follow-2" value="2" checked>', text) and re.search(r'id="o-follow-4" value="4">', text) and 'name="ofollow"' in text,
           "V4: THE ORDER holds one row o-follow, hidden, labelled \"Round the force\", with the choices o-follow-2 (chosen) and o-follow-4")
     follow_code_js = fn("round", "followChosen", "followDistance", "showFollow") + r"""
@@ -4209,6 +4209,7 @@ def the_fold_and_the_keys():
 NODE_PRELUDE = r"""
 const M = { names: { 'ship:1': 'USS Enterprise', 'base:1': 'Lunga' }, hexNames: {} }, hexAt = {}, showHexes = false;
 function hexMiles() { return 40; } function whereIs() { return ''; }
+function round(n) { return showHexes ? n + ' hexes round' : 'within ' + n * hexMiles() + ' miles'; }
 class Node { constructor(tag, cls) { this.tag = tag; this.className = cls || ''; this.kids = []; this.own = ''; this.attrs = {}; }
   appendChild(k) { this.kids.push(k); return k; } setAttribute(k, v) { this.attrs[k] = v; }
   set textContent(v) { this.kids = []; this.own = v; } get textContent() { return this.own + this.kids.map(k => k.textContent).join(''); } }
@@ -5123,7 +5124,7 @@ def a_force_ordered(report_sample=None):
           "no sentence explains a rule, and no figure of a rule is given")
     check(not re.search(r"points|victory|margin|score", every + text[text.index("// ---- an order against an enemy force"):text.index("// ---- end of an order against an enemy force")], re.I), "no points and no result")
     # 14. a game watched
-    check("!WATCH && !M.over && !playing && kvs" in text and "var following = followPaper(top);" in plan and "if (!WATCH)" not in plan.split("var following = followPaper(top);")[0].split("\n")[-1],
+    check("!WATCH && !M.over && !playing && kvs" in text and "var following = followPaper(top)," in plan and "if (!WATCH)" not in plan.split("var following = followPaper(top),")[0].split("\n")[-1],
           "the paper, the ring and the slips are drawn for the seat watched; the buttons are not")
     check("noticesOfReport(await api('report'), day)" in text and "followPaper(" in plan, "the watcher's slips are read through the tool `report`, as the seat reads it")
 
@@ -5943,10 +5944,10 @@ def limits_in_force(bridge):
     text = page_text()
     plan = text[text.index("// ---- the plan's paper as one tree ----"):text.index("// ---- the dry run (decisions")]
     check("function planLimits(top)" in plan and "function limitJump(kind)" in plan and "function readPlan(root, focus, limitFocus)" in plan and "limitFocus.kind" in plan and "'LIMITS'" in plan
-          and "doc.appendChild(planLimits(top))" in plan and "'Order ' + top.number + ' · given day ' + top.set_day" in plan and "limited by you" not in plan and "of the staff\\'s choosing" not in plan,
+          and "doc.appendChild(lims.limits)" in plan and "'Order ' + top.number + ' · given day ' + top.set_day" in plan and "limited by you" not in plan and "of the staff\\'s choosing" not in plan,
           "the plan's paper has a LIMITS part after its head line, which no longer says the risk or whether the forces are limited, and opens at a limit (readPlan's third argument)")
-    check("'SET IT'" not in plan and "TRY IT FIRST" in plan and "'Not before day'" in plan and "'Pursuit'" in plan,
-          "the plan's RISK AND TIMING keeps TRY IT FIRST, the not-before what-if and the pursuit, and has no SET IT: the risk is changed in LIMITS")
+    check("'SET IT'" not in plan and "TRY IT FIRST" in plan and "'Not before day'" in plan and "id = 'plim-pursuit'" in plan,
+          "the plan's RISK AND TIMING keeps TRY IT FIRST and the not-before what-if, and has no SET IT: the risk is changed in LIMITS, and the pursuit is a row of it")
     check("openPaper('limit'" in text and "function openLimitPaper(root, key, back)" in text and "function askLimitPreview()" in text and "paper.kind === 'limit'" in text and "'Change the limits of '" in text and "limReset(l, key)" in text,
           "a limit is changed on the one order paper, as its own kind: the order named by its words and linked, the line, the staff's reading, a signature")
     check("data-key" in plan or "row.dataset.key = key" in plan, "each line of LIMITS is a row with its key, so that a link can scroll to it and mark it")
