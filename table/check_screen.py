@@ -634,7 +634,7 @@ function main() {
           "B10: a supply order's ships line is headed Ships and its source From, with no choice of the staff's, no None and no way back to it")
     sline = cut_function(text, "  function sourceLine(name, kind, face) {")
     check(text.count("No ship named yet.") == 1 and text.count("No source named yet.") == 1 and "'need-ships'" in need and "'need-source'" in sline, "B10: the page holds each sentence once, with the ids need-ships and need-source")
-    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "baseAt",
+    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt",
                                                                             "byName", "byNear", "farFrom", "hexDist", "leftWords", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
 function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17', far: 1 }, { h: 'ship:1', label: 'Merrowdale, at Saltmere', far: 2 }]; } function limSupplyShips() { return limShips(); }
@@ -728,7 +728,7 @@ def every_limit_is_the_commanders():
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
     names = ["cleanName", "num", "hexDist", "hexWords", "limRow", "limHead", "limSelect", "limCheck", "limRadio", "toggled", "needLine", "kindLine", "staffOffered", "leftWords", "byName", "byNear", "farFrom", "limPortShips",
              "limShips", "limAir", "airPlace", "limUnits", "limBoats", "planLimits", "limGroup", "lineOffered", "landingLim",
-             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "baseAt", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]
+             "limBack", "sourceLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in names) + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + r"""
 function dateOf() { return ''; } const hexes = [];
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
@@ -1944,7 +1944,7 @@ function main() {
           f"F14: 120 air groups at 30 places, 80 land units at 20 places and 10 aboard, 40 boats and 60 bases ({b['air']}, {b['land']}, {b['other']}, {b['filters']})")
     check(r["slowest"] < 50, f"F14: each call returns in under 50 ms (the slowest took {r['slowest']:.2f} ms)")
     # F5, F7: what a tick does to the draft, and what is sent, run with the page's own lines
-    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "baseAt", "byName", "byNear",
+    render = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear",
                                                                               "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [], limKindName = 'hold', listLine = {}; const limEnt = {};
@@ -2157,7 +2157,7 @@ def every_line_that_names_a_unit():
           and sorted(re.findall(r"planNamed\(l, '(\w+)'", land)) == sorted(["ships", "land_units", "source", "wait_for"]),
           "G5: planChoose and chooseLine draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of; the four lines that name a unit are planNamed")
     # ---- the page's own functions, run in node
-    heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "baseAt", "byName", "byNear",
+    heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear",
              "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
              "planRow", "planBack", "planNamed", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
@@ -2610,7 +2610,7 @@ def choosing_on_the_chart():
     text = page_text()
     css = re.search(r"<style>(.*?)</style>", text, re.S).group(1)
     # ---- the page's own functions, run in node over a small side made here and over trialModel's
-    heads = ["cleanName", "num", "nm", "itemHex", "airPlace", "limPortShips", "limShips", "limSupplyShips", "limAir", "limUnits", "limBoats", "limTransportShips", "lineItems", "itemHex", "baseAt", "byName", "byNear", "farFrom", "hexDist", "itemFacts", "commas", "shortType",
+    heads = ["cleanName", "num", "nm", "itemHex", "aboardHex", "airPlace", "limPortShips", "limShips", "limSupplyShips", "limAir", "limUnits", "limBoats", "limTransportShips", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear", "farFrom", "hexDist", "itemFacts", "commas", "shortType",
              "sourceChoices", "toggled", "litPlaces", "slipNames", "inView"]
     items_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + cut_function(text, "  function trialModel(counts) {") + r"""
 let trial = null, limCtx = null, draft = null; const hexes = [];
@@ -2623,10 +2623,11 @@ function main() {
   const out = {}, times = [], timed = f => { const t = performance.now(); const r = f(); times.push(performance.now() - t); return r; };
   // K1: the small side
   seat({ ships: 20, forces: 3, ports: 3, air: 6, units: 4, boats: 2 });
+  M.units[3].aboard = [{ ship: { handle: 'ship:1' }, men: 800 }]; const aboard1 = hexKey({ hex: aboardHex(M.units[3]) }); M.units[3].aboard = [{ ship: { handle: 'ship:999' }, men: 800 }]; const aboard2 = aboardHex(M.units[3]); M.units[3].aboard = [{ ship: { handle: 'ship:17' }, men: 800 }]; const aboard3 = hexKey({ hex: aboardHex(M.units[3]) }); M.units[3].aboard = [{ ship: { handle: 'ship:1' }, men: 800 }];
   const by = key => lineItems(key, 'hold').map(it => [it.h, hexKey(it)]);
   out.small = { forces: M.forces.map(f => f.place.q + ',' + f.place.r), bases: M.bases.map(b => b.place.q + ',' + b.place.r), ships: by('ships'), air: by('air_groups'), units: by('land_units'), boats: by('submarines'), source: by('source'),
     protected: lineItems('protected').map(it => [it.h, hexKey(it)]), wait_for: by('wait_for'), landing_ships: by('landing_ships'), landing_land_units: by('landing_land_units'), landing_source: by('landing_source'),
-    unitPlaces: M.units.map(u => u.place ? u.place.q + ',' + u.place.r : null), airPlaces: M.air.map(a => airPlace(a) ? airPlace(a).q + ',' + airPlace(a).r : null) };
+    aboard: [aboard1, aboard2, aboard3], unitPlaces: M.units.map(u => u.place ? u.place.q + ',' + u.place.r : null), airPlaces: M.air.map(a => airPlace(a) ? airPlace(a).q + ',' + airPlace(a).r : null) };
   // K16: the side at size
   seat();
   const none = () => false, big = {};
@@ -2657,10 +2658,10 @@ function main() {
           f"K1: a task force has its place and a single ship her port's ({s['ships']})")
     check(all(hx == s["airPlaces"][i] for i, (h, hx) in enumerate(sorted(s["air"], key=lambda x: int(x[0].split(":")[1])))) and all(hx in s["bases"] for h, hx in s["air"]),
           f"K1: an air group has the place airPlace has for her, her base's ({s['air']}, {s['airPlaces']})")
-    check(sorted(s["units"], key=lambda x: int(x[0].split(":")[1])) == [["land_unit:%d" % (i + 1), s["unitPlaces"][i]] for i in range(4)] and s["unitPlaces"][-1] is None,
-          f"K1: a land unit has its place where it has one, and a unit aboard with no place of its own has none ({s['units']})")
+    check(sorted(s["units"], key=lambda x: int(x[0].split(":")[1])) == [["land_unit:%d" % (i + 1), s["unitPlaces"][i]] for i in range(3)] + [["land_unit:4", "0,0"]] and s["unitPlaces"][-1] is None and s["aboard"] == ["0,0", None, "1,0"],
+          f"K1 (as amended): a land unit has its place where it has one; one aboard has the hex of the force or the port that holds her first ship where the page holds it, and none where it does not ({s['units']}, {s['aboard']})")
     check(all(hx is not None for h, hx in s["boats"]) and all(hx == s["bases"][int(h.split(":")[1]) - 1] for h, hx in s["source"]) and len(s["source"]) == 3
-          and all(hx is not None for h, hx in s["wait_for"] if h != "land_unit:4") and dict(s["wait_for"])["land_unit:4"] is None and all(hx is not None for h, hx in s["landing_ships"] + s["landing_land_units"][:3] + s["landing_source"]) and s["landing_land_units"][-1][1] is None,
+          and all(hx is not None for h, hx in s["wait_for"] if h != "land_unit:4") and dict(s["wait_for"])["land_unit:4"] == "0,0" and all(hx is not None for h, hx in s["landing_ships"] + s["landing_land_units"] + s["landing_source"]) and s["landing_land_units"][-1][1] == "0,0",
           f"K1: a boat has hers, a base its own, and Wait for and a landing's lines have the same ({s['boats']}, {s['source']}, {s['wait_for']})")
     check(all(hx is not None for h, hx in s["protected"]), f"K1: a ship of a transport force has her force's place and a ship in port her port's ({s['protected']})")
     check(r["lit"] == [[1, 1, 3, 1, "abe"], [2, 0, 1, 0, "c"]], f"K8: litPlaces gives {{q, r, n, named, items}} for each hex that holds an item with a hex, in the order each first comes, and leaves out an item with none ({r['lit']})")
@@ -2672,25 +2673,25 @@ function main() {
     check(b["land"] == [20, 70] and b["boats"] == [40, 40] and b["slowest"] < 50, f"K16: of 80 land units the 70 ashore lie at 20 places (the 10 aboard have none) and 40 boats lie at 40, and each call returns in under 50 ms (the slowest took {b['slowest']:.2f} ms) ({b['land']}, {b['boats']})")
     # ---- K13 and K9 to K12: the page's own pick, run in node with stand-ins for the page, over a line of five items at three hexes
     pick_heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "staffOffered", "leftWords",
-                  "litPlaces", "slipNames", "inView", "nearestHex", "hereHead", "slipBuild", "slipSync", "hereDraw", "pickSync", "pickName", "pickChange", "pickUndo", "pickAll", "pickUnits", "startPick", "leavePick", "endPick", "pieceFaint", "fadePieces", "unfadePieces", "draftSet", "limSet", "coverTop"]
+                  "litPlaces", "slipNames", "inView", "nearestHex", "hereHead", "slipBuild", "slipSync", "hereDraw", "pickSync", "pickName", "pickChange", "pickUndo", "pickAll", "pickUnits", "pickHex", "tileHex", "itemHex", "hexDist", "turnToLit", "startPick", "leavePick", "endPick", "pieceFaint", "fadePieces", "unfadePieces", "draftSet", "limSet", "coverTop"]
     pick = "".join(cut_function(text, f"  function {h}(") + "\n" for h in pick_heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
 Node.prototype.focus = function () {}; Node.prototype.scrollIntoView = function () {}; Node.prototype.contains = function () { return false; };
 Object.defineProperty(Node.prototype, 'id', { set(v) { this._id = v; made[v] = this; }, get() { return this._id; } });
 Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, remove: c => { if (s.cls) s.cls.delete(c); }, contains: c => !!(s.cls && s.cls.has(c)) }; } });
-const window = { innerWidth: 1000, innerHeight: 800 }; document.activeElement = null;
+const window = { innerWidth: 1000, innerHeight: 800 }; document.activeElement = null; document.body = new Node('body'); let slipBase = 0, tileNow = null; function setDrawer(o) { log.push('drawer:' + o); } function turnTo(pl) { log.push('turn:' + pl.q + ',' + pl.r); } function tileAt() { return tileNow; }
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, paper = { kind: 'staff' }, limKindName = 'hold', listLine = {}, limMarked = null, planMarked = null, g = null, ghosted = false, pieces = {}, statics = []; const limEnt = {};
 const log = []; const canvas = { classList: { add(c) { log.push('canvas+' + c); }, remove(c) { log.push('canvas-' + c); } } };
 function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftPlace() { return here; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; }
 function limSummary() { log.push('limSummary'); } function drawStrip() { log.push('drawStrip'); } function limAsk() { log.push('limAsk'); } function drawPlan(f) { log.push('drawPlan:' + f); } function drawLandingPaper(f) { log.push('drawLandingPaper:' + f); } function listSync() {} function showPrompt() {} function openList(k) { log.push('openList:' + k); }
 let drawn = 0, lastRow = null; function drawLimits(f) { log.push('drawLimits:' + f); drawn += 1; if (lim && listLine.ships) lastRow = build(); }
 // three hexes: A holds one item, B one, C three; the chart's hexes lie along a line and a touch is a point on it
-const where = { A: [1, 0], B: [2, 0], C: [3, 0], E: [5, 0] };
+const where = { A: [1, 0], B: [2, 0], C: [3, 0], E: [5, 0], F: [0, 0] };
 const hexes = []; hexes.push(...Object.values(where).map(([q, r]) => [q, r, 'sea', q, r])); function world(lat, lon) { return { distanceTo: p => Math.hypot(lat - p.x, lon - p.y) }; }
 const itemsOf = () => [{ h: 'task_force:1', label: 'Task Force 17', hex: { q: 1, r: 0 }, facts: ['3 ships'], ships: ['Hornet', 'Vincennes'] }, { h: 'task_force:2', label: 'Task Force 11', hex: { q: 2, r: 0 }, facts: ['1 ship'], ships: ['Lexington'] },
   { h: 'ship:3', label: 'Merrowdale, at Saltmere', hex: { q: 3, r: 0 }, facts: [], at: 'Saltmere' }, { h: 'ship:4', label: 'Thornwell, at Saltmere', hex: { q: 3, r: 0 }, facts: [] }, { h: 'ship:5', label: 'Orrin, at Saltmere', hex: { q: 3, r: 0 }, facts: [] }, { h: 'ship:6', label: 'Nobody, aboard', hex: null, facts: [] }];
 let screens = { '1,0': [300, 200], '2,0': [350, 300], '3,0': [400, 40] }; function screenOf(q, r) { return screens[q + ',' + r] || null; } function pickBox() { return { left: 0, top: 60, right: 1000, bottom: 800 }; }
-const touch = key => pickUnits({ x: where[key][0], y: where[key][1] });
+const touch = key => pickUnits({ x: where[key][0], y: where[key][1] }, { clientX: 0, clientY: 0 });
 const have = () => ({ tf: lim.ships.task_forces.slice(), ships: lim.ships.ships.slice() });
 const tickBy = id => { const o = []; (function w(n) { if (n.id === id) o.push(n); n.kids.forEach(w); })($('slip')); return o[0]; };
 const idsOf = n => { const o = []; n.kids.forEach(function w(x) { if (x.id) o.push(x.id); x.kids.forEach(w); }); return o; };
@@ -2700,8 +2701,8 @@ function main() {
   const out = {}; $('p-title').textContent = 'Hold Espiritu Santo'; M.hexNames['3,0'] = 'Saltmere';
   line(); if (!paper) paper = { kind: 'staff' };
   // K4, K7: the pick begins
-  log.length = 0; startPick('ships');
-  out.start = { picking, line: pickLine, canvas: log.filter(x => /canvas/.test(x)), paperSlipped: $('paper').classList.contains('slipped'), slipHidden: $('slip').hidden, done: pickDone.length };
+  $('slip').offsetHeight = 100; log.length = 0; startPick('ships');
+  out.start = { slipBase, cover: coverTop(), body: document.body.classList.contains('slipping'), drawer: log.filter(x => /drawer/.test(x)), turned: log.filter(x => /turn:/.test(x)), picking, line: pickLine, canvas: log.filter(x => /canvas/.test(x)), paperSlipped: $('paper').classList.contains('slipped'), slipHidden: $('slip').hidden, done: pickDone.length };
   out.slip = { ids: $('slip').kids.map(k => k.id), btns: $('slip-btns').kids.map(k => k.id), words: $('slip-btns').kids.map(k => k.textContent), title: $('slip-title').textContent, count: $('slip-count').textContent, undoOff: $('slip-undo').disabled, btnType: $('slip-btns').kids.map(k => k.type) };
   // K9: a touch on a hex of one names it; a second takes it off
   touch('A'); out.t1 = [have(), $('slip-count').textContent, $('slip-named').textContent, $('slip-undo').disabled, idsOf($('slip-here')), tickBy('slip-here-task_force-1').checked];
@@ -2740,7 +2741,15 @@ function main() {
   startPick('ships'); out.faint = [op(pieces['task_force:1'].grp), op(pieces['task_force:9'].grp), op(statics[0]), op(statics[1]), op(statics[2]), op(statics[3])]; leavePick();
   out.back = [op(pieces['task_force:1'].grp), op(pieces['task_force:9'].grp), op(statics[1]), op(statics[2]), op(statics[3])];
   // K6
-  out.cover = [coverTop(), ($('slip').hidden = false, $('slip').offsetHeight = 120, coverTop()), ($('slip').hidden = true, coverTop())];
+  out.cover = [coverTop(), document.body.classList.contains('slipping')];
+  // K6: no lit place in view as the pick begins: the table is turned to the one nearest the order's place
+  screens = { '1,0': [300, 20], '2,0': [350, 900], '3,0': [-40, 400] }; line(); log.length = 0; startPick('ships'); out.turn = log.filter(x => /turn:/.test(x)); leavePick();
+  screens = { '1,0': [300, 200], '2,0': [350, 300], '3,0': [400, 400] };
+  // K9: what the touch means: a tile under it, the hex under it, a lit place one hex off
+  line(); startPick('ships');
+  tileNow = { kind: 'force', force: { place: { q: 1, r: 0 } } }; touch('E'); out.byTile = [have(), pickAt]; touch('E'); out.byTile2 = have(); tileNow = null;
+  touch('F'); out.oneOff = [have(), pickAt]; touch('F'); out.oneOff2 = have(); tileNow = { kind: 'contact' }; touch('E'); out.enemyTile = [$('slip-here').textContent, have()]; tileNow = null; leavePick();
+  out.pick = [pickHex({ q: 1, r: 0 }, { q: 9, r: 9 }, [{ q: 1, r: 0 }]), pickHex({ q: 7, r: 7 }, { q: 5, r: 0 }, [{ q: 5, r: 0 }]), pickHex(null, { q: 2, r: 0 }, [{ q: 1, r: 0 }]), pickHex(null, { q: 2, r: 0 }, [{ q: 3, r: 0 }, { q: 1, r: 0 }]), pickHex(null, { q: 9, r: 0 }, [{ q: 1, r: 0 }]), pickHex(null, null, [{ q: 1, r: 0 }]), pickHex({ q: 1, r: 0 }, { q: 1, r: 0 }, [])];
   return out;
 }
 """
@@ -2775,7 +2784,13 @@ function main() {
     check(o["btns"] == ["slip-undo", "slip-done"] and o["after"] == [2, False, 1, True] and o["again"][0] == 1 and o["again"][1] is False, f"K10: a line that takes one offers no ALL IN VIEW, and naming a unit unticks any other and ends the pick ({o})")
     check(r["faint"] == ["1,1,1", "0.35,0.35,0.35", "1,1,1", "0.35,0.35,0.35", "0.35,0.35,0.35", "1,1,1"] and r["back"] == ["1,1,1"] * 5,
           f"K8: the side's own pieces that the line does not offer are drawn faint (0.35) and put back by endPick, those it offers as they are, the enemy's untouched ({r['faint']}, {r['back']})")
-    check(r["cover"] == [0, 120, 0], f"K6: coverTop is the slip's height where it is shown and 0 where it is not ({r['cover']})")
+    check(s["slipBase"] == 100 and s["cover"] == 100 and r["cover"] == [0, False] and s["body"] is True and s["drawer"] == ["drawer:false"] and s["turned"] == [],
+          f"K4, K6: startPick keeps the slip's height in slipBase and coverTop gives it while the pick is on and 0 after; startPick puts the class slipping on the body and shuts the drawer, endPick takes the class off ({s['slipBase']}, {s['cover']}, {r['cover']}, {s['drawer']})")
+    check(r["turn"] == ["turn:1,0"], f"K6: where no lit place is in view as the pick begins the table is turned to the one nearest the order's place ({r['turn']})")
+    check(r["pick"] == [{"q": 1, "r": 0}, {"q": 5, "r": 0}, {"q": 1, "r": 0}, {"q": 3, "r": 0}, None, None, None],
+          f"K9: pickHex gives the tile's hex if lit, else the hex if lit, else the lit place one hex off (the first in the list's order where two), else none ({r['pick']})")
+    check(r["byTile"][0] == {"tf": [1], "ships": []} and r["byTile"][1] == {"q": 1, "r": 0} and r["byTile2"] == {"tf": [], "ships": []} and r["oneOff"][0] == {"tf": [1], "ships": []} and r["oneOff2"] == {"tf": [], "ships": []} and r["enemyTile"] == ["Nothing offered lies there.", {"tf": [], "ships": []}],
+          f"K9: a touch on a lit force's tile names it though the hex nearest the finger is another, a touch one hex off a lone force finds it, and an enemy's tile is no tile of the line's ({r['byTile']}, {r['oneOff']}, {r['enemyTile']})")
     # ---- K2, K3: the button on every line, and the source's old pick gone
     lb = cut_function(text, "  function lineBody(row, key, name, items, has, apply, least, how) {")
     chart_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["lineBody", "itemCheck", "limCheck", "handleId", "lineId", "listBys", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays"]) + r"""
@@ -2809,12 +2824,16 @@ function main() {
     check(text.count('<div id="slip" hidden></div>') == 1 and text[form_end:form_end + 40].startswith('</form>\n<div id="slip" hidden></div>') and text.index('<div id="slip"') < text.index('<aside class="order card" id="card"') and text.index('<div id="slip"') < text.index("</body>"),
           "K4: the slip is one div, hidden, a child of the body after the paper")
     sp = cut_function(text, "  function startPick(id) {"); ep = cut_function(text, "  function endPick() {"); lv = cut_function(text, "  function leavePick() {")
-    check("picking = 'units'; pickLine = id; pickDone = [];" in sp and "canvas.classList.add('picking'); $('paper').classList.add('slipped'); $('slip').hidden = false;" in sp and "drawMarks()" in sp
-          and "picking = false;" in lv and "canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); $('slip').hidden = true; $('slip').textContent = '';" in lv and "unfadePieces()" in lv
+    check("picking = 'units'; pickLine = id; pickDone = [];" in sp and "canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;" in sp and "drawMarks()" in sp
+          and "picking = false;" in lv and "canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = '';" in lv and "unfadePieces()" in lv
           and "lineId(key) + '-chart'" in ep and "draftSet(/^pl-/.test(key) ? 'plan' : 'limit', did ? function () {} : null, id)" in ep and "scrollIntoView" in ep and ".focus(" in ep and "leavePick()" in ep
           and "if (picking === 'units') leavePick();" in cut_function(text, "  function dropPaper() {"),
           "K4: startPick and endPick set and undo the pick, the classes, the slip and the marks; endPick draws the line again with the focus on its CHOOSE ON THE CHART and dropPaper ends a pick")
     check("#paper.slipped { display: none; }" in css and css.count("#paper.slipped") == 1, "K4: the style holds #paper.slipped { display: none; }")
+    narrow_css = css[css.index("@media (max-width: 1099px) {\n  :root { --sp-w: 0px; }"):]
+    check(css.count("body.slipping #sheet { visibility: hidden; }") == 1 and "@media" not in css[css.index("body.slipping #sheet") - 40:css.index("body.slipping #sheet")].split("}")[-1]
+          and "  body.slipping .stoppaper, body.slipping .menus { display: none; }" in narrow_css[:narrow_css.index("\n}\n")],
+          "K4, K5 (as amended): a paper for reading is put by while units are picked (body.slipping #sheet, outside any @media), and under 1100 px so are the stop paper and the menus")
     check("#slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }" in css and css.count("#slip { position: fixed;") == 1, "K5: the style holds #slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }")
     media = css[css.index("@media (min-width: 1100px) {\n  #slip"):]
     media = media[:media.index("\n}\n") + 3]
@@ -2825,37 +2844,37 @@ function main() {
     # ---- K6: the view
     ev = cut_function(text, "  function easeView() {")
     view_code = cut_function(text, "  function coverTop() {") + "\n" + cut_function(text, "  function applyView() {") + "\n" + cut_function(text, "  function coverRight() {") + "\n" + ev + r"""
-let viewX = null, viewY = 0; const camera = { setViewOffset(...a) { camera.offset = a; }, updateProjectionMatrix() {} }; const window = { innerWidth: 1000, innerHeight: 800 };
+let viewX = null, viewY = 0, picking = false, slipBase = 0; const camera = { setViewOffset(...a) { camera.offset = a; }, updateProjectionMatrix() {} }; const window = { innerWidth: 1000, innerHeight: 800 };
 function coverLeft() { return left; } let left = 0;
 Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { contains: c => !!(s.cls && s.cls.has(c)) }; } });
 function main() {
   const out = {}; const slip = $('slip'); slip.hidden = true; slip.offsetHeight = 0; $('card').hidden = true; $('card').offsetWidth = 0; $('paper').hidden = true; $('paper').offsetWidth = 0;
   const settle = () => { for (let i = 0; i < 120; i++) easeView(); return camera.offset.slice(2, 4).map(x => Math.round(x * 100) / 100); };
   out.rest = settle();
-  slip.hidden = false; slip.offsetHeight = 120; out.down = settle();
+  picking = 'units'; slipBase = 120; slip.hidden = false; slip.offsetHeight = 300; out.down = settle(); slip.offsetHeight = 400; out.grown = settle();
   left = 360; out.leftAside = settle(); left = 0;
-  slip.hidden = true; out.back = settle();
+  picking = false; slip.hidden = true; out.back = settle();
   $('paper').hidden = false; $('paper').offsetWidth = 820; out.paper = settle(); $('paper').cls = new Set(['slipped']); out.slipped = [coverRight(), settle()]; $('paper').hidden = true;
   return out;
 }
 """
     r = run_in_node(view_code, None)
-    check("viewY" in ev and "-coverTop() / 2" in ev and "camera.setViewOffset(w, h, viewX || 0, viewY || 0, w, h)" in cut_function(text, "  function applyView() {") and "classList.contains('slipped')" in cut_function(text, "  function coverRight() {"),
+    check("viewY" in ev and "-coverTop() / 2" in ev and "picking === 'units' ? slipBase : 0" in cut_function(text, "  function coverTop() {") and "camera.setViewOffset(w, h, viewX || 0, viewY || 0, w, h)" in cut_function(text, "  function applyView() {") and "classList.contains('slipped')" in cut_function(text, "  function coverRight() {"),
           "K6: applyView gives the camera viewY beside viewX, and easeView eases viewY to half the slip's height, upward (a negative offset moves the picture down)")
-    check(r["rest"] == [0, 0] and r["down"] == [0, -60] and r["leftAside"] == [-180, -60] and r["back"] == [0, 0] and r["paper"] == [208, 0] and r["slipped"] == [0, [0, 0]],
-          f"K6: with the slip up the chart is moved down by half its height and sideways as before (a stop column 360 wide, a paper 820 wide counted as 400), and with it down the view is as it was; a paper that is slipped counts as 0 ({r})")
+    check(r["rest"] == [0, 0] and r["down"] == [0, -60] and r["grown"] == [0, -60] and r["leftAside"] == [-180, -60] and r["back"] == [0, 0] and r["paper"] == [208, 0] and r["slipped"] == [0, [0, 0]],
+          f"K6 (as amended): with a pick on the chart is moved down by half the slip's height as it was when the pick began, and does not follow the slip as it grows, and sideways as before (a stop column 360 wide, a paper 820 wide counted as 400), and with it down the view is as it was; a paper that is slipped counts as 0 ({r})")
     # ---- K8: the chart's marks, run in node over a recording context
     marks_src = text[text.index("    if (picking === 'units' && listLine[pickLine]) {"):text.index("    chartTex.needsUpdate = true;", text.index("    if (picking === 'units' && listLine[pickLine]) {"))]
     marks_code = cut_function(text, "  function litPlaces(items, has) {") + "\n" + r"""
 const calls = []; const g = { save() {}, restore() {}, beginPath() {}, arc(...a) { calls.push(['arc', a[2]]); }, fill() { calls.push(['fill', g.fillStyle]); }, strokeText(t) { calls.push(['strokeText', t]); }, fillText(t) { calls.push(['fillText', t, g.fillStyle]); } };
-const u = 2, picking = 'units', pickLine = 'ships'; const listLine = { ships: { items: () => ITEMS, has: h => NAMED.indexOf(h) >= 0 } };
+const u = 2, picking = 'units', pickLine = 'ships'; let HEXR = 1; const listLine = { ships: { items: () => ITEMS, has: h => NAMED.indexOf(h) >= 0 } };
 function placeOf(pl) { return { q: pl.q, r: pl.r }; } function cpx(v) { return [v.q * 100, v.r * 100]; }
 function ring(v, r, colour, alpha, dash, width) { calls.push(['ring', v.q + ',' + v.r, r, colour, alpha, dash, width]); return cpx(v); }
 let ITEMS = [], NAMED = [];
 function draw() { calls.length = 0; """ + marks_src + r""" return calls.slice(); }
 function main() {
   const at = (q, h) => ({ h, hex: { q, r: 0 } }), out = {};
-  ITEMS = [at(1, 'a'), at(2, 'b'), at(2, 'c'), at(2, 'd'), at(3, 'e'), at(3, 'f'), at(4, 'g'), at(4, 'h'), at(4, 'i')]; NAMED = ['b', 'e', 'f', 'g', 'h', 'i']; const c = draw();
+  ITEMS = [at(1, 'a'), at(2, 'b'), at(2, 'c'), at(2, 'd'), at(3, 'e'), at(3, 'f'), at(4, 'g'), at(4, 'h'), at(4, 'i')]; NAMED = ['b', 'e', 'f', 'g', 'h', 'i']; const c = draw(); HEXR = 0.05; out.small = draw().filter(x => x[0] === 'ring').map(x => x[2]); HEXR = 1;
   out.rings = c.filter(x => x[0] === 'ring').map(x => x.slice(1)); out.discs = c.filter(x => x[0] === 'fill').length; out.counts = c.filter(x => x[0] === 'fillText').map(x => x[1]);
   return out;
 }
@@ -2863,10 +2882,11 @@ function main() {
     r = run_in_node(marks_code, None)
     check(r["rings"] == [["1,0", 10, "#1f4e8c", 1, True, 2.4], ["2,0", 12, "#1f4e8c", 1, False, 3.4], ["3,0", 12, "#1f4e8c", 1, False, 3.4], ["4,0", 12, "#1f4e8c", 1, False, 3.4]] and r["discs"] == 2,
           f"K8: a lit place where nothing is named is a dashed ring of radius 10 in #1f4e8c, one where some are named a whole ring of radius 12 and width 3.4, and one where all are named has a disc as well ({r['rings']}, {r['discs']} discs)")
+    check(r["small"] == [2.1, 2.4, 2.4, 2.4], f"K8 (as amended): a ring's radius is the lesser of the figure and 0.42 (dashed) or 0.48 (whole) of the hex's radius on the chart, so that rings do not touch ({r['small']})")
     check(r["counts"] == ["1/3", "2/2", "3/3"], f"K8: beside a ring where more than one lies the count, \"1/3\" where one of three is named, and none beside a ring of one ({r['counts']})")
     dm = cut_function(text, "  function drawMarks() {")
     check("g.drawImage(baseCanvas, 0, 0); orderHits = [];\n    // While units are chosen the chart is washed with the paper's colour, and the places the line offers are ringed over it (decision 0252, stage 5a).\n    if (picking === 'units') { g.fillStyle = 'rgba(232, 226, 205, 0.45)'; g.fillRect(0, 0, baseCanvas.width, baseCanvas.height); }" in dm
-          and "ring(v, some ? 12 : 10, '#1f4e8c', 1, !some, some ? 3.4 : 2.4)" in dm and "g.fillStyle = 'rgba(31,78,140,0.25)'" in dm and dm.index("rgba(232, 226, 205, 0.45)") < dm.index("followRings") and dm.index("rgba(232, 226, 205, 0.45)") < dm.index("ring(v, some ? 12 : 10"),
+          and "ring(v, some ? rw : rd, '#1f4e8c', 1, !some, some ? 3.4 : 2.4)" in dm and "g.fillStyle = 'rgba(31,78,140,0.25)'" in dm and dm.index("rgba(232, 226, 205, 0.45)") < dm.index("followRings") and dm.index("rgba(232, 226, 205, 0.45)") < dm.index("ring(v, some ? rw : rd"),
           "K8: drawMarks first lays the wash rgba(232, 226, 205, 0.45) over the whole chart while units are chosen, and then rings the lit places")
     pf = cut_function(text, "  function pieceFaint(grp, faint) {")
     check("mt.opacity = faint ? 0.35 :" in pf and "visible" not in pf and "visible" not in cut_function(text, "  function fadePieces() {") and "if (picking === 'units') fadePieces();" in cut_function(text, "  function layPieces() {") and "th.kind === 'base'" in cut_function(text, "  function fadePieces() {")
@@ -3535,7 +3555,7 @@ def the_submarines():
           "the order is offered for a boat on station or on passage and sound, which the engine takes, and not for one going home, sunk or gone home")
     controls = cut_function(text, "function boatControls(form, b)")
     check("kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r]" in controls and "'Take station at '" in controls and "startStation();" in controls
-          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p)" in text,
+          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p, e)" in text,
           "the paper's order is a station, touched on the chart and drawn there (open water only), with the way to choose again")
     check(re.search(r"var INSIDE_KINDS = \{[^}]*\}", text) and "station" not in re.search(r"var INSIDE_KINDS = \{[^}]*\}", text).group(0) and "station: 'Station'" in text,
           "a station is not an order that acts inside a day: the paper says when it acts as every such order does")

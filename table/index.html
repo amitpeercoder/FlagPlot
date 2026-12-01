@@ -558,8 +558,8 @@ body.watched .gives { display: none !important; }
 /* A narrow window (under 1100): the stop paper is a drawer. Closed, only its head shows, at the top left; open, it is the full
    column and covers the chart. The cards and forms keep the right, and the papers for reading are centred in the whole window. */
 @media (max-width: 1099px) {
-  body.slipping .stoppaper, body.slipping .menus { display: none; }
   :root { --sp-w: 0px; }
+  body.slipping .stoppaper, body.slipping .menus { display: none; }
   .stoppaper { left: 16px; top: 12px; bottom: auto; width: min(360px, calc(100% - 32px)); }
   /* Closed, the head shows and the two controls that run time hang under it as a strip: the same buttons as the foot's. */
   .stoppaper .sp-body, .stoppaper .fold { display: none; }
