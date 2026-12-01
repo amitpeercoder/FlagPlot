@@ -1141,7 +1141,9 @@ mod tests {
     /// A command formed in the game holds what the picture it was copied
     /// from held (decision 0239, ruling 11): the dump of the second proof's
     /// week, base 10, formed on day 16 with a copy of base 2's picture, holds
-    /// report #2235 (base 2's, day 15) from the end of day 16.
+    /// report #2255 (base 2's, day 15) from the end of day 16. (The number was
+    /// 2235 until decision 0250's second proof started its Japanese carriers
+    /// at (9,-13): the claim of day 15 moved by 20 places.)
     #[test]
     fn a_base_formed_by_a_march_holds_the_reports_of_its_copy_from_the_moment_it_is_formed() {
         let week = from_intents_with_levels("07a_week.toml");
@@ -1158,11 +1160,11 @@ mod tests {
         .expect("the game runs");
         let _ = std::fs::remove_file(&week);
         let world = &executed.scenario.world;
-        let answers = report_answers(world, 2235, None, &watch).expect("an answer");
+        let answers = report_answers(world, 2255, None, &watch).expect("an answer");
         let lines = report_road::answers_text(&answers);
         assert!(
             lines.contains(
-                &"base:10 first held report #2235 at the end of day 16, before its Logistics step: a copy of the picture it was formed with."
+                &"base:10 first held report #2255 at the end of day 16, before its Logistics step: a copy of the picture it was formed with."
                     .to_string()
             ),
             "{lines:?}"

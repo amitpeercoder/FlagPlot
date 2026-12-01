@@ -75,7 +75,9 @@
 //!   search and cannot attack a ship. The threats are the three contacts,
 //!   on 150, 090 and 270, and the waters on 150. The narrowest arc that
 //!   holds them runs from 090 to 270. Widened by 30 at each end it is 060
-//!   to 300, at 300 nm.
+//!   to 300, at 300 nm. Day 1: the narrow arc 090 to 270 is 180 wide and
+//!   contact 1, a carrier, is held: today's arc 060 to 300 stands by both
+//!   rules.
 //! - **Group 3,** four orders, as scenario 53's bombers: the naval strike
 //!   mission; the oldest contact, 2; extended reach; strike sizing on.
 //!
@@ -92,9 +94,14 @@
 //!
 //! ## Day 2
 //!
-//! The Allied side holds no contact. The one threat is the waters, on 150:
-//! the arc is 110 to 180. One order: group 2's arc, 110 to 180 at 300 nm.
-//! Nothing is launched.
+//! The Allied side holds no contact (contact 1 was dropped at the end of
+//! day 1). The one threat is the waters, on 150: the narrowest arc is 140
+//! to 150, 30 degrees wider at each end 110 to 180. The picture of the
+//! force's command holds no contact believed a carrier and 10 + 60 < 180,
+//! so the staff searches the half circle about the middle of that narrow
+//! arc: 140 + ((10/2 + 5) div 10) x 10 = 150, so 060 to 240. One order:
+//! group 2's arc, 060 to 240 at 300 nm (decision 0250). Nothing is
+//! launched.
 //!
 //! ## At the end
 //!
@@ -714,8 +721,9 @@ fn the_orders_of_day_1_are_ten_and_day_2_has_one() {
         .orders_to_force(1, 1)
         .iter()
         .any(|o| matches!(o, TaskForceOrder::SetRoute { .. })));
-    // Day 2: one order, group 2's arc, 110 to 180 at 300 nm.
-    assert_eq!(played.orders(2), vec![Given::Air(2, arc(110, 180))]);
+    // Day 2: one order, group 2's arc, 060 to 240 at 300 nm (the half circle
+    // of decision 0250).
+    assert_eq!(played.orders(2), vec![Given::Air(2, arc(60, 240))]);
     // Eleven in all, and every one serves intent 2.
     assert_eq!(played.order_count(), vec![10, 1]);
     assert_eq!(played.all_orders().len(), 11);
@@ -843,9 +851,15 @@ fn the_reasons_give_the_fuel_the_share_the_threats_and_the_arc() {
         r.contains("strikes ships by the table of the press risk, with its strikes sized"),
         "{r}"
     );
-    // Day 2: the one threat is the waters, on 150: the arc is 110 to 180.
-    let r = said(reason_of(&played, 2, &Given::Air(2, arc(110, 180))));
-    assert!(r.contains("110 to 180 out to 300 nm from (0,0)"), "{r}");
+    // Day 2: the one threat is the waters, on 150: the narrow arc is 140 to
+    // 150, widened 110 to 180; no carrier contact is held, so the staff
+    // searches the half circle about 150, 060 to 240.
+    let r = said(reason_of(&played, 2, &Given::Air(2, arc(60, 240))));
+    assert!(r.contains("060 to 240 out to 300 nm from (0,0)"), "{r}");
+    assert!(
+        r.contains("the half circle about 150, the middle of that narrow arc, 060 to 240"),
+        "{r}"
+    );
     assert!(r.contains("(threats: the waters to deny at (0,5);"), "{r}");
     assert!(
         r.contains("widened by 30 degrees at each end to 110 to 180"),
@@ -904,8 +918,8 @@ fn group_2_searches_in_all_four_daylight_pulses_with_its_6_and_sights_nothing() 
         vec![
             (1, Some(Pulse::Morning), 2, 60, 300, n(300), 6),
             (1, Some(Pulse::Afternoon), 2, 60, 300, n(300), 6),
-            (2, Some(Pulse::Morning), 2, 110, 180, n(300), 6),
-            (2, Some(Pulse::Afternoon), 2, 110, 180, n(300), 6),
+            (2, Some(Pulse::Morning), 2, 60, 240, n(300), 6),
+            (2, Some(Pulse::Afternoon), 2, 60, 240, n(300), 6),
         ]
     );
     // There is no enemy to sight.
@@ -952,7 +966,7 @@ fn the_groups_end_as_they_were_ordered_and_keep_their_aircraft() {
     // Group 2 searches, group 3 strikes.
     assert_eq!(played.mission_at_end(2), SEARCH);
     let arc = played.air_group_at_end(2).search.expect("an arc");
-    assert_eq!((arc.from_deg, arc.to_deg, arc.range_nm), (110, 180, n(300)));
+    assert_eq!((arc.from_deg, arc.to_deg, arc.range_nm), (60, 240, n(300)));
     assert_eq!(played.mission_at_end(3), STRIKE);
     let g3 = played.air_group_at_end(3);
     assert!(g3.strike_sizing);

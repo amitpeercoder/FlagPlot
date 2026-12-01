@@ -1,4 +1,4 @@
-# THE BASE of scenario 105 with both oilers, the Coral Sea, 6 to 10 May 1942
+# THE BASE of scenario 105 with both oilers, the Coral Sea, 5 to 10 May 1942
 # (decisions 0206 and 0207). It is not played itself: it is built on
 # base_coral_sea_oilers.toml (`built_on`, decision 0234) and states only
 # what differs from it: the name, the class files and the file of sides,
@@ -19,8 +19,8 @@
 # Two American carriers and a cruiser group against two Japanese fleet
 # carriers and a light carrier, with a Japanese convoy bound for Port
 # Moresby. No scripted order: each side is played by a commander or a staff.
-# The game begins at 1800 on 5 May 1942; day 1 is 6 May and day 5 is 10
-# May. Times are zone -11, the clock of the analysis of 1947. (A scenario
+# The game begins at 1800 on 4 May 1942 (decision 0249); day 1 is 5 May and
+# day 6 is 10 May. Times are zone -11, the clock of the analysis of 1947. (A scenario
 # file has no key for a date.)
 #
 # WHAT IT IS MADE OF, and where each piece comes from:
@@ -101,7 +101,7 @@
 
 built_on = "base_coral_sea_oilers.toml"
 
-name = "Scenario 105 with both oilers, the base: the Coral Sea, 6 to 10 May 1942"
+name = "Scenario 105 with both oilers, the base: the Coral Sea, 5 to 10 May 1942"
 
 # The Coral Sea list's classes; the Allied fuelling group's two (classes 4030
 # and 4031, ship_classes_coral_sea_oilers.csv, decision 0206); the Japanese
@@ -124,16 +124,17 @@ class_sides = "../../reference/class_sides_coral_sea_both_oilers.csv"
 
 # The Japanese fuelling group, Toho Maru by herself as one force (decision
 # 0207), on the transport mission, with no home port, no route and no escort.
-# PLACEHOLDER start (4,-2), the hex of the Striking Force: the rows put her
-# with the Striking Force from 1 May, fuelling Takagi's ships on 4 May and
-# Carrier Division 5 on 6 May (ship_facts 3503; engagement_forces 414, 450),
-# so she was with it at 1800 on 5 May. No order is scripted for her.
+# PLACEHOLDER start (2,-9), the hex of the Striking Force (decision 0249,
+# 2): the rows put her with the Striking Force from 1 May, fuelling Takagi's
+# ships on 4 May and Carrier Division 5 on 6 May (ship_facts 3503;
+# engagement_forces 414, 450), so she was with it at the opening. No order is
+# scripted for her.
 [[task_force]]
 id = 7
 name = "Japanese fuelling group"
 side = "japanese"
-q = 4
-r = -2
+q = 2
+r = -9
 mission = "transport"
 
 # Toho Maru (toho-maru; engagement_forces 414, 450): class 4032, Toa Maru

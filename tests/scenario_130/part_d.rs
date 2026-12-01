@@ -565,7 +565,11 @@ fn digests(relative: &str, days: u32) -> Vec<(u64, u64)> {
 /// of operation names not written, each hash is the one pinned before, as the
 /// architect ran it on Dec 1, 2026); every digest is as it was, a notice's `follow: None`, the field
 /// decision 0220 added, being left out of the text digested (the architect's
-/// ruling of Nov 24, 2026, in decision 0220).
+/// ruling of Nov 24, 2026, in decision 0220). 116's rows were remade after
+/// decisions 0247 and 0250 moved its game; the proof "taken before rule 5"
+/// holds in 54, 86, 81 and 82. 116's rows were set again to what the test finds
+/// and remade on Dec 1, 2026 on the merge with decision 0248's build: each digest is
+/// the one set after decisions 0247 and 0250, each state hash is new.
 #[test]
 fn statement_20_changes_no_order_no_command_and_no_hash() {
     for (relative, days, expected) in PINNED {
@@ -591,10 +595,10 @@ const PINNED: &[Pinned] = &[
         S116,
         4,
         &[
-            (0x6ab92b7ff3e89202, 0x661cd42fbafd2b5e),
-            (0xca82d79f76791b72, 0x71194a63e9b46cf1),
-            (0x96794be55b447c8a, 0x342f60124116d86f),
-            (0x2cf761c28faa3d16, 0x656027b30b72d70a),
+            (0xbe0497273ae9e8ff, 0xa9a01159df7b19fb),
+            (0x46ee786d19b0acd2, 0x900c113799ef687b),
+            (0x5d68ab3d0aa89706, 0xe8440e34be305962),
+            (0x53e0a2f1c7145386, 0x7b2162603fb0c5c1),
         ],
     ),
     (

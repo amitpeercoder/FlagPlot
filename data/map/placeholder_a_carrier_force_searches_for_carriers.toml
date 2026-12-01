@@ -1,0 +1,27 @@
+# PLACEHOLDER MAP used by scenario 142 (decision 0250). A stretch of open sea
+# with two ports; the geography is invented. The Allied carrier force lies at
+# (0,0); the Japanese base J lies at (0,5) and the Allied base A at (-6,0).
+
+placeholder = true
+
+# Ranges are inclusive.
+[[region]]
+kind = "deep_sea"
+q = [-12, 20]
+r = [-8, 12]
+
+# The Japanese base J's hex.
+[[hex]]
+q = 0
+r = 5
+kind = "coast"
+port_size = 3
+anchorage = true
+
+# The Allied base A's hex.
+[[hex]]
+q = -6
+r = 0
+kind = "coast"
+port_size = 3
+anchorage = true

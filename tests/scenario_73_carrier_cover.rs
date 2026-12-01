@@ -88,7 +88,7 @@
 //!
 //! | Day | The staff's commands and orders to the carrier | What happens |
 //! | --- | --- | --- |
-//! | 2 | Forms intent 3, operate task force 1 from (4,0), under intent 1. The force: rules of engagement, avoid, break-off level 0.5; a route to (4,0). Group 1: combat air patrol; a patrol share of 0.5. Group 2: the search mission; the arc 050 to 120 at 300 nm. Group 3: the naval strike mission; strike sizing on | Sails at hour 24, arrives at hour 34 |
+//! | 2 | Forms intent 3, operate task force 1 from (4,0), under intent 1. The force: rules of engagement, avoid, break-off level 0.5; a route to (4,0). Group 1: combat air patrol; a patrol share of 0.5. Group 2: the search mission; the arc 000 to 180 at 300 nm. Group 3: the naval strike mission; strike sizing on | Sails at hour 24, arrives at hour 34 |
 //! | 3 | The force: battle readiness. Group 3: base strike at base 2 | Group 3 strikes base 2 with its 10 |
 //! | 4, 5, 6 | none | Group 3 strikes base 2 on each day |
 //! | 7 | The force: a route to A | Sails at hour 144, arrives at hour 154 |
@@ -97,8 +97,12 @@
 //! - **Day 2.** B is 400 nm from the force, beyond the reach: group 3 is
 //!   given the orders of scenario 55 at balanced. The one threat of the
 //!   search is base 2, on 090 from (0,0): the narrowest arc of ten-degree
-//!   steps that holds 090 is 080 to 090, and 30 degrees wider at each
-//!   end it is 050 to 120 (decision 0115, 9). No
+//!   steps that holds 090 is 080 to 090 (width 10), and 30 degrees wider at
+//!   each end it is 050 to 120 (decision 0115, 9). No contact believed a
+//!   carrier is held and 10 + 60 < 180, so the staff searches the half
+//!   circle about the middle of that arc, 80 + ((10/2 + 5) div 10) x 10 =
+//!   90: 000 to 180 (decision 0250). From (4,0) base 2 is still on 090 and
+//!   the arc is the same: no arc order on day 3. No
 //!   speed order is given: the force is at cruise, and cruise brings it
 //!   there in the night.
 //! - **Day 3.** The force is at its hex. B is 240 nm away, within the
@@ -138,7 +142,11 @@
 //!   at (6,0) of age 0 on the morning of day 3: group 3 keeps the naval
 //!   strike mission that morning and is given no base strike order. On
 //!   the morning of day 5, the contact long dropped, it is set to the
-//!   base strike.
+//!   base strike. The commander gives group 2 the search mission and holds its arc at 050 to 120, the arc
+//!   the statement was worked on, so that the half circle of decision 0250
+//!   does not thin the search: at 80 nm six scouts over 70 degrees sight
+//!   with chance 1 (57.295779 x 6 x 20 / (80 x 70) = 1.23), and the
+//!   cruisers at (6,-3), on bearing 011, are outside it.
 //! - **No carrier named.** With task force 1 left out of the forces
 //!   limit: no carrier task is formed, the carrier is given no order, and
 //!   the landing's orders are unchanged.
@@ -507,7 +515,7 @@ fn day_2() -> Vec<Given> {
         mission(1, CAP),
         share(1, "0.5"),
         mission(2, SEARCH),
-        arc(2, 50, 120),
+        arc(2, 0, 180),
         mission(3, STRIKE),
         sizing(3),
     ]
@@ -727,7 +735,7 @@ fn the_carriers_orders_day_by_day() {
     g.nothing_refused();
     // Day 1: the plan is not released and the carrier is not served.
     assert!(g.carrier(1).is_empty());
-    // Day 2, whole, with the arc 050 to 120.
+    // Day 2, whole, with the arc 000 to 180.
     assert_eq!(g.carrier(2), day_2());
     // Day 3: battle readiness and group 3 to the base strike at base 2.
     assert_eq!(g.carrier(3), day_3());
@@ -748,9 +756,9 @@ fn the_carriers_orders_day_by_day() {
 }
 
 #[test]
-fn the_arc_of_day_2_is_050_to_120() {
+fn the_arc_of_day_2_is_000_to_180() {
     let g = main_game();
-    assert_eq!(g.carrier(2)[5], arc(2, 50, 120));
+    assert_eq!(g.carrier(2)[5], arc(2, 0, 180));
 }
 
 #[test]
@@ -910,6 +918,29 @@ side = \"japanese\"
 task_force = 3
 kind = \"set_route\"
 waypoints = [[6, -3]]
+
+[[order]]
+day = 1
+side = \"allied\"
+air_group = 2
+kind = \"set_search_arc\"
+from_deg = 50
+to_deg = 120
+range_nm = 300
+
+[[order]]
+day = 1
+side = \"allied\"
+air_group = 2
+kind = \"set_air_mission\"
+mission = \"search\"
+
+[[command]]
+day = 1
+side = \"allied\"
+kind = \"hold\"
+air_group = 2
+setting = \"search_arc\"
 ";
     changed(
         &text(),

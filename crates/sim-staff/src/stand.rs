@@ -112,19 +112,21 @@ pub fn outnumbering(afloat: u32, contacts: &[Sighted]) -> Option<Sighted> {
         .copied()
 }
 
-/// The speed a force with no home port goes to its station at (decision
-/// 0192, 2): cruise where the engine's measure at cruise (`cruise`, the hours
-/// where it arrives) brings it there within the night's [`NIGHT_HOURS`], else
-/// full, whether or not it arrives at full: a force that would run dry is
-/// then short of fuel where its fuel is weighed (rule 5), so that more fuel
-/// aboard never stops it going. `None` where ships cannot get from where it
-/// is to the station at all (`reachable` false).
-pub fn speed_from_sea(cruise: Option<Fixed>, reachable: bool) -> Option<SpeedSetting> {
-    match cruise {
-        Some(h) if h <= Fixed::from_int(NIGHT_HOURS) => Some(SpeedSetting::Cruise),
-        _ if reachable => Some(SpeedSetting::Full),
-        _ => None,
-    }
+/// A force with no home port goes to its station at cruise where ships can
+/// get from where it is to the station at all (`reachable`), and nowhere
+/// else (decisions 0192, 2, and 0247, 3); full speed is chosen apart, by
+/// [`full_for_the_night`]. `None` where `reachable` is false.
+pub fn cruise_when_reachable(reachable: bool) -> Option<SpeedSetting> {
+    reachable.then_some(SpeedSetting::Cruise)
+}
+
+/// Whether a force with no home port goes at full speed (decision 0247, 3):
+/// cruise does not arrive within the night (`cruise`, the hours where it
+/// arrives at all), full speed does (`full`), and the fuel covers it at full
+/// speed (`covers_full`).
+pub fn full_for_the_night(cruise: Option<Fixed>, full: Option<Fixed>, covers_full: bool) -> bool {
+    let night = Fixed::from_int(NIGHT_HOURS);
+    cruise.is_none_or(|h| h > night) && full.is_some_and(|h| h <= night) && covers_full
 }
 
 /// The day from which a force that fuels where it lies may be used (rule
@@ -309,6 +311,63 @@ pub(crate) fn needs_words(needs: &[ShipFuel]) -> String {
         .map(|n| n.words())
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// Where the fuel of a passage by a force with no home port is weighed to
+/// (decision 0247, rule 4): the base that would fuel it, or with none
+/// nothing but a quarter of each ship's capacity kept.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Anchor {
+    Base(Hex),
+    Neither,
+}
+
+impl Anchor {
+    /// The hex the passage goes on to after the station, where there is one.
+    pub(crate) fn hex(self) -> Option<Hex> {
+        match self {
+            Anchor::Base(h) => Some(h),
+            Anchor::Neither => None,
+        }
+    }
+}
+
+/// The one measure of fuel for a passage out through `out` (decision 0247,
+/// rule 4), at `speed`, times `margin`: out and on to the anchor, or with
+/// none out alone with a quarter of each ship's capacity beyond the burn
+/// times the margin. `None` where the engine would refuse the route.
+pub(crate) fn passage_needs(
+    view: &SideView<'_>,
+    force: TaskForceId,
+    out: &[Hex],
+    anchor: Anchor,
+    speed: SpeedSetting,
+    margin: Fixed,
+) -> Option<Needs> {
+    let mut waypoints: Vec<Hex> = out.to_vec();
+    if let Some(on) = anchor.hex() {
+        if waypoints.last() != Some(&on) {
+            waypoints.push(on);
+        }
+    }
+    let (mut needs, _) = fuel_needs(view, force, &waypoints, Some(speed), margin)?;
+    if anchor == Anchor::Neither {
+        let capacities = afloat(view, force);
+        for n in &mut needs {
+            if let Some((_, _, capacity, _)) = capacities.iter().find(|(s, _, _, _)| *s == n.ship) {
+                n.need += *capacity / Fixed::from_int(4);
+            }
+        }
+    }
+    Some(needs)
+}
+
+/// The words of what a passage's fuel is weighed to, for a reason.
+pub(crate) fn anchor_words(anchor: Anchor) -> String {
+    match anchor {
+        Anchor::Base(h) => format!("and from there on to the base at {h} that would fuel it"),
+        Anchor::Neither => "with no home port and no base that can fuel it, and a quarter of each ship's capacity still aboard".to_string(),
+    }
 }
 
 /// The fuel each ship of the force needs for a passage through `waypoints`
@@ -1011,12 +1070,9 @@ impl Day<'_, '_> {
                     .then(|| crate::fuelling::fuel_order_ended(view, id))
                     .flatten();
                 if let (Some(giver), Some((needs, _))) = (fuelled_from, needs.as_ref()) {
-                    let cruise = hours_to(view, id, station, SpeedSetting::Cruise);
-                    let night = Fixed::from_int(NIGHT_HOURS);
-                    let (speed, speed_text) = match cruise {
-                        Some(h) if h <= night => (SpeedSetting::Cruise, "cruise"),
-                        _ => (SpeedSetting::Full, "full speed"),
-                    };
+                    // Back at cruise, as its fuel was weighed (decision 0247,
+                    // 7).
+                    let (speed, speed_text) = (SpeedSetting::Cruise, "cruise");
                     let fuel_text = format!(
                         "the passage to the station and home, at cruise by the engine's measure, times the {} of the {risk_text}: {}",
                         margin(risk),
@@ -1028,7 +1084,7 @@ impl Day<'_, '_> {
                             TaskForceOrder::SetSpeed(speed),
                             serving(task, &plan)
                                 .evidence(evidence.clone(), today)
-                                .binding(format!("cruise where it reaches the station within the night's {NIGHT_HOURS} hours, else full speed"))
+                                .binding("a force back from an oiler goes at cruise, as its fuel is weighed")
                                 .worked(format!("{id} goes back to its station {station}: it is set to {speed_text}."))
                                 .would_change("a station nearer, or farther")
                                 .done(),
@@ -1414,7 +1470,7 @@ impl Day<'_, '_> {
         // pass (15).
         let base = fuel_base(view, station).filter(|(_, hex, _)| *hex != here);
         let ammunition = crate::ammunition::short(view, id, risk);
-        let no_base_text = "no base of the side holds fuel above its reserve and can fuel it, so its fuel is not weighed";
+        let no_base_text = "no base of the side holds fuel above its reserve and can fuel it";
 
         let mut home_order: Option<(TaskForceOrder, Reason)> = None;
         let mut speed_order: Option<(TaskForceOrder, Reason)> = None;
@@ -1573,24 +1629,61 @@ impl Day<'_, '_> {
                 }
             }
         } else {
-            // Routed to the station, one way (11, 2, 5).
+            // Routed to the station, one way (11, 2, 5; decision 0247, 3 to 5).
             let cruise = hours_to(view, id, station, SpeedSetting::Cruise);
             let full = hours_to(view, id, station, SpeedSetting::Full);
+            let night = Fixed::from_int(NIGHT_HOURS);
             let hours_text = format!(
                 "the station is {} hours away at cruise and {} at full speed",
                 cruise.map_or_else(|| "no".to_string(), |h| h.to_string()),
                 full.map_or_else(|| "no".to_string(), |h| h.to_string())
             );
-            let chosen = speed_from_sea(cruise, view.sea_path(here, station).is_some());
-            let waypoints: Vec<Hex> = match base {
-                Some((_, hex, _)) if hex != station => vec![station, hex],
-                _ => vec![station],
+            let reachable = cruise_when_reachable(view.sea_path(here, station).is_some()).is_some();
+            let anchor = match base {
+                Some((_, hex, _)) if hex != station => Anchor::Base(hex),
+                Some(_) => Anchor::Base(station),
+                None => Anchor::Neither,
             };
-            let needs = chosen.and_then(|speed| {
-                base.map(|_| fuel_needs(view, id, &waypoints, Some(speed), margin(risk)))
-            });
-            match (chosen, needs) {
-                (None, _) | (Some(_), Some(None)) => {
+            let weigh = |speed: SpeedSetting| {
+                passage_needs(view, id, &[station], anchor, speed, margin(risk))
+            };
+            // The speed: cruise where it brings the force within the night;
+            // full speed where only full speed does and the fuel covers it;
+            // else cruise (decision 0247, 3).
+            let at_cruise = if reachable {
+                weigh(SpeedSetting::Cruise)
+            } else {
+                None
+            };
+            let mut why_cruise = String::new();
+            let speed = if !reachable {
+                None
+            } else if cruise.is_some_and(|h| h <= night) {
+                Some(SpeedSetting::Cruise)
+            } else {
+                let at_full = weigh(SpeedSetting::Full);
+                let covers = at_full
+                    .as_ref()
+                    .is_some_and(|n| !n.iter().any(|n| n.short()));
+                if full_for_the_night(cruise, full, covers) {
+                    Some(SpeedSetting::Full)
+                } else {
+                    if full.is_some_and(|h| h <= night) && !covers {
+                        why_cruise = " The fuel does not cover full speed, so it goes at cruise."
+                            .to_string();
+                    } else {
+                        why_cruise = " Neither speed brings it there within the night, so it goes at cruise.".to_string();
+                    }
+                    Some(SpeedSetting::Cruise)
+                }
+            };
+            let needs = match speed {
+                Some(SpeedSetting::Cruise) => at_cruise,
+                Some(s) => weigh(s),
+                None => None,
+            };
+            match (speed, needs) {
+                (None, _) | (Some(_), None) => {
                     out.cannot = true;
                     out.summary = Some(
                         serving(task, plan)
@@ -1605,29 +1698,34 @@ impl Day<'_, '_> {
                             .done(),
                     );
                 }
-                (Some(speed), needs) => {
-                    let needs = needs.flatten().map(|(n, _)| n);
+                (Some(speed), Some(needs)) => {
                     let speed_text = match speed {
                         SpeedSetting::Full => "full speed",
                         _ => "cruise",
                     };
-                    let fuel_text = match (&needs, base) {
-                        (Some(needs), Some((b, _, nm))) => format!(
+                    let fuel_text = match (anchor, base) {
+                        (Anchor::Neither, _) | (_, None) => format!(
+                            "no base of the side holds fuel above its reserve and can fuel it, so its fuel is weighed for the passage to the station at {speed_text} by the engine's measure, times the {} of the {risk_text}, and a quarter of each ship's capacity still aboard: {}",
+                            margin(risk),
+                            needs_words(&needs)
+                        ),
+                        (_, Some((b, _, nm))) => format!(
                             "its fuel is weighed to {}, the nearest base of the side by sea that holds fuel above its reserve and can fuel it, {nm} nm from the station: the passage to the station and from there to {}, at {speed_text} by the engine's measure, times the {} of the {risk_text}: {}",
                             base_words(view, b),
                             base_words(view, b),
                             margin(risk),
-                            needs_words(needs)
+                            needs_words(&needs)
                         ),
-                        _ => no_base_text.to_string(),
                     };
-                    let short: Vec<ShipFuel> = needs
-                        .iter()
-                        .flatten()
-                        .copied()
-                        .filter(|n| n.short())
-                        .collect();
+                    let short: Vec<ShipFuel> =
+                        needs.iter().copied().filter(|n| n.short()).collect();
                     if !short.is_empty() || ammunition.is_some() {
+                        // A force short of fuel does not go, and the staff says
+                        // it cannot (decision 0247, 5); short of ammunition
+                        // alone it does not go and says nothing of the kind.
+                        if !short.is_empty() {
+                            out.cannot = true;
+                        }
                         let why = match (short.is_empty(), &ammunition) {
                             (false, Some(a)) => {
                                 format!(
@@ -1659,9 +1757,9 @@ impl Day<'_, '_> {
                                 TaskForceOrder::SetSpeed(speed),
                                 serving(task, plan)
                                     .evidence(hours_text.clone(), today)
-                                    .binding(format!("cruise where it reaches the station within {NIGHT_HOURS} hours, else full speed"))
+                                    .binding(format!("cruise, but full speed where only full speed reaches the station within {NIGHT_HOURS} hours and the fuel covers it"))
                                     .worked(format!("{hours_text}: {id} is set to {speed_text}."))
-                                    .would_change("a station nearer, or farther")
+                                    .would_change("a station nearer, or farther, or less fuel aboard")
                                     .done(),
                             ));
                         }
@@ -1677,7 +1775,7 @@ impl Day<'_, '_> {
                                 .evidence(hours_text.clone(), today)
                                 .binding("a force with no home port is routed to its station, one way, and lies stopped there")
                                 .worked(format!(
-                                    "{intent_words}: {lead}. It is not at its station and not under way to it; {fuel_text}: it has the fuel. It is routed to the station {station} at {speed_text}, one way: {hours_text}. It arrives and lies stopped there."
+                                    "{intent_words}: {lead}. It is not at its station and not under way to it; {fuel_text}: it has the fuel. It is routed to the station {station} at {speed_text}, one way: {hours_text}.{why_cruise} It arrives and lies stopped there."
                                 ))
                                 .would_change("the force at its station, or under way to it, or less fuel aboard")
                                 .done(),
@@ -1906,23 +2004,17 @@ mod tests {
 
     #[test]
     fn the_speed_from_the_sea() {
-        let h = |t: &str| t.parse::<Fixed>().unwrap();
-        // 160 nm at 15 kn: 10.666666 hours, within the night.
-        assert_eq!(
-            speed_from_sea(Some(h("10.666666")), true),
-            Some(SpeedSetting::Cruise)
-        );
-        assert_eq!(
-            speed_from_sea(Some(h("12")), true),
-            Some(SpeedSetting::Cruise)
-        );
-        // 320 nm at 15 kn: 21.333333 hours, so full, arrive or not.
-        assert_eq!(
-            speed_from_sea(Some(h("21.333333")), true),
-            Some(SpeedSetting::Full)
-        );
-        assert_eq!(speed_from_sea(None, true), Some(SpeedSetting::Full));
-        assert_eq!(speed_from_sea(None, false), None);
+        // Reachability.
+        assert_eq!(cruise_when_reachable(true), Some(SpeedSetting::Cruise));
+        assert_eq!(cruise_when_reachable(false), None);
+        // Full speed only where cruise does not arrive within the night, full
+        // speed does, and the fuel covers it (decision 0247, 3).
+        let h = |n: i64| Some(Fixed::from_int(n));
+        assert!(!full_for_the_night(h(10), h(5), true));
+        assert!(!full_for_the_night(h(10), h(5), false));
+        assert!(full_for_the_night(h(15), h(8), true));
+        assert!(!full_for_the_night(h(15), h(8), false));
+        assert!(!full_for_the_night(h(30), h(14), true));
     }
 
     #[test]

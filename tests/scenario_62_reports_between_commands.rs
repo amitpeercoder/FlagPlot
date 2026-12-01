@@ -90,36 +90,40 @@
 //!
 //! ## Day 2
 //!
-//! Task force 1 holds no contact: two orders, the route back to (0,0) and
-//! group 2's arc, the whole circle, as in scenario 58.
+//! Task force 1 holds no contact: three orders, a speed order to cruise,
+//! the route back to (0,0) and group 2's arc, the whole circle. She leaves
+//! at the start of the night, 240 nm at 16 kn is 15 hours, and is at (1,0)
+//! after the night (192 nm, and 32 nm is more than half a leg) and at (0,0)
+//! at hour 39, in the morning of day 2.
 //!
 //! Task force 2 holds contact 1, 3 pulses old, 200 nm away: no order. Its
 //! reason names contact 1 by its number in task force 2's picture, its
 //! age and its distance, and names task force 2 as the command that
 //! holds it.
 //!
-//! Two orders on day 2.
+//! Three orders on day 2 for task force 1 and none for task force 2: three.
 //!
 //! ## Day 3
 //!
 //! Task force 1 is at its hex: no order. Task force 2 holds no contact:
 //! one order, group 5's arc, the whole circle.
 //!
-//! One order on day 3. Twenty-three in all.
+//! One order on day 3. Twenty-four in all (20, 3 and 1).
 //!
 //! # Properties
 //!
 //! - **Told sideways, on time.** With sideways on time 1: task force 2
 //!   and base 1 drop contact 1 in the morning of day 1. Task force 2 is
 //!   given group 5's arc, the whole circle, on day 2 and nothing on day
-//!   3. The orders are 20, 3 and 0.
+//!   3. The orders are 20, 4 and 0: task force 1's three and group 5's arc
+//!   on day 2, nothing on day 3.
 //! - **Told down, a pulse late.** With sideways never and down a pulse
 //!   late 1: task force 2 and base 1 hold contact 1 at age 2 after the
 //!   morning of day 1 and drop it at the start of the afternoon. The
-//!   orders are 20, 3 and 0.
+//!   orders are 20, 4 and 0.
 //! - **Out of reach.** With sideways on time 1 and a carrier's reach 30
 //!   nm: task force 2, 40 nm from task force 1, is not sent the report
-//!   sideways, and base 1 is not; the game is the main case. With the
+//!   sideways, and base 1 is not; the game is the main case, 20, 3 and 1. With the
 //!   reach 40 nm: task force 2 is sent it and drops the contact in the
 //!   morning; base 1, 223 nm away, is not, and holds it to 5 pulses.
 //! - **Heard once.** With sideways on time 1 and down on time 1: task
@@ -823,11 +827,15 @@ fn the_pictures_of_contact_1_by_command_and_moment() {
 }
 
 #[test]
-fn day_2_has_two_orders_and_task_force_2s_reason_names_contact_1_age_3_200_nm_and_itself() {
+fn day_2_has_three_orders_and_task_force_2s_reason_names_contact_1_age_3_200_nm_and_itself() {
     let played = play(&text());
     assert_eq!(
         played.orders(2),
-        vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+        vec![
+            Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+            Given::Force(1, route(&[(0, 0)])),
+            Given::Air(2, arc(0, 0))
+        ]
     );
     assert_eq!(played.orders_to(2, &[2], &[4, 5, 6]), Vec::<Given>::new());
     let reasons = played.reasons(2);
@@ -845,11 +853,11 @@ fn day_2_has_two_orders_and_task_force_2s_reason_names_contact_1_age_3_200_nm_an
 }
 
 #[test]
-fn day_3_has_one_order_group_5s_arc_the_whole_circle_and_twenty_three_in_all() {
+fn day_3_has_one_order_group_5s_arc_the_whole_circle_and_twenty_four_in_all() {
     let played = play(&text());
     assert_eq!(played.orders(3), vec![Given::Air(5, arc(0, 0))]);
-    assert_eq!(played.order_count(), vec![20, 2, 1]);
-    assert_eq!(played.order_count().iter().sum::<usize>(), 23);
+    assert_eq!(played.order_count(), vec![20, 3, 1]);
+    assert_eq!(played.order_count().iter().sum::<usize>(), 24);
 }
 
 // --------------------------------------------------------------- Properties
@@ -867,7 +875,7 @@ fn assert_told_sideways_game(played: &Played, first_sent: Sent, second_sent: Sen
     assert_table(played, &table);
     // Task force 2 is given group 5's arc, the whole circle, on day 2 and
     // nothing on day 3: 20, 3 and 0.
-    assert_eq!(played.order_count(), vec![20, 3, 0]);
+    assert_eq!(played.order_count(), vec![20, 4, 0]);
     assert_eq!(played.orders_to(1, &[1], &[1, 2, 3]), tf1_day_1());
     assert_eq!(played.orders_to(1, &[2], &[4, 5, 6]), tf2_day_1());
     assert_eq!(
@@ -876,7 +884,11 @@ fn assert_told_sideways_game(played: &Played, first_sent: Sent, second_sent: Sen
     );
     assert_eq!(
         played.orders_to(2, &[1], &[1, 2, 3]),
-        vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+        vec![
+            Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+            Given::Force(1, route(&[(0, 0)])),
+            Given::Air(2, arc(0, 0))
+        ]
     );
 }
 
@@ -919,7 +931,7 @@ fn told_down_a_pulse_late() {
         NONE5,
     ];
     assert_table(&played, &table);
-    assert_eq!(played.order_count(), vec![20, 3, 0]);
+    assert_eq!(played.order_count(), vec![20, 4, 0]);
     assert_eq!(played.orders_to(1, &[2], &[4, 5, 6]), tf2_day_1());
     assert_eq!(
         played.orders_to(2, &[2], &[4, 5, 6]),
@@ -937,7 +949,7 @@ fn out_of_reach_with_a_carriers_reach_of_30_nm_the_game_is_the_main_case() {
         vec![first(vec![up_on_time()]), second(Arrival::Never)]
     );
     assert_table(&played, &main_table());
-    assert_eq!(played.order_count(), vec![20, 2, 1]);
+    assert_eq!(played.order_count(), vec![20, 3, 1]);
     let main = play(&text());
     assert_eq!(played.orders_and_reasons(), main.orders_and_reasons());
     assert_eq!(played.events_but_sent(), main.events_but_sent());
@@ -968,7 +980,7 @@ fn out_of_reach_with_a_reach_of_40_nm_task_force_2_is_told_and_base_1_is_not() {
         NONE5,
     ];
     assert_table(&played, &table);
-    assert_eq!(played.order_count(), vec![20, 3, 0]);
+    assert_eq!(played.order_count(), vec![20, 4, 0]);
 }
 
 #[test]
