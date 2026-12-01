@@ -378,6 +378,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .sheet .doc .node .work { font-size: 13px; color: var(--paper-dim); }
 .order .pv .node .work { font-size: 13px; color: var(--paper-dim); }
 .sheet .doc .node.focus, #signed .sg.focus, .sheet .doc .limrow.focus { outline: 2px solid #f0c36a; outline-offset: 2px; }
+.sheet .doc .pp { display: flex; flex-direction: column; gap: 4px; }
+.sheet .doc .pp .pl { font-family: var(--f-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); }
+.sheet .doc h3.ptitle { margin: 0; font-family: var(--f-type); text-transform: none; color: var(--paper-ink); font-size: 19px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.sheet .doc #plan-strip { font-size: 13px; color: var(--paper-dim); }
+.sheet .doc #plan-strip button.ref { font-size: inherit; letter-spacing: inherit; }
 .sheet .doc .limrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 2px 0 2px 8px; border-left: 2px solid #cfc6a8; font-size: 14px; }
 .sheet .doc .limrow .limsaid { flex: 1 1 100%; }
 .sheet .doc .node .who .whose { margin-right: auto; font-family: var(--f-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); white-space: nowrap; }
@@ -3918,7 +3923,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     // Said as a person would say it: the place goes where English puts it.
     if (where && i.kind === 'keep_supplied') return 'Keep ' + where + ' supplied';
     if (where && i.kind === 'cover') return 'Cover ' + where + ' from the air';
-    if (where && i.kind === 'deny') return 'Deny the waters round ' + where;
+    if (where && i.kind === 'deny') return 'Deny the waters round ' + where + (i.distance != null ? ', ' + round(i.distance) : '');
     if (where && i.kind === 'patrol') return i.distance ? 'Patrol the waters within ' + i.distance + (+i.distance === 1 ? ' hex' : ' hexes') + ' of ' + where + ' with submarines' : 'Patrol the waters round ' + where + ' with submarines';
     var tfn = i.task_force != null && ((M.forces.filter(function (f) { return num(f.task_force.handle) === Number(i.task_force.handle ? num(i.task_force.handle) : i.task_force); })[0] || {}).task_force || {}).name;
     if (where && i.kind === 'operate_carriers') return 'Operate ' + (tfn ? cleanName(tfn) : 'the carrier force') + ' from ' + where;
@@ -4229,15 +4234,19 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       head = el('p', 'lead');
       head.appendChild(document.createTextNode('Order ' + top.number + ' · given day ' + top.set_day + (st.leaves.launch ? ' · leave to launch given' : '')));
       doc.appendChild(head);
-      var following = followPaper(top); if (following) doc.appendChild(following);
-      // The limits the order carries, each at the staff's choice until set, with the way to change one (decision 0222).
-      doc.appendChild(planLimits(top));
+      // The order in the table's words, as YOUR ORDERS says it; the tree's root is drawn bare below, so the order is said once (decision 0252, stage 7a).
+      var ptitle = el('h3', 'ptitle', sayIntent(top, {})); ptitle.id = 'plan-title'; doc.appendChild(ptitle);
+      var following = followPaper(top), strip = following ? null : planStrip(top); if (following) doc.appendChild(following); else if (strip) doc.appendChild(strip);
+      // The order as it was given, its forces and its limits, each row with the way to change it (decisions 0222 and 0252).
+      var the = orderPart(top), lims = planLimits(top);
+      if (the) doc.appendChild(the); if (lims.forces) doc.appendChild(lims.forces); if (lims.limits) doc.appendChild(lims.limits);
+      var staff = planPart('plan-staff', 'THE STAFF\u2019S PLAN'); doc.appendChild(staff);
       // What is not asked of the commander now is folded away, to be opened when wanted.
       function fold(title) { var d = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = title; d.appendChild(sm); d.className = 'fold'; return d; }
       // What must be known before a take goes (decision 0159, 13): one line
       // under the take, where the staff works the need this morning.
       function need(p) { var k = p && p.need_to_know; if (!k) return null; var d = rich('div', 'work', needWords(k)); if (!k.met) d.style.color = 'var(--enemy)'; return d; }
-      var topNeed = need(top.plan != null ? plans[top.plan] : null), needSaid = {}; if (topNeed) doc.appendChild(topNeed); needSaid[root] = topNeed ? topNeed.textContent : null;
+      var topNeed = need(top.plan != null ? plans[top.plan] : null), needSaid = {}; if (topNeed) staff.appendChild(topNeed); needSaid[root] = topNeed ? topNeed.textContent : null;
       var upper = function (s) { return s.replace(/^./, function (c) { return c.toUpperCase(); }); };
       // The tree: of the plan that waits, as the staff would form it; of a plan in force, as it stands.
       var proposed = !!(pr && pr.reason && /^Taking plan/.test(String(pr.reason.worked || ''))), tree, planTasks = [], working = null;
@@ -4285,7 +4294,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         var texts = all.map(function (x) { return String(x.r.worked || ''); }), once = {};
         all.forEach(function (x, n) { var w = texts[n]; if (!w || once[w] || texts.some(function (o) { return o.length > w.length && o.indexOf(w) === 0; })) return; once[w] = true; if (!working) working = fold('THE STAFF\'S WORKING IN FULL'); workedView(working, '', { worked: paperPre(w) }, root, true); });
       }
-      PAPER_ROOT = root; var shown = paperNode(tree); PAPER_TASKS = null; PAPER_ROOT = null;
+      PAPER_ROOT = root; var shown = paperNode(tree, true); PAPER_TASKS = null; PAPER_ROOT = null;
       // The plan's own line, and the commander's word on it, given here and nowhere else: each plan once, with its APPROVE and CANCEL under it.
       var pressed = {};
       function planNode(p, label) {
@@ -4304,8 +4313,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         }
         return n;
       }
-      var first = planNode(top.plan != null ? plans[top.plan] : null, ''); if (first) doc.appendChild(first);
-      planTasks.forEach(function (x) { var n = planNode(x.p, x.label); if (n) doc.appendChild(n); });
+      var first = planNode(top.plan != null ? plans[top.plan] : null, ''); if (first) staff.appendChild(first);
+      planTasks.forEach(function (x) { var n = planNode(x.p, x.label); if (n) staff.appendChild(n); });
       // The plan as the staff hands it in (decision 0159, rule E, from the
       // tool `order`): its phases with the one under way marked, what it
       // waits for with the day it is expected, the men, and the day it
@@ -4327,11 +4336,11 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         if (o.men && !(o.waits_for || []).some(function (w) { return w.kind === 'men'; })) box.appendChild(rich('div', 'work', 'Men: ' + commas(o.men.wanted) + ' wanted, ' + commas(o.men.to_hand) + ' to hand.'));
         if (o.expected_ashore != null) box.appendChild(rich('div', 'work', 'It expects to be ashore on day ' + o.expected_ashore + '.'));
         else (o.text || []).filter(function (t) { return /ashore\.$/.test(t); }).forEach(function (t) { box.appendChild(rich('div', 'work', nameText(t))); });
-        doc.appendChild(box);
+        staff.appendChild(box);
       })(a[3]);
       // The tree: the order at the root, its tasks under it, each under its parent.
-      doc.appendChild(shown);
-      if (!tree.kids.length && !tree.units.length && !tree.nothing.length && !tree.reasons.length && !proposed) doc.appendChild(el('div', 'work', 'The staff has made nothing of it yet. It plans at 1800.'));
+      staff.appendChild(shown);
+      if (!tree.kids.length && !tree.units.length && !tree.nothing.length && !tree.reasons.length && !proposed) staff.appendChild(el('div', 'work', 'The staff has made nothing of it yet. It plans at 1800.'));
       if (OFFERED.trial && !WATCH) { var dryFold = fold('DRY RUN'); dryBox(dryFold, root); doc.appendChild(dryFold); }
       // Risk and timing: one line a choice, with what may be done about it as quiet words beside it.
       if (!WATCH) {
@@ -4343,8 +4352,6 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
           var l = choice(r.charAt(0).toUpperCase() + r.slice(1));
           { var t = quiet('TRY IT FIRST'); tries.push(t); t.addEventListener('click', function () { whatIf(root, { limit: 'risk', risk: r }, 'risk ' + r, wsays, tries); }); l.appendChild(t); }
         });
-        if (top.pursue) { var pl = choice('Pursuit'), ps = el('div', 'seg'); ps.setAttribute('role', 'group'); ps.setAttribute('aria-label', 'Pursuit');
-          [['ask', 'ASK ME'], ['go', 'GO AND REPORT'], ['stay', 'STAY']].forEach(function (o) { var b = el('button', '', o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(top.pursue.leave === o[0])); if (top.pursue.leave !== o[0]) b.addEventListener('click', function () { act('set_pursuit', { intent: root, leave: o[0] }, 'Pursuit: ' + o[1].toLowerCase() + '.', pl).then(function (ok) { if (ok) readPlan(root); }); }); ps.appendChild(b); }); pl.appendChild(ps); }
         if (can) {
           var nl = choice('Not before day'), nday = el('input'), nb = quiet('TRY IT FIRST'); nday.type = 'number'; nday.min = String(M.day + 2); nday.value = String(M.day + 3); nday.style.width = '4.5em'; nday.setAttribute('aria-label', 'The day it is not to go before'); tries.push(nb);
           nb.addEventListener('click', function () { var d = parseInt(nday.value, 10); if (!(d > 0)) return; whatIf(root, { limit: 'not_before', from_day: d }, 'not before day ' + d, wsays, tries); });
@@ -4371,29 +4378,97 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // where it is set on the order itself, LEAVE TO THE STAFF. A forces line unbound reads "Left to the staff", a kind in `none_of` reads "None",
   // any other limit unset reads "Not set" (decision 0245, rules 7 and 11). A limit read from an order above says so, linked to that order.
   var FROM_ABOVE = { ships: 'forces_from', air_groups: 'forces_from', land_units: 'forces_from', submarines: 'forces_from', source: 'forces_from', area: 'area_from', targets: 'targets_from', risk: 'risk_from', not_before: 'not_before_from', knowledge: 'knowledge_from' };
+  // One part of the plan's paper, with its label first (decision 0252, stage 7a); none where `rows` is given and is empty.
+  function planPart(id, label, rows) {
+    if (rows && !rows.length) return null;
+    var d = el('div', 'pp'), l = el('span', 'pl', label); d.id = id; d.appendChild(l); (rows || []).forEach(function (r) { d.appendChild(r); }); return d;
+  }
+  // THE ORDER of an order in force: the kind's own blanks as sent, each a line of words and nothing to press.
+  function orderPart(top) {
+    return planPart('plan-the', 'THE ORDER', orderRows(top).map(function (r) {
+      var row = el('div', 'limrow'); row.id = 'pord-' + r.key; row.dataset.key = r.key; row.appendChild(el('span', 'limsaid', r.said)); return row;
+    }));
+  }
+  // One row of FORCES or LIMITS: what the order has, in the table's words, with CHANGE and, where it is set on the order, LEAVE TO THE STAFF.
+  function planLimitRow(top, key, own, up, can) {
+    var name = LINE_NAME[key], row = el('div', 'limrow'), set = key === 'risk' ? !!(top.limits && top.limits.risk != null) : limPart(top.kind, own, key) != null, from = FROM_ABOVE[key] ? up[FROM_ABOVE[key]] : null, said;
+    row.dataset.key = key; row.dataset.group = limGroup(key); row.id = 'plim-' + key; row.setAttribute('role', 'group'); row.setAttribute('aria-label', name);
+    if (set) said = limPart(top.kind, own, key);
+    else if (from != null && from !== top.number) { var above = limFromState({ forces: up.forces, area: up.area, targets: up.targets, not_before: up.not_before, knowledge: up.knowledge, risk: up.risk }); said = limPart(top.kind, above, key); }
+    // Decision 0228, rule 19: where the staff chose the source the supply is read from, the line says which base and that it is our choice.
+    if (!said && key === 'source' && top.supplied_from && top.supplied_from.chosen_by === 'staff') said = LINE_NAME.source + ': ' + nm('base:' + top.supplied_from.base) + ', our choice';
+    var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + (up.risk || 'balanced') : name + ': ' + (key === 'source' ? NONE_NAMED : limGroup(key) === 'forces' ? LEFT : NOT_SET)));
+    row.appendChild(line);
+    if (!set && from != null && from !== top.number && said) { line.appendChild(document.createTextNode(', from ')); line.appendChild(orderLink(from)); }
+    if (can) {
+      var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = 'plim-' + key + '-change'; ch.setAttribute('aria-label', 'Change: ' + name); ch.addEventListener('click', function () { openLimitPaper(top.number, key, false); }); row.appendChild(ch);
+      if (set && key !== 'risk') { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = 'plim-' + key + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + name); bk.addEventListener('click', function () { openLimitPaper(top.number, key, true); }); row.appendChild(bk); }
+    }
+    return row;
+  }
+  // The rows of the order's limits, in two parts as the order paper has them, FORCES and LIMITS: each at the staff's choice until set, with the way to change
+  // one (decisions 0222 and 0252). A forces line unbound reads "Left to the staff", a kind in `none_of` reads "None", any other limit unset reads "Not set"
+  // (decision 0245, rules 7 and 11). A limit read from an order above says so, linked to that order. The pursuit and the rank close LIMITS.
   function planLimits(top) {
-    var d = document.createElement('details'), sm = document.createElement('summary'), own = limFromState(top.limits), up = top.limits_read_up || {}, can = canSign() && top.in_force !== false, any = false;
-    sm.textContent = 'LIMITS'; d.className = 'fold limits'; d.open = true; d.appendChild(sm);
-    PLAN_LINES.forEach(function (key) {
-      if (!(key === 'risk' ? offers(top.kind, 'risk') : lineOffered(top.kind, key))) return;
-      any = true;
-      var name = LINE_NAME[key], row = el('div', 'limrow'), set = key === 'risk' ? !!(top.limits && top.limits.risk != null) : limPart(top.kind, own, key) != null, from = FROM_ABOVE[key] ? up[FROM_ABOVE[key]] : null, said;
-      row.dataset.key = key; row.dataset.group = limGroup(key); row.id = 'plim-' + key; row.setAttribute('role', 'group'); row.setAttribute('aria-label', name);
-      if (set) said = limPart(top.kind, own, key);
-      else if (from != null && from !== top.number) { var above = limFromState({ forces: up.forces, area: up.area, targets: up.targets, not_before: up.not_before, knowledge: up.knowledge, risk: up.risk }); said = limPart(top.kind, above, key); }
-      // Decision 0228, rule 19: where the staff chose the source the supply is read from, the line says which base and that it is our choice.
-      if (!said && key === 'source' && top.supplied_from && top.supplied_from.chosen_by === 'staff') said = LINE_NAME.source + ': ' + nm('base:' + top.supplied_from.base) + ', our choice';
-      var line = el('span', 'limsaid', said || (key === 'risk' ? name + ': ' + (up.risk || 'balanced') : name + ': ' + (key === 'source' ? NONE_NAMED : limGroup(key) === 'forces' ? LEFT : NOT_SET)));
-      row.appendChild(line);
-      if (!set && from != null && from !== top.number && said) { line.appendChild(document.createTextNode(', from ')); line.appendChild(orderLink(from)); }
-      if (can) {
-        var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = 'plim-' + key + '-change'; ch.setAttribute('aria-label', 'Change: ' + name); ch.addEventListener('click', function () { openLimitPaper(top.number, key, false); }); row.appendChild(ch);
-        if (set && key !== 'risk') { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = 'plim-' + key + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + name); bk.addEventListener('click', function () { openLimitPaper(top.number, key, true); }); row.appendChild(bk); }
-      }
-      d.appendChild(row);
+    var own = limFromState(top.limits), up = top.limits_read_up || {}, can = canSign() && top.in_force !== false, keys = planKeys(top.kind);
+    var forces = keys.forces.map(function (k) { return planLimitRow(top, k, own, up, can); }), limits = keys.limits.map(function (k) { return planLimitRow(top, k, own, up, can); });
+    var pu = pursuitRow(top), rk = rankRow(top); if (pu) limits.push(pu); if (rk) limits.push(rk);
+    return { forces: planPart('plan-forces', 'FORCES', forces), limits: planPart('plan-limits', 'LIMITS', limits) };
+  }
+  // The pursuit, a row of LIMITS and no longer behind a fold: ask me, go and report, or stay.
+  function pursuitRow(top) {
+    if (!top.pursue || WATCH) return null;
+    var root = top.number, row = el('div', 'limrow'), seg = el('div', 'seg');
+    row.id = 'plim-pursuit'; row.dataset.key = 'pursuit'; row.appendChild(el('span', 'limsaid', 'Pursuit')); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Pursuit');
+    [['ask', 'ASK ME'], ['go', 'GO AND REPORT'], ['stay', 'STAY']].forEach(function (o) {
+      var b = el('button', '', o[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(top.pursue.leave === o[0]));
+      if (top.pursue.leave !== o[0]) b.addEventListener('click', function () { act('set_pursuit', { intent: root, leave: o[0] }, 'Pursuit: ' + o[1].toLowerCase() + '.', row).then(function (ok) { if (ok) readPlan(root); }); });
+      seg.appendChild(b);
     });
-    if (!any) d.appendChild(el('div', 'work', 'Nothing to set.'));
-    return d;
+    row.appendChild(seg); return row;
+  }
+  // The rank, a fact of the order that sends nothing: it is set on THE ORDERS, which opens at this order's line.
+  function rankRow(top) {
+    if (!(top.in_force && top.parent == null && (top.maker == null || top.maker === 'commander'))) return null;
+    var row = el('div', 'limrow'); row.id = 'plim-rank'; row.dataset.key = 'rank'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Rank');
+    row.appendChild(el('span', 'limsaid', rankSaid(top.limits ? top.limits.priority : null)));
+    if (!WATCH) { var b = el('button', 'quiet', 'THE ORDERS'); b.type = 'button'; b.id = 'plim-rank-orders'; b.addEventListener('click', function () { readOrders({ n: top.number, at: 'line', mark: true }); }); row.appendChild(b); }
+    return row;
+  }
+  // The strip of the plan's paper: the order's place as a link, then what the side holds of it and the miles by sea from its source (decision 0252, stage 7a).
+  var planNmKept = {};
+  function planStripFacts(top) {
+    var at = top.kind === 'destroy_force' ? null : taskHex(top); if (!at) return null;
+    var pl = { q: at[0], r: at[1] }, t, from = null, waters = ['deny', 'patrol', 'operate_carriers', 'stand_at'].indexOf(top.kind) >= 0;
+    if (waters) {
+      t = { kind: 'waters' }; M.bases.forEach(function (x) { if (x.place && (!from || hexDist(x.place, pl) < hexDist(from.place, pl))) from = x; });
+    } else {
+      var b = M.bases.filter(function (x) { return x.place && sameHex(x.place, pl); })[0], n = limFromState(top.limits).source, s = n != null ? n : (top.supplied_from && top.supplied_from.base != null ? unitNo(top.supplied_from.base) : null);
+      if (b) {
+        var men = 0; M.units.forEach(function (u) { if (u.men_ashore && b.place && sameHex(u.place, b.place)) men += parseInt(u.men_ashore, 10) || 0; });
+        t = { kind: 'own', men: men, supply_t: b.supply_t, dos: b.days_of_supply || {} };
+      } else t = { kind: 'enemy', est: M.estimates.filter(function (e) { return sameHex(e.place, pl); })[0] || null };
+      if (s != null) from = M.bases.filter(function (x) { return num(x.base.handle) === s; })[0] || null;
+    }
+    if (from && sameHex(from.place, pl)) from = null;
+    return { pl: pl, t: t, from: from ? { handle: from.base.handle, name: nm(from.base.handle) } : null, key: from ? from.base.handle + '>' + pl.q + ',' + pl.r : null };
+  }
+  function drawPlanStrip(box, top) {
+    var f = planStripFacts(top); box.textContent = ''; if (!f) return;
+    if (f.from && planNmKept[f.key] != null) f.t.from = { name: f.from.name, nm: planNmKept[f.key] };
+    box.appendChild(placeLink(f.pl)); stripWords(f.t).forEach(function (w) { box.appendChild(document.createTextNode(' · ' + w)); });
+  }
+  function planStrip(top) {
+    var f = planStripFacts(top); if (!f) return null;
+    var box = el('div'); box.id = 'plan-strip'; drawPlanStrip(box, top);
+    if (f.from && !Object.prototype.hasOwnProperty.call(planNmKept, f.key)) {
+      planNmKept[f.key] = null;
+      api('measure', { question: 'sea_route', from: f.from.handle, to: { q: f.pl.q, r: f.pl.r } }).then(function (a) {
+        planNmKept[f.key] = a && a.route_found && a.distance_nm != null ? a.distance_nm : null;
+        if (document.body.contains(box) && planRead === top.number && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') drawPlanStrip(box, top);
+      }).catch(function () { delete planNmKept[f.key]; });
+    }
+    return box;
   }
   // The lines of a landing of his on the plan's paper: his limits, each with CHANGE and, but a risk and the day, LEAVE TO THE STAFF,
   // and GIVE IT BACK TO THE STAFF. While a give-back is queued the line says so and offers none of them (decision 0232, rule 30).
@@ -6282,6 +6357,24 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var FORCES_LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];
   function limGroup(key) { return FORCES_LINES.indexOf(key) >= 0 ? 'forces' : key; }
   function lineOffered(kind, key) { return ['not_before', 'wait_for', 'after', 'knowledge'].indexOf(key) >= 0 ? offers(kind, 'landing') : offers(kind, key); }
+  // The rows of an order in force on its plan's paper, divided as the order paper divides them (decision 0252, stage 7a): the keys of PLAN_LINES the
+  // kind offers, the forces lines under `forces` in PLAN_LINES' order, and the rest under `limits` with the risk first.
+  function planKeys(kind) {
+    var keys = PLAN_LINES.filter(function (k) { return k === 'risk' ? offers(kind, 'risk') : lineOffered(kind, k); });
+    var forces = keys.filter(function (k) { return FORCES_LINES.indexOf(k) >= 0; }), rest = keys.filter(function (k) { return FORCES_LINES.indexOf(k) < 0 && k !== 'risk'; });
+    return { forces: forces, limits: (keys.indexOf('risk') >= 0 ? ['risk'] : []).concat(rest) };
+  }
+  // What an order in force was given with, the kind's own blanks as they were sent: none of them is changed by any command (decision 0252, stage 7a, rule 6).
+  function orderRows(top) {
+    var k = top.kind, out = [], tf = top.task_force;
+    if (k === 'keep_supplied') {
+      if (top.floor_days != null) out.push({ key: 'floor', said: 'Never below ' + dayCount(top.floor_days) + ' of supply' });
+      out.push({ key: 'interval', said: top.interval_days == null ? 'Each run brings: ' + LEFT : 'Each run brings ' + dayCount(top.interval_days) + ' more' });
+    } else if (k === 'patrol') { if (top.distance != null) out.push({ key: 'distance', said: 'Patrol these waters, ' + round(top.distance) }); }
+    else if (k === 'destroy_force') { if (top.distance != null) out.push({ key: 'distance', said: 'Round the force: ' + round(top.distance) }); }
+    else if ((k === 'operate_carriers' || k === 'stand_at') && tf != null) out.push({ key: 'force', said: 'The force: ' + nm('task_force:' + (typeof tf === 'object' ? (tf.handle ? num(tf.handle) : tf.number) : tf)) });
+    return out;
+  }
   // What one line of a draft says, or null where it says nothing (not answered, left to the staff, or not set).
   function limPart(kind, l, key) {
     if (key === 'risk') return l.risk ? LINE_NAME.risk + ': ' + l.risk : null;
@@ -6304,6 +6397,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   // A limit signed, said for SIGNED: the part it sets, or that it is left to the staff (the forces) or not set.
   var ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  // The row of rank on the plan's paper: the order's place among the orders, in the words SIGNED says a rank in.
+  function rankSaid(priority) { return priority == null ? 'Rank: Not ranked' : 'Rank: ' + (ORDINAL[priority - 1] || priority + 'th'); }
   function limitSignedPart(kind, c) {
     var k = c.limit, name = k === 'forces' ? 'Forces' : LINE_NAME[k];
     if (k === 'priority') return c.rank == null ? 'not ranked' : 'ranked ' + (ORDINAL[c.rank - 1] || c.rank + 'th');
