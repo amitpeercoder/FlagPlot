@@ -212,8 +212,8 @@ def one_order_paper():
     check('<form class="order gives" id="paper"' in text and not any(f'id="{old}"' in text for old in ("order", "force", "course"))
           and "'airorder'" not in text and "'landorder'" not in text and "function orderForce(" not in text and "function closeForce(" not in text and "function closeOrder(" not in text,
           "one order paper: the forms #order, #force and #course and the forms inside the air group's and the land unit's cards are gone")
-    check(text.count("openPaper('force'") == 1 and text.count("openPaper('staff'") == 2 and text.count("openPaper('air'") == 1 and text.count("openPaper('land'") == 1,
-          "every way to an order opens the one paper: a force's card, an air group's, a land unit's, and a card's orders you can give (and, for the staff's, the hook of a trial at size, decision 0252 stage 4b)")
+    check(text.count("openPaper('force'") == 1 and text.count("openPaper('staff'") == 3 and text.count("openPaper('air'") == 1 and text.count("openPaper('land'") == 1,
+          "every way to an order opens the one paper: a force's card, an air group's, a land unit's, and a card's orders you can give (and, for the staff's, the hook of a trial at size, decision 0252 stage 4b, and a contact's two buttons, stage 6)")
     start = text.index('<form class="order gives" id="paper"')
     form = text[start:text.index("</form>", start)]
     parts = ['id="p-head"', 'id="p-title"', 'id="p-the"', "IN WHOSE HANDS", 'id="o-pv"', "THE STAFF'S READING", 'id="p-says"', 'id="p-acts-t"', "SIGN AND SEND", "TEAR UP"]
@@ -348,6 +348,14 @@ def the_paper_reads_as_the_order():
         waters about 9\u00b026\u2032S 160\u00b002\u2032E".
         e = ['Station Task Force 44 here', {intent_kind: 'stand_at', task_force: 44}]: "Station Task Force 44 in the waters about
         9\u00b026\u2032S 160\u00b002\u2032E".
+        (Amended Dec 1, 2026, decision 0252, stage 6: the last two headings are ended. The card offers a carrier's and a station order once each, and
+        the force is a blank of the paper: e = ['Operate carriers from here', {intent_kind: 'operate_carriers'}] gives "Operate
+        carriers from the waters about 9\u00b026\u2032S 160\u00b002\u2032E", and e = ['Station a surface force here', {intent_kind:
+        'stand_at'}] gives "Station a surface force in the waters about 9\u00b026\u2032S 160\u00b002\u2032E". And two headings are
+        new, of an order against a contact, whose target is {kind: 'contact', name: 'the enemy force', q, r}: e = ['DESTROY THIS
+        FORCE', {intent_kind: 'destroy_force', search_only: false}] gives "Destroy the enemy force reported at " and the place as
+        `hexWords` says it; with search_only true, "Shadow the enemy force reported at " and the place. V3 and V9 of
+        `every_order_has_a_paper`.)
     A10. No heading holds the word "Placeholder", "it" as a word by itself, "these waters" or "here".
     A11. In the page's text: `openDraft` sets `$('p-title').textContent = draftHeading(` once; for a unit's paper `openPaper` puts the
         unit's link in the heading, `$('p-title').appendChild(refTo(o.unit, o.name))`; for a change of limits and a give-back the
@@ -408,6 +416,7 @@ def the_paper_reads_as_the_order():
     # A5 to A10
     waters = "the waters about 9\u00b026\u2032S 160\u00b002\u2032E"
     base_t, thorn, lunga, wt = {"kind": "own", "name": "Placeholder base T"}, {"kind": "own", "name": "Thornwick"}, {"kind": "own", "name": "Lunga"}, {"kind": "waters", "name": waters}
+    ct = {"kind": "contact", "name": "the enemy force", "q": 4, "r": -3}
     cases = [
         (["Hold Placeholder base T", {"intent_kind": "hold", "base": 2}], base_t, "Hold Base T"),
         (["Keep it supplied", {"intent_kind": "keep_supplied", "base": 2}], base_t, "Keep Base T supplied"),
@@ -419,10 +428,12 @@ def the_paper_reads_as_the_order():
         (["Deny these waters, within 80 miles", {"intent_kind": "deny", "distance": 2}], wt, "Deny " + waters + ", within 80 miles"),
         (["Deny these waters, within 160 miles", {"intent_kind": "deny", "distance": 4}], wt, "Deny " + waters + ", within 160 miles"),
         (["Patrol these waters with submarines", {"intent_kind": "patrol"}], wt, "Patrol " + waters + " with submarines"),
-        (["Operate Task Force 17 from here", {"intent_kind": "operate_carriers", "task_force": 17}], wt, "Operate Task Force 17 from " + waters),
-        (["Station Task Force 44 here", {"intent_kind": "stand_at", "task_force": 44}], wt, "Station Task Force 44 in " + waters),
+        (["Operate carriers from here", {"intent_kind": "operate_carriers"}], wt, "Operate carriers from " + waters),
+        (["Station a surface force here", {"intent_kind": "stand_at"}], wt, "Station a surface force in " + waters),
+        (["DESTROY THIS FORCE", {"intent_kind": "destroy_force", "search_only": False}], ct, "Destroy the enemy force reported at 9\u00b026\u2032S 160\u00b002\u2032E"),
+        (["SHADOW IT", {"intent_kind": "destroy_force", "search_only": True}], ct, "Shadow the enemy force reported at 9\u00b026\u2032S 160\u00b002\u2032E"),
     ]
-    code = (cut_function(text, "  function cleanName(s)") + "\n" + cut_function(text, "  function round(n)") + "\n" + cut_function(text, "  function draftHeading(e, target) {")
+    code = (cut_function(text, "  function cleanName(s)") + "\n" + cut_function(text, "  function round(n)") + "\n" + cut_function(text, "  function hexWords(pl)") + "\nfunction whereIs(pl) { return '9\u00b026\u2032S 160\u00b002\u2032E'; }\n" + cut_function(text, "  function draftHeading(e, target) {")
             + "\nfunction main(cs) { return cs.map(function (c) { return draftHeading(c[0], c[1]); }); }")
     said = run_in_node(code, [[c[0], c[1]] for c in cases])
     for (e, tgt, want), got in zip(cases, said):
@@ -506,6 +517,9 @@ def the_face_and_the_fold():
         ship, ['ships']; with a task force named and source 1, []; with ship 1 and source 1, []. With ships.mode 'only' and nothing
         named it still holds 'ships'. For every other kind of B3 with a new model it is [].
         (Amended, E4: for every other kind with a new model it is the forces lines it offers and its source, in the order of the face.)
+        (Amended Dec 1, 2026, decision 0252, stage 6: `missing` takes a fourth argument, the force of the draft, and for 'operate_carriers' and
+        'stand_at' it gives ['force'] first where that is null: V9 of `every_order_has_a_paper`. For every other kind it is as it
+        was whatever the fourth argument.)
     B6. `sourceChoices(kind, bases, place)`, the bases a source may be chosen from, as [number as a string, name]: with bases 1
         "Saltmere", 2 "Thornwick" and 3 "Lunga", for 'keep_supplied' at place 2 it is [['1', 'Saltmere'], ['3', 'Lunga']] (the place
         itself is not offered); for 'hold' at place 2 it is all three, in that order.
@@ -646,7 +660,7 @@ function main() {
                                                                             "byName", "byNear", "farFrom", "hexDist", "leftWords", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + model + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function () {};
 function limShips() { return [{ h: 'task_force:17', label: 'Task Force 17', far: 1 }, { h: 'ship:1', label: 'Merrowdale, at Saltmere', far: 2 }]; } function limSupplyShips() { return limShips(); }
-function limSet() {} function supplyFloor() { return 30; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } }; function draftPlace() { return { q: 0, r: 0 }; }
+function limSet() {} function supplyFloor() { return 30; } function draftForce() { return undefined; } const limCtx = null; const draft = { base: { base: { handle: 'base:2' } } }; function draftPlace() { return { q: 0, r: 0 }; }
 function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; } let listLine = {}; const limEnt = {}; function openList() {} function stopSource() {} function say() {} function drawLimits() {} const canvas = { classList: { add() {} } };
 let lim, picking = false;
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
@@ -677,9 +691,9 @@ function main() {
     # B11
     ask = cut_function(text, "  function askPreview() {")
     pre = ask[:ask.index("api('preview'")]
-    check("missing(kind, lim, supplyFloor()).length" in pre and "$('o-preview').textContent = ''" in pre and "$('p-sign').disabled = true" in pre and "$('p-dry').disabled = true" in pre and "return;" in pre[pre.index("missing(kind, lim, supplyFloor()).length"):],
+    check("missing(kind, lim, supplyFloor(), draftForce()).length" in pre and "$('o-preview').textContent = ''" in pre and "$('p-sign').disabled = true" in pre and "$('p-dry').disabled = true" in pre and "return;" in pre[pre.index("missing(kind, lim, supplyFloor(), draftForce()).length"):],
           "B11: the staff is not asked while the order needs something: the reading's place is empty, SIGN AND SEND and DRY RUN wait, and no call is made")
-    check("missing(limKind(), lim, supplyFloor()).length" in cut_function(text, "  function limAsk() {") and "if (previewNo == null) return;" in cut_function(text, "  function signStaff() {"),
+    check("missing(limKind(), lim, supplyFloor(), draftForce()).length" in cut_function(text, "  function limAsk() {") and "if (previewNo == null) return;" in cut_function(text, "  function signStaff() {"),
           "B11: a change does not show the staff being asked while a need is unmet, and signing is not reached without a reading")
     # B12
     lp = cut_function(text, "  function openLimitPaper(root, key, back) {")
@@ -743,7 +757,7 @@ Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (t
 document.createElement = tag => new Node(tag);
 let lim = null, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [];
 let listLine = {}; function openList() {} function stopSource() {} function say() {} function drawLimits() {} const canvas = { classList: { add() {} } }; const limEnt = new Proxy({}, { get: (t, k) => limEnts[k] });
-function limKind() { return limCtx ? limCtx.kind : 'hold'; } function supplyFloor() { return 30; } function limSet(key, change) { sets.push(key); change(); }
+function limKind() { return limCtx ? limCtx.kind : 'hold'; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function limSet(key, change) { sets.push(key); change(); }
 function draftPlace() { return here; } function limGet(h) { return limEnts[h] || null; } let limEnts = {};
 function canSign() { return true; } function orderLink() { return el('a', '', 'order'); } function openLimitPaper() {}
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); }
@@ -844,8 +858,8 @@ let limKindName = null;
           and e4[8] == [] and e4[9] == [] and e4[10] == ["ships", "source"] and e4[11] == ["floor", "ships", "source"],
           f"E4: missing lists, in face order, each open line, a line of 'only' with nothing ticked and an unanswered source; a supply order keeps its floor first and None named is no answer for it ({e4})")
     ask = cut_function(text, "  function askPreview() {"); pre = ask[:ask.index("api('preview'")]
-    check("missing(kind, lim, supplyFloor()).length" in pre and "$('p-sign').disabled = true" in pre and "if (previewNo == null) return;" in cut_function(text, "  function signStaff() {")
-          and "missing(limKind(), lim, supplyFloor()).length" in cut_function(text, "  function limAsk() {") and "paper.kind === 'staff' && draft" in cut_function(text, "  function limAsk() {"),
+    check("missing(kind, lim, supplyFloor(), draftForce()).length" in pre and "$('p-sign').disabled = true" in pre and "if (previewNo == null) return;" in cut_function(text, "  function signStaff() {")
+          and "missing(limKind(), lim, supplyFloor(), draftForce()).length" in cut_function(text, "  function limAsk() {") and "paper.kind === 'staff' && draft" in cut_function(text, "  function limAsk() {"),
           "E4: SIGN AND SEND waits while `missing` is not empty, for every kind of order and not for a supply order alone")
     # E5
     sentences = {"ships": "No ship named yet.", "air_groups": "No air group named yet.", "land_units": "No land unit named yet.", "submarines": "No boat named yet."}
@@ -1042,7 +1056,7 @@ Node.prototype.querySelector = function () { return null; }; Node.prototype.focu
 document.activeElement = null; document.createElement = tag => new Node(tag);
 let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, picking = false, called = 0;
 const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units = []; M.state = { intents: [] }; M.bases = []; M.air = []; M.boats = [];
-function readOrders() { called += 1; } function showParts() {}
+function readOrders() { called += 1; } function showParts() {} function drawOrderLine() {}
 function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); } function sourceLine() { return limRow('source', 'source'); } function lineItems() { return []; } let listLine = {}; let listKey = null; function listSync() {} function closeList() {}
 function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
 function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); } function lineBody() {}
@@ -1195,6 +1209,8 @@ def one_paper_for_every_order():
         was); a direct order has THE ORDER, WHAT IT DOES and IN WHOSE HANDS and neither FORCES, YOUR PLAN nor LIMITS.
 
     The strip.
+        (Amended Dec 1, 2026, decision 0252, stage 6: a station order and a carrier's order have THE ORDER, which holds the blank of their force, and
+        an order against a contact has it for the distance round the force: V4 and V9 of `every_order_has_a_paper`.)
     Q4. `stripWords(t)`, a new pure function beside the limits model, gives the strip's pieces as a list of strings, run in node
         with the page's own `commas`, `dayCount`, `aboutTons` and `daysOld` beside it:
         - {kind: 'own', men: 1000, supply_t: '25', dos: {days: '5', planned_use_t: '5'}} is ["1,000 men", "25 t of supply",
@@ -1301,7 +1317,7 @@ def one_paper_for_every_order():
 Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
 Object.defineProperty(Node.prototype, 'classList', { get() { return { toggle: () => {} }; } });
 let paper = null;
-const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
+const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'o-follow', 'o-force', 'p-face'];
 function paperOf(kind, shown, face) { IDS.forEach(i => { $(i).hidden = true; $(i).kids = []; }); shown.forEach(i => { $(i).hidden = false; }); if (face) $('p-face').appendChild(new Node('div')); paper = { kind }; showParts(); return IDS.slice(0, 3).filter(i => !$(i).hidden).map(i => i.slice(2)); }
 function main() {
   return { patrol: paperOf('staff', ['p-staff', 'o-patrol'], true), supply: paperOf('staff', ['p-staff', 'o-supply'], true), hold: paperOf('staff', ['p-staff'], true), station: paperOf('staff', ['p-staff'], false), cover: paperOf('staff', ['p-staff'], true),
@@ -1401,12 +1417,12 @@ Node.prototype.addEventListener = function () {}; Node.prototype.contains = func
 document.activeElement = null; document.createElement = tag => new Node(tag);
 let paper = null, draft = null, lim = null, limCtx = null, limMarked = null, picking = false;
 const clock = { at: 'dusk' }; M.day = 1; M.lastDay = 5; M.forces = []; M.units = []; M.state = { intents: [] }; M.bases = []; M.air = []; M.boats = [];
-function readOrders() {} function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); } function sourceLine() { return limRow('source', 'source'); } function lineItems() { return []; } let listLine = {}; let listKey = null; function listSync() {} function closeList() {}
+function readOrders() {} function drawOrderLine() {} function needLine(key) { return limRow(key, key); } function kindLine(key) { return limRow(key, key); } function chooseLine(key) { return limRow(key, key); } function sourceLine() { return limRow('source', 'source'); } function lineItems() { return []; } let listLine = {}; let listKey = null; function listSync() {} function closeList() {}
 function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function protectedLine() { return limRow('protected', 'protected'); }
 function limShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; } function limSet() {} function limBack() { return el('span'); } function lineBody() {}
 function leftWords() { return ''; } function limSupplyShips() { return []; }
 function drawn(kind, ctx) {
-  ['p-limits-body', 'p-face', 'p-forces', 'p-limits', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-the', 'p-does'].forEach(i => { made[i] = new Node('div'); made[i].hidden = true; });
+  ['p-limits-body', 'p-face', 'p-forces', 'p-limits', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'o-follow', 'o-force', 'p-the', 'p-does'].forEach(i => { made[i] = new Node('div'); made[i].hidden = true; });
   paper = { kind: ctx ? 'limit' : 'staff' }; limCtx = ctx; made['p-unit'].hidden = !ctx; if (!ctx) { draft = { ends: [['x', { intent_kind: kind }]], end: 0 }; made['p-staff'].hidden = false; }
   lim = newLim(); drawLimits();
   return { face: made['p-face'].kids.map(k => k.dataset.key), body: made['p-limits-body'].kids.map(k => k.dataset.key), forces: !made['p-forces'].hidden };
@@ -1469,7 +1485,7 @@ function main() { return [needsWords('keep_supplied', ['floor', 'ships', 'source
           f"Q11: needsWords says what the order still needs, in the order `missing` gives it ({nw})")
     model_text = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
     need_fn = cut_function(text, "  function limNeeds() {")
-    check('<div id="p-needs" hidden></div>' in foot and "function needsWords(" in model_text and "needsWords(k, missing(k, lim, supplyFloor()))" in need_fn and "paper.kind === 'staff'" in need_fn
+    check('<div id="p-needs" hidden></div>' in foot and "function needsWords(" in model_text and "needsWords(k, missing(k, lim, supplyFloor(), draftForce()))" in need_fn and "paper.kind === 'staff'" in need_fn
           and "limNeeds()" in cut_function(text, "  function limAsk() {") and "limNeeds()" in cut_function(text, "  function endChanged() {") and "sayNeeds('')" in cut_function(text, "  function openPaper(kind, o) {") and "sayNeeds('')" in cut_function(text, "  function dropPaper() {")
           and text.count("No ship named yet.") == 1,
           "Q11: p-needs is in the foot, drawn from needsWords of `missing` at every change and on a new order to the staff only, in the paper's plain ink; the sentences beside the blanks stand")
@@ -1526,6 +1542,8 @@ def the_paper_at_three_sizes():
         the right) are `single`; a supply order, a hold, a cover, a patrol, a change of a narrowing limit and each direct order are
         not. (Mended by the architect on reading the build, Nov 30, 2026: the statement first counted the left column alone; with the reading out of the right column a
         paper can have nothing there.)
+        (Amended Dec 1, 2026, decision 0252, stage 6: a station order has its force in its left column and is no longer `single`: V9 of
+        `every_order_has_a_paper`.)
     T5. Between 760 px and 1159 px, and for a `single` paper, nothing of this stage applies: the paper is 400 px in one column by
         `.order`'s own rule, as A14 has it.
 
@@ -1640,18 +1658,18 @@ def the_paper_at_three_sizes():
 Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0] || null; } });
 Object.defineProperty(Node.prototype, 'classList', { get() { const n = this; return { toggle: (c, on) => { const l = n.className.split(' ').filter(x => x && x !== c); if (on) l.push(c); n.className = l.join(' '); } }; } });
 let paper = null;
-const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-limits', 'p-hands', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'p-face'];
+const IDS = ['p-the', 'p-forces', 'p-does', 'p-plan', 'p-limits', 'p-hands', 'p-staff', 'p-force', 'p-unit', 'o-patrol', 'o-supply', 'o-follow', 'o-force', 'p-face'];
 function paperOf(kind, shown, face) { IDS.forEach(i => { $(i).hidden = true; $(i).kids = []; }); shown.forEach(i => { $(i).hidden = false; }); if (face) $('p-face').appendChild(new Node('div')); paper = { kind }; showParts(); return /(^| )single( |$)/.test($('paper').className); }
 function main() {
-  return { patrol: paperOf('staff', ['p-staff', 'o-patrol', 'p-limits'], true), supply: paperOf('staff', ['p-staff', 'o-supply', 'p-limits'], true), hold: paperOf('staff', ['p-staff', 'p-limits'], true), station: paperOf('staff', ['p-staff', 'p-limits'], false), cover: paperOf('staff', ['p-staff', 'p-limits'], true),
+  return { patrol: paperOf('staff', ['p-staff', 'o-patrol', 'p-limits'], true), supply: paperOf('staff', ['p-staff', 'o-supply', 'p-limits'], true), hold: paperOf('staff', ['p-staff', 'p-limits'], true), station: paperOf('staff', ['p-staff', 'o-force', 'p-limits'], false), cover: paperOf('staff', ['p-staff', 'p-limits'], true),
            limitForces: paperOf('limit', ['p-unit'], true), limitOther: paperOf('limit', ['p-unit', 'p-limits'], false), giveback: paperOf('giveback', ['p-unit'], false), landing: paperOf('landing', ['p-unit'], false),
            force: paperOf('force', ['p-force'], false), air: paperOf('air', ['p-unit'], false), land: paperOf('land', ['p-unit'], false), boat: paperOf('boat', ['p-unit'], false),
            staleStation: paperOf('staff', ['p-staff', 'p-limits'], false), afterSingle: paperOf('staff', ['p-staff', 'o-supply', 'p-limits'], true) };
 }
 """
     one = run_in_node(parts_code, None)
-    check(one == {"patrol": False, "supply": False, "hold": False, "station": True, "cover": False, "limitForces": True, "limitOther": False, "giveback": True, "landing": True, "force": False, "air": False, "land": False, "boat": False, "staleStation": True, "afterSingle": False},
-          f"T4: run in node, a station order, a give-back, a written landing and a change of the forces are single, and a supply order, a hold, a cover, a patrol, a change of a narrowing limit and each direct order are not, and a paper that comes after a single one is not left single ({one})")
+    check(one == {"patrol": False, "supply": False, "hold": False, "station": False, "cover": False, "limitForces": True, "limitOther": False, "giveback": True, "landing": True, "force": False, "air": False, "land": False, "boat": False, "staleStation": True, "afterSingle": False},
+          f"T4: run in node, a give-back, a written landing and a change of the forces are single, and a station order (its force a line of THE ORDER, stage 6), a supply order, a hold, a cover, a patrol, a change of a narrowing limit and each direct order are not, and a paper that comes after a single one is not left single ({one})")
     # T5: nothing of this stage reaches a paper between 760 and 1127 px, or a single one
     check(css.count("@media (min-width: 1160px)") == 1 and all(r.startswith(pick) or r.startswith("body.papered #prompt") for r in rules_of(two)) and ":not(.single)" in two
           and css.count(".order { position: fixed;") == 1 and "width: min(400px, calc(100% - var(--sp-w) - 48px));" in css[css.index(".order { position: fixed;"):][:300],
@@ -1972,7 +1990,7 @@ function main() {
                                                                               "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType"]) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, sets = [], limKindName = 'hold', listLine = {}; const limEnt = {};
-function limKind() { return limKindName; } function supplyFloor() { return 30; } function limSet(key, change) { sets.push(key); change(); } function draftPlace() { return here; } function dateOf() { return ''; } const hexes = [];
+function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function limSet(key, change) { sets.push(key); change(); } function draftPlace() { return here; } function dateOf() { return ''; } const hexes = [];
 function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; } function openList() {} function stopSource() {} function say() {} function drawLimits() {} const canvas = { classList: { add() {} } };
 function limShips() { return []; } function limSupplyShips() { return []; } function limAir() { return []; } function limUnits() { return []; } function limBoats() { return []; }
 function walk(n, f) { f(n); n.kids.forEach(k => walk(k, f)); } const all = (row, test) => { const o = []; walk(row, n => { if (test(n)) o.push(n); }); return o; };
@@ -2192,7 +2210,7 @@ Node.prototype.focus = function () {}; Node.prototype.scrollIntoView = function 
 Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, remove: c => { if (s.cls) s.cls.delete(c); }, contains: c => !!(s.cls && s.cls.has(c)) }; } });
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, calls = [], limKindName = 'take_place', listLine = {}, planMarked = null, paper = { kind: 'staff' }, trialHeld = null, limMarked = null;
 let listKey = null, listBy = 'none', listText = '', listSig = ''; const limEnt = {}; const hexes = []; const clock = { at: 'dusk' };
-function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftPlace() { return here; } function dateOf() { return ''; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; }
+function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function draftPlace() { return here; } function dateOf() { return ''; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; }
 function limShips() { return [{ h: 'task_force:1', label: 'Landing force', far: 0 }, { h: 'ship:7', label: 'Merrowdale, at Saltmere', far: 1 }]; } function limSupplyShips() { return limShips(); }
 function limAir() { return [{ h: 'air_group:1', label: 'VB-6', far: 0 }]; } function limUnits() { return [{ h: 'land_unit:1', label: 'Saltmere battalion', far: 0 }]; } function limBoats() { return [{ h: 'submarine:1', label: 'USS Tambor', far: 0 }]; }
 function limTransportShips() { return TRANSPORT; } let TRANSPORT = [];
@@ -2544,6 +2562,9 @@ def choosing_on_the_chart():
         slip covered the stop paper's head and left NEXT DAY and CARRY ON showing under it. Under 1100 px the slip's three
         buttons are drawn before its names and its place's rows, by the style and not by the order of the page's elements, which
         is K7's: a port of six rows pushed them out of reach.)
+        (Mended by the architect on what the tester found on stage 5b, Dec 1, 2026: from 1100 px the slip's right edge is 280 px from the window's, where it was 200: with a unit
+        held the Staff button is wider, "STAFF \u00b7 2 HELD", and the slip lay over its left end. And the slip's title is no longer
+        cut to one line: it runs to two, and is cut after that; on a patrol the order's heading was lost to the cut.)
     K6. `coverTop()`, a new function, is the slip's `offsetHeight` where it is shown and 0 where it is not, and `easeView` eases
         a second offset, `viewY`, to half of it, which `applyView` gives the camera with `viewX`: the chart's view is moved down so
         that what was at the middle of the window is at the middle of the part below the slip. `coverRight` counts a paper that
@@ -2759,7 +2780,7 @@ Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; ret
 const window = { innerWidth: 1000, innerHeight: 800 }; document.activeElement = null; document.body = new Node('body'); let slipBase = 0, tileNow = null; function drawPickMarks() {} function dropPickMarks() {} function setDrawer(o) { log.push('drawer:' + o); } function turnTo(pl) { log.push('turn:' + pl.q + ',' + pl.r); } function tileAt() { return tileNow; }
 let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, paper = { kind: 'staff' }, limKindName = 'hold', listLine = {}, limMarked = null, planMarked = null, g = null, ghosted = false, pieces = {}, statics = []; const limEnt = {};
 const log = []; const canvas = { classList: { add(c) { log.push('canvas+' + c); }, remove(c) { log.push('canvas-' + c); } } };
-function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftPlace() { return here; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; }
+function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function draftPlace() { return here; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; }
 function limSummary() { log.push('limSummary'); } function drawStrip() { log.push('drawStrip'); } function limAsk() { log.push('limAsk'); } function drawPlan(f) { log.push('drawPlan:' + f); } function drawLandingPaper(f) { log.push('drawLandingPaper:' + f); } function listSync() {} function showPrompt() {} function openList(k) { log.push('openList:' + k); }
 let drawn = 0, lastRow = null; function drawLimits(f) { log.push('drawLimits:' + f); drawn += 1; if (lim && listLine.ships) lastRow = build(); }
 // three hexes: A holds one item, B one, C three; the chart's hexes lie along a line and a touch is a point on it
@@ -2903,7 +2924,7 @@ function main() {
     sp = cut_function(text, "  function startPick(id) {"); ep = cut_function(text, "  function endPick() {"); lv = cut_function(text, "  function leavePick() {")
     check("picking = 'units'; pickLine = id; pickDone = [];" in sp and "canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;" in sp and "drawMarks()" in sp
           and "picking = false;" in lv and "canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = '';" in lv and "unfadePieces()" in lv
-          and "lineId(key) + '-chart'" in ep and "draftSet(/^pl-/.test(key) ? 'plan' : 'limit', did ? function () {} : null, id)" in ep and "scrollIntoView" in ep and ".focus(" in ep and "leavePick()" in ep
+          and "lineId(key) + '-chart'" in ep and "draftSet(key === 'force' ? 'order' : /^pl-/.test(key) ? 'plan' : 'limit', did ? function () {} : null, id)" in ep and "scrollIntoView" in ep and ".focus(" in ep and "leavePick()" in ep
           and "if (picking) leavePick();" in cut_function(text, "  function dropPaper() {"),
           "K4: startPick and endPick set and undo the pick, the classes, the slip and the marks; endPick draws the line again with the focus on its CHOOSE ON THE CHART and dropPaper ends a pick")
     check("#paper.slipped { display: none; }" in css and css.count("#paper.slipped") == 1, "K4: the style holds #paper.slipped { display: none; }")
@@ -2914,12 +2935,12 @@ function main() {
     check("#slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }" in css and css.count("#slip { position: fixed;") == 1, "K5: the style holds #slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }")
     media = css[css.index("@media (min-width: 1100px) {\n  #slip"):]
     media = media[:media.index("\n}\n") + 3]
-    check("  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }" in media and css.count("@media (min-width: 1100px) {") == 1,
-          "K5: in one block @media (min-width: 1100px) { the slip lies between the stop paper and the menus: #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }")
+    check("  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 280px; }" in media and css.count("@media (min-width: 1100px) {") == 1,
+          "K5: in one block @media (min-width: 1100px) { the slip lies between the stop paper and the menus: #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 280px; }")
     check(".stoppaper { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sp-w); z-index: 12;" in css and ".menus { position: fixed; top: 12px; right: 16px; z-index: 20;" in css and ".view { position: fixed; bottom: 16px; right: 16px; z-index: 6;" in css,
           "K5: the stop paper (12), the menus (20, at the right, 12 px from the top) and the chart's controls (at the bottom right) are where they were, so that the slip (25) lies over the head of the stop paper and the menus under 1100 px and clear of them above it, and the controls are not under it")
     # ---- K6: the view
-    ev = cut_function(text, "  function easeView() {")
+    ev = cut_function(text, "  function easeView(gone) {")
     view_code = cut_function(text, "  function coverTop() {") + "\n" + cut_function(text, "  function applyView() {") + "\n" + cut_function(text, "  function coverRight() {") + "\n" + ev + r"""
 let viewX = null, viewY = 0, picking = false, slipBase = 0; const camera = { setViewOffset(...a) { camera.offset = a; }, updateProjectionMatrix() {} }; const window = { innerWidth: 1000, innerHeight: 800 };
 function coverLeft() { return left; } let left = 0;
@@ -3068,6 +3089,12 @@ def one_way_to_pick():
 
         (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: the step is 0.35 of what is left at each frame the page draws, which is a fifth of a second at
         sixty frames a second and longer on a slow machine; "a third of a second" is of a machine that keeps its frames.)
+
+        (Mended by the architect on what the tester found on stage 5b, Dec 1, 2026: the view moves by the time gone and not by the frames drawn: `easeView(gone)` moves `1 - (1 -
+        0.35) ^ (gone \u00d7 60)` of what is left, `gone` the seconds since the last frame, 0.5 at most, so that it is 0.35 at
+        sixty frames a second, as before, and arrives in the same third of a second on a machine that draws few. A touch made
+        straight after a base's card closed missed five times of five on a page drawing few frames, the chart still moving
+        under it. Called with no time it takes one step of 0.35, which is what the check's steps hold.)
 
     What does not change.
     J12. What a course, a march, a station and an area send, key for key; `pickRoute`, `pickMarch`, `pickStation` and `pickArea` but
@@ -3242,7 +3269,7 @@ function main() {
 }
 """
     e = run_in_node(ease + ev, None)
-    check("* 0.35" in one("easeView") and "* 0.12" not in one("easeView") and one("easeView").count("* 0.35") == 2 and e["first"] == [0, 0] and e["one"] == [-63.0, -21.0] and e["twenty"] == [-180, -60] and e["back"][1] == -39.0,
+    check("1 - Math.pow(1 - 0.35, gone * 60)" in one("easeView") and "gone == null ? 0.35" in one("easeView") and "* 0.12" not in one("easeView") and one("easeView").count("* k;") == 2 and "easeView(gone)" in text and "var gone = Math.min(0.5, (now - last) / 1000)" in text and e["first"] == [0, 0] and e["one"] == [-63.0, -21.0] and e["twenty"] == [-180, -60] and e["back"][1] == -39.0,
           f"J11: in easeView each step moves the view 0.35 of what is left, sideways and up and down alike, so that it has arrived within 20 steps, a third of a second ({e})")
     # J12: what each sends, key for key, and what is not changed
     check("{ kind: 'set_route', waypoints: force.route.map(function (w) { return [w.q, w.r]; }) }" in text and "ro.act_at = " in text and "ro.stand_at = " in text and "orders: [{ unit: h, order: { kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r] } }]" in text
@@ -3253,6 +3280,351 @@ function main() {
     # J13: nothing at size
     check("litPlaces(" not in one("startPlace") and "litPlaces(" not in one("placeSync") and "items(" not in one("startPlace"),
           "J13: a place is one touch: no list of places is made to begin or draw it")
+
+
+def every_order_has_a_paper():
+    """Decision 0252, stage 6: every order to the staff is given on the paper (rule 5). An order against an enemy force, which was
+    signed from the contact's card, opens the paper as every order does and is read by the staff before it is signed; and a
+    carrier's order and a station order are offered once each on a card, with the force a blank of the paper. By the page's text
+    and by the page's own functions run in node. Written by the architect before the build; the words and figures here are his
+    and are changed by nobody else. What reaches the engine for each of these orders is what reached it.
+
+    Found before the statements were written, through a bridge on the Eastern Solomons: `preview` takes `set_intent` of
+    `destroy_force`, with `search_only` or without, as it takes any order, and where the contact is not held answers `status`
+    "refused" with the reason "contact N is not held: the commander's picture holds no contact of that number". No crate changes.
+    A preview of a contact that is held was not made (the game tried held none); V7 is the stop for it.
+
+    Every word a player reads that this stage adds: "Round the force" (V4); "The force", "No force named yet." and "a force" in
+    what is not yet given (V9, V10); "Operate carriers from here" and "Station a surface force here" on a card (V9); and the
+    headings of V3 and V9. Words that go: a card's button for each force, "Operate Task Force 17 from here" and "Station Task Force
+    44 here"; and the two sentences said when an order against a force was signed from its card, "Signed: destroy the enemy
+    force. The staff takes it up at 1800." and "Signed: shadow the enemy force. The staff takes it up at 1800." (an order signed
+    on the paper is said as every order is).
+
+    An order against a contact.
+    V1. The card of a contact the seat holds, where no order holds that contact, has the two buttons it had, DESTROY THIS FORCE and
+        SHADOW IT, in that order, and no choice of the distance beside them. Each opens the order paper: `openPaper('staff',
+        {target, first})` with the target {kind: 'contact', contact: the contact as the seat holds it, name: 'the enemy force', q,
+        r: its place}, `first` 0 for destroy and 1 for shadow. `followOffer` calls no `act(`, and the page's text holds neither
+        of the two sentences that go. Where an order holds the contact the card says it and links it, as it did.
+    V2. `ends(target)` for a target of the kind 'contact' is exactly two entries: ['DESTROY THIS FORCE', {intent_kind:
+        'destroy_force', contact: N, distance: 2, search_only: false}] and ['SHADOW IT', the same with search_only true], N the
+        contact's number. For every other target it gives no entry of that kind.
+    V3. The heading is A9's as amended: "Destroy the enemy force reported at " or "Shadow the enemy force reported at " and the
+        place. It has no distance: the distance is a blank. The head line is "ORDER TO THE STAFF · DRAFT".
+    V4. THE ORDER holds one row, `<div class="frow" id="o-follow" hidden>`: the label "Round the force" and two choices of which one
+        is chosen, `o-follow-2` and `o-follow-4`, whose words are `round(2)` and `round(4)` ("within 80 miles", "within 160 miles"
+        on a chart of 40 miles to the hex), 2 chosen when the paper opens. It is shown for an order against a contact and for no
+        other. The choice is the order's `distance`; a change of it asks the staff again.
+    V5. FORCES and LIMITS are the limits model's for 'destroy_force', which is not changed: ships and forces and air groups, each
+        unanswered and answered as decision 0245 has it, from the paper, the list or the chart; then the risk, and the row of
+        rank.
+    V6. The strip, for a contact: `stripWords({kind: 'contact', ships: 3, taken: 'heavy_cruiser', age_pulses: 2})` is ["3 ships",
+        "heaviest seen heavy cruiser", "Report 2 pulses old"]; ({kind: 'contact', ships: 1, taken: 'destroyer', age_pulses: 0}) is
+        ["1 ship", "taken for destroyer", "Reported this pulse"]; with no `taken` the second piece is left out. They are the
+        words of the contact's card (Reported, Taken for or Heaviest seen, Age), from the contact as the seat's `list_contacts`
+        gives it, and nothing else of the enemy is said: no miles, no name, no class.
+    V7. The staff reads it before it is signed, as every order: `askPreview` sends `command: 'set_intent'` with the end's keys and
+        the distance chosen, and the limits the paper sets; SIGN AND SEND is one `approve` of that reading (`signStaff`), and DRY RUN
+        is offered where the game has a trial. With every forces line left to the staff and the risk balanced, what is queued is
+        one `set_intent` whose `intent_kind`, `contact`, `distance` and `search_only` are what the card's button sent, and no
+        limit. On signing, `GIVEN_ON[N]` is set as the card set it ({place, distance, search_only}), so that an order refused at
+        dusk is said as it was.
+    V8. A contact lost. Where the staff's reading is refused because the contact is no longer held, the page says "The staff
+        refuses it: We no longer hold the report of the force.": `refusalWords` of "contact 7 is not held: the commander's picture
+        holds no contact of that number" is "We no longer hold the report of the force.", with no number in it. SIGN AND SEND
+        waits, as for any refusal, and the paper stays to be torn up. An order signed and refused at dusk is said as it was
+        (`refusalsAtDusk`).
+
+    A carrier's order and a station order.
+    V9. `ends(target)` for waters gives, after the patrol's entry: ['Operate carriers from here', {intent_kind: 'operate_carriers',
+        hex: [q, r]}] once, where the side has a task force whose mission is 'carrier'; and ['Station a surface force here',
+        {intent_kind: 'stand_at', hex: [q, r]}] once, where it has one whose mission is 'surface_combat'. Neither has a
+        `task_force`. The headings are A9's as amended. THE ORDER holds the blank of the force, a line in the one form (F3, K2):
+        its name is "The force"; its items are the side's task forces of that mission, by hex distance from the waters and then
+        by name, each with the facts a force has; it takes one; it shows the three likeliest, since the order cannot do without
+        it; it is answered from its rows, from the list and from the chart; and it is registered for the list as 'force'. The
+        force named is the draft's own, `draft.force`, a number or null, and is no limit. So the paper has a left column and
+        `showParts` no longer makes a station order `single`.
+    V10. What the order needs: `missing(kind, lim, floor, force)` gives 'force' first for those two kinds while `draft.force` is
+        null; beside the empty blank the paper says "No force named yet." (`need-force`); `needsWords` says it as "a force"
+        ("Not yet given: a force."); and the staff is not asked and SIGN AND SEND waits until it is named. Named, `askPreview` sends
+        `task_force: draft.force` with the end's keys, as the card's button sent it: an order to operate Task Force 17 from a hex
+        sends {intent_kind: 'operate_carriers', task_force: 17, hex: [q, r]} and its limits, key for key as before.
+    V11. A change of the force is a change of the draft through `draftSet`, with the scope 'order': it draws THE ORDER and what is
+        not yet given, and asks the staff. The line's `set` is that call (G1, G7).
+    V12. An order of either kind that is in force at those waters is said on the card as it was, a line for each with its link,
+        and the kind is still offered, for another force.
+
+    What does not change.
+    V13. `LIMITS_OFFERED`; `sayIntent` and `destroyOrderWords`, which say an order once signed; what the staff does with any of
+        these orders; the orders the other kinds of card offer; a contact's card but for V1; SIGNED, YOUR ORDERS and the plan's
+        paper; no tool is asked anything new, and no crate changes."""
+    print("-- every order has a paper: an order against a contact, a carrier's order and a station order", flush=True)
+    import re
+    text = page_text()
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
+    fn = lambda *names: "".join(cut_function(text, f"  function {h}(") + "\n" for h in names)
+    offer_src = cut_function(text, "function followOffer(c)")
+    # V1: the card of a contact
+    held_c = {"contact": {"handle": "contact:1", "name": None}, "place": follow_place(8, 0), "ship_count": 2, "taken_for": "cruiser", "age_pulses": 0}
+    inputs = {"contacts": [held_c], "papers": [], "states": [], "told": [], "reports": [], "slips": [], "events": []}
+    card = run_in_node(follow_code(text), dict(inputs, state={"intents": []}))
+    check(card["offered"] == ["DESTROY THIS FORCE", "SHADOW IT"], f"V1: the card of a contact the seat holds, where no order holds it, has DESTROY THIS FORCE and SHADOW IT, in that order, and no choice of the distance ({card['offered']})")
+    check(len(card["opened"]) == 2 and all(o["target"]["kind"] == "contact" and o["target"]["name"] == "the enemy force" and (o["target"]["q"], o["target"]["r"]) == (8, 0) and o["target"]["contact"] == held_c for o in card["opened"])
+          and [o["first"] for o in card["opened"]] == [0, 1], f"V1: each opens the paper with the target of the contact as the seat holds it, name 'the enemy force' and its place, first 0 for destroy and 1 for shadow ({card['opened']})")
+    check("openPaper('staff', { target: { kind: 'contact', contact: c, name: 'the enemy force', q: c.place.q, r: c.place.r" in offer_src and offer_src.count("openPaper(") == 1 and "act(" not in offer_src and "api(" not in offer_src,
+          "V1: followOffer opens the paper with that target and calls no act(")
+    check("Signed: destroy the enemy force. The staff takes it up at 1800." not in text and "Signed: shadow the enemy force. The staff takes it up at 1800." not in text and "aria-pressed" not in offer_src and "'seg'" not in offer_src,
+          "V1: the page's text holds neither of the two sentences that went, and no choice of the distance on the card")
+    on_it = follow_intent(1, (8, 0), 2, "cruiser", 0, {"day": 1, "pulse": "morning"})
+    held_js = follow_code(text).split("function main(x) {")[0] + "function main(x) { M.contacts = x.contacts; M.state = x.state; const o = followOffer(x.contacts[0]); const b = buttons(o); click(b[0]); return { offered: b.map(x => x.textContent), text: o.textContent, opened: opened.length, read: read }; }"
+    held = run_in_node(held_js, {"contacts": [held_c], "state": {"intents": [on_it]}})
+    check(held["offered"] == ["Order 1"] and held["text"] == "Destroy the enemy force reported at <8,0>, within 80 miles \u00b7 Order 1" and held["opened"] == 0 and held["read"] == [1],
+          f"V1: where an order holds the contact the card says it and links it, as it did, and offers nothing ({held['text']!r})")
+    # V2, V9: the entries
+    ends_code = fn("num", "round") + cut_function(text, "  function ends(target) {") + r"""
+const config = { islands: [] };
+const strip = list => list.map(e => [e[0], e[1]]);
+function main() {
+  const out = {}, waters = { kind: 'waters', q: 4, r: -3 }, tf = (n, name, mission) => ({ task_force: { handle: 'task_force:' + n, name: name }, mission: mission });
+  M.boats = []; M.forces = [tf(17, 'Task Force 17', 'carrier'), tf(18, 'Task Force 18', 'carrier'), tf(44, 'Task Force 44', 'surface_combat'), tf(9, 'Task Force 9', 'transport')];
+  out.contact = strip(ends({ kind: 'contact', contact: { contact: { handle: 'contact:7' } }, q: 8, r: 0 }));
+  out.waters = strip(ends(waters));
+  M.boats = [{ state: 'at_sea' }]; out.withBoats = strip(ends(waters));
+  M.boats = []; M.forces = [tf(9, 'Task Force 9', 'transport'), tf(44, 'Task Force 44', 'surface_combat')]; out.surfaceOnly = strip(ends(waters));
+  M.forces = [tf(17, 'Task Force 17', 'carrier')]; out.carrierOnly = strip(ends(waters));
+  M.forces = [tf(9, 'Task Force 9', 'transport')]; out.neither = strip(ends(waters));
+  M.forces = [tf(17, 'Task Force 17', 'carrier'), tf(44, 'Task Force 44', 'surface_combat')];
+  out.own = strip(ends({ kind: 'own', base: { base: { handle: 'base:2' } }, name: 'Thornwick' })); out.enemy = strip(ends({ kind: 'enemy', base: { base: { handle: 'base:3' } }, name: 'Rabaul' }));
+  return out;
+}
+"""
+    e = run_in_node(ends_code, None)
+    destroy = lambda only: {"intent_kind": "destroy_force", "contact": 7, "distance": 2, "search_only": only}
+    check(e["contact"] == [["DESTROY THIS FORCE", destroy(False)], ["SHADOW IT", destroy(True)]], f"V2: ends of a contact is the two entries, with the contact's number, 2 hexes and search_only off and on ({e['contact']})")
+    dest = lambda lists: [x for l in lists for x in l if x[1]["intent_kind"] == "destroy_force"]
+    check(not dest([e["waters"], e["withBoats"], e["own"], e["enemy"]]), "V2: for every other target it gives no entry of that kind")
+    deny = [["Deny these waters, within 80 miles", {"intent_kind": "deny", "hex": [4, -3], "distance": 2}], ["Deny these waters, within 160 miles", {"intent_kind": "deny", "hex": [4, -3], "distance": 4}]]
+    patrol = [["Patrol these waters with submarines", {"intent_kind": "patrol", "hex": [4, -3], "distance": 2}]]
+    carriers = [["Operate carriers from here", {"intent_kind": "operate_carriers", "hex": [4, -3]}]]
+    station = [["Station a surface force here", {"intent_kind": "stand_at", "hex": [4, -3]}]]
+    check(e["waters"] == deny + carriers + station and e["withBoats"] == deny + patrol + carriers + station and e["surfaceOnly"] == deny + station and e["carrierOnly"] == deny + carriers and e["neither"] == deny,
+          f"V9: ends of waters gives, after the patrol's entry, one carrier's order where the side has a force whose mission is carrier (two of them: once) and one station order where it has one of surface_combat, neither with a task_force ({e['waters']})")
+    # V3: the headings
+    for_heading = [(["DESTROY THIS FORCE", {"intent_kind": "destroy_force", "search_only": False}], {"kind": "contact", "name": "the enemy force", "q": 4, "r": -3}, "Destroy the enemy force reported at 9°26′S 160°02′E"),
+                   (["SHADOW IT", {"intent_kind": "destroy_force", "search_only": True}], {"kind": "contact", "name": "the enemy force", "q": 4, "r": -3}, "Shadow the enemy force reported at 9°26′S 160°02′E"),
+                   (["Operate carriers from here", {"intent_kind": "operate_carriers"}], {"kind": "waters", "name": "the waters about 9°26′S 160°02′E"}, "Operate carriers from the waters about 9°26′S 160°02′E"),
+                   (["Station a surface force here", {"intent_kind": "stand_at"}], {"kind": "waters", "name": "the waters about 9°26′S 160°02′E"}, "Station a surface force in the waters about 9°26′S 160°02′E")]
+    heading_code = fn("cleanName", "round", "hexWords") + "function whereIs(pl) { return '9\\u00b026\\u2032S 160\\u00b002\\u2032E'; }\n" + cut_function(text, "  function draftHeading(e, target) {") + cut_function(text, "  function headLine(kind) {") + "\nfunction main(cs) { return [cs.map(c => draftHeading(c[0], c[1])), headLine('staff')]; }"
+    said, head = run_in_node(heading_code, [[c[0], c[1]] for c in for_heading])
+    check(said == [c[2] for c in for_heading] and head == "ORDER TO THE STAFF · DRAFT" and not any(re.search(r"within|miles|hexes|\bhere\b", s) for s in said[:2]),
+          f"V3, V9: an order against a contact is headed with the place of the report and no distance, a carrier's and a station order with the kind and the waters, under the head line ORDER TO THE STAFF · DRAFT ({said})")
+    # V4: the choice of the distance round the force
+    check('<div class="frow" id="o-follow" hidden><span class="fl">Round the force</span>' in text and text.count("Round the force") == 1
+          and re.search(r'id="o-follow-2" value="2" checked>', text) and re.search(r'id="o-follow-4" value="4">', text) and 'name="ofollow"' in text,
+          "V4: THE ORDER holds one row o-follow, hidden, labelled \"Round the force\", with the choices o-follow-2 (chosen) and o-follow-4")
+    follow_code_js = fn("round", "followChosen", "followDistance", "showFollow") + r"""
+let draft = null, shows = 0; function showParts() { shows += 1; }
+function main() {
+  const out = {};
+  draft = { ends: [['x', { intent_kind: 'destroy_force' }]], end: 0 }; showFollow(); out.shown = [$('o-follow').hidden, $('o-follow-2-w').textContent, $('o-follow-4-w').textContent, followDistance()];
+  $('o-follow-4').checked = true; out.four = followDistance();
+  draft = { ends: [['x', { intent_kind: 'hold' }]], end: 0 }; showFollow(); out.other = [$('o-follow').hidden, followChosen()];
+  draft = null; showFollow(); out.none = $('o-follow').hidden;
+  return out;
+}
+"""
+    f = run_in_node(follow_code_js, None)
+    check(f["shown"] == [False, "within 80 miles", "within 160 miles", 2] and f["four"] == 4 and f["other"] == [True, False] and f["none"] is True,
+          f"V4: the row is shown for an order against a contact and for no other, its two choices say round(2) and round(4), 2 is chosen and the choice is the distance ({f})")
+    touched = cut_function(text, "  function paperTouched(e) {")
+    check("e.target.name === 'ofollow') { showFollow(); limAsk(); }" in touched and "function limAsk()" in text, "V4: a change of the choice asks the staff again")
+    # V5: FORCES and LIMITS are the limits model's
+    five = model + fn("faceKeys", "needsWords") + r"""
+function main() {
+  const open = newLim(), staff = newLim(); staff.ships.mode = 'staff'; staff.air_groups.mode = 'staff'; const only = newLim(); only.ships = { mode: 'only', task_forces: [3], ships: [] }; only.air_groups = { mode: 'only', list: [1] };
+  return { offered: LIMITS_OFFERED.destroy_force, face: faceKeys('destroy_force'), open: missing('destroy_force', open, null, null), staff: missing('destroy_force', staff, null, null), only: missing('destroy_force', only, null, null) };
+}
+"""
+    v5 = run_in_node(five, None)
+    check(v5["offered"] == ["ships", "air_groups", "risk"] and v5["face"] == ["ships", "air_groups"] and v5["open"] == ["ships", "air_groups"] and v5["staff"] == [] and v5["only"] == [],
+          f"V5: an order against a contact has FORCES (ships and forces, air groups) unanswered until answered, left to the staff or named, then the risk, as the limits model has it ({v5})")
+    # V6: the strip
+    strip_js = fn("commas", "dayCount", "aboutTons", "daysOld", "pulsesOld", "stripWords") + r"""
+function main() {
+  return [stripWords({ kind: 'contact', ships: 3, taken: 'heavy_cruiser', age_pulses: 2 }), stripWords({ kind: 'contact', ships: 1, taken: 'destroyer', age_pulses: 0 }), stripWords({ kind: 'contact', ships: 2, taken: null, age_pulses: 1 }), stripWords({ kind: 'contact', ships: 2, age_pulses: 0 })];
+}
+"""
+    v6 = run_in_node(strip_js, None)
+    check(v6 == [["3 ships", "heaviest seen heavy cruiser", "Report 2 pulses old"], ["1 ship", "taken for destroyer", "Reported this pulse"], ["2 ships", "Report 1 pulse old"], ["2 ships", "Reported this pulse"]],
+          f"V6: the strip of a contact says what its card says and nothing more of the enemy ({v6})")
+    check("else if (d.kind === 'contact') { var c = d.contact; t.ships = c.ship_count; t.taken = c.taken_for && String(c.taken_for.kind || c.taken_for); t.age_pulses = c.age_pulses; }" in cut_function(text, "  function stripTarget() {"),
+          "V6: the strip is made from the contact as the seat's list_contacts gives it: its ship count, what it is taken for and its age")
+    # V7, V10: what the staff is asked
+    ask_js = fn("forceMission", "followDistance", "sentLimits") + cut_function(text, "  function askPreview() {") + model.replace("  var LIMITS_OFFERED", "  var LIMITS_OFFERED") + r"""
+const calls = []; let paper = { kind: 'staff' }, draft = null, lim = null, previewSeq = 0, previewNo = null, previewIntent = null, patrolStations = null, g = null, planState = { lines: null, written: [], asking: false }; const OFFERED = { trial: false };
+function planEnd() { return false; } function sayReading() {} function drawPlan() {} function readingView() {} function landingsSent() { return []; } function writtenUnder() { return []; } function patrolDistance() { return null; } function addSupplyNumbers(a) { return a; }
+function supplyFloor() { return null; } function draftForce() { return draft ? draft.force : undefined; } function askLimitPreview() {} function askGiveBack() {} function askLanding() {}
+function api(tool, args) { calls.push([tool, JSON.parse(JSON.stringify(args))]); return new Promise(() => {}); }
+function ask(kind, entry, force, setup, four) { calls.length = 0; draft = { ends: [['x', entry]], end: 0, force: force }; lim = newLim(); ['ships', 'air_groups'].forEach(k => { if (offers(kind, k)) lim[k].mode = 'staff'; }); if (setup) setup(lim); $('o-follow-4').checked = !!four; askPreview(); return JSON.parse(JSON.stringify(calls)); }
+function main() {
+  const out = {};
+  out.operate = ask('operate_carriers', { intent_kind: 'operate_carriers', hex: [4, -3] }, 17);
+  out.operatePress = ask('operate_carriers', { intent_kind: 'operate_carriers', hex: [4, -3] }, 17, l => { l.risk = 'press'; });
+  out.operateTargets = ask('operate_carriers', { intent_kind: 'operate_carriers', hex: [4, -3] }, 17, l => { l.targets = { kinds: ['carrier'], waters_first: false }; });
+  out.station = ask('stand_at', { intent_kind: 'stand_at', hex: [4, -3] }, 44);
+  out.noForce = [ask('operate_carriers', { intent_kind: 'operate_carriers', hex: [4, -3] }, null), ask('stand_at', { intent_kind: 'stand_at', hex: [4, -3] }, null)];
+  out.destroy = ask('destroy_force', { intent_kind: 'destroy_force', contact: 7, distance: 2, search_only: false }, null);
+  out.destroyFar = ask('destroy_force', { intent_kind: 'destroy_force', contact: 7, distance: 2, search_only: false }, null, null, true);
+  out.shadow = ask('destroy_force', { intent_kind: 'destroy_force', contact: 7, distance: 2, search_only: true }, null);
+  out.shadowFar = ask('destroy_force', { intent_kind: 'destroy_force', contact: 7, distance: 2, search_only: true }, null, null, true);
+  out.unanswered = (calls.length = 0, draft = { ends: [['x', { intent_kind: 'destroy_force', contact: 7, distance: 2, search_only: false }]], end: 0, force: null }, lim = newLim(), askPreview(), calls.length);
+  out.hold = ask('hold', { intent_kind: 'hold', base: 3 }, null, l => { l.land_units.mode = 'staff'; l.source = 2; l.sourceMode = 'named'; });
+  return out;
+}
+"""
+    a = run_in_node(ask_js, None)
+    check(a["operate"] == [["preview", {"command": "set_intent", "intent_kind": "operate_carriers", "hex": [4, -3], "task_force": 17}]] and a["station"] == [["preview", {"command": "set_intent", "intent_kind": "stand_at", "hex": [4, -3], "task_force": 44}]],
+          f"V10: named, askPreview sends the end's keys and task_force: draft.force, as the card's button sent it, and no limit where none is set ({a['operate']}, {a['station']})")
+    check(a["operatePress"][0][1].get("limits") == [{"limit": "risk", "risk": "press"}] and a["operatePress"][0][1]["task_force"] == 17 and a["operateTargets"][0][1].get("limits") == [{"limit": "targets", "kinds": ["carrier"]}],
+          f"V10: a carrier's order sends its limits key for key as before ({a['operatePress']}, {a['operateTargets']})")
+    check(a["noForce"] == [[], []] and a["unanswered"] == 0, f"V10: while the force is not named, or an order against a contact is not answered, the staff is asked nothing ({a['noForce']}, {a['unanswered']})")
+    check(a["destroy"] == [["preview", {"command": "set_intent", "intent_kind": "destroy_force", "contact": 7, "distance": 2, "search_only": False}]] and a["shadow"][0][1] == {"command": "set_intent", "intent_kind": "destroy_force", "contact": 7, "distance": 2, "search_only": True},
+          f"V7: with every forces line left to the staff and the risk balanced, the staff is asked the one set_intent the card's button sent, and no limit ({a['destroy']}, {a['shadow']})")
+    check(a["destroyFar"][0][1]["distance"] == 4 and a["shadowFar"][0][1]["distance"] == 4 and a["destroyFar"][0][1]["search_only"] is False and a["shadowFar"][0][1]["search_only"] is True and "task_force" not in a["destroyFar"][0][1],
+          f"V7: the distance chosen on the paper is the distance sent, and an order against a contact sends no task_force ({a['destroyFar']})")
+    check(len(a["hold"]) == 1 and "task_force" not in a["hold"][0][1] and "distance" not in a["hold"][0][1], f"V10: no other kind is sent a task_force or a distance ({a['hold']})")
+    sign = cut_function(text, "  function signStaff() {")
+    check(sign.count("api('approve', { preview: no })") == 1 and "GIVEN_ON[ge[1].contact] = { place: draft.contact.place, distance: followDistance(), search_only: !!ge[1].search_only }" in sign
+          and "if (ge && ge[1].intent_kind === 'destroy_force')" in sign and "$('p-dry').hidden = !OFFERED.trial" in cut_function(text, "  function askPreview() {") and "paper.kind === 'staff' || paper.kind === 'limit') signStaff()" in text,
+          "V7: SIGN AND SEND is one approve of the reading (signStaff), GIVEN_ON[N] is set as the card set it ({place, distance, search_only}), and DRY RUN is offered where the game has a trial")
+    # V8: a contact lost
+    check(text.count("We no longer hold the report of the force.") == 2, "V8: the words are in the page's text twice: the refusal's and the dusk's")
+    refuse = "var DAYS = 0; function dateOf() { return ''; } function plainWords(t) { return t; } function orderWords(t) { return t; } function nameText(t) { return t; }\n" + re.search(r"  var REFUSALS = \[.*?\n  \];\n", text, re.S).group(0) + cut_function(text, "  function refusalWords(t) {") + r"""
+function main() { return [refusalWords("contact 7 is not held: the commander's picture holds no contact of that number"), refusalWords("Refused: contact 12 is not held: the commander's picture holds no contact of that number (try list_contacts)")]; }
+"""
+    v8 = run_in_node(refuse, None)
+    check(v8 == ["We no longer hold the report of the force."] * 2 and not re.search(r"\d", v8[0]), f"V8: a refusal of a contact not held is \"We no longer hold the report of the force.\", with no number in it ({v8})")
+    check("out.textContent = 'The staff refuses it: ' + said.words" in cut_function(text, "  function askPreview() {") and "$('o-pv-sum').textContent = 'THE STAFF REFUSES IT'" in cut_function(text, "  function askPreview() {"),
+          "V8: the reading says \"The staff refuses it: \" and the words, SIGN AND SEND waits as for any refusal and the paper stays to be torn up")
+    dusk = run_in_node(follow_code(text), dict(inputs, state={"intents": []}, events=REFUSAL_EVENTS))
+    check([r["words"] for r in dusk["refusals"]] == ["We could not take up the order: destroy the enemy force reported at <8,0>, within 80 miles. We no longer hold the report of the force.",
+                                                    "We could not take up the order: shadow the enemy force reported at <8,0>, within 160 miles. We no longer hold the report of the force."],
+          f"V8: an order signed and refused at dusk is said as it was ({[r['words'] for r in dusk['refusals']]})")
+    # V9: the force of a carrier's order or a station order, a blank of THE ORDER
+    check('<div id="o-force" hidden></div>' in text and text.index('id="o-follow"') < text.index('id="o-force"') < text.index('id="o-patrol"') and text.index('id="o-force"') < text.index('id="p-force"'),
+          "V9: THE ORDER holds the blank of the force, o-force, in the staff's part")
+    show = cut_function(text, "  function showParts() {")
+    check("!$('o-follow').hidden || !$('o-force').hidden" in show and "('single', ($('p-the').hidden && $('p-forces').hidden && $('p-plan').hidden) || ($('p-limits').hidden && $('p-does').hidden && $('p-hands').hidden))" in show,
+          "V9: THE ORDER is shown where the force or the distance is, so that a station order has a left column and showParts no longer makes it single")
+    line_js = fn("cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "limForces", "forceMission", "itemHex", "aboardHex", "baseAt", "byName", "byNear", "farFrom", "hexDist", "itemFacts", "lineRows",
+                "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType", "nm", "drawOrderLine") + r"""
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
+Object.defineProperty(Node.prototype, 'hidden', { get() { return !!this._h; }, set(v) { this._h = v; } });
+let paper = { kind: 'staff' }, draft = null, picking = false, listLine = {}, listKey = null, sets = []; const limEnt = {}, hexes = [], NOT_NAMED = { force: 'No force named yet.' }, FROM_ABOVE = {};
+let kindNow = 'operate_carriers'; function limKind() { return kindNow; } function draftPlace() { return draft.at; } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; } function openList() {} function shutList() {} function showParts() {}
+function draftSet(scope, change, focusId, quiet) { sets.push([scope, !!quiet]); if (change) change(); }
+function startPick() {} Node.prototype.contains = function () { return false; }; document.activeElement = null; Node.prototype.focus = function () {};
+const walk = (n, f) => { f(n); n.kids.forEach(k => walk(k, f)); }; const all = (row, test) => { const o = []; walk(row, n => { if (test(n)) o.push(n); }); return o; };
+function main() {
+  const tf = (n, q, r, ships, mission) => ({ task_force: { handle: 'task_force:' + n }, mission: mission, place: { q: q, r: r }, ships_afloat: ships, status: 'at_sea' });
+  [[17, 'Task Force 17'], [18, 'Task Force 18'], [16, 'Task Force 16'], [19, 'Task Force 19'], [44, 'Task Force 44'], [9, 'Task Force 9']].forEach(x => { M.names['task_force:' + x[0]] = x[1]; });
+  M.forces = [tf(17, 5, 0, 4, 'carrier'), tf(18, 1, 0, 3, 'carrier'), tf(16, 2, 0, 2, 'carrier'), tf(19, 1, 0, 2, 'carrier'), tf(44, 2, 1, 5, 'surface_combat'), tf(9, 0, 0, 1, 'transport')]; M.bases = []; M.air = []; M.units = []; M.boats = [];
+  const out = {}; draft = { at: { q: 0, r: 0 }, force: null, kind: 'waters' };
+  out.items = lineItems('force', 'operate_carriers').map(i => [i.h, i.label, i.facts]); out.station = lineItems('force', 'stand_at').map(i => i.h);
+  drawOrderLine(); const box = $('o-force');
+  const rows = all(box, n => n.type === 'checkbox'); out.rows = rows.map(n => n.id); out.shown = box.hidden; out.need = all(box, n => n.id === 'need-force').map(n => n.textContent); out.name = all(box, n => n.className === 'fl').map(n => n.textContent);
+  out.line = ['name', 'one', 'bys'].map(k => k === 'name' ? listLine.force.name : k === 'one' ? listLine.force.one : listLine.force.bys.length); out.key = Object.keys(listLine);
+  out.ids = all(box, n => n.id && /^lim-force/.test(n.id)).map(n => n.id).filter(x => !/^lim-force-task_force/.test(x));
+  rows[0].checked = true; rows[0].onchange(); out.named = [draft.force, sets[sets.length - 1]];
+  drawOrderLine(); out.needAfter = all($('o-force'), n => n.id === 'need-force').length; out.tickedAfter = all($('o-force'), n => n.type === 'checkbox' && n.checked).map(n => n.id);
+  listLine.force.apply('task_force:18', true); out.second = draft.force; listLine.force.apply('task_force:18', false); out.off = draft.force;
+  kindNow = 'hold'; drawOrderLine(); out.hold = [$('o-force').hidden, 'force' in listLine, $('o-force').kids.length];
+  return out;
+}
+"""
+    l = run_in_node(line_js, None)
+    check(l["items"] == [["task_force:18", "Task Force 18", ["3 ships", "(1, 0)"]], ["task_force:19", "Task Force 19", ["2 ships", "(1, 0)"]], ["task_force:16", "Task Force 16", ["2 ships", "(2, 0)"]], ["task_force:17", "Task Force 17", ["4 ships", "(5, 0)"]]] and l["station"] == ["task_force:44"],
+          f"V9: the force's items are the side's task forces of the mission, by hex distance from the waters and then by name, each with the facts a force has ({l['items']})")
+    check(l["shown"] is False and l["name"] == ["The force"] and l["line"] == ["The force", True, 0] and l["key"] == ["force"] and l["rows"] == ["lim-force-task_force-18", "lim-force-task_force-19", "lim-force-task_force-16"],
+          f"V9: THE ORDER's blank is a line in the one form, \"The force\", that takes one, shows the three likeliest, and is registered for the list as 'force' ({l['rows']}, {l['line']}, {l['key']})")
+    check(l["need"] == ["No force named yet."] and "lim-force-list" in l["ids"] and "lim-force-chart" in l["ids"],
+          f"V9: it is answered from its rows, from the list (CHOOSE FROM THE LIST) and from the chart (CHOOSE ON THE CHART), and says \"No force named yet.\" beside it while it is empty ({l['ids']}, {l['need']})")
+    check(l["named"] == [18, ["order", False]] and l["needAfter"] == 0 and l["tickedAfter"] == ["lim-force-task_force-18"] and l["second"] == 18 and l["off"] is None,
+          f"V9, V11: a tick names the force in draft.force through the line's set, a call of draftSet with the scope 'order'; named, the sentence is gone; the line takes one ({l['named']}, {l['tickedAfter']})")
+    check(l["hold"] == [True, False, 0], f"V9: where the kind has no force the blank is not drawn and is not registered ({l['hold']})")
+    check("else if (key === 'force') items = limForces(kind);" in cut_function(text, "  function lineItems(key, kind) {") and "key === 'force' ? 'ships' : shape" in cut_function(text, "  function lineItems(key, kind) {"),
+          "V9: lineItems reads the force's items from limForces and gives them the facts a force has")
+    check(cut_function(text, "  function drawLimits(focusId) {").count("if (!limCtx) drawOrderLine();") == 1 and "{ one: true, bys: [], set: function (change, focusId) { draftSet('order', change, focusId, picking === 'units'); } }" in cut_function(text, "  function drawOrderLine(focusId) {"),
+          "V9, V11: drawLimits draws the blank again with the rest of the paper, and the line's set is a call of draftSet with the scope 'order'")
+    chart = cut_function(text, "  function endPick() {")
+    check("draftSet(key === 'force' ? 'order' : /^pl-/.test(key) ? 'plan' : 'limit'," in chart and "$('o-force').textContent = ''; $('o-force').hidden = true; $('o-follow').hidden = true;" in cut_function(text, "  function dropPaper() {"),
+          "V9: the force is answered from the chart as any line is, the pick ending through the line's own scope, and the paper's tear-up puts the blank away")
+    # V10: what the order needs
+    need_js = model + fn("needsWords") + r"""
+function main() {
+  const lim = newLim(), staff = newLim(); staff.ships.mode = 'staff'; staff.air_groups.mode = 'staff'; const out = {};
+  out.operate = [missing('operate_carriers', lim, null, null), missing('operate_carriers', lim, null, 17), missing('operate_carriers', lim, null, 0)];
+  out.station = [missing('stand_at', lim, null, null), missing('stand_at', lim, null, 44)];
+  out.others = ['hold', 'cover', 'deny', 'patrol', 'keep_supplied', 'destroy_force', 'take_place'].map(k => [missing(k, staff, 30, null), missing(k, staff, 30, 17), missing(k, staff, 30)].map(x => JSON.stringify(x)).filter((v, i, a) => v === a[0]).length);
+  out.words = [needsWords('operate_carriers', ['force']), needsWords('stand_at', ['force']), needsWords('destroy_force', ['ships', 'air_groups']), needsWords('keep_supplied', ['floor', 'ships'])];
+  return out;
+}
+"""
+    n = run_in_node(need_js, None)
+    check(n["operate"] == [["force"], [], []] and n["station"] == [["force"], []] and n["others"] == [3] * 7 and n["words"][:2] == ["Not yet given: a force."] * 2 and n["words"][2:] == ["Not yet given: ships and forces, air groups.", "Not yet given: the days of supply, a ship."],
+          f"V10: missing gives 'force' first for the two kinds while the force is null, whatever else they need, and for no other kind; needsWords says it \"a force\" ({n})")
+    check(text.count("No force named yet.") == 1 and "n = el('span', '', NOT_NAMED.force); n.id = 'need-force'" in cut_function(text, "  function drawOrderLine(focusId) {") and "'a force'" in text,
+          "V10: beside the empty blank the paper says \"No force named yet.\" (need-force), once")
+    ask_src = cut_function(text, "  function askPreview() {")
+    check("missing(kind, lim, supplyFloor(), draftForce()).length" in ask_src[:ask_src.index("api('preview'")] and "if (forceMission(kind)) args.task_force = draft.force;" in ask_src and "missing(limKind(), lim, supplyFloor(), draftForce()).length" in cut_function(text, "  function limAsk() {")
+          and "missing(k, lim, supplyFloor(), draftForce())" in cut_function(text, "  function limNeeds() {"), "V10: the staff is not asked and SIGN AND SEND waits until the force is named: askPreview, limAsk and limNeeds pass the force to missing")
+    # V11: a change of the force
+    set_js = cut_function(text, "  function draftSet(scope, change, focusId, quiet) {") + r"""
+const log = []; let lim = { touched: false }, limMarked = null, planMarked = null, paper = { kind: 'staff' };
+function drawLimits(f) { log.push('drawLimits'); } function limSummary() { log.push('limSummary'); } function drawStrip() { log.push('drawStrip'); } function limAsk() { log.push('limAsk'); } function drawOrderLine(f) { log.push('drawOrderLine:' + f); }
+function limNeeds() { log.push('limNeeds'); } function drawPlan() { log.push('drawPlan'); } function drawLandingPaper() {} function listSync() { log.push('listSync'); }
+function main() {
+  const out = {}, pass = (s, change, f, q) => { log.length = 0; draftSet(s, change, f, q); return log.slice(); };
+  out.change = pass('order', () => log.push('change'), 'lim-force-list'); out.back = pass('order', null, 'lim-force-list'); out.quiet = pass('order', () => log.push('change'), null, true); out.quietNone = pass('order', null, null, true);
+  out.limit = pass('limit', () => log.push('change'), null);
+  return out;
+}
+"""
+    s = run_in_node(set_js, None)
+    check(s["change"] == ["change", "drawOrderLine:lim-force-list", "limNeeds", "limAsk", "listSync"] and s["back"] == ["drawOrderLine:lim-force-list", "listSync"] and s["quiet"] == ["change"] and s["quietNone"] == [] and "drawOrderLine" not in "".join(s["limit"]),
+          f"V11: a change of the force goes through draftSet with the scope 'order': it draws THE ORDER and what is not yet given and asks the staff; closing the list only draws the line; during a pick nothing is drawn or asked ({s})")
+    # V12: an order of either kind in force at those waters
+    inforce_js = fn("cleanName", "round", "num", "suppliedWords", "doingWords", "endInForce", "endsInForce", "rootIntent", "ordersHere", "ends", "dayCount", "commas") + r"""
+const config = { islands: [] }; let WATCH = null, playing = false; M.over = false; const read = [], opened = [];
+Node.prototype.addEventListener = function () {}; Node.prototype.querySelector = function () { return { nextSibling: null }; }; Node.prototype.insertBefore = function (n) { this.kids.push(n); return n; };
+function readPlan(n) { read.push(n); } function openPaper(k, o) { opened.push(o.first); } function sayIntent(i) { return 'said ' + i.kind; }
+function lines() { const body = $('card-body'); const box = body.kids[body.kids.length - 1]; return box.kids.map(k => k.className + ':' + k.textContent); }
+function main() {
+  const tf = (n, name, mission) => ({ task_force: { handle: 'task_force:' + n, name: name }, mission: mission });
+  M.boats = []; M.forces = [tf(17, 'Task Force 17', 'carrier'), tf(18, 'Task Force 18', 'carrier'), tf(44, 'Task Force 44', 'surface_combat')];
+  const here = { kind: 'waters', q: 4, r: -3, name: 'the waters about X' }, out = {};
+  const mk = (n, kind, force, hex, maker) => ({ number: n, kind: kind, in_force: true, hex: hex, task_force: { handle: 'task_force:' + force }, maker: maker || 'commander', parent: null });
+  M.state = { intents: [] }; $('card-body').kids = []; ordersHere(here); out.none = lines();
+  M.state = { intents: [mk(5, 'operate_carriers', 17, [4, -3]), mk(6, 'operate_carriers', 18, [4, -3]), mk(7, 'stand_at', 44, [4, -3]), mk(8, 'operate_carriers', 17, [9, 9])] };
+  $('card-body').kids = []; ordersHere(here); out.some = lines();
+  return out;
+}
+"""
+    v12 = run_in_node(inforce_js, None)
+    check(len(v12["none"]) == 2 and v12["none"][1].count("Operate carriers from here") == 1 and v12["none"][1].count("Station a surface force here") == 1 and not any(x.startswith("given") for x in v12["none"]),
+          f"V12: with none in force each kind is offered once ({v12['none']})")
+    check(any("Operating Task Force 17 from here" in x and "Order 5" in x for x in v12["some"]) and any("Operating Task Force 18 from here" in x and "Order 6" in x for x in v12["some"]) and any("Task Force 44 stationed here" in x and "Order 7" in x for x in v12["some"])
+          and not any("Order 8" in x for x in v12["some"]) and any("Operate carriers from here" in x for x in v12["some"]) and any("Station a surface force here" in x for x in v12["some"]),
+          f"V12: an order of either kind in force at those waters is said as it was, a line for each with its link, and the kind is still offered for another force ({v12['some']})")
+    # V13: what does not change
+    check("    operate_carriers: ['targets', 'risk']," in text and "    stand_at: ['risk']," in text and "    destroy_force: ['ships', 'air_groups', 'risk']," in text and "    hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']," in text,
+          "V13: LIMITS_OFFERED is as it was")
+    check("return (i.search_only ? 'Shadow' : 'Destroy') + ' the enemy force' + (at ? ' reported at ' + hexWords(at) : '') + (i.distance != null ? ', ' + round(i.distance) : '');" in cut_function(text, "  function destroyOrderWords(i) {")
+          and "if (i.kind === 'destroy_force') return destroyOrderWords(i);" in cut_function(text, "  function sayIntent(i, said) {"), "V13: sayIntent and destroyOrderWords, which say an order once signed, are as they were")
+    new = ["followOffer", "drawOrderLine", "limForces", "showFollow", "followDistance", "followChosen", "forceMission", "draftForce", "endsInForce"]
+    check(not any(re.search(r"\b(api|act|reach|fetch)\(", cut_function(text, f"function {h}(")) for h in new), "V13: no tool is asked anything new: none of the functions this stage adds calls the staff or any tool")
 
 
 def the_readings_mends():
@@ -3422,9 +3794,9 @@ function main() {
     # C5
     ask = cut_function(text, "  function askPreview() {")
     need = re.search(r'<[^>]*id="need-floor"[^>]*>', text).group(0)
-    check(text.count("No days of supply given yet.") == 1 and not re.search(r'class="[^"]*\b(bad|notsent)\b', need) and "missing(kind, lim, supplyFloor()).length" in ask[:ask.index("api('preview'")]
+    check(text.count("No days of supply given yet.") == 1 and not re.search(r'class="[^"]*\b(bad|notsent)\b', need) and "missing(kind, lim, supplyFloor(), draftForce()).length" in ask[:ask.index("api('preview'")]
           and "$('p-sign').disabled = true" in ask[:ask.index("api('preview'")] and "$('p-dry').disabled = true" in ask[:ask.index("api('preview'")]
-          and "missing(limKind(), lim, supplyFloor()).length" in cut_function(text, "  function limAsk() {") and "$('need-floor').hidden = supplyFloor() != null" in cut_function(text, "  function showSupply() {"),
+          and "missing(limKind(), lim, supplyFloor(), draftForce()).length" in cut_function(text, "  function limAsk() {") and "$('need-floor').hidden = supplyFloor() != null" in cut_function(text, "  function showSupply() {"),
           "C5: beside the empty blank the paper says \"No days of supply given yet.\" in plain ink, once; while the floor is missing the staff is not asked and signing waits")
     # C6
     check("$('o-floor')" in cut_function(text, "  function openPaper(kind, o) {") and "f.focus" in cut_function(text, "  function openPaper(kind, o) {"),
@@ -4213,7 +4585,7 @@ def follow_code(text):
     what draws, run in node: the card's two orders, the order's paper, the rings, the slips and the stops."""
     helpers = "\n".join(cut_function(text, h) for h in ("function round(n)", "function pulsesOld(n)", "function kv(body, rows)", "function hexWords(pl)"))
     block = "\n".join(cut_function(text, h) for h in ("function heldContact(n)", "function destroyOrderWords(i)", "function followPaper(i)", "function followRings(st)",
-                                                      "function noticesOfTold(told, day)", "function noticesOfReport(rep, day)", "function refusalsAtDusk(evs)", "function noticeSlips(box)", "function followOffer(c)"))
+                                                      "function noticesOfTold(told, day)", "function noticesOfReport(rep, day)", "function refusalsAtDusk(evs)", "function noticeSlips(box)", "function followOffer(c)", "function ends(target)"))
     stops = "\n".join(cut_function(text, h) for h in ("function stopOn()", "function noticeStops()"))
     tick_line = [line for line in text.split("\n") if line.strip().startswith("var TICK_DEFAULT")][0]
     notice_line = [line for line in text.split("\n") if line.strip().startswith("var NOTICE_STOPS")][0]
@@ -4226,6 +4598,7 @@ function num(h) { return parseInt(String(h).split(':')[1], 10); }
 function placeLink(pl) { placed.push([pl.q, pl.r]); const s = el('span', ''); s.appendChild(el('button', 'ref', '<' + pl.q + ',' + pl.r + '>')); return s; }
 function act(tool, args, done, home) { calls.push([tool, args]); return Promise.resolve(true); }
 function readPlan(n) { read.push(n); }
+var opened = []; function openPaper(kind, o) { opened.push([kind, o]); } function placeOf(pl) { return { x: pl.q, z: pl.r }; }
 function slip(from, stamp, title, body, decide, into) { const a = el('article', 'slip'); a.appendChild(el('span', 'from', from)); (into || { appendChild() {} }).appendChild(a); return a; }
 function rich(tag, cls, text) { return el(tag, cls, text); }
 """ + helpers + "\n" + tick_line + "\n" + notice_line + "\n" + block + "\n" + stops + """
@@ -4240,8 +4613,10 @@ function main(x) {
   out.offered = bs.map(b => b.textContent); out.pressed = bs.map(b => b.attrs['aria-pressed'] === undefined ? null : b.attrs['aria-pressed']);
   out.offerText = offer.textContent; out.disabledAfter = [];
   const destroy = bs.filter(b => b.textContent === 'DESTROY THIS FORCE')[0], shadow = bs.filter(b => b.textContent === 'SHADOW IT')[0];
-  click(destroy); out.afterDestroy = JSON.parse(JSON.stringify(calls)); out.disabledAfter.push(destroy.disabled === true);
-  click(bs[2]); click(shadow); out.afterShadow = JSON.parse(JSON.stringify(calls)); out.pressedAfter = bs.map(b => b.attrs['aria-pressed'] === undefined ? null : b.attrs['aria-pressed']);
+  // Each button opens the paper (stage 6); what is signed with nothing set on it is the order its entry holds, which the staff reads and the page approves: the call as the card once made it.
+  const sent = o => calls.push(['set_intent', ends(o[1].target)[o[1].first][1]]);
+  click(destroy); out.opened = [JSON.parse(JSON.stringify(opened[0][1]))]; sent(opened[0]); out.afterDestroy = JSON.parse(JSON.stringify(calls));
+  click(shadow); out.opened.push(JSON.parse(JSON.stringify(opened[1][1]))); sent(opened[1]); out.afterShadow = JSON.parse(JSON.stringify(calls));
   // the paper, the rings, the words
   out.papers = x.papers.map(i => shown(i)); out.placed = placed.slice();
   out.rings = x.states.map(s => followRings(s));
@@ -4316,9 +4691,12 @@ def a_force_ordered(report_sample=None):
     slips = [{"thing": "contact_lost", "day": 6, "words": lost_words}, {"thing": "force_not_found", "day": 7, "words": ended_words}, {"thing": "follows_other_sort", "day": 5, "words": other_words}]
     said = run_in_node(follow_code(text), {"events": REFUSAL_EVENTS, "contacts": [held], "state": states[0], "papers": papers, "states": states, "told": told, "reports": reports, "slips": slips})
     # 1. where it is
-    check(said["offered"][0] == "DESTROY THIS FORCE" and said["offered"][-1] == "SHADOW IT" and said["offered"][1:-1] == ["WITHIN 80 MILES", "WITHIN 160 MILES"],
-          f"the card of a held contact has DESTROY THIS FORCE with the choice of 2 or 4 hexes round, then SHADOW IT ({said['offered']})")
-    check(said["pressed"][1:3] == ["true", "false"], "the distance chosen is 2 hexes until the player chooses 4")
+    check(said["offered"] == ["DESTROY THIS FORCE", "SHADOW IT"],
+          f"the card of a held contact has DESTROY THIS FORCE and SHADOW IT and no choice of the distance beside them, which is chosen in the paper (stage 6) ({said['offered']})")
+    check(said["opened"][0]["first"] == 0 and said["opened"][1]["first"] == 1 and all(o["target"]["kind"] == "contact" and o["target"]["name"] == "the enemy force" and (o["target"]["q"], o["target"]["r"]) == (8, 0) and o["target"]["contact"]["contact"]["handle"] == "contact:1" for o in said["opened"]),
+          f"each button opens the paper of the contact, the first for destroy and the second for shadow ({said['opened']})")
+    check("function followDistance() { return $('o-follow-4').checked ? 4 : 2; }" in text and "if (e[1].intent_kind === 'destroy_force') args.distance = followDistance();" in cut_function(text, "  function askPreview() {")
+          and "$('o-follow-2').checked = true;" in cut_function(text, "  function openDraft(best, first) {"), "the distance chosen is 2 hexes until the player chooses 4 on the paper, and the staff is asked with the one chosen")
     wrapper = [line for line in text.split("\n") if "cardContact = function (t) { var r = c.apply" in line]
     check(len(wrapper) == 1 and wrapper[0].index("ordersHere(watersAt(t.contact.place))") < wrapper[0].index("insertBefore(followOffer(t.contact), kvs.nextSibling)")
           and "!WATCH && !M.over && !playing" in wrapper[0], "the two orders are put above the orders on the contact's waters, under the facts of the contact")
@@ -4326,12 +4704,12 @@ def a_force_ordered(report_sample=None):
           "no other card offers them: the call is in the card of a held contact alone, and not in the card of a contact no longer held, a place, a force or a base")
     # 2. what is sent
     check(said["afterDestroy"] == [["set_intent", {"intent_kind": "destroy_force", "contact": 1, "distance": 2, "search_only": False}]],
-          f"DESTROY THIS FORCE sends one order, destroy a force, with the contact's number, 2 hexes and search only off ({said['afterDestroy']})")
-    check(said["afterShadow"][1:] == [["set_intent", {"intent_kind": "destroy_force", "contact": 1, "distance": 4, "search_only": True}]] and said["pressedAfter"][1:3] == ["false", "true"],
-          f"SHADOW IT sends the same with search only on, at the distance chosen ({said['afterShadow'][1:]})")
+          f"DESTROY THIS FORCE's order, signed with nothing set on the paper, is one order, destroy a force, with the contact's number, 2 hexes and search only off ({said['afterDestroy']})")
+    check(said["afterShadow"][1:] == [["set_intent", {"intent_kind": "destroy_force", "contact": 1, "distance": 2, "search_only": True}]],
+          f"SHADOW IT's the same with search only on, at 2 hexes until 4 is chosen on the paper ({said['afterShadow'][1:]})")
     check(all("hex" not in c[1] for c in said["afterShadow"]), "neither sends a hex")
     offer_src = cut_function(text, "function followOffer(c)")
-    check(offer_src.count("act('set_intent'") == 1 and "api(" not in offer_src and "approve" not in offer_src and "preview" not in offer_src, "no other call is made to give the order: the one call of set_intent")
+    check("act(" not in offer_src and "api(" not in offer_src and "approve" not in offer_src and "preview" not in offer_src and offer_src.count("openPaper('staff'") == 1, "the card makes no call: it opens the paper, which the staff reads and the one approve signs (stage 6)")
     # 3. at any hour
     check("clock" not in offer_src and "dusk" not in offer_src and "acts" not in offer_src.lower(), "both are shown at every stop, with no test of the hour")
     check(text.count("contact: c.contact, distance: c.distance, search_only: c.search_only") == 2, "an order signed is said, with the force it names, in SIGNED and in the orders, with the hour the staff acts on it")
@@ -4385,7 +4763,7 @@ def a_force_ordered(report_sample=None):
           f"it names the force by the report the order was given on, as the paper does, and says we no longer hold it ({refused[0]['words']})")
     check(not re.search(r"\w+:\d+|\bcontact\b|\bintent\b|\d+ (hex|point)", " ".join(r["words"] for r in refused)) and re.search(r"\bWe\b", refused[0]["words"]),
           "it gives no number as a handle, no intent and no hex count, and the staff speaks as we")
-    check("if (r.clock.at === '0600') lastNotices = lastNotices.concat(await duskRefusals(r.clock.day))" in text and "duskRefusals(M.day)" in text and "GIVEN_ON[n] = { place: c.place" in text, "the page reads the dusk's refusal where the clock reaches the dusk, by a pulse or by a day, and keeps the report an order was given on")
+    check("if (r.clock.at === '0600') lastNotices = lastNotices.concat(await duskRefusals(r.clock.day))" in text and "duskRefusals(M.day)" in text and "GIVEN_ON[ge[1].contact] = { place: draft.contact.place, distance: followDistance()" in text, "the page reads the dusk's refusal where the clock reaches the dusk, by a pulse or by a day, and keeps the report an order was given on")
     # 10. the stops
     for stop, words in (("follows_other_sort", "a carrier where there was none, or none where there was one"), ("contact_lost", "a force lost"), ("force_not_found", "an order against a force ended")):
         check(f'<label class="notice"><input type="checkbox" id="stop-{stop}"> {words}</label>' in text, f"the panel has the stop {stop}: {words}")
@@ -4464,8 +4842,13 @@ def a_force_followed_through_a_bridge(sim_cli, port):
             check(first["offered"][0] == "DESTROY THIS FORCE" and first["offered"][-1] == "SHADOW IT", f"on the first evening its card has both buttons ({first['offered']})")
             sent = first["afterDestroy"][0]
             check(sent[0] == "set_intent" and sent[1] == {"intent_kind": "destroy_force", "contact": 1, "distance": 2, "search_only": False}, "the order given at 2 hexes is the page's own call")
-            answer = call(sent[0], sent[1])
-            check(answer["status"] == "queued", f"the staff takes it in ({answer['summary']})")
+            # Stage 6: the order is read by the staff and signed as the paper signs it, one preview approved; what is queued is the one order the card's button sent.
+            reading = call("preview", dict(sent[1], command=sent[0]))
+            check(reading.get("status") != "refused" and (reading.get("with_change") or {}).get("tree", {}).get("sub_intents"), "the staff reads an order against a contact that is held, and its reading has a tree")
+            answer = call("approve", {"preview": reading["preview"]})
+            check(answer.get("status", "queued") == "queued" and not answer.get("limits_queued"), f"the staff takes it in ({answer})")
+            entries = call("queued")["entries"]
+            check([e["command"] for e in entries] == [dict(sent[1], intent=answer["intent"], kind="set_intent")], f"what is queued is the one set_intent the card's button sent, with no limit ({[e['command'] for e in entries]})")
             call("set_leave", {"leave": "prepare", "given": True})
             call("set_leave", {"leave": "launch", "given": True})
             stops = played(at_start, {"intents": []})["defaultStops"]
@@ -7407,7 +7790,7 @@ def the_supply_orders_two_numbers(bridge):
           and "Keep it supplied, 30 days" not in text and "['Keep it supplied', { intent_kind: 'keep_supplied'" in text,
           "O1: the paper has the row o-supply with o-floor (1 to 99, empty) and o-interval (1 to 99, empty), their words and \"left to the staff: 15 days\"; the end reads \"Keep it supplied\"")
     check("$('o-supply').hidden = !on" in text and "function supplyChosen()" in text and "e[1].intent_kind === 'keep_supplied'" in text
-          and "showPatrol(); showSupply(); drawMarks(); endChanged();" in text and "e.target.id === 'o-floor' || e.target.id === 'o-interval'" in text and "{ showSupply(); askPreview(); }" in text
+          and "showPatrol(); showSupply(); showFollow(); drawMarks(); endChanged();" in text and "e.target.id === 'o-floor' || e.target.id === 'o-interval'" in text and "{ showSupply(); askPreview(); }" in text
           and "$('o-floor').value = ''; $('o-interval').value = '';" in text,
           "O2: the row is shown where the end chosen is keep_supplied and hidden for every other, by the path that shows o-patrol; a change of either input asks the reading again")
     code = ("".join(cut_function(text, h) + "\n" for h in ("  function supplyFloor(", "  function supplyInterval(", "  function addSupplyNumbers(", "  function commas(n)", "  function dayCount(", "  function suppliedWords("))
@@ -9151,6 +9534,7 @@ def main():
     a_read_that_fails()
     choosing_on_the_chart()
     one_way_to_pick()
+    every_order_has_a_paper()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()

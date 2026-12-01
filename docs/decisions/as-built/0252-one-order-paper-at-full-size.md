@@ -602,3 +602,133 @@ Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a c
 ### The check's two bounds of time, loosened on the architect's word (Dec 1, 2026)
 
 `main`'s own run on the merge of stage 5a failed at K16, "each call returns in under 50 ms (the slowest took 98.89 ms)", on a shared runner, the same check having held on the pull request's run and on every run before; the deploy was skipped for it. F14 has the same bound. Both now make each call five times and hold its best time to 250 ms, by a note of this day in each statement. A bound of time in this check is to catch a list or a pick grown slow enough for a player to feel, and not to measure the machine it runs on; no other check of `table/check_screen.py` holds a time.
+
+## Stage 6: every order to the staff on the paper, as planned (Dec 1, 2026)
+
+Written by the architect with the statements, before any code: V1 to V13 in `every_order_has_a_paper` in `table/check_screen.py`, with notes of that day in `the_paper_reads_as_the_order` (A9), `the_face_and_the_fold` (B5), `one_paper_for_every_order` (Q3) and `the_paper_at_three_sizes` (T4). Class 2, the table alone; no crate changes. The designer's answer to question 2 is its leave: an order against an enemy force opens the paper.
+
+Three things settled from the code before the statements:
+
+1. **`preview` takes an order against a contact.** Tried through a bridge on the Eastern Solomons: `set_intent` of `destroy_force`, with `search_only` and without, is read as any order; for a contact not held it answers "refused", "contact N is not held: the commander's picture holds no contact of that number". So no mend to a crate is needed, and a contact lost while the paper is open is a reading refused, said in the page's own words for it, "We no longer hold the report of the force." A preview of a contact that is held was not made, since the game tried held none: it is the developer's first job, and the stage stops if the staff's reading of one has no tree.
+2. **The force of a carrier's or a station order is a blank of THE ORDER,** in the one form of a line and registered for the list and the chart as any line that takes one. It is the order's own key and no limit, so it is not in FORCES. The card offers each kind once, "Operate carriers from here" and "Station a surface force here", and the heading says the kind and the waters.
+3. **A station order has a left column** once its force is a line of THE ORDER, and is no longer one column at a wide window.
+
+What else is settled:
+
+- **A contact's card keeps its two buttons and their words;** the choice of the distance leaves the card for the paper, where it is "Round the force", within 80 or 160 miles.
+- **The strip of a contact says what its card says** (how many ships, what the heaviest was taken for, how old the report is) and nothing more of the enemy.
+- **The heading of an order against a contact has no distance,** which is a blank; signed, the order is said with it, by the function that says it now. It is the difference a deny has (row 88 of `docs/rules/differences.md`), the table's own, and takes no row.
+- **What is signed is one approval of a reading,** as every order to the staff; with nothing set on the paper, what is queued is the command the card's button sent.
+
+The checks the record named for this stage that quote the card's buttons or open one of these orders by its button (`orders_on_the_card`, `follow_code`, `a_force_ordered`, `a_force_followed_through_a_bridge`, `a_refusal_at_dusk_through_a_bridge`, `the_empty_floor`, `the_orders_of_rung_three`, `the_staffs_reading`, `the_limits_on_the_paper`) are restated by the developer in quotation and in how they open the order, and listed here; what each holds of what reaches the engine is not changed.
+
+### What is judged by eye in stage 6
+
+**First, before any code:** through a bridge, a game in which the seat holds a contact (the check's own, `a_force_followed_through_a_bridge`, has one): `preview` of `destroy_force` and of the shadow for that contact, and what `with_change` holds (a tree, what it would hand in, its reason). If it holds no tree, stop and report.
+
+**Then, at 1440, 1160, 760 and 400 px, with pictures saved as files:** a contact's card with its two buttons and no distance; the paper of DESTROY THIS FORCE (the strip, Round the force, FORCES unanswered, LIMITS, the reading) and of SHADOW IT; a force named from the chart for it; signed, and its line under SIGNED and YOUR ORDERS as before; a contact lost: an order drafted on a contact, the clock run until it is lost with the draft torn up and drafted again from a card that no longer offers it, and, where the game lets a paper stay open, the refusal's words; a card of open water with "Operate carriers from here" and "Station a surface force here" once each on the 39 days; the carrier's paper with the three likeliest forces, one named from the row, from the list and from the chart; a station order in two columns at 1440; each signed, with what is queued read from SIGNED.
+
+## Stage 6, as built (Dec 1, 2026)
+
+Built by a developer against V1 to V13 (`every_order_has_a_paper`) and the dated notes in A9, B5, Q3 and T4, in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`. No crate changed. Pictures are in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/` and named `mcp-Claude_Browser-blob-<n>-<tail>.jpg`.
+
+### The first job: the staff's reading of a held contact
+
+Through a bridge on the table's copy of scenario 133, game A (the check's own; the seat holds contact 1 at (8,0), 2 ships, taken for cruisers): `preview` of `set_intent` with `intent_kind: destroy_force`, `contact: 1`, `distance: 2`, with `search_only` false and true. Both are read as any order is: no `status` (a refusal has `status: "refused"`), `preview` 1 and 2, `intent` 1, `command` echoing `{contact, distance, intent, intent_kind, kind: "set_intent", search_only}` (the page's `draftTop` now reads the distance and the force from it), and a `with_change` of `binds, commands, first_day_below, next_run, no_orders, orders, reason, runs, tree, would_hand_in`. The tree is the one every order has: `arcs`, `groups`, `sub_intents` (destroy: one task, "strike_ships" from base 1, with the bomber group; shadow: one task, "search_waters" from base 1, with the flying boats and an arc of 040 to 140 degrees, 600 nm), `no_orders`, `note`. So the paper's reading has a tree to draw and does: "The staff would take it up in these tasks:" with "Strike ships from base 1" and "Search the waters from base 1". Signed through the page: one `set_intent` queued, `{contact: 1, distance: 4, intent: 1, intent_kind: "destroy_force", kind: "set_intent", search_only: false}` where 160 miles was chosen on the paper, no limit.
+
+### What was built (`table/index.html`)
+
+- **`followOffer` (V1):** two buttons, DESTROY THIS FORCE and SHADOW IT, no `act(`, no choice of the distance; each calls `openPaper('staff', {target: {kind: 'contact', contact: c, name: 'the enemy force', q, r, v}, first})`. Where an order holds the contact the card says it and links it, as before.
+- **`ends(target)` (V2, V9):** a contact target gives the two entries (`distance: 2`); waters give, after the patrol's entry, "Operate carriers from here" (`{intent_kind: 'operate_carriers', hex}`) once where the side has a force whose mission is 'carrier' and "Station a surface force here" (`{intent_kind: 'stand_at', hex}`) once where it has one of 'surface_combat'; neither has a `task_force`.
+- **`draftHeading` (V3):** one new line for `destroy_force`: "Destroy" or "Shadow" "the enemy force reported at " and `hexWords` of the place. The carrier's and the station order's headings are what the function already said of the words with the force taken out ("Operate carriers from the waters about ...", "Station a surface force in the waters about ...").
+- **THE ORDER (V4, V9):** the row `o-follow` ("Round the force", radios `o-follow-2` (chosen) and `o-follow-4`, whose words `showFollow` sets to `round(2)` and `round(4)`; `followDistance()`); `o-force`, the blank of the force, drawn by `drawOrderLine` with `lineBody` as a line of the one form: key `'force'`, name "The force", takes one, `bys: []`, the three likeliest (`least` 3), `lineItems('force')` from `limForces(kind)` (the side's task forces of the mission, by `farFrom` the waters then by name, each with a force's facts), registered in `listLine.force`, held in `draft.force`. `drawLimits` calls it, so any redraw of the paper redraws the blank and its registration; `dropPaper` empties it. `showParts` counts `o-follow` and `o-force` among THE ORDER's blanks, so a station order has a left column and is no longer `single`.
+- **`stripWords` and `stripTarget` (V6):** the contact case, "N ships", "taken for X" (one ship) or "heaviest seen X", and `pulsesOld`.
+- **`missing(kind, lim, floor, force)` (V10):** 'force' first for the two kinds where `force === null` (strictly: a call with no fourth argument is as it was); `draftForce()` is passed by `limAsk`, `limNeeds`, `askPreview`, `kindLine`, `sourceLine` and `needLine`. `NEEDS_WORD.force` is "a force"; `NOT_NAMED.force` is "No force named yet." (`need-force`).
+- **`askPreview` (V7, V10):** `args.distance = followDistance()` for `destroy_force`; `args.task_force = draft.force` for the two kinds. Nothing else of what it sends changed.
+- **`draftSet` (V11):** the scope 'order': the change, `drawOrderLine`, `limNeeds`, `limAsk`; quiet (a pick) the change alone. `endPick` ends a pick of the force through `'order'`.
+- **`refusalWords` (V8):** `[/contact \d+ is not held/ ...]` gives "We no longer hold the report of the force."
+- **`signStaff` (V7):** before the `approve`, for an order against a contact, `GIVEN_ON[contact] = {place, distance, search_only}` as the card set it. `draftTop` takes the distance, the force, the contact and `search_only` from the reading's `command`, so the reading's root line is said as the order is.
+- **V12:** `endsInForce(e, target)` gives every order in force of the kind at those waters; `ordersHere` says each as a line with its link (`doingWords`, as before) and still offers the kind.
+- **The style:** the force's line is drawn in `#o-force`, with copies of the rules `#p-face` has for a line (each as a rule of its own after the original, so no existing rule's text changed), and `#paper #o-follow .fl { flex: 0 0 auto; }`.
+- **Words that went:** the buttons "Operate Task Force N from here" and "Station Task Force N here", the choice of the distance on the card, and the two sentences said when an order against a force was signed from its card.
+
+### Choices the statements left open
+
+1. `ends` entries for a contact end in `null`, as the others do.
+2. A signed order against a force is said, as any order is, "Signed: order N. The staff takes it up at 1800."; its line under SIGNED and YOUR ORDERS is as it was.
+3. `GIVEN_ON` is set when SIGN AND SEND is pressed, before the `approve` answers (the card set it before its `act` answered); a refused signing leaves it, as the card did.
+4. The `o-force` blank's rules are copies of `#p-face`'s, since FORCES and THE ORDER are two parts of the paper and the line is one form; the alternative, moving the blank under `#p-face`, is not the architect's list.
+5. A change of the distance asks the staff through `limAsk` (a moment's wait, the old reading may not be signed meanwhile), as a limit's change does; `showFollow` only shows the row and its words.
+6. A station order or a carrier's order is not read by the staff until the force is named; the foot says "Not yet given: a force." and the reading's place is empty, as for a supply order without its floor.
+
+### Existing checks touched
+
+Quotation or the way an order is opened only; what each holds of what reaches the engine is unchanged, and `a_force_followed_through_a_bridge` now holds more of it (below).
+
+- `follow_code` (harness): cuts `ends`, stubs `openPaper` and `placeOf`; a click of a button now records what `openPaper` was given, and the call "the card's button sent" is read from `ends(target)[first][1]`, which is what the paper signs with nothing set.
+- `a_force_ordered`: the offered buttons (two, no distance), what each opens (target, first), what is sent with nothing set (the same keys, distance 2), the distance chosen on the paper (quotation of `followDistance`, `askPreview` and `openDraft`), the card calls no `act(`, and the quotation of `GIVEN_ON` (`GIVEN_ON[ge[1].contact] = { place: draft.contact.place, distance: followDistance(), ...`).
+- `a_force_followed_through_a_bridge`: the order is read by `preview` (it has a tree) and signed by one `approve`; what is queued is the one `set_intent` of the card's keys, with no limit.
+- `one_order_paper`: `openPaper('staff'` is in the page three times (the card's orders, the trial's hook, the contact's buttons).
+- `the_paper_reads_as_the_order` (A9): the two force headings are the new two, and the two headings of an order against a contact are added; the harness cuts `hexWords`.
+- `the_face_and_the_fold` (B11), `every_limit_is_the_commanders` (E4), `the_empty_floor` (C5): the quotations of `missing(...)` gain `draftForce()`; the harnesses stub `draftForce` (`choosing_from_a_list`, `every_line_that_names_a_unit` and `choosing_on_the_chart` likewise) and `drawOrderLine` where they run `drawLimits`.
+- `one_paper_for_every_order` (Q3): the harness's list of the paper's ids gains `o-follow` and `o-force`.
+- `the_paper_at_three_sizes` (T4): the harness's list gains the two; the station case shows `o-force` and is not single (the dated note), and the old case with nothing shown (`staleStation`) is as it was.
+- `choosing_on_the_chart` (K4): the quotation of `endPick`'s `draftSet(`.
+- `the_supply_orders_two_numbers` (O2): the quotation of `openDraft`'s calls gains `showFollow()`.
+
+Not touched, and holding as they were (run in the whole): `orders_on_the_card`, `a_refusal_at_dusk_through_a_bridge`, `the_empty_floor` but for C5, `the_orders_of_rung_three`, `the_staffs_reading`, `the_limits_on_the_paper`. None of the older checks *states* a button or a signing word this stage changes in its doc comment.
+
+### Judged by eye
+
+Through a bridge on the table's copy of scenario 133 (game A for the contact, game B, where a report is dropped after 2 pulses and orders may be given inside a day, for the loss) and on the 39 days (one game, the Allies):
+
+1440 px: a contact's card with its two buttons and no distance `...1796118870009-oj14lg.jpg`; DESTROY's paper unanswered (the strip, Round the force, FORCES with "No ship named yet.", LIMITS, "Not yet given: ships and forces, air groups.") `...1796118875317-philwh.jpg`; answered, with the reading `...1796118883127-ot6x85.jpg`; SHADOW at 160 miles, re-asked, the reading a wider arc `...1796118928155-cckefw.jpg`; signed, "Order: Shadow the enemy force reported at 12°00′S 165°27′E (8, 0), within 160 miles" under SIGNED and the order's rings on the chart `...1796118935494-wrf97o.jpg`; the card of the contact once an order holds it, "Shadow the enemy force ... · Order 1" `...1796118943117-sl98vq.jpg`; the open water's card on the 39 days with "Operate carriers from here" and "Station a surface force here" once each `...1796118976150-fmjj3t.jpg`; the carrier's paper empty, "No force named yet." `...1796118982501-vg7x49.jpg`; named from the row, the reading `...1796118996545-lmvpjk.jpg`; from the list, one named takes off the other `...1796119002638-ldvila.jpg`; from the chart, the slip with the force's place, a touch on the tile showing the two forces there `...1796119011972-n2qfve.jpg`, `...1796119036896-o6s1mj.jpg`, one ticked and the paper back `...1796119044639-hjhh06.jpg`; signed, queued `{hex, intent, intent_kind: "operate_carriers", kind: "set_intent", task_force: 2}`, and its line under SIGNED `...1796119053196-pwaz93.jpg`; a station order in two columns `...1796119065990-pw0j8g.jpg`, signed, queued `{hex: [-7, 5], intent_kind: "stand_at", task_force: 4}`, both lines under SIGNED `...1796119077765-gk8v12.jpg`; after a day, the card at the waters of the carrier's order says "Operating Task Force 11 from here · Order 1" and offers both kinds again `...1796119119001-g5neze.jpg`; a contact lost with the paper open, the reading "The staff refuses it: We no longer hold the report of the force.", SIGN AND SEND waiting `...1796119209796-eztrf7.jpg`, and after the clock the contact's card, "This contact is no longer held ..." `...1796119229664-52aqfo.jpg`.
+
+1160 px: the carrier's paper in two columns `...1796119150706-li7p4w.jpg`; DESTROY with air groups named `...1796119332581-jmwnl8.jpg`. 760 px: the carrier's paper, one column, the window's whole `...1796119153970-vnvtpm.jpg`; DESTROY `...1796119331793-gtm86e.jpg`. 400 px: the contact's card `...1796119301246-jj1wad.jpg`; DESTROY `...1796119313828-m1dque.jpg`; the pick of air groups from the chart (the slip, ALL IN VIEW) `...1796119321863-zl3o9a.jpg`; the carrier's paper `...1796119158138-gy2jyu.jpg` and its pick of the force from the chart `...1796119165748-eluhmp.jpg`.
+
+### Found on the way
+
+- **The tile, not the ring, is touched.** A touch on a force's ring from the chart said "Nothing offered lies there." until the touch was on the force's tile; as the architect ruled for K9 (the tile first).
+- **The card at 400 px** lies against the window's left edge (no gutter); not changed by this stage.
+- **SIGNED says "the carrier force"** for a signed operate-carriers order from before the day, with no name; as the queue entry is worded, as it was.
+- **YOUR ORDERS says "Station Placeholder night force B at ..."** for a signed station order on the 39 days; the name is the game's, as it was.
+
+### Not done or not verified
+
+- DESTROY/SHADOW papers at 1160 and 760 were seen with air groups named, not with the reading open.
+- A contact lost: the paper stays open only where the clock is moved by something else, as game B allows; the clock was run by a call through the bridge, and the contact's card after the loss was drawn after the page's own NEXT PULSE.
+- The station order at 1160, 760 and 400 px was not drawn (the carrier's paper, the same blank, was).
+- `python3.12 table/check_screen.py --port 8850`, on the final files, "all held (2205 checks)" (2127 before; 78 more: the 45 checks of `every_order_has_a_paper`, the two that each of its runs in node adds, and the new asserts of the restated ones). A first run on the same files went through a wrapper that goes on past a failed check instead of stopping: no check failed in it, and it ended "all held (2205 checks)".
+
+### The architect's rulings on the build of stage 6 (Dec 1, 2026)
+
+Read at the manager's merge of `main`: the developer's commits against V1 to V13 and the notes of A9, B5, Q3 and T4, the body of `every_order_has_a_paper` against its statements, every older check he restated, the documents and his account of the pictures.
+
+1. **What reaches the engine is what reached it,** and the checks hold it. For an order against a contact the page's own `askPreview` is held to send the card's keys with the distance chosen and no `task_force`, and the game through a bridge is held to queue, after one `preview` and one `approve`, the one `set_intent` the card's button sent, with no limit. A carrier's and a station order send `task_force`, `hex` and their kind as before. `follow_code` reads "the call the button sent" from the entry the button opens, which is what is sent when nothing is set on the paper.
+2. **The first job found what was hoped:** the staff reads an order against a held contact as any order, with a tree, and the stage did not stop.
+3. **The older checks were restated rightly.** `a_force_ordered` no longer holds a distance chosen on the card, since there is none: the distance is 2 until the paper's choice is 4, and V4 and V7 hold that. T4's case of a station order says "not single", as its note of this stage has it, and its case of a paper with nothing at its left still says single. `orders_on_the_card`, `a_refusal_at_dusk_through_a_bridge`, `the_orders_of_rung_three`, `the_staffs_reading` and `the_limits_on_the_paper` needed nothing and hold.
+4. **The developer's choices stand:** the fourth argument of `missing` tested for null and nothing else; a change of the distance asked through `limAsk`; `GIVEN_ON` set as SIGN AND SEND is pressed, as the card set it; the force's blank outside `p-face` with the rules of a line of its own.
+5. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip is in the line below.
+
+Not drawn by anyone: a station order at 1160, 760 and 400; DESTROY and SHADOW at 1160 and 760 with the reading open.
+
+Found by the developer and older than the stage, each to the mend that follows it (the architect's rulings on what the tester found, below): YOUR ORDERS says "Station Placeholder night force B", a word a player is never to read; SIGNED says "Operate the carrier force from" with no force named.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip after the merge of `main`: "all held (2205 checks)".
+
+### The architect's rulings on what the tester found on stage 5b, and four small mends (Dec 1, 2026)
+
+A tester tried stage 5b by hand with real clicks and keys. What passed: Escape from the keyboard in all five picks; a march and a station at 1160 and 760; a pick from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; the table in its place after a window is made narrow. What did not, and the ruling on each. The mends are the architect's, on a branch of their own cut from stage 6's tip, `claude/order-paper-pick-mends`, with a dated note in each statement they touch.
+
+1. **A touch straight after a card closes missed, the chart still moving under it: mended.** The view moved a share of what was left at each frame drawn, so on a page that draws few frames it took seconds. It moves by the time gone now (J11's note): the same third of a second on any machine. The chart still moves when a card closes, since it is centred on the part nothing covers; what was wrong was how long it took.
+2. **At 1160 px the slip lay over the Staff button: mended.** From 1100 px the slip's right edge is 280 px from the window's (K5's note). Seen at 1160: the slip ends 100 px short of the menus.
+3. **A long order's heading was cut out of the slip's title: mended.** The title has the slip's full width from 1100 px and runs to two lines (K5's note). Seen at 1160 with a patrol's heading: said whole.
+4. **At 400 px a card's lower buttons lie under the chart's controls: held in open work.** It is the card's and older than this record's stages; it is taken up with the card's own layout at a narrow width, with the card that has no gutter at its left.
+5. **"Placeholder" in YOUR ORDERS: mended.** `sayIntent` said a carrier's and a station order with the force's name as the file has it; it says it through `cleanName` now, as every other name on the table is said. A player never reads that word.
+6. **SIGNED says "Operate the carrier force" with no force named: held in open work,** as a small mend: the entry names its force and the line that says it does not find her.
+7. **A ring that moved at 400 px when the slip grew:** the view does not follow the slip's height (`slipBase`), and the architect could not make it move; the likeliest cause is the first fault, the view still on its way when the place's rows came. It is tried again with the first mend in.
+8. **What the tester felt, which is no fault and is told to the designer:** a hold given from the chart alone took twelve touches, and for fifteen ships and seventeen air groups the list was quicker; the chart was quicker for the source. That is as it should be at that size. The chart earns its place where there are many places and the commander knows where his forces lie; ALL IN VIEW names what is in view and the count says how many that was.
+
+Tried by the architect in a browser at 1160 on the 39 days: the slip and the menus, and the title in two lines. Not tried by him: the view's ease on a slow page, which wants the tester's five touches again; "Station Night force B" in YOUR ORDERS.
+
+`python3.12 table/check_screen.py --port 8880`, on the tip of the mends with every change in: "all held (2205 checks)".
