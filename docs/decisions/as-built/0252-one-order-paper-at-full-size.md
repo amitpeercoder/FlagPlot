@@ -861,3 +861,24 @@ Read at the manager's merge of `main`, which brought decision 0248: the develope
 Not seen by anyone: a watched game's plan's paper and an ended order's (held in node); an order against a force with the box mended, in a real game; the draft beside the order in force.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with `main` as the manager merged it (decision 0248) and every ruling in, the release `sim-cli` built there: "all held (2263 checks)".
+
+## Stage 7b: the landings of his, as planned (Dec 1, 2026)
+
+Written by the architect with the statements, before any code: YP1 to YP12 in `the_landings_of_his_read_as_the_paper` in `table/check_screen.py`, with notes of that day in `limits_stand_open` (L2), `one_paper_for_every_order` (Q8), `the_paper_at_three_sizes` (T4), `every_line_that_names_a_unit` (G4, G5), `your_plan_on_the_order_paper` (P6), `the_plan_paper_marks_whose_line` (W6), `a_reason_leads_to_his_line` (R3, R5) and `an_order_in_force_reads_as_its_paper` (IF11, IF12). Class 2, the table alone; no crate and no document of the rules changes. It is as "Stage 7b" under "Stage 7, as planned" has it, with these settled:
+
+1. **The order the lines are shown in is `LANDING_SHOWN`:** By the end of; Ships and forces, Land units, Supplied from; Risk, Not before, Wait for, After, Knowledge. What is sent is made by the model from the limits and not from this list, and `LANDING_LINES` is left as it is.
+2. **On the landing's own paper** By the end of stands under the paper's sentence in THE ORDER, the three in FORCES and the five in LIMITS. The part headed "THE LANDING · ..." goes, with its line of what is set: every line stands open on the paper. The foot says no line of the limits and there is no row of rank, as on a change of limits. The paper has two columns at a wide window.
+3. **In YOUR PLAN the nine lines stand under the landing's row, in that order, with no label between them.**
+4. **YOUR PLAN on the plan's paper has a row for a landing of his and for a take WRITE IT is offered for,** and none for a take of the staff's in force, which is the staff's and is in its tree. The rows are in the tree's order.
+5. **In the tree a landing of his keeps its line and its mark** and has no lines or buttons; a link to his landing leads to its row of YOUR PLAN.
+6. **Decision 0248 changes nothing here:** its waits are a supply order's, and stage 7a's `planKeys` has them. An operation's paper is that record's own step.
+7. **LEAVE TO THE STAFF stays** on a landing's set lines, as on the order's.
+
+### What is judged by eye in stage 7b, at 1440, 1160, 760 and 400 px, with pictures saved as files
+
+- **First, before any code, on 7a as merged:** an order against a force in force, with the box of what is followed (stage 7a's ruling 2: the four facts in two columns, at 1440 and 400); an ended order's plan's paper, if a game gives one; the draft of a supply order beside the same order in force.
+- **A draft to seize and hold an island on the 39 days:** a landing written, its nine lines in the new order, each set once (a force from the list and from the chart, a base, a day, Wait for, After, Knowledge with its days, Risk), the reading asked, a line refused and marked, signed; what is queued read from SIGNED, the same as before the stage for the same choices.
+- **The landing's own paper,** from WRITE IT on a plan that waits: the sentence and By the end of in THE ORDER, three lines in FORCES, five in LIMITS; two columns at 1440 and 1160, one at 760 and 400; the list and the chart from a line of FORCES and from Wait for; a line refused, marked where it stands; DRY RUN; signed.
+- **The plan's paper of that order:** YOUR PLAN between FORCES and LIMITS, a landing of his with its lines open and YOURS, a take with "left to the staff" and WRITE IT; CHANGE and LEAVE TO THE STAFF on a line, signed, the paper read again; GIVE IT BACK TO THE STAFF, its paper, signed, and the row saying "Given back to the staff from 1800." with no button; the tree with his landing's line and no buttons.
+- **The links:** "your landing at Lunga" in a reason and YOUR PLAN in a WHY, from the plan's paper and from a draft's reading; YOUR LIMITS "on your landing at Lunga": each at the row, marked.
+- **At 400 px:** a landing's row on the plan's paper with every line set: nothing cut off, the buttons in reach.

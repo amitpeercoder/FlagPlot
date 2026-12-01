@@ -954,6 +954,9 @@ def limits_stand_open():
     L2. `p-limits-sum` says "LIMITS" and nothing more on every paper: no function writes to it. (`limSummary` wrote the closed line
         there.) `p-plan-sum` is written as before: "YOUR PLAN \u00b7 " and the model's words on an order to seize and hold an
         island, "THE LANDING \u00b7 " and its words on the paper of a written landing.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: nothing writes "THE LANDING" there: a written landing's paper has no part YOUR PLAN,
+        and its lines stand in THE ORDER, FORCES and LIMITS (YP4 of `the_landings_of_his_read_as_the_paper`). On an order to seize and hold
+        an island `p-plan-sum` is written as before.)
     L3. On a new order to the staff LIMITS is shown for every kind: `endChanged` sets `$('p-limits').hidden = false` with no test of
         the kind. The page's text holds no `hasFold`. On the papers `limit`, `giveback`, `landing` and the four direct orders
         `p-limits` stays hidden, as now (B12 for the change of limits).
@@ -1250,6 +1253,8 @@ def one_paper_for_every_order():
         `p-limits-body`, as L4 has them; nothing of it changes but that `p-face` is in `p-forces`.
     Q8. YOUR PLAN is shown when it was (P1) and stands between FORCES and LIMITS. The landing's paper shows `p-plan` with its
         nine lines, as now, and neither `p-forces` nor `p-limits`.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the landing's paper shows `p-forces` and `p-limits` with its lines, By the end of
+        under its sentence in THE ORDER, and not `p-plan` (YP4 of `the_landings_of_his_read_as_the_paper`).)
     Q9. On the change-of-limits paper `drawLimits` draws a key of `FORCES_LINES` into `p-face` and any other key into
         `p-limits-body`; `openLimitPaper` shows LIMITS where the line changed is not a forces line; no row of rank is drawn, and
         `p-limits-line` stays hidden. On opening, the focus goes to the first control of the line, wherever it is drawn.
@@ -1549,6 +1554,8 @@ def the_paper_at_three_sizes():
         paper can have nothing there.)
         (Amended Dec 1, 2026, decision 0252, stage 6: a station order has its force in its left column and is no longer `single`: V9 of
         `every_order_has_a_paper`.)
+        (Amended Dec 1, 2026, decision 0252, stage 7b: a written landing has its limits in the right column and is no longer `single`
+        (YP4 of `the_landings_of_his_read_as_the_paper`). A give-back and a change of the forces are, as before.)
     T5. Between 760 px and 1159 px, and for a `single` paper, nothing of this stage applies: the paper is 400 px in one column by
         `.order`'s own rule, as A14 has it.
 
@@ -2080,12 +2087,16 @@ def every_line_that_names_a_unit():
         'only' and taking the last off sets it 'staff'. The units offered are what `landingRows` offers now (the task forces not
         away at the yard, by name; the land units, by name), each with the facts `itemFacts` gives a force or a land unit. Their
         lists are grouped as the forces lines' are (F10).
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the two lines are as they were, with their ids. On the landing's own paper they
+        stand in FORCES, and in YOUR PLAN after By the end of (YP2 to YP4 of `the_landings_of_his_read_as_the_paper`).)
     G5. A landing's Supplied from and its Wait for (`pl-HEX-source`, `pl-HEX-wait_for`), and Wait for in LIMITS (`lim-wait_for`): each
         takes one. Nothing named, the row says "As the order above" on a landing and "Not set" in LIMITS, the count and CHOOSE FROM
         THE LIST; with one named, its row with its tick, the count, the buttons and the way back the line has now. The units
         offered are what each offers now: the side's bases; and the task forces and then the land units, by name. No list of these
         three has a way to group. The lists that drop down for these lines are gone from the page: `planChoose` and `chooseLine`
         draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: as G4's note of that day: Supplied from stands in FORCES and a landing's Wait for in
+        LIMITS on its own paper.)
     G6. Each of those lines shows no row until a unit is named, but where it offers three or fewer, which it shows (`lineRows`
         with least 0, and F3's rule of three as mended), to six rows and "and N more", as F3 has
         it; the list of each opens in the paper's body, as F8 has it, from YOUR PLAN and from the landing's paper as from FORCES and
@@ -3786,13 +3797,18 @@ def an_order_in_force_reads_as_its_paper():
          of a landing of his is still found at that landing's line (`data-his`), until 7b.
 
     What does not change.
+         (Amended Dec 1, 2026, decision 0252, stage 7b: a limit of a landing of his is found at that landing's row of YOUR PLAN, still by
+         `data-his`: YP11 of `the_landings_of_his_read_as_the_paper`.)
     IF12. What CHANGE, LEAVE TO THE STAFF, a pursuit's choice, APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT
          FIRST send, key for key; the paper of a change of limits, the give-back's and the landing's; `hisBlock`, `hisLine`,
          `hisLineRows` and `writeBlock`, and so GIVE IT BACK TO THE STAFF, WRITE IT and a landing's own lines; every task's line,
          its mark YOURS or THE STAFF’S, its state, its WHY, YOUR LIMITS and YOUR PLAN in a WHY and where each link leads;
          `planAgain`; the plans paged from one to the next; SHOW ON CHART; how the paper is opened (YOUR ORDERS, THE ORDERS, a
          slip, a card, a link); the order paper, `#paper`, of which this stage changes nothing; no tool is asked anything new but
-         the strip's one `measure` (IF4), and no crate changes."""
+         the strip's one `measure` (IF4), and no crate changes.
+         (Amended Dec 1, 2026, decision 0252, stage 7b: IF1's order gains the part YOUR PLAN between FORCES and LIMITS, and `hisBlock` and
+         `writeBlock` no longer draw under a line of the tree: a landing's lines, GIVE IT BACK TO THE STAFF and WRITE IT stand in
+         YOUR PLAN (YP7 to YP10 of `the_landings_of_his_read_as_the_paper`).)"""
     print("-- an order in force reads as its paper", flush=True)
     import re
     text = page_text()
@@ -3981,6 +3997,104 @@ async function main() {
     check("act(tool, { plan: p.number }, done, row)" in plan and "act('withdraw_intent', { intent: root }, 'The order is withdrawn from 1800.', wl)" in plan and "whatIf(root, { limit: 'risk', risk: r }" in plan and "dryBox(dryFold, root)" in plan,
           "IF12: APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT FIRST send what they sent")
     check("showPlanOnChart(root)" in plan and "$('sheet-step').hidden = false" in plan and "roots[(at + 1) % roots.length]" in plan, "IF12: SHOW ON CHART and the paging between plans are as they were")
+
+
+def the_landings_of_his_read_as_the_paper():
+    """Decision 0252, stage 7b: the landings a commander writes read as the paper, on every paper that has them. The plan's paper of
+    an order in force gains the part YOUR PLAN, between FORCES and LIMITS, with a row for each landing; and a written landing's
+    nine lines stand in the paper's order wherever they are drawn, under the paper's own labels THE ORDER, FORCES and LIMITS on
+    the landing's own paper. By the page's text and by the page's own functions run in node. Written by the architect before the
+    build; the words and figures here are his and are changed by nobody else. What any command sends is what it sent, and in the
+    order it was sent.
+
+    Settled for it. The nine lines keep their names, their ids, their controls, what each offers and what each sends: only where
+    a line stands changes. On the landing's own paper they are divided among the paper's parts. Inside YOUR PLAN, on a draft and
+    on the plan's paper, they stand under the landing's own row in the same order with no label between them: THE ORDER, FORCES
+    and LIMITS said again inside YOUR PLAN would read as the paper's own parts. The order they are shown in is a list of its own,
+    `LANDING_SHOWN`; `LANDING_LINES` is the model's and is not reordered. Nothing a landing sends is behind a fold on any paper.
+    Decision 0248, which reached main beside stage 7a, gives a supply order three waits and changes nothing of a landing.
+
+    Every word a player reads that this stage adds: none. The label YOUR PLAN is the order paper's, and "left to the staff",
+    WRITE IT, GIVE IT BACK TO THE STAFF, CHANGE, LEAVE TO THE STAFF and "Given back to the staff from 1800." are where the tree
+    had them. Words that go: "THE LANDING · " and the line after it at the head of a landing's paper; and "LIMITS · "
+    with the line after it, the closed fold of a landing of his on the plan's paper.
+
+    The order the lines are shown in.
+    YP1. `LANDING_SHOWN` is ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge']: By
+         the end of, which is the landing's own blank; then what it is given with, Ships and forces, Land units, Supplied from;
+         then its limits in LIMITS' order, Risk, Not before, Wait for, After, Knowledge. `LANDING_LINES` is as it was, and so is
+         every function of the model that sends (`landingBodies`, `landingsSent`, `writtenUnder`, `writtenAlone`,
+         `refusedAlone`): a landing with every line set sends the bodies it sent, in the places it sent them, and a refusal at
+         a place in what was sent names the line it named.
+    YP2. A new function `landingParts(l)` gives the rows of one written landing as {the, forces, limits}: `the` the one row of By
+         the end of; `forces` the rows of Ships and forces, Land units and Supplied from; `limits` the rows of Risk, Not before,
+         Wait for, After and Knowledge, each in that order. Each row is the row `landingRows` made for that line, element for
+         element: its id (`pl-HEX-KEY` and the ids under it), its name, its control, what it offers, its way back AS THE ORDER
+         ABOVE, its registration for the list and the chart (G4, G5, K1), and the change it makes through `planSet`.
+         `landingRows(l)` is `the`, then `forces`, then `limits`: nine rows in `LANDING_SHOWN`'s order.
+
+    A draft's YOUR PLAN.
+    YP3. On a new order to seize and hold an island, a landing he has written shows its nine lines under its own row in
+         `LANDING_SHOWN`'s order (`planPlace` draws `landingRows(l)`), and nothing else of YOUR PLAN changes: the row's head, WRITE
+         IT, LEAVE IT TO THE STAFF, "left to the staff", `planHead`'s "YOUR PLAN · " and the model's words, what is marked
+         when a landing or a line of one is refused, and what the order sends with its landings under it.
+
+    The landing's own paper.
+    YP4. The paper of a landing written under an order in force (`openLanding`) has the paper's parts and no part YOUR PLAN:
+         THE ORDER holds the paper's sentence, as U6 has it, and under it the row of By the end of; FORCES (`p-face`, so `p-forces`
+         is shown) holds the three rows of `landingParts(l).forces`; LIMITS (`p-limits-body`, with `p-limits` shown) holds the
+         five rows of `landingParts(l).limits`, the risk first. `p-plan` stays hidden on it, and nothing writes "THE LANDING" to
+         `p-plan-sum`: the page's text holds no 'THE LANDING'. It draws no row of rank, and the foot's line of the limits stays
+         hidden, as on a change of limits (Q9). With a part in each column the paper is not `single`: at a wide window it is
+         two columns, THE ORDER and FORCES at the left, LIMITS at the right, and the staff's reading under both.
+    YP5. `drawLandingPaper` draws all three places from `landingParts`, forgets the landing's lines for the list first
+         (`forgetLines(true)`) and keeps the focus, as now. A line of the landing the staff refuses is marked `notsent` and
+         brought into view where it is drawn, in FORCES or in LIMITS or under THE ORDER; where the landing itself is refused the
+         paper's sentence is marked. `landingFocus(kind)` finds the line in the same three places ('forces' the first of ships,
+         land_units and source), marks it and brings it into view. The list and the pick on the chart open from a line of this
+         paper as they did (G6, K1), and DONE or a touch draws the line again where it stands.
+    YP6. What the paper asks and sends is U2's and U4's, unchanged: `preview` with the body `writtenAlone` gives, one `approve`,
+         `trial` with `preview` and `size`. Its heading, its head line "A LANDING OF YOUR PLAN · DRAFT", its strip (the
+         landing's place) and its foot's other lines are as they were.
+
+    YOUR PLAN on the plan's paper.
+    YP7. `readPlan` puts the part YOUR PLAN, `<div class="pp" id="plan-yours">`, its first child `<span class="pl">YOUR
+         PLAN</span>`, between `plan-forces` and `plan-limits` (IF1's order with this one part added), where the tree has a
+         landing of his (a task with `his`, as `hisLine` gives it) or a take the staff has yet to form for which WRITE IT is
+         offered (a task with `write`, as `writeLines` gives it for a plan that waits, where the seat may sign). It has a row
+         for each such task, in the tree's order; with none there is no part. It is drawn for a plan in force and for a plan
+         that waits, and in a game that is watched with no button in it.
+    YP8. A row is `<div class="planrow" data-hex="q,r">`, and for a landing of his it has `data-his="N"`, N the landing's number.
+         Its head, `<div class="planhead">`, holds the landing's name in bold (`landingCap(hex)`: "The landing at Lunga"), then
+         for a landing of his the mark `<span class="whose">YOURS</span>`, and for a take of the staff's the words "left to the
+         staff" and the button WRITE IT, with the id (`wl-HEX-write`), the label and the call (`openLanding(order, hex)`) it had
+         on the tree.
+    YP9. Under the head of a landing of his stand its lines, open, with no `<details>` and no `<summary>`: the rows `hisLineRows`
+         gives, in `LANDING_SHOWN`'s order (By the end of first and only where he gave a day), each the row it was: `<div
+         class="limrow" id="hl-N-KEY">` with its `data-key`, its `data-his`, its words, CHANGE (`hl-N-KEY-change`,
+         `openLimitPaper(N, key, false)`) and LEAVE TO THE STAFF (`hl-N-KEY-back`, `openLimitPaper(N, key, true)`), offered as W6
+         has them: the risk with CHANGE alone, the day with neither. Then "Given back to the staff from 1800." where a give-back
+         is queued, and GIVE IT BACK TO THE STAFF (`hl-N-giveback`, `openGiveBack`) where it was offered. W9 and W10 stand, read
+         of the row: while a give-back is queued the row offers none of them.
+    YP10. In the tree a landing of his keeps its line, its mark YOURS, its state, its WHY and the tasks under it, and has no
+         lines, no fold and no button of its own: `paperNode` appends neither `hisBlock` nor `writeBlock`. A take the staff has
+         yet to form keeps its line and has no WRITE IT there. The page's text holds no 'fold hisl' and no "'LIMITS · '".
+    YP11. A link that leads to a landing of his leads to its row of YOUR PLAN. `readPlan(root, N)`, N a landing of his in force
+         under the order, brings the row `.planrow[data-his="N"]` into view, in the middle, and marks it with the class `focus`;
+         for any other task it brings that task's line of the tree into view and marks it, as now (R5). `limitJump(kind, N)`
+         finds the limit's row of that landing by `data-his` and `data-key`, in YOUR PLAN, marks it and puts the focus on its
+         CHANGE (R3); with no such row it finds the order's own, as IF11 has it. A YOUR PLAN link in a WHY, "your landing at
+         Lunga" in a reason's words and a YOUR LIMITS link "on your landing at Lunga" read as they did and call what they
+         called (`goToHis`, `openLimit`).
+
+    What does not change.
+    YP12. `hisLine`, `giveBackQueued` and what makes a line his (the field `maker` and nothing else: W1, W3); the paper that
+         gives a landing back, and the change of a landing's limit, each opened over the plan's paper and signed as now, with
+         the plan's paper read again after; every other part of the plan's paper as IF1 to IF12 have it; the order paper for
+         every kind of order but in where a landing's lines stand; `LIMITS_OFFERED`; SIGNED's words for a landing; no tool is
+         asked anything new, and no crate changes."""
+    print("-- the landings of his read as the paper: YOUR PLAN on the plan's paper, and a landing's nine lines in the paper's order", flush=True)
+    check(False, "YP1 to YP12 are stated and not yet built: the developer replaces this one check with theirs (decision 0252, stage 7b)")
 
 
 def the_readings_mends():
@@ -6645,6 +6759,9 @@ def your_plan_on_the_order_paper(bridge):
         Wait for, After, Knowledge, Risk, By the end of. It offers no single ship, no air group, no area, no targets, no protected ships
         and no "none of" for its ships or its land units, and a draft that has any of those set on a landing sends none of them (no
         `none_of` among them). Risk offers four choices: as the order above, preserve, balanced, press.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: what it offers and what is sent are as P6 has them. The order the lines are shown
+        in is `LANDING_SHOWN`'s: By the end of, Ships and forces, Land units, Supplied from, Risk, Not before, Wait for, After,
+        Knowledge (YP1 of `the_landings_of_his_read_as_the_paper`). `LANDING_LINES` is as it was.)
     P7. With Lunga after Tulagi, the "After" of Tulagi does not offer the landing at Lunga; it offers it again once Lunga's is put back.
     P8. No words the model gives hold a handle or a number of the engine's (no "intent", no "task_force:", no number of an intent).
 
@@ -7164,6 +7281,9 @@ def the_plan_paper_marks_whose_line(bridge):
         (`preview` of a `set_limit` `not_before` on N + 2) is not refused and is approved; what LEAVE TO THE STAFF sends for
         its "Not before" is not refused; what CHANGE sends for "Risk: balanced" (`preview` of a `set_limit` `risk` on N + 2) is not
         refused.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the lines stand open in the landing's row of YOUR PLAN on the plan's paper, with no
+        fold, and what each offers and sends is as W6 has it (YP9 of `the_landings_of_his_read_as_the_paper`). W9 and W10 are read of that
+        row: the tree's line of a landing or a take has no button.)
     W7. Before W8, nothing being queued: `trial` with `intent` N + 2 at the size small (a size the table offers there: D11) is answered with `beside.of`
         "given_back_to_the_staff" and `beside.order` N, and `twoPlans` of it and "Lunga", the name the page gives from the hex of
         intent N + 2 in `command_state`, says "the landing at Lunga given back to the staff from 1800".
@@ -7372,6 +7492,8 @@ def a_reason_leads_to_his_line(bridge):
         a link.
     R3. The second, shown under his own landing's line: no YOUR PLAN link to the line it stands under; its limit is under YOUR LIMITS as
         today, and that link leads to the Risk line of his landing.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the Risk line of his landing is in its row of YOUR PLAN, found by `limitJump` as before
+        (YP11 of `the_landings_of_his_read_as_the_paper`).)
     R4. The fourth has no YOUR PLAN.
 
     In the page's text:
@@ -7380,6 +7502,9 @@ def a_reason_leads_to_his_line(bridge):
         (Amended Nov 30, 2026, decision 0252, stage 1: in the reading of a draft it brings that landing's row of YOUR PLAN into view and marks it:
         `planFocus` draws the plan, gives the row the class `focus` and calls `scrollIntoView`, and sets no `.open`.)
 
+        (Amended Dec 1, 2026, decision 0252, stage 7b: in a plan's paper his node's line is its row of YOUR PLAN: `readPlan` with the node as
+        its focus brings that row into view and marks it; the reading of a draft is as the note above has it (YP11 of
+        `the_landings_of_his_read_as_the_paper`).)
     Through the bridge: the worked draft signed, leave to launch given, one day resolved:
     R6. Among the reasons `staff_orders` gives, at least one serves the order N and carries the handle of N + 2 in its words, and at
         least one serves N + 2 itself. For every reason given, `hisNodesIn(reason, [N + 1, N + 2])` is what the three tests of item 27
@@ -9905,6 +10030,7 @@ def main():
     one_way_to_pick()
     every_order_has_a_paper()
     an_order_in_force_reads_as_its_paper()
+    the_landings_of_his_read_as_the_paper()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
