@@ -475,3 +475,17 @@ Ruled, with the figures in K8's note of this day: a mark is a ring laid level ov
 8. One paper and one pick at 1160.
 
 **These may wait for stage 5b's developer, who works the same pick:** a landing's Wait for; boats picked on a patrol; ALL IN VIEW over a dozen ports by eye (its time is measured); the time of a touch through the pointer's own path.
+
+## Stage 5a, the third pass, as built (Dec 1, 2026)
+
+Built against K8's note on the marks over the pieces, in `table/index.html`, with the check bodies following it.
+
+- One group `pickMarks`, made again by `drawPickMarks()` at every change of the pick (`pickSync`, `startPick`) and removed by `leavePick` (`dropPickMarks()`). Each lit place is a `THREE.RingGeometry` mesh turned level (inner and outer from `pickMarkOf`, in parts of `HEXR`), a `MeshBasicMaterial` of `0x1f4e8c` that is `transparent`, `depthTest: false`, `depthWrite: false`, `side: DoubleSide`, `renderOrder = 5` (every piece's is 0, the name slips' 10), at y 0.2. A named place has a `THREE.CircleGeometry` of 0.40 of the radius at 0.45 inside. `pickMarkOf(place)` is pure: (n 1, named 0) {0.50, 0.64, 0.9, 0}; some named {0.40, 0.68, 1, 0}; all {0.40, 0.68, 1, 0.45}.
+- `drawMarks` no longer paints rings; it paints the count past the mark (left edge and baseline `0.75 * HEXR * PX` from the centre) and the wash at 0.6. A tile the line does not offer is at 0.25.
+- Both geometries are in the vendored three.js; no mark showed through the stop column or the slip (they are meshes of the chart's scene, under the page's papers).
+
+**Existing checks touched:** K8's old ring, radius and wash checks became the checks of `pickMarkOf`, of `drawMarks` (the wash, no ring, the count) and of `drawPickMarks` (the mesh, the material, the group, its life); the faint figure in the K8 harness is 0.25.
+
+`python3.12 table/check_screen.py --port 8850`: "all held (2086 checks)". Pictures are in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/` and named `mcp-Claude_Browser-blob-<n>-<tail>.jpg`: 1: `1796113753273-b23cj0` (offered), `1796113760026-spddkl` (one named, one port partly), `1796113766140-pb9113` (a port all named); 2: `1796113776747-mul0mh` (air groups); 3: `1796113787852-zizjws` (trial, 80 places sat back), `1796113801805-g6uvpp` (leaned in, named); 4: `1796113813030-9605j7` (400 px); 8: `1796113928727-oa1zge` (1160 px).
+
+**Not tried:** a pick from a change of limits over the plan's paper (5), the course, march and station picks (6), a written landing's Ships and forces (7).
