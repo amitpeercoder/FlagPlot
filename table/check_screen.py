@@ -3795,10 +3795,10 @@ def an_order_in_force_reads_as_its_paper():
          finds the row by its `data-key` in `sheet-doc`, in FORCES for the forces (the first of `FORCES_LINES` drawn) and in LIMITS
          for any other, brings it into view, marks it and puts the focus on its CHANGE. There is no fold to open for it. A limit
          of a landing of his is still found at that landing's line (`data-his`), until 7b.
-
-    What does not change.
          (Amended Dec 1, 2026, decision 0252, stage 7b: a limit of a landing of his is found at that landing's row of YOUR PLAN, still by
          `data-his`: YP11 of `the_landings_of_his_read_as_the_paper`.)
+
+    What does not change.
     IF12. What CHANGE, LEAVE TO THE STAFF, a pursuit's choice, APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT
          FIRST send, key for key; the paper of a change of limits, the give-back's and the landing's; `hisBlock`, `hisLine`,
          `hisLineRows` and `writeBlock`, and so GIVE IT BACK TO THE STAFF, WRITE IT and a landing's own lines; every task's line,
