@@ -1257,7 +1257,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var planDrawnAt = 0;
   function planZoom() { return Math.max(0.28, Math.min(1, camDist / 11)); }
   function showPlanOnChart(root) { planShown = root; return buildPlan(root); }
-  function drawPlan(u, ring) {
+  function drawPlanMarks(u, ring) {
     // Tags and arrows keep much the same size to the eye as you lean in.
     var navy = '#12335c', tags = [], spots = {}, order = [], z = planZoom(); planDrawnAt = camDist; var u0 = u; u = u * z;
     function tag(x, y, lines, order) {
@@ -1388,7 +1388,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     var bz = planZoom(), bu = u * bz; planDrawnAt = camDist; g.save(); g.font = '700 ' + Math.round(15 * bu) + "px 'Libre Caslon Text', Georgia, serif"; g.textBaseline = 'middle'; g.lineJoin = 'round'; try { g.letterSpacing = Math.round(1.5 * bu) + 'px'; } catch (e) {}
     M.bases.concat(M.enemyBases).forEach(function (b) { if (/^Landing at/.test(b.base.name)) return; var c = cpx(placeOf(b.place)), mine = M.bases.indexOf(b) >= 0, t = b.base.name.toUpperCase(); g.strokeStyle = 'rgba(232,238,230,0.85)'; g.lineWidth = 4 * bu; g.strokeText(t, c[0] + 12 * u, c[1] - 12 * u); g.fillStyle = mine ? '#12335c' : '#8a2019'; g.fillText(t, c[0] + 12 * u, c[1] - 12 * u); });
     g.restore();
-    if (planMarks) drawPlan(u, ring);
+    if (planMarks) drawPlanMarks(u, ring);
     chartTex.needsUpdate = true;
   }
 
