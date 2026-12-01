@@ -44,6 +44,8 @@ Staff against staff, 1,000 seeds (1 to 1000), the winner by the sign of the Alli
 | The Eastern Solomons over five days, `five-days/01a` | 693 | 307 | 34, 82, 103, 170, 151, 219, 241 |
 | The second proof's Eastern Solomons, `second-proof/05a` | 661 | 201 (138 stalemates) | 0, 25, 146, 290, 121, 403, 15; the Allied strike on in 823 games and the Japanese in 760 |
 
+Measured again on Dec 1, 2026 on the merge commit with decision 0248's build merged between the two measurements (release build, seeds 1 to 1000, the same files): every count is the one in the table above, to the game. The Coral Sea `01a` read 427 to 573 (365, 67, 67, 183, 187, 110, 21), `03a` 430 to 570 (364, 63, 72, 186, 179, 114, 22), Midway `01a` 580 to 420 (81, 115, 146, 198, 174, 48, 238), the five days `01a` 693 to 307 (34, 82, 103, 170, 151, 219, 241), and the second proof `05a` 661 to 201 with 138 stalemates (0, 25, 146, 290, 121, 403, 15), the Allied strike on in 823 games and the Japanese in 760 (games with any launch for a strike by a group of the side). Decision 0248's build moved no game of these files, as its own note said it would not.
+
 At 3106a566, before the wording mends and the chase's fuel rule for a force with no home port, the Coral Sea read 415 to 585 and 418 to 582 and Midway 569 to 431; the five days read 693 to 307 then as now. **Every Coral Sea and Midway file is inside 650.** The table's copies in `table-hunger` have no staff-against-staff file (b, c, d only), so they are not measured; the table-boats files a are.
 
 **The five days at 693 to 307 is outside the band,** as it is today at 827 (the plan, rule 6): it gets a plan of its own and is named in `docs/open-work.md`.
