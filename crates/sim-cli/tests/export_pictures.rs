@@ -442,6 +442,8 @@ fn a_step_carries_only_the_pictures_that_changed() {
 /// architect on Dec 1, 2026: every file changes in its state version and its
 /// day hashes and nothing else: checked against the exports of 8ad68635's own
 /// build, each of the ten, field by field.
+/// Scenario 58's pin, which decision 0247 moved, was set again to what the test finds
+/// and remade on Dec 1, 2026 on the merge with decision 0248's build.
 #[test]
 fn a_scenario_with_command_levels_off_exports_as_it_did() {
     fn fnv(bytes: &[u8]) -> u64 {
@@ -459,7 +461,7 @@ fn a_scenario_with_command_levels_off_exports_as_it_did() {
         ("36_one_convoy", 0xa187_aff9_a4c7_7d93),
         ("43_keep_two_bases_fed", 0xabd2_89dc_adc3_2ca8),
         ("50_neutralise_a_base", 0x07e9_0563_5da3_1c2f),
-        ("58_a_carrier_force_closes", 0xd98a_8fc8_6fec_a9e3),
+        ("58_a_carrier_force_closes", 0x1099_3d88_98f4_0aad),
     ];
     let prefix6 = br#"{"format":"flagplot-replay","version":6,"#;
     let prefix5 = br#"{"format":"flagplot-replay","version":5,"#;
