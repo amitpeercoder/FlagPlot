@@ -207,8 +207,12 @@ pub const FORMAT: &str = "flagplot-saved-game";
 /// `set_intent`, an intent number, written only where the command gave one
 /// (a sub-intent the commander writes under an island); a reader of version
 /// 28 could not take it. The state version stays v60 and no daily hash
-/// changes. A game of an older version is refused, not converted.
-pub const VERSION: u32 = 29;
+/// changes. A game of an older version is refused, not converted. Version 30
+/// (decision 0248) adds in `"commands"` the intent kind `operation` and an
+/// optional `"name"` of a `set_intent`, written only where the command gave one;
+/// a reader of version 29 could not take them. Its state version is v61. A game
+/// of an older version is refused, not converted.
+pub const VERSION: u32 = 30;
 
 pub type Script = BTreeMap<u32, Vec<(Side, OrderRequest)>>;
 
@@ -1012,6 +1016,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent,
                         kind: IntentKind::KeepSupplied {
@@ -1041,6 +1046,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(8),
                         kind: IntentKind::DestroyForce {
@@ -1055,6 +1061,7 @@ mod tests {
                 (
                     Side::Japanese,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(7),
                         kind: IntentKind::Patrol {
@@ -1260,6 +1267,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(7),
                         kind: IntentKind::Hold {
@@ -1270,6 +1278,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(8),
                         kind: IntentKind::TakePlace {
@@ -1281,6 +1290,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(10),
                         kind: IntentKind::ControlIsland {
@@ -1292,6 +1302,7 @@ mod tests {
                 (
                     Side::Allied,
                     CommandKind::SetIntent {
+                        name: None,
                         parent: None,
                         intent: IntentId::new(9),
                         kind: IntentKind::Bombard {
@@ -1632,7 +1643,7 @@ mod tests {
         .expect("writes");
         let written: Value = serde_json::from_str(&fs::read_to_string(&file).expect("reads"))
             .expect("the file is JSON");
-        assert_eq!(written["version"], 29);
+        assert_eq!(written["version"], 30);
         assert_eq!(written["doctrine_version"], sim_staff::DOCTRINE_VERSION);
         assert_eq!(written["commands"].as_array().expect("commands").len(), 37);
         assert_eq!(written["staff"].as_array().expect("staff").len(), 1);

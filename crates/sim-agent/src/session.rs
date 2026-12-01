@@ -2429,14 +2429,21 @@ impl Session {
         match tool {
             "command_state" => {
                 let world = self.preview();
-                Ok(self.noted(
-                    staffing::command_state(
-                        &world.side_view(side),
-                        staff,
-                        &self.seats[&side].commands,
-                    ),
-                    false,
-                ))
+                let mut answer = staffing::command_state(
+                    &world.side_view(side),
+                    staff,
+                    &self.seats[&side].commands,
+                );
+                // Decision 0248, rule 12a: the name offered for the next
+                // operation, from the side's own list: of the names the side
+                // has stated and queued, as the game stands (not the commands
+                // a scenario gives for the days to come).
+                answer["operation_name_offered"] = json!(staffing::operation_name_offered(
+                    &self.world.side_view(side),
+                    self.world.operation_names(side),
+                    &self.seats[&side].commands,
+                ));
+                Ok(self.noted(answer, false))
             }
             "plans" => Ok(self.noted(
                 staffing::plans(&self.preview().side_view(side), staff),

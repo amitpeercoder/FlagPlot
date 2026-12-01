@@ -23,7 +23,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 60
+      "const": 61
     },
     "kind": {
       "const": "run"

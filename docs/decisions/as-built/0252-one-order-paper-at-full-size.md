@@ -256,3 +256,349 @@ Seen by the architect at 1440 on the 39 days: the hold unanswered; its list by f
 For stage 4b: a line's head is still five lines tall with nothing named (its name, the two choices, what is not named, the count, the button); the count and CHOOSE FROM THE LIST could share a line. The list's DONE is at the top of the window at 400 px, out of a thumb's reach; the foot is in reach and could carry it while the list is open.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with the rulings in: "all held (1825 checks)".
+
+## Stage 4b: every line that names a unit, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The statements are G1 to G13 in `every_line_that_names_a_unit` in `table/check_screen.py`, with notes of that day in `every_limit_is_the_commanders` (E8) and `choosing_from_a_list` (F3, F8). A check that quotes a line of the page this stage rewrites is restated in its quotation only and listed here by the developer.
+
+**In the stage:** Protected ships; Wait for, in LIMITS and on a landing; a written landing's Ships and forces, Land units and Supplied from, in YOUR PLAN and on its own paper; one registry of lines for the one list; `draftSet`, the one function that changes a draft; the count and the buttons of a line on one line; DONE in the paper's foot while the list is open; and the hook `window.flagplotTrial` with `trialModel`.
+
+**Planned for it and not in it, with the reason:**
+
+1. **A direct order's Detach, Join and Fuel from keep their ticks and choices.** Each names within one force or one hex: the ships of the force ordered, the forces lying with it, the forces that have an oiler. None of them grows with the side as the forces lines do, a list would add a touch and take none away, and the force's draft reads its choices from the page's controls, so the change would be a rewriting of how a force's order is drafted for nothing a player gains. The record's rule 3 names them; this is where the build parts from it. If the designer finds the force's paper unlike the rest it is taken up as a mend of its own.
+2. **A row does not say the miles by sea.** A call of `measure` gives one distance, so a list costs a call for each place a unit lies: about a dozen on the 39 days and eighty on the trial's side of 60 ports and 20 forces at sea, each time a paper opens on a new place. The record that follows this one, "what can serve an order", gives every unit's miles in one answer; the rows take them from it. Until then the strip says the miles from the source, which is the distance the order turns on.
+3. **A ship's class on her row** waits with the miles, for the same reason: it needs her entity read.
+
+**The two things stage 4a showed, both in:** the count and CHOOSE FROM THE LIST share a line (G9); DONE is in the foot while the list is open, in a thumb's reach at 400 px, and an order cannot be signed from the list (G10).
+
+**The hook is in the page that the public site ships.** It is three functions that send nothing and are called from nowhere; `web/check.mjs`'s statement 15 holds the shipped page as it did.
+
+### What is judged by eye in stage 4b, at 1440, 1160, 760 and 400 px wide
+
+- **First, before any code, what nobody has tried since the architect's mends to stage 4a,** each reported as seen and a fault reported at once and not mended inside this stage: rung 2's supply order at 1440 and 400; a paper at 1160 and 760 on the 39 days; Escape on a list over the plan's paper (`listOver()`); a boat's list; "and N more" with more than six named; "Nothing offered matches."; and rung 3's order to take a place, where a new player opens the list to name his one force and his one unit: what he sees, and whether rung 3's directive still reads true of the paper.
+- **A supply order on the 39 days:** Protected ships not set, its list by force with a transport force's ships each with her tick and "All here", a ship named, CLEAR IT.
+- **An order to seize an island with a landing written:** the landing's four lines in YOUR PLAN, each "As the order above" with its count and button on one line; a force and a unit named from the list; a source and a Wait for named, one at a time; AS THE ORDER ABOVE. The same on a landing written under an order in force, on its own paper.
+- **The foot while a list is open:** the count and DONE alone, at each width; DONE under a thumb at 400.
+- **The trial at size,** through `flagplotTrial()` in the browser's own tools, with a picture of each: the paper of the hold at 1440 and at 400; the list of ships and forces by force, by port and as one list, 160 offered; a port's name in the filter; "All here" on a port; forty forces named and "and 34 more" on the paper; the list of 120 air groups by place; of 80 land units; of 40 boats; of 60 bases for the source. How long each list takes to open and to answer a tick, as it feels and in milliseconds; that nothing is sent (the browser's network panel), and that a reload ends it.
+
+## Stage 4b, as built (Nov 30, 2026)
+
+Built by a developer against G1 to G13. `python3.12 table/check_screen.py --port 8850`, on the final files: "all held (2004 checks)". `cargo fmt --all -- --check` passes; `cargo test --workspace` was not run (it hangs on this machine), and `web/check.mjs` was not run (it needs the web build's module, which this worktree has not made); the hook is in the page the site ships, names neither the module nor the pack, and calls no tool of the door.
+
+**What is in the page** (`table/index.html` only, with the check, `table/README.md` and `docs/manual.md`):
+
+- `listLine[id]` is {name, items, has, apply, set, one, bys}. `lineBody(row, key, name, items, has, apply, least, how)` registers it (`items` is now a function, so the list sees a force read meanwhile; `how` is {set, one, bys}); `openList`, `listBody`, `listCount`, `listSync` and `closeList` read it and nothing of the limits model. A written landing's lines register under `pl-HEX-KEY` and keep their ids `pl-HEX-KEY-list`, `-count`, `-more`, `-back` and `pl-HEX-KEY-HANDLE` for a row; the limits' are `lim-KEY-...` as before. `drawLimits` forgets only the limits' lines and `drawPlan` and `drawLandingPaper` only the landing's (`forgetLines`), so a list of one is not shut by a redraw of the other.
+- `lineItems` gains `protected`, `wait_for`, `landing_ships`, `landing_land_units` and `landing_source`; a transport force's ship has `of` (from `limTransportShips`) and, as a fact, her force's name.
+- `protectedLine`, Wait for in LIMITS (`limLine`) and a landing's four lines (`planNamed`, in `landingRows`) take the form: nothing named, "Not set" or "As the order above", the count and CHOOSE FROM THE LIST; named, the rows, the count, the buttons and CLEAR IT or AS THE ORDER ABOVE. `planKind` and the drop-downs of those lines, "These ships" and "Use only these" are gone. `listGroups(items, 'of')` and `listBys('protected')` are new.
+- `draftSet(scope, change, focusId)`; `limSet` and `planSet` are each one call of it.
+- `limfoot` (the count, "and N more", CHOOSE FROM THE LIST on one line); `p-list-foot` in the foot, with `p-list-done` moved there; `#paper.listing .pfoot > :not(#p-list-foot)` hides the rest of the foot, so an order cannot be signed from the list.
+- `trialModel`, `trialAnswer`, `window.flagplotTrial(counts)` and `TRIAL`, with `reach`'s one new first line.
+
+**Where the build reads a statement, or parts from it, and the architect should see it:**
+
+1. `draftSet`'s `change` may be null, which draws the line again and does nothing else: no touch of the limits, no asking of the staff. `closeList` reads only `listLine`, so it can only close through the line's `set`, and a `set` that marked the limits touched and asked the staff again at every DONE would be worse. G7's account of what `draftSet` does is of a change; a null one is the one addition.
+2. G3 says Protected ships' list gives "a group for each force ... and then the ports' groups". `listGroups(items, 'of')` puts the forces' groups first and the ports' after, whatever the names' order; the other cases keep "a group comes where its first item comes".
+3. A force's ship has her force's name as a fact (so a row on the paper and in "As one list" says whose she is). Under "By force" it says again what the group's head says: "Cargo ship 1 · Supply convoy" under "Supply convoy" (picture below). Remove the fact if the architect would rather the row say less.
+4. Wait for in LIMITS and on a landing offers every task force (the yard's too, as the drop-down did), then the land units, each by name; a landing's Ships and forces offers the forces not at the yard, as it did.
+5. The hook seats the model's hexes (its own: ports at (0..9, 0..5), sea forces and boats beyond) on hexes of the chart in hand, spread over it, because `placeOf` is null for a hex the map lacks and `layPieces` fails on it. `trialModel` is as G11 says and is pure; the seating is in `flagplotTrial` and touches nothing of how a real game is drawn.
+6. The trial's refusal of `preview` is a refusal with the reason G12 gives; the page's `refusalWords` shows only "This is a trial at size." in the staff's reading (it cuts at the colon). The reason is as G12 has it; the reading shows less.
+7. `.limlist.lnrows` in LIMITS and YOUR PLAN is not a box that scrolls (the new rows are up to six, two lines each, and the 190 px box the older lists have would have scrolled inside a scrolling paper). The targets line keeps its box.
+
+**Existing checks touched, and why** (each restated in its quotation or in what its harness passes, its statement unchanged): `one_order_paper` counts `openPaper('staff'` twice (the hook's second); `every_limit_is_the_commanders` (E8: `planNamed` in place of `planKind`, "Use only these" absent; E9: Not set said by `limsaid` in `protectedLine` and `limLine`); `choosing_from_a_list` (the header of `lineBody`, its quoted text for the one-line foot, the list's count and DONE in the foot, `L.items()`, `L.set(` and `L.bys`, F13 through `draftSet`, F8's count of `#paper.listing` rules and `closeList`'s call); `your_plan_on_the_order_paper` (P6: `planNamed`); the harnesses of E, F, the face, the limits standing open and the paper at three sizes (the functions they cut gain `lineId`, `listBys` and `forgetLines`, and they pass a function for `items`, and a stub of `lineBody` where `limLine` now calls it). Nothing was removed, ignored or loosened. One clause went because the thing it tested went: F8's "DONE is in the page once, in the list's head" reads "in the paper's foot and not in the list's head", as the architect's note to F8 says.
+
+**The first pass by hand, before any code:** no serious fault, none that left a player stuck. Seen and written down: (a) for a moment after a draft opens a line says "No ship named yet. 0 named of 0 offered" while the forces are read, and a list opened then grows as the reads land; it is so on the 4a page and is quick on a quiet machine; (b) "carries 3,000 t" wraps its "t" to a line of its own at 400 px on a supply order's ship row; (c) the list on a paper over the plan's paper closes on Escape and leaves both papers, as `listOver()` has it; (d) rung 3's order to take a place: the paper shows three lines each with "No ship named yet.", the count and CHOOSE FROM THE LIST, and he opens each list, ticks the one force, the one unit, the one base, and DONE: nine touches for three names, each list of one or two units; the directive's "name the Landing force, the Saltmere battalion, and Saltmere as its source, and set the risk under LIMITS" is true of the paper, which names the same three lines in the same order; (e) "and 9 more" and "Nothing offered matches." read as intended. Pictures are named below.
+
+**By eye (widths 1440, 1160, 760 and 400), pictures in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/`:** a supply order's Protected ships not set, listed by force and named with CLEAR IT at 1440 (`mcp-Claude_Browser-blob-1796033594415-0enrbx.jpg`, `...1796033595545-6sh1ye.jpg`, `...1796033596451-vyl9jv.jpg`), at 1160 (`...1796032123712-l0j2na.jpg`, `...1796032130713-2eu75d.jpg`), at 760 (`...1796033602561-kcmrnf.jpg`) and at 400 (`...1796033605625-dysybh.jpg`); an island order's landing at 1440 (`...1796033630652-jrrb6u.jpg`, `...1796033641928-garaze.jpg`), 1160 (`...1796032733111-6m0w9c.jpg`, `...1796032744133-cp4rgl.jpg`), 760 (`...1796032748239-6lcbxt.jpg`) and 400 (`...1796032756593-meace3.jpg`); the same on its own paper at 1440 (`...1796033675005-ex86kd.jpg`, `...1796033685743-heddm6.jpg`), 1160 (`...1796033694644-94luhy.jpg`), 760 (`...1796033697738-l3ax09.jpg`) and 400 (`...1796032794185-9ceg9l.jpg`, `...1796032803135-e0xdp6.jpg`); the foot while a list is open at 1440 (`...1796033642761-84656z.jpg`, `...1796033686535-23wvgr.jpg`), 760 (`...1796033703841-mppp78.jpg`) and 400, DONE 96 by 40 px at the window's foot (`...1796032753109-l71uo5.jpg`). What looks wrong or crowded: at 760 a landing's own paper, lying over the plan's, is 448 px of a 800 px window, and between its head and its foot there is a line and a half of the landing (`...1796033697738-l3ax09.jpg`); the paper's size is stage 3's, the rows of the lines are this stage's.
+
+**The trial at size** (`flagplotTrial()` on the 39 days' page, 1440 and 400 px; pictures: the hold's paper `...1796033226261-lq7ybn.jpg` (1440) and `...1796033340066-vt9igb.jpg` (400); ships by force `...1796033283139-t5s2po.jpg` (1440) and `...1796033343148-wio39d.jpg` (400); by port with "Trial port 7" in the filter `...1796033287613-33raf5.jpg`; forty forces named, "and 34 more" `...1796033269882-56bz9r.jpg`; air groups `...1796033293738-durtpj.jpg`; land units `...1796033295126-59sa2n.jpg`; bases `...1796033300069-g8u8l8.jpg`; boats `...1796033315345-ogneul.jpg`). Milliseconds in the page's own handler, from the click to the return, on a loaded machine: ships list open 6.3, by port 3.7, as one list 3.5, filter by a port's name 1.8, a tick 4.5, All here on a port 3.7, forty ticks 2.6 each (3.5 at most), DONE 2.5 to 3.3; air groups open 4.5 and a tick 3.4; land units 2.8 and 2.7; the 60 bases 3.0 and 3.8; the 40 boats 1.9 and 1.1. The next paint is not a figure this pane can give: an idle double `requestAnimationFrame` here took 17 ms or 1,500 to 2,000 ms from one try to the next. Nothing was sent: no `fetch` and no request of any kind were made over a run of opening a list, ticking and closing it, and the resource entries did not grow; a reload ends the trial. The one ordering the eye notes: the lists' "nearest first" is by the seated hexes, so Trial force 23 comes before Trial force 2.
+
+### The architect's rulings on the build of stage 4b
+
+Read on Nov 30, 2026, before the pull request was opened: the developer's three commits against G1 to G13, each check's body against its statement, the documents, the developer's pictures, and the paper in a browser on rung 3. Where this section and "Stage 4b, as planned", the rulings on stage 4a or the developer's account above differ, this section is what stands.
+
+1. **A line that offers three units or fewer shows them all.** Stage 4a's ruling 1 left every line but a supply order's two with no row until a unit was named. On rung 3 an order to take a place then offered one force, one unit and one base, each behind a list opened to tick the one thing in it: nine touches for three names. Now `lineBody` asks for three rows where the order cannot do without the line, as before, and also wherever the line offers three or fewer, on every kind of line, a landing's and Wait for among them. It is one rule of how many rows a line shows, read from the line: what is named; then, where the line is needed or is short, the rest to three. Seen on rung 3 at 1440 and 400: the Landing force and Merrowdale, the Saltmere battalion and Saltmere each a row with its tick, three touches for three names; the hold on the 39 days is as stage 4a left it, since its lines offer more. F3 and G6 say so. One line of the page, by the architect.
+2. **A read that fails is kept as empty for the life of a draft: a mend of its own.** `limGet` writes an empty answer where `get_entity` fails, so a list can come up short and say nothing, on the public site as under a bridge that drops a call. Not mended here: to ask again without asking for ever needs a count of tries and a word to the player when they are spent, which is a small design of its own. It goes to the manager as a mend, class 2, before stage 5.
+3. **`draftSet` with no change stands.** DONE changes nothing and the paper is drawn again from the draft; it does not ask the staff. G7 describes a change; a call with none is a redraw and is the developer's to make.
+4. **The forces' groups come before the ports' under Protected ships,** whatever the names' order. G3 says "and then the ports' groups"; the rule of where a group comes is for the other cases.
+5. **A row does not repeat its group's head.** A ship under her own force said her force's name again. `listBody` leaves out of a row a fact that is its group's head. Three lines of the page, by the architect.
+6. **The trial seats its hexes on the chart in hand,** so that the pieces can be drawn on whatever map is loaded; `trialModel` is pure and nearness is by the seated hexes. It stands.
+7. **The trial's reading says "This is a trial at size."** The page's words for a refusal cut the reason at its colon. Enough for a hook nobody plays; G12's reason is what is sent.
+8. **Wait for offers every task force, a force at the yard among them,** as its list did before this stage. It stands: this stage changes how a unit is named and not what is offered.
+9. **The rows of a line are not in a box that scrolls, in LIMITS and YOUR PLAN as in FORCES;** the list of what to strike first keeps its box. It stands.
+10. **The paper takes the window at 760 px and under.** The block of stage 3 opened at 759 px, a pixel short of the page's other narrow rules, so at 760 the paper was the short card of those rules, 448 px high in a window of 800, and a landing's paper over the plan's showed a line and a half. The block opens at 760 px now. T6 says so; its check finds the block by its first rule, since the page has an older block that opens the same.
+11. **The checks test what the statements say.** F8's clause on DONE follows the note. The architect changed bodies only where rulings 1 and 10 change what is drawn: E5, E7, E11 and F5 hold again that a line of two or three shows its units, with one case added of a line of four that shows none; G4 and G5 hold the rows of a landing's short lines.
+12. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with every ruling in is in the line below.
+
+Small things seen by the developer on stage 4a as merged and left: for a moment after a draft opens a line says "0 named of 0 offered" while the forces are read; at 400 px "carries 3,000 t" leaves its "t" on a line of its own. Both go with ruling 2's mend, which is about the same reads.
+
+Not seen by the architect: rung 2's paper, the trial at size (the developer's pictures were read), Protected ships and a written landing in a browser, any paper at 1160.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with every ruling in: "all held (2004 checks)".
+
+## A read that fails: a mend, as planned (Nov 30, 2026)
+
+Written by the architect with the statements, before any code: H1 to H6 in `a_read_that_fails` in `table/check_screen.py`. It is ruling 2 on the build of stage 4b, built as a branch of its own before stage 5; class 2, the table alone.
+
+- **A read that fails is asked again, three tries in all,** and then kept as failed and said on the line: "1 named of 14 offered · 1 could not be read", with READ AGAIN. Three tries, half a second and a second and a half apart, ride out a call dropped by a loaded bridge without holding a player long where the fault stays.
+- **A read that failed does not stop an order being signed.** The staff reads the order from the game and not from the page's lists; a short list is the page's fault to say, and the order is his to give.
+- **While its units are read a line says "Reading what is offered."** and not "0 named of 0 offered".
+- **"carries 3,000 t" keeps its "t"** with the figure.
+
+It is held here and not in `docs/open-work.md`: it is one stage of this record's work, built before the next, and the manager has it.
+
+To be tried by hand: a bridge stopped while a paper for a hold is opened on the 39 days (the three tries, the words, READ AGAIN after the bridge is back); the moment after a draft opens on a slow machine; rung 2's supply order at 400 px for the "t".
+
+## A read that fails, as built (Nov 30, 2026)
+
+Built by a developer against H1 to H6 (`a_read_that_fails`), in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`.
+
+- `limGet` asks `get_entity` up to `LIM_TRIES` (3) times, 500 ms after the first failure and 1500 ms after the second, and keeps `{ failed: true }` after the third. Every retry and every answer first looks whether `limEnt` is still the draft's own, so a draft put away is neither asked for nor written to.
+- `limReading(ent)`, `limFailed(ent)`, `countSays(named, offered, reading, failed)`; `lineSays(key, named, offered)` (a small addition: it says `countSays` for the keys `ships` and `protected`, which are read through `limGet`, and `countWords` for every other key, a written landing's `pl-...` lines included). `lineBody` and `listCount` say their count through it.
+- READ AGAIN (`lim-KEY-again`) is added in `lineBody`, after the count and before "and N more", on those two lines where `limFailed(limEnt) > 0`. It deletes the failed entries of `limEnt` and calls `drawLimits` and `listSync`; it sets nothing touched and asks the staff nothing. It cannot loop: a read that fails again is kept as failed after its three tries, and nothing draws again to ask it a fourth time.
+- `limSupplyShips` writes `\u00a0t`.
+
+**Existing checks touched (quotation or the helpers a harness cuts into node; each statement holds as written):** the four harnesses that cut `lineBody` and `listCount` into node (`render` in the stage 4a and 4b checks and the two later ones that list function names) gain `limReading`, `limFailed`, `countSays` and `lineSays` in their lists of functions; two text quotations, `countWords(named.length, list.length)` and `countWords(items.filter`, are now `lineSays(key, named.length, list.length)` and `lineSays(listKey, items.filter`.
+
+**Where the page and a statement disagree:** none. Two small choices the statements left open: READ AGAIN draws the lines and puts the focus on CHOOSE FROM THE LIST of the line; the list's count (head and foot) says the same words as the paper's, and READ AGAIN is on the paper only, as H4 says.
+
+### The architect's rulings on pull request 871
+
+Read on Nov 30, 2026: the developer's two commits against H1 to H6, the body of `a_read_that_fails` against its statements, the documents and his account of the trial by hand.
+
+1. **The line says "not all could be read", and no number.** As planned and built it said how many reads failed: "0 named of 15 offered · 16 could not be read". What fails is a read of a force, a base or a ship, and what is offered is units, so the two figures count different things and the second means nothing to a player. H3, the page's `countSays`, the check and the documents say "· not all could be read". Where this section and the plan or the account above have "1 could not be read", this is what stands.
+2. **`lineSays` stands.** One place decides which lines say `countSays`; the statements had that decision in words and not as a function.
+3. **The checks test what the statements say.** The four harnesses gained the new functions' names and two quotations follow `lineSays`; nothing else of an older check moved.
+4. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with ruling 1 in is in the line below.
+
+Not tried by hand by anyone: Protected ships or a supply order's Ships with a read failing; an order signed while a read has failed; a real bridge stopped (the developer made the reads fail in the page).
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with ruling 1 in: "all held (2016 checks)".
+
+## Stage 5: choosing on the chart, as planned, in two parts (Nov 30, 2026)
+
+Written by the architect with the statements, before any code. The designer's words for it: "Need to also cater for large/huge scenario where there are hundreds of ships. Maybe the user can set ports and ships/task forces from the map?" The stage is cut in two, as stage 4 was: naming units on the chart is new, and moving the picks the page has is a change to what works.
+
+**Stage 5a, naming units and bases on the chart.** The statements are K1 to K17 in `choosing_on_the_chart` in `table/check_screen.py`, with notes of that day in `the_face_and_the_fold` (B10), `every_limit_is_the_commanders` (E7) and `choosing_from_a_list` (F3). `the_submarines` quotes the line of `up` that hands a touch to a pick, which gains `units: pickUnits` and loses `source: pickSource`: it is restated in its quotation only. Class 2, the table alone.
+
+What is settled for it:
+
+1. **Every line that the list serves is answered on the chart too,** on every paper that has it: the five lines of an order to the staff and of a change of limits, Protected ships, Wait for, and a written landing's four. A unit with no place of its own (aboard, with no hex) is in the list and not on the chart. The source's own pick goes: the source is a line like the rest.
+2. **The slip is along the top:** between the stop column and the menus from 1100 px, and the window's width under that, over the stop paper's head. The record had it "along the bottom" under 760 px in one place; the chart's own controls are at the bottom, and a player leaning in to find a force needs them.
+3. **What is offered is ringed, in the side's blue, dashed; what is named is drawn whole,** as a march's places are drawn now: one way of saying "you may choose here" and "chosen" on the chart. The chart under the rings is washed with the paper's colour, and the pieces the line does not offer are faint.
+4. **A place with several things names none at a touch:** it shows them in the slip, each with its tick. A port with a force and four ships is five things, and a touch must not guess.
+5. **The staff is asked once, at DONE,** and not at each touch: a reading that changes under a paper nobody sees is work thrown away.
+6. **Escape ends the pick and keeps what was named.** A pick is not a draft: what is named is on the paper to be taken off.
+
+**Stage 5b, one way to pick.** The four picks of a place (a course's points, a march's place, a boat's station, the middle of Keep within) move to the slip: the paper draws back for them as for units, the slip says what is being picked and has DONE, and stage 3's rule that makes the paper a card during a pick goes. With them the three older faults stage 3 sent here, each of those picks: the card cut off by 16 px at 400 px while a place is picked; a button that still reads "DONE ON THE CHART" after Escape ends its pick; no prompt for a course's pick. Its statements are written when 5a is read.
+
+### What is judged by eye in stage 5a, at 1440, 1160, 760 and 400 px wide
+
+- **On the 39 days, a hold at Espiritu Santo:** CHOOSE ON THE CHART on ships and forces: where the slip lies and that it covers neither the stop column nor the menus; the chart eased down under it; the rings, dashed and whole, the counts ("3", "1/3"); the wash, and whether the chart can still be read under it; the faint pieces; a touch on a force alone at sea, on Espiritu Santo with its forces and ships (the rows in the slip), on empty sea; ALL IN VIEW after leaning in on one port, and TAKE BACK THE LAST; DONE, and the paper back at its line with the rows named and the staff's reading asked once. The same for air groups, land units and boats.
+- **The source,** on rung 2 and on the 39 days: one touch names the base and brings the paper back.
+- **Protected ships** on a supply order, and **a written landing's ships and its Wait for.**
+- **Escape** in a pick; a pick begun from a change of limits over the plan's paper.
+- **At 760 and 400:** the slip across the top with the names cut, the three buttons in reach, the chart's controls at the bottom still in reach, pinching to lean in with the slip up.
+- **At size, through `flagplotTrial()`,** with a picture of each: 80 ringed places sat right back and leaned in; a port with a force and three ships, its count and its rows in the slip; twenty forces named and how the chart tells named from offered; ALL IN VIEW over a dozen ports; whether rings of neighbouring hexes run together sat right back, and at what lean they part; how long the chart takes to draw again after a touch, as it feels and in milliseconds.
+
+## Stage 5a, as built (Dec 1, 2026)
+
+Built by a developer against K1 to K17 (`choosing_on_the_chart`), in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`.
+
+- **Items** gain `hex` (`itemHex`): forces and single ships from their own place or their port's (set where the items are made, in `limPortShips`, `limShips`, `limSupplyShips`, `limTransportShips`), every other kind in `lineItems` by looking the handle up in `M` (air groups through `airPlace`). A unit with no place of its own has `null`.
+- **CHOOSE ON THE CHART** is in `lineBody`, after CHOOSE FROM THE LIST (`P-chart`, click `startPick(key)`, `key` being the line's `listLine` key; K2 calls it `id`). `pickSource`, `stopSource`, `lim-source-pick` and the source's two prompts are gone.
+- **The slip** (`#slip`, built by `slipBuild`, kept by `slipSync` and `hereDraw`), `startPick`, `endPick` (asks the staff once, by a `draftSet` of the line's scope with a change that changes nothing, as `draftSet` with no change asks nothing), `leavePick` (what `dropPaper` calls), `pickUnits`, `pickName`, `pickChange` (one entry of `pickDone` for each thing done), `pickUndo`, `pickAll` (`screenOf`, `pickBox`, `inView`), `litPlaces`, `slipNames`, `fadePieces` and `pieceFaint` (a piece's tile has its own materials; none is shared). `draftSet(scope, change, focusId, quiet)`; `limSet` and `planSet` pass `picking === 'units'`. `coverTop()`, `viewY` (the negative of half the slip's height, as `viewX` is the cover's own sign), `coverRight` counts a slipped paper as 0. Escape ends the pick before the generic branch. Drawn in `drawMarks`: the wash right after the base chart, the rings and counts last. `drawLimits` and the plan's `drawPlan` redraw the slip if a late read changes what is offered.
+- **Own choices where the statements left room:** on a screen under 1100 px the slip's buttons come before the names and the place's rows (at 400 px a port of six rows pushed them out of the slip's 46 vh); the slip's rows are the list's rows without a force's ships under them (they filled the chart); ALL IN VIEW names what is not yet named of the places in view; naming on a line that takes one ends the pick only when something was named.
+
+**Existing checks touched (quotation or the helpers a harness cuts into node; each statement holds as written, but see the three marked):** B10 (the source's CHOOSE ON THE CHART is `lim-source-chart`; a touch goes to `pickUnits`; **marked: the check quoted `lim-source-pick`, `pickSource` and the old prompt, which K3 removes**), F3 (**marked: it held that CHOOSE ON THE CHART is on the source alone; F3's own dated note says it is on every line**), G9 (**marked: the same, for the foot**), the two quotations of `draftSet`'s header and of `limSet` and `planSet` in F13 and G7, the quotation of `up` in `the_submarines`, the harness of T10, which gives a paper a class list for `coverRight`, E7 (`lim-source-pick` is `lim-source-chart`), G3 to G6 and G7 (the foot's words and ids now end with CHOOSE ON THE CHART and `-chart`; G7 also exempts the pick's `pickChange` and `pickUndo`, which change a draft only through the line's set), and the helper lists of the harnesses that cut `lineItems`, which gain `itemHex`.
+
+`python3.12 table/check_screen.py --port 8850`, on the final files: "all held (2081 checks)" (it runs `check_watch.py`).
+
+**Where the page and a statement disagree:** none. Two things found by eye that the statements do not say: the stop paper's foot (NEXT DAY and CARRY ON) hangs under the slip below 1100 px, as the slip covers only the head; and `drawPlan` is declared twice in the page's script (the chart's plan marks at the top, the paper's YOUR PLAN part below), so the later one wins and `drawMarks`' call `drawPlan(u, ring)` reaches the paper's. That is older than this stage and not touched; it wants the architect's eye.
+
+### The architect's rulings on the first pass of stage 5a (Dec 1, 2026)
+
+The build's first pass was tried by eye in part and showed faults of design. Ruled before the second pass; the statements K1, K4 to K9 and K12 carry each as a dated note, and the full reading follows the second pass.
+
+1. **A touch finds what the player sees.** It looks first for the piece or the base's tile under it, then for the hex under it, then for the lit place within one hex. He asked to name ports and forces from the map, and a touch on the mark he sees must name it.
+2. **Where nothing lit is in view when a pick begins, the table turns to the nearest lit place,** as ON CHART turns it.
+3. **The chart is moved once, by the slip's height as the pick begins,** and does not follow the slip as it grows.
+4. **Under 1100 px the stop paper and the menus are put by for the pick,** and the drawer is shut. A paper for reading under the order paper is put by too, at every width.
+5. **A land unit aboard is at her ship's force or port,** where the page holds it.
+6. **A ring keeps inside its hex.** At 400 px sat right back a hex is too small to touch whatever is drawn in it; the player leans in, or uses the list, and the rings must at least not run together.
+7. **The slip's buttons come before its names under 1100 px,** by the style. It stands.
+8. **The slip's rows for a place leave out a force's ships.** It stands.
+
+The developer's choices stand: the change that does nothing at DONE; `startPick` taking the line's key; a line that takes one ending its pick only when something was named; the wash under the rings; what makes a piece offered.
+
+### A function declared twice, found by the manager: a mend of its own, ahead of the rest
+
+`drawPlan` is declared twice in `table/index.html`, in one scope: `drawPlan(u, ring)`, which draws an order's plan on the chart, and `drawPlan(focusId)`, which draws YOUR PLAN on the order paper, added with decision 0232's step 3 (commit 8a817ae5). The later declaration is the one the page has, so the call in `drawMarks`, `if (planMarks) drawPlan(u, ring)`, draws the paper's part and no plan on the chart. Read in the page's text on `origin/main` by the architect: both are at the top of the page's one function, and no other function of the page is declared twice. Not looked at in a browser by him. It is a fault on the live page: with PLANS on, no order's plan is drawn on the chart, and has not been since that commit.
+
+The mend, class 2, a branch of its own cut from `origin/main`, before stage 5a's second pass is merged: the chart's function is named `drawPlanMarks(u, ring)`, in its declaration and its one call; and `table/check_screen.py` gains one check in `page_scripts_parse` or beside it, that no function is declared twice at the top of the page's script (every `  function NAME(` of two spaces' indent has a name of its own). The architect is shown PLANS on the chart, on the 39 days with an order in force, before and after.
+
+## Stage 5a, the second pass, as built (Dec 1, 2026)
+
+Built against the architect's dated notes on K1, K4 to K9 and K12, in `table/index.html`, with the check bodies following them.
+
+- `pickHex(tile, hex, lit)` (pure) and `tileHex`; `pickUnits(p, at)` asks `tileAt` for the piece or base's tile under the finger (`up` now calls `(p, e)`), then the hex nearest, then a lit place one hex off. `tileAt` opens no card during a pick: it only reads.
+- `slipBase` is the slip's height after its first draw and before `slip-here` fills; `coverTop()` is `slipBase` during a pick and 0 after. `turnToLit` turns the table (`turnTo`) to the lit place nearest the order's place when none is in view as the pick begins.
+- `startPick` puts the class `slipping` on the body and calls `setDrawer(false)`; `leavePick` takes it off. Style: `body.slipping #sheet { visibility: hidden; }`; under 1100 px `body.slipping .stoppaper, body.slipping .menus { display: none; }` (after the `:root` line of that block, which T11 quotes). The drawer stays shut after DONE.
+- `aboardHex(u)` gives a unit aboard the place of the force or port whose ships (read, in `limEnt`) hold her first ship; no new call.
+- A ring is the lesser of its figure and 0.42 (dashed) or 0.48 (whole) of the hex's radius on the chart: `0.42 * HEXR * 100` units.
+- `drawPlan(u, ring)` is `drawPlanMarks(u, ring)`, in its declaration and its one call; nothing else.
+
+**Existing checks touched:** the `up` quotation in `the_submarines` and K9 (`(p, e)`); the harness lists of everything that cuts `lineItems` gain `aboardHex`; K1's land-unit lines (unit 4 is aboard ship:1 and has her force's hex); the K6 harness (`coverTop` reads `picking` and `slipBase`).
+
+`python3.12 table/check_screen.py --port 8850`: "all held (2086 checks)".
+
+**Tried by eye (1440 px unless said), pictures in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/`:** rings smaller, base mark (`mcp-Claude_Browser-blob-1796113219803-8b7oag.jpg`); a touch on Espiritu Santo's mark names the place, six rows (`...1796113225397-tq42zj.jpg`); a touch on a force's tile, two forces at one hex (`...1796113230487-4gq1og.jpg`); one hex off a lone force names it (`...1796113235236-lvotrm.jpg`); "Nothing offered lies there." and the chart does not move (`...1796113240237-vpowrt.jpg`); day 1 land units: a touch on the transports shows four units aboard (`...1796113254695-hy1u5d.jpg`); air groups, ALL IN VIEW (`...1796113266910-eubj00.jpg`); 760 px, no stop paper or menus (`...1796113272072-nfb0jd.jpg`) and both back after DONE (`...1796113278734-3v9bt5.jpg`); rung 2 source and Protected ships (`...1796113375943-3quugt.jpg`, `...1796113381108-9p74xk.jpg`, `...1796113389778-mtqbv8.jpg`); the trial sat back at 1440 (`...1796113410286-xyth6s.jpg`) and at 400 (`...1796113415463-u14hbq.jpg`) and leaned in (`...1796113431466-badjez.jpg`, `...1796113441341-eeq8ep.jpg`).
+
+**Staff readings at DONE** on a hold with every line answered: calls 40 before the pick, 40 after three changes, 41 after DONE: one.
+
+**Still looks wrong:** with the rings kept inside the hex, they are nearly hidden under the port names and the tiles sat back, and at sea a force's tile covers its ring; leaned in the named ports show as thick blue rings, the offered ones as small dashes, and a force at sea shows no ring at all. The rings do not touch. Time to redraw: ALL IN VIEW 1.9 ms, TAKE BACK 0.9 ms (synchronous). Not tried: 1160 px, a change of limits over the plan's paper, a written landing, the course, march and station picks, 80 rings leaned in beyond the picture above, twenty forces named.
+
+### The architect's ruling on the second pass of stage 5a: the marks are over the pieces (Dec 1, 2026)
+
+The second pass built every ruling of the first and each was seen by eye. What it showed, in two pictures the manager and the architect both read: a named port's whole ring reads well; a force offered and not named has no mark to be seen, because her ring is painted on the chart inside her hex and her tile stands on it; and so the chart does not say what a touch will name, which is what the stage is for.
+
+Ruled, with the figures in K8's note of this day: a mark is a ring laid level over its hex, above the pieces and drawn over them, from 0.50 to 0.64 of the hex's radius where the place is offered and from 0.40 to 0.68 with a disc inside where it is named; what the line does not offer is drawn at a quarter strength and the chart under the pick is washed harder. The architect's own ruling 6 on the first pass, that a ring keep inside its hex, is what hid the rings; the marks still do not touch their neighbours, since they stand round the hex and the centres are 1.73 of a radius apart. The architect did not build it: it is the pieces' own drawing, which he has not read, and it is the developer's third pass.
+
+**The third pass by eye, in this order, each with a picture saved as a file. The first six are needed before 5a is merged.**
+
+1. The 39 days, a hold at Espiritu Santo, ships and forces, at 1440 sat right back: every offered place found at a glance; then one force named and one port with all its things named.
+2. The same paper, air groups: the forces' tiles that hold no group offered are faint, and it shows.
+3. The trial at 1440: sat right back with 80 places; leaned in with twenty forces named among offered.
+4. The trial at 400 px sat right back: the marks do not run together.
+5. A pick begun from a change of limits over the plan's paper: the chart clear, both papers back at DONE.
+6. A course set for a force, a march chosen for a land unit and a boat's station chosen, each to its end: the three picks of a place this stage does not move still work.
+7. A written landing's Ships and forces picked on the chart.
+8. One paper and one pick at 1160.
+
+**These may wait for stage 5b's developer, who works the same pick:** a landing's Wait for; boats picked on a patrol; ALL IN VIEW over a dozen ports by eye (its time is measured); the time of a touch through the pointer's own path.
+
+## Stage 5a, the third pass, as built (Dec 1, 2026)
+
+Built against K8's note on the marks over the pieces, in `table/index.html`, with the check bodies following it.
+
+- One group `pickMarks`, made again by `drawPickMarks()` at every change of the pick (`pickSync`, `startPick`) and removed by `leavePick` (`dropPickMarks()`). Each lit place is a `THREE.RingGeometry` mesh turned level (inner and outer from `pickMarkOf`, in parts of `HEXR`), a `MeshBasicMaterial` of `0x1f4e8c` that is `transparent`, `depthTest: false`, `depthWrite: false`, `side: DoubleSide`, `renderOrder = 5` (every piece's is 0, the name slips' 10), at y 0.2. A named place has a `THREE.CircleGeometry` of 0.40 of the radius at 0.45 inside. `pickMarkOf(place)` is pure: (n 1, named 0) {0.50, 0.64, 0.9, 0}; some named {0.40, 0.68, 1, 0}; all {0.40, 0.68, 1, 0.45}.
+- `drawMarks` no longer paints rings; it paints the count past the mark (left edge and baseline `0.75 * HEXR * PX` from the centre) and the wash at 0.6. A tile the line does not offer is at 0.25.
+- Both geometries are in the vendored three.js; no mark showed through the stop column or the slip (they are meshes of the chart's scene, under the page's papers).
+
+**Existing checks touched:** K8's old ring, radius and wash checks became the checks of `pickMarkOf`, of `drawMarks` (the wash, no ring, the count) and of `drawPickMarks` (the mesh, the material, the group, its life); the faint figure in the K8 harness is 0.25.
+
+`python3.12 table/check_screen.py --port 8850`: "all held (2086 checks)". Pictures are in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/` and named `mcp-Claude_Browser-blob-<n>-<tail>.jpg`: 1: `1796113753273-b23cj0` (offered), `1796113760026-spddkl` (one named, one port partly), `1796113766140-pb9113` (a port all named); 2: `1796113776747-mul0mh` (air groups); 3: `1796113787852-zizjws` (trial, 80 places sat back), `1796113801805-g6uvpp` (leaned in, named); 4: `1796113813030-9605j7` (400 px); 8: `1796113928727-oa1zge` (1160 px).
+
+**Not tried:** a pick from a change of limits over the plan's paper (5), the course, march and station picks (6), a written landing's Ships and forces (7).
+
+### The architect's full reading of stage 5a (Dec 1, 2026)
+
+Read after the third pass and the tester's list, at the manager's merge of `main` into the branch: the whole of the stage's change to the page against K1 to K17 and their notes, each check's body against its statement, the documents, the developer's and the tester's pictures, and the page in a browser on the 39 days and through `flagplotTrial()`. Where this section and anything above it on stage 5a differ, this section is what stands.
+
+1. **The marks are mended again, by the architect, and seen.** As ruled on the second pass they were found only by looking: thin rings in a blue that drew pale, among an order's plan marks at full strength. Now a mark is navy at full strength with a light edge; an offered place is an open ring from 0.46 to 0.70 of the hex's radius, a named place a whole disc, a place partly named a thick ring; a mark is drawn up to 2.4 times larger the further back the player sits; and an order's plan is not drawn while units are chosen. K8 has the figures. Seen at 1440 sat right back: on the 39 days, the hold's ships, six ringed places found at once and a force named become a disc; in the trial, sixty ports in chains of rings and the boats' tiles, which the line does not offer, plainly faint. Sat back the marks of neighbouring hexes run together as a chain, which is accepted: they part as he leans in, and a real side is not sixty ports in rows.
+2. **Three checks stood twice in `table/check_screen.py`.** The third pass's commit of the check left a second copy of `every_line_that_names_a_unit`, `a_read_that_fails` and `choosing_on_the_chart` above the true ones, the copy of the last cut short and ending in a piece of another check. Python runs the later definition, so every check ran, and nothing false passed; the stale copies are taken out. The count of checks is as it was.
+3. **`pickChange` and `pickUndo` change a draft only through the line's `set`,** and G7's check that `apply` is called from nowhere else rightly leaves those two out and holds them by a check of their own.
+4. **The developer's choices stand,** as ruled on the first pass, with `tileHex`, `turnToLit`, `aboardHex` and the place of the under-1100 rule in its block.
+5. **What the tester saw is enough for the six things asked before a merge:** a pick from a change of limits over the plan's paper; a course, a march and a boat's station each to its end; a written landing's ships; 1160 px.
+6. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with every change in is in the line below.
+
+Left for stage 5b's developer, who works the same pick: a landing's Wait for; boats picked on a patrol; ALL IN VIEW over a dozen ports by eye; the time of a touch through the pointer's own path; the marks at 400 px with the mend of ruling 1, which the architect saw at 1440 alone; and the chart's own ease after a card opens or closes, which made the tester's clicks drift.
+
+The tester's other finds are in `docs/open-work.md`, "Small mends": what of an order's plan is still not drawn on the chart, a mark left with PLANS off, and the transports' day of arrival that slips a day each day, which is not the table's.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2087 checks)".
+
+## Stage 5b: one way to pick, as planned (Dec 1, 2026)
+
+Written by the architect with the statements, before any code: J1 to J13 in `one_way_to_pick` in `table/check_screen.py`, with notes of that day in `the_paper_at_three_sizes` (T7) and `choosing_on_the_chart` (K15). Class 2, the table alone. A check that quotes a line this stage rewrites (`the_submarines` for a station, `land_unit_orders` for a march, `the_limits_on_the_paper` for the area, the Escape order in `the_fold_and_the_keys`) is restated in its quotation only and listed here by the developer.
+
+What is settled:
+
+1. **Every pick of a place takes the slip,** and the paper is put by for it as for units. The slip says the paper's heading, what is picked and the sentence the pick has now; for a course it lists the waypoints, each with its way out, and has TAKE BACK THE LAST. A station, a march and the middle of Keep within end at the touch that chooses.
+2. **A direct order's small card is gone.** Stage 3 made the paper a card of 400 px while a place was picked so that the chart could be touched beside it; with the paper put by, the rule that did it goes, and the card that was cut off at 400 px with it.
+3. **A march's pick is begun by a button,** as every pick is, and not by choosing March. Today the pick is on for as long as March is chosen, so the paper would be put by for as long.
+4. **DONE ON THE CHART goes, everywhere:** the slip's DONE ends every pick. So does the button that still said it after Escape.
+5. **Escape ends any pick and keeps what was chosen;** in a march's pick it no longer puts the march away.
+6. **The chart's view settles in a third of a second** after a card or a paper opens or closes, where it took about two: a touch made while it moved landed beside what was aimed at.
+
+### What is judged by eye in stage 5b
+
+**First, before any code, on stage 5a as merged, each with a picture saved as a file; a fault is reported at once and not mended inside this stage:** the marks at 400 px, sat back and leaned in, and in 2D; a pick with a hold in force (its plan put by, and back after DONE); a landing's Wait for on the chart; boats picked on a patrol; ALL IN VIEW over a dozen ports in the trial, and TAKE BACK THE LAST; the time of a touch through the pointer's own path, in milliseconds.
+
+**Then, of this stage, at 1440, 1160, 760 and 400 px:** a course of three waypoints set, one taken out in the slip, TAKE BACK THE LAST, DONE, the ticks set on the paper, signed; a march chosen on the chart on the Eastern Solomons five days, and chosen on the paper with no pick; a boat's station chosen and chosen again; the middle of Keep within moved, with the staff asked once; Escape in each of the four; each of the four begun at 400 px (the chart whole, the slip's buttons in reach, the stop paper and the menus away and back); a card opened and closed and a touch made at once after (the view still); a pick begun from a direct order over nothing and from a change of Keep within over the plan's paper.
+
+## Stage 5b, as built (Dec 1, 2026)
+
+Built by a developer against J1 to J13 (`one_way_to_pick`) and the dated notes in T7 and K15, in `table/index.html` alone, with the check, `table/README.md` and `docs/manual.md`. Pictures are in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/` and named `mcp-Claude_Browser-blob-<n>-<tail>.jpg`.
+
+### What was built
+
+- **`startPlace(kind)`** does for a place what `startPick` does for units (`picking`, the canvas's class, the paper's `slipped`, the body's `slipping`, the drawer shut, the slip built, `slipBase`), and lays no wash, makes no piece faint, draws no mark. `startRoute`, `startStation`, MOVE ON THE CHART and a march's new `l-march-chart` call it and nothing else. A march turns to the nearest of its places (`turnToNearest`, which `turnToLit` now calls too) where none is in view.
+- **`placeSlip(kind, n)`** is pure and gives `{line, says}` as J3 has it. `slipBuild` and `slipSync` serve both kinds; `placeSync` draws a place's slip: the sentence in `slip-count`, a course's waypoints in `slip-here` (`routeOut(n)` is the one button that takes a waypoint out, on the paper's list and in the slip), `slipSays(words)` for "Touch open water." and "Touch one of the marked places.". TAKE BACK THE LAST is in a course's slip only.
+- **`endPick()`** serves all five. For a place: `leavePick()`, then `showRoute` (course), `drawLimits('lim-area-move')` (area) or `paperShow` (station, march), the control that began the pick scrolled into view and focused (`PLACE_CONTROL`), `drawMarks`. It asks the staff nothing; `pickArea` is `endPick()` and then its own `limSet`, so the staff is asked once where the middle was moved. `stopRoute` and `stopStation` are gone, and so is every `say('picking'` and every "DONE ON THE CHART". Escape's first answer is `if (picking) endPick();`. `dropPaper` calls `leavePick()` for any pick. `endMarch` calls `leavePick()` where a march's pick is on.
+- **A march:** choosing March starts no pick; the places are ringed as before (`drawMarks` draws `marchDraft`'s hexes whenever the paper or the card is open, so they stay ringed with the pick off and while it is on); `l-march-chart` begins the pick; a touch on a ringed place chooses it and ends the pick (`pickMarch`).
+- **The style:** the six rules of T3 and T6 begin `#paper`; no `:has(#scene.picking)` remains. `#paper.slipped { display: none; }` was moved after the media blocks: it has the specificity of `#paper:not(.single)`, and the grid rule of the 1160 px block, which came later, would have shown a slipped paper at 1160 px and over. `.wphint` is gone (unused); the slip has rows of its own for waypoints (`#slip-here .wp`, `#slip button.wpx`).
+- **`coverTop()`** is `slipBase` while any pick is on. **`easeView`** moves 0.35 of what is left in each step, both ways.
+
+### Choices the statements left open
+
+1. **Ticking Course, and opening a boat's paper, no longer begin the pick.** Before, both did, and the paper was a 400 px card beside the chart. With the paper put by for a pick, either would have put the paper away the moment it opened or as the player ticked Course, before anything else on it could be set. Each now shows its button (ADD ON THE CHART; CHOOSE ON THE CHART) and waits, as every pick does by J4, J5 and J6. J12 does not speak of how a pick begins; it is one more press for a station and a course. The architect may rule otherwise.
+2. A touch the pick does not take (open water for a station, a ringed place for a march) is said in `slip-here` and replaces what was there; a course's waypoints are redrawn in `slip-here` by `placeSync`, so a message of that kind is not kept beside the list (a course has none).
+3. At the end of an area's pick `endPick` draws the limits once and `pickArea`'s `limSet` draws them again with the new middle: two draws, one ask.
+4. The march's turn is to the ringed place nearest the unit's place (`marchDraft.from`).
+
+### Existing checks touched (quotation or mechanics only; each statement holds as written, but see the two marked)
+
+T3 (`pick` is `#paper:not(.single)`), T6 (`two_w`), T7 (its body: the six rules begin `#paper` and the style holds no `:has(#scene.picking)`; the statement is amended by its dated note), K4 (`dropPaper`'s line is `if (picking) leavePick();`), K6 (`coverTop` reads `picking ? slipBase : 0`; **marked:** K6 says "with a pick on the chart", and the harness still gives `picking = 'units'`), K14 (the Escape order: `if (picking) endPick();` first, which J8 has; the statement is K14's amended by J8), **K15 (marked: its body is rewritten, since its statement is ended by its dated note: it held that the rule of stage 3 stands; it now holds that the style has no `:has(#scene.picking)` and that `#paper.slipped` comes after the media blocks)**, K17 (the march's sentence "Touch a marked place on the chart." for "Touch a marked place on the chart, or choose it from the list."), the helper list of K's harness (`turnToNearest`), the Escape order in `the_fold_and_the_keys` (its first entry), `the_submarines` (the station's lines: `'CHOOSE AGAIN ON THE CHART'` and `slipSays('Touch open water.')` where it quoted `picking === 'station'` and `say('picking'`), `the_limits_on_the_paper` (the tear-up's line of `dropPaper`). `one_way_to_pick`'s body is the developer's.
+
+`python3.12 table/check_screen.py --port 8850`, on the final files: "all held (2127 checks)" (it runs `check_watch.py`; 2087 before, 40 of them in `one_way_to_pick`).
+
+### Found on the way
+
+- **Stage 5a by eye, before any code (nothing stuck a player; nothing mended):**
+  - The marks at 1440, 2D, the trial sat right back (60 ports in chains of rings, boats faint): `...1796116175464-2xukop.jpg`. The marks read.
+  - The marks at 400 px sat right back (taken just after a resize from 1440: the table lies to the right of the middle and is cut at the right edge; not seen again in later pictures at 400 px, so most likely the eased view still catching up after the resize, but not confirmed): `...1796116181516-wxscp2.jpg`. Leaned in at 400 px (neighbouring ports' marks overlap, as the architect accepted at 1440): `...1796116185964-szmpxu.jpg`.
+  - A change of limits over a plan's paper (Hold Lunga in force, PLANS on): the plan's dashed ring and HOLD tag on the chart before the pick `...1796116255989-n70epm.jpg`, absent during it `...1796116306661-8p1rhf.jpg` (PLANS turned on during the pick), the papers back at DONE `...1796116311536-01l8aq.jpg`, the plan's marks back once the papers are closed `...1796116317365-ajh8r7.jpg`.
+  - A written order's own Wait for (the Seize and hold paper, line "Wait for", 11 offered): the slip and two ringed places `...1796116333895-e5zbjp.jpg`, a touch on Lunga shows its four land units with ticks `...1796116338688-xh04wg.jpg`, one ticked, DONE, the paper back with the row named `...1796116343049-rftq02.jpg`. A landing written in YOUR PLAN under a signed order was not reached.
+  - ALL IN VIEW over the whole trial named 159 of 160 `...1796116137557-4ut6f6.jpg`; TAKE BACK THE LAST named none `...1796116144050-wtjpmg.jpg`; leaned in over about a dozen ports it named 14 of 160 (the ports in the box and their things) `...1796116148153-e1rl12.jpg`, and TAKE BACK THE LAST returned to 0 with the button off.
+  - A touch's time through the real pointer path (two touches by the browser's own click, a listener before and after the page's): 6.8 ms and 4.5 ms in the handler; two frames later took 375 ms in an idle pane, which is the pane's frame rate (18 frames a second measured, with the check running), not the page.
+  - Boats picked on a patrol: **not reached.** A boat's order is a station; a patrol's boats are a forces line (`submarines`) the trial's paper does not offer, and the game's boat arrives on 26 Aug.
+- **At 400 px a march's slip cuts the title:** "Combat Group A (5th Marines less 2/5) · Mar…": the line's name is what is cut, and it is the part that says what is picked. `#slip-title` is `text-overflow: ellipsis`; the architect may want the line first at narrow widths. Not changed.
+- **The pane's frame rate sets the ease's time:** each step is per frame, so 0.35 per step is about 0.2 s at 60 frames and about 0.7 s at the 18 frames measured here.
+
+### Judged by eye
+
+1440 px: a course of three waypoints, the slip `...1796116556666-akeov9.jpg` and `...1796116561492-2p29ue.jpg`; one taken out in the slip and TAKE BACK THE LAST, one waypoint left, `...1796116565956-li3vc7.jpg`; DONE, the paper with its list and the two ticks `...1796116570885-o16w4y.jpg`; ticked "act there" at the first and "stand the night" at the second and signed: "Steam for 11°25′S 161°42′E (act there), then 11°25′S 163°45′E (stand the night), then 10°51′S 165°27′E." A march chosen on the paper with no pick (the button beside the places, nothing begun) `...1796116589547-w2xl2e.jpg`; on the chart `...1796116596091-8vreoa.jpg`; a touch away says "Touch one of the marked places." `...1796116600781-4lcvwh.png`; a touch on the east place chooses it and ends the pick `...1796116603615-wpm6ea.jpg`. A boat's station: the paper `...1796116916787-zjpdju.jpg`, the slip `...1796116923029-violr7.jpg`, a touch on land says "Touch open water." `...1796116928627-3gtcv4.png`, open water chooses and the button reads CHOOSE AGAIN ON THE CHART `...1796116928704-voiwqb.jpg`; chosen again by a second pick. The middle of Keep within `...1796116957408-obp254.jpg`: moved; **two `preview` calls went to the bridge, the same as any other change of this order's limits** (the toggle of "Strike first" also sent two), none from `endPick`. Escape in each of the four: the slip away, the paper back, what was chosen kept, the focus on the button that began it, and in a march's pick the march and its place stay chosen.
+
+400 px: each of the four begun, the chart whole, the slip's buttons in reach, the stop paper and the menus away and back: course `...1796117054860-rvcsth.jpg`, one waypoint `...1796117059469-tvcbaz.jpg`, DONE and the paper the window's whole `...1796117064365-0wzjsf.jpg`, the stop paper and menus back after tearing up `...1796117069229-teg2x0.jpg`; a station (the sentence just fits the line) `...1796117078962-xebdf1.jpg`, chosen with no cut-off card `...1796117207251-y7tbi1.jpg`; a march `...1796117091191-epsbnx.jpg`; Keep within `...1796117108851-iyaj61.jpg`.
+
+1160 px: a course's slip between the stop column and the menus `...1796117154129-v6qqg5.jpg`, the paper in two columns after DONE `...1796117159560-elmxns.jpg`. 760 px: a course `...1796117166709-pcy199.jpg`.
+
+The ease: a card opened and closed, two pictures 64 ms apart show the chart a few pixels apart while it settles and no jump `...1796117139304-h05zuf.jpg`, `...1796117139368-9eumtw.jpg`. A touch made at once after (inside the settling) was not tried: the browser's tool takes longer than the ease.
+
+### Not done or not verified
+
+- 1160, 760: only the course; the other three at 1440 and 400 px. A march and a station at 1160 and 760 were not drawn.
+- A pick begun from a change of Keep within over the plan's paper: not reached (no order in force of the kind has the line; the plan's change papers seen offer the forces lines, the source, Strike first and Risk).
+- A landing's Wait for under a signed order, and boats picked on a patrol: not reached.
+- The pick of units was not touched; K1 to K17 hold as before.
+
+### The architect's rulings on the build of stage 5b (Dec 1, 2026)
+
+Read at the manager's merge of `main`: the developer's three commits against J1 to J13, T7 and K15, each check's body against its statement, the documents, his pictures, and the page in a browser at 400 px. Where this section and anything above it on stage 5b differ, this section is what stands.
+
+1. **A course begins by its tick, as it did; a boat's station by its button.** As built both showed a button and waited, a press more than before. The tick's own words are "Set a course on the chart", so ticking it begins the pick, and ADD ON THE CHART begins it again for more; one line of the page, by the architect, and seen: the tick puts the paper by and the slip says "Course · Task Force 16". A boat's paper is left as built: before this stage it began its pick as it opened, beside a paper still on the screen; now that a pick puts the paper by, a paper that went as it opened would be a paper not seen. A boat's station takes one press more than it did.
+2. **`#paper.slipped` after the media blocks stands,** and so does K15's body, which holds what the note that ends K15 says: no rule of the style waits for a pick, and the rule that hides a slipped paper is later than the rules that size it.
+3. **A march's turn to the ringed place nearest the unit stands.**
+4. **The staff is asked once when the middle of Keep within is moved.** Read in the page: `pickArea` ends the pick, which draws the limits and asks nothing, and then makes the one change through `limSet`, which asks. The two calls the developer counted are what any one change of a limit makes.
+5. **The slip's title says what is picked first,** then the order's heading, for every pick: "Course · Task Force 16", "Ships and forces · Hold Espiritu Santo". At 400 px a long heading cut the title short of the word that matters. K7 and J3 say so; one line of the page, by the architect.
+6. **The view's step of 0.35 a frame stands.** It is a fifth of a second at sixty frames and longer on a slow machine; J11 says what it is. Nobody has made a touch at once after a card closes: the tools are slower than the ease.
+7. **The checks test what the statements say.** The bodies restated in quotation follow lines this stage rewrote; the architect changed the five that quote the slip's title and the one that quotes the course's tick.
+8. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with every change in is in the line below.
+
+Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; a touch at once after a card closes; Escape from the keyboard itself (it was sent by script). Once, after a window was made narrow, the table lay right of the middle and was cut at the edge, and it was not seen again. These go to a tester with stage 6, which opens the same papers.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2127 checks)".
+
+### The check's two bounds of time, loosened on the architect's word (Dec 1, 2026)
+
+`main`'s own run on the merge of stage 5a failed at K16, "each call returns in under 50 ms (the slowest took 98.89 ms)", on a shared runner, the same check having held on the pull request's run and on every run before; the deploy was skipped for it. F14 has the same bound. Both now make each call five times and hold its best time to 250 ms, by a note of this day in each statement. A bound of time in this check is to catch a list or a pick grown slow enough for a player to feel, and not to measure the machine it runs on; no other check of `table/check_screen.py` holds a time.

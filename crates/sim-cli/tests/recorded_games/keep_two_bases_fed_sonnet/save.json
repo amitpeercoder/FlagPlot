@@ -116,92 +116,92 @@
       "hash": "edf695ac46e02951"
     }
   ],
-  "doctrine_version": "supply-65",
+  "doctrine_version": "supply-64",
   "format": "flagplot-saved-game",
   "hashes": [
     {
       "day": 1,
-      "hash": "1141cdee796e519c"
+      "hash": "1392e76ca096b12b"
     },
     {
       "day": 2,
-      "hash": "c8121a4bf3ef688b"
+      "hash": "16a94b6b40b3108c"
     },
     {
       "day": 3,
-      "hash": "92680cbcc4d706cb"
+      "hash": "a0e45c40b329021c"
     },
     {
       "day": 4,
-      "hash": "ea7187a466dcfc81"
+      "hash": "1e553d9bc0f70e26"
     },
     {
       "day": 5,
-      "hash": "fb662678532da83b"
+      "hash": "ed1ccea652793814"
     },
     {
       "day": 6,
-      "hash": "5ec94a4e9d6f4e25"
+      "hash": "4acb9cf9456b8d52"
     },
     {
       "day": 7,
-      "hash": "504e8845d1ae4f67"
+      "hash": "6774203285edfd90"
     },
     {
       "day": 8,
-      "hash": "983d52b9c0dc02e5"
+      "hash": "72851b74d6064eca"
     },
     {
       "day": 9,
-      "hash": "7d5429ae33213e1b"
+      "hash": "c56e77d47eed602c"
     },
     {
       "day": 10,
-      "hash": "a28f1f92550eedcd"
+      "hash": "7da477b1db21a572"
     },
     {
       "day": 11,
-      "hash": "8b49a4bcc4ef317f"
+      "hash": "b853c4a127a8ee50"
     },
     {
       "day": 12,
-      "hash": "c0c8617f5b89ecc5"
+      "hash": "4447bc686ff49d52"
     },
     {
       "day": 13,
-      "hash": "9fe90c402d45315b"
+      "hash": "1bbbb06ab28fc87c"
     },
     {
       "day": 14,
-      "hash": "70b968ba9c4e489d"
+      "hash": "4c865fb01b0ae52a"
     },
     {
       "day": 15,
-      "hash": "4a3b0e889513da13"
+      "hash": "9385357fec138e84"
     },
     {
       "day": 16,
-      "hash": "d2837e78de7f9d98"
+      "hash": "b5d531811a096e3f"
     },
     {
       "day": 17,
-      "hash": "1f3b88384795762d"
+      "hash": "8050b6cf71068632"
     },
     {
       "day": 18,
-      "hash": "86e01f438712d2f4"
+      "hash": "f464baa50c690f53"
     },
     {
       "day": 19,
-      "hash": "9423965ef13b84da"
+      "hash": "fb3e360cc2236c85"
     },
     {
       "day": 20,
-      "hash": "eb980c3b91a327b0"
+      "hash": "7a47d1c448249cef"
     }
   ],
   "orders": [],
-  "rules_version": 36,
+  "rules_version": 37,
   "scenario": {
     "file": "data/scenarios/43_keep_two_bases_fed.toml",
     "hash": "0a6c6a34dbb4fcd2"
@@ -2255,6 +2255,6 @@
       "side": "allied"
     }
   ],
-  "state_version": "flagplot-state-v60",
-  "version": 29
+  "state_version": "flagplot-state-v61",
+  "version": 30
 }

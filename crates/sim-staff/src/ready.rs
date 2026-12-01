@@ -28,13 +28,11 @@ use sim_core::command::{
     Intent, IntentKind, NoticeBasis, NoticeKind, Plan, PlanState, Reason, Risk, StaffNotice,
     StaffOrder, Want,
 };
-use sim_core::events::EventKind;
 use sim_core::fixed::Fixed;
 use sim_core::hex::Hex;
 use sim_core::ids::{EntityRef, IntentId, LandUnitId};
 use sim_core::orders::{Activity, Job, LandUnitOrder, OrderKind, TaskForceOrder};
 use sim_core::refdata::GroundFigures;
-use sim_core::side_events::SideEventKind;
 use sim_core::state::{Base, LandUnit, Skills};
 
 use crate::air::Day;
@@ -201,13 +199,7 @@ impl Day<'_, '_> {
     /// Whether a notice of `kind` was handed in for `plan` on an earlier
     /// morning: what makes a notice handed in once.
     pub(crate) fn noticed(&mut self, kind: NoticeKind, plan: sim_core::command::PlanId) -> bool {
-        self.side_events().iter().any(|event| {
-            matches!(
-                &event.kind,
-                SideEventKind::Whole(EventKind::StaffNotice { kind: k, plan: p, .. })
-                    if *k == kind && *p == plan
-            )
-        })
+        crate::told::notice_given(self.side_events(), kind, plan)
     }
 
     /// Hands in `reason` as a decision to give no order, with a notice of

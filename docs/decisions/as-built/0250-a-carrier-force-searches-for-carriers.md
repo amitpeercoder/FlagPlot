@@ -1,6 +1,6 @@
 # 0250, as built: A carrier force searches for carriers
 
-Built on Nov 30, 2026 from the plan of `docs/decisions/0250-a-carrier-force-searches-for-carriers.md`, on the designer's word of the same day (the rule, and the second proof's Japanese carriers started from engagement position 414 with the Japanese strike count a named miss). This page says what was built, scenario 142, the second proof's start and its counts, and what the rule moved. The rule is in `docs/rules/08-the-staff/carrier.md`, "Operating a carrier force", item 16, and the glossary's "Search arc (the staff's)". The doctrine version is `supply-65`. No new state, event or draw; the hash version does not move.
+Built on Nov 30, 2026 from the plan of `docs/decisions/0250-a-carrier-force-searches-for-carriers.md`, on the designer's word of the same day (the rule, and the second proof's Japanese carriers started from engagement position 414 with the Japanese strike count a named miss). This page says what was built, scenario 142, the second proof's start and its counts, and what the rule moved. The rule is in `docs/rules/08-the-staff/carrier.md`, "Operating a carrier force", item 16, and the glossary's "Search arc (the staff's)". The doctrine version is `supply-66` (decision 0247's is `supply-65`, after decision 0248's `supply-64`). No new state, event or draw; the hash version does not move.
 
 ## What was built
 

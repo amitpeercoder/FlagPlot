@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""The guard of a player's session (decision 0257, "By whom"): a PreToolUse
+hook of the client that lets a player run `./seat ...` and nothing else with
+Bash. Python 3, standard library only.
+
+The client's own rules (`--allowedTools`) leave the commands it counts as
+read-only (`ls`, `cat`, `grep` ...) to run on any path, so the leave "run
+`./seat` and nothing else" is made exact here: a Bash command is allowed only
+if it is `./seat`, then arguments, on one line, with no `;`, `&`, `|`, `<`,
+`>`, backtick, `$`, `(`, `)`, `{`, `}` or `\\` outside quotes (inside single
+quotes anything but a single quote is allowed: that is where a call's JSON
+goes). Anything else is refused with exit status 2 and a line the player is
+shown.
+
+Reads the hook's JSON on standard input.
+"""
+import json
+import shlex
+import sys
+
+REFUSAL = 'Only ./seat is allowed here: run ./seat TOOL [ARGUMENTS_JSON] or ./seat --tools.'
+SHELL_SPECIAL = set(';&|<>`$(){}\\\n\r')
+
+
+def allowed(command):
+    """True for `./seat` followed by words, each a bare word or a
+    single-quoted or double-quoted string, with no shell meaning."""
+    if command != command.strip() or not (command == './seat' or command.startswith('./seat ')):
+        return False
+    quote = None
+    i = 0
+    while i < len(command):
+        ch = command[i]
+        if quote == "'":
+            if ch == "'":
+                quote = None
+        elif quote == '"':
+            if ch == '"':
+                quote = None
+            elif ch in '`$\\':
+                return False
+        elif ch == '\\' and command[i:i + 3] == "\\''":
+            # The one backslash allowed: `'\''`, an apostrophe inside a
+            # single-quoted word (the quote is closed, one is written, and
+            # it is opened again).
+            i += 1
+        elif ch in "'\"":
+            quote = ch
+        elif ch in SHELL_SPECIAL:
+            return False
+        i += 1
+    if quote is not None:
+        return False
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        return False
+    return words[0] == './seat'
+
+
+def main():
+    event = json.load(sys.stdin)
+    if event.get('tool_name') == 'Bash':
+        command = (event.get('tool_input') or {}).get('command', '')
+        if not allowed(command):
+            sys.stderr.write(REFUSAL + '\n')
+            return 2
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

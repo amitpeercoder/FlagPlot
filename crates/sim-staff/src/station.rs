@@ -410,11 +410,11 @@ impl Day<'_, '_> {
         }) {
             return Err(format!("{id} has a carrier task, {}", task.id));
         }
-        let root = self.state.root_of(end.id);
+        let root = self.state.tree_of(end.id);
         let mut others = self.others_in_force();
         others
             .forces
-            .retain(|_, by| self.state.root_of(*by) != root);
+            .retain(|_, by| self.state.tree_of(*by) != root);
         self.may_take_force(force, &others)
             .map_err(|why| why.replace(", an intent higher in priority", ", an intent in force"))
     }
@@ -459,7 +459,7 @@ impl Day<'_, '_> {
                 .unwrap_or_default();
             let held = self.state.hold_on_force(fid, &ships);
             let named_above = above.iter().copied().find(|other| {
-                self.state.root_of(*other) != self.state.root_of(end.id)
+                self.state.tree_of(*other) != self.state.tree_of(end.id)
                     && self.state.intents.get(other).is_some_and(|i| {
                         i.addressee == sim_core::command::Addressee::TaskForce(fid)
                             || self

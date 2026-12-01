@@ -736,11 +736,13 @@ impl Day<'_, '_> {
                     .as_ref()
                     .is_some_and(|f| !f.task_forces.is_empty())
         });
-        let leaves = self.state.leaves;
         for id in ends {
             let Some(end) = self.state.intents.get(&id).cloned() else {
                 continue;
             };
+            // Decision 0248, rule 18: the leaves an order under an
+            // operation is served by are the operation's plan's.
+            let leaves = self.state.leaves_for(id);
             let IntentKind::KeepSupplied { base, .. } = end.kind else {
                 continue;
             };

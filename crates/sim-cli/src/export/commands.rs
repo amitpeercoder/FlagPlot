@@ -267,6 +267,23 @@ fn intent_kind(kind: &IntentKind) -> IntentKindOut {
             wants: None,
             defences: None,
         },
+        // Decision 0248, rule 12: no field; its name is the side's own.
+        IntentKind::Operation => IntentKindOut {
+            kind: "operation",
+            island: None,
+            contact: None,
+            search_only: None,
+            base: None,
+            target: None,
+            hex: None,
+            distance: None,
+            task_force: None,
+            floor_days: None,
+            interval_days: None,
+            by_day: None,
+            wants: None,
+            defences: None,
+        },
         IntentKind::Deny { hex, distance } | IntentKind::Patrol { hex, distance } => {
             IntentKindOut {
                 kind: kind.name(),

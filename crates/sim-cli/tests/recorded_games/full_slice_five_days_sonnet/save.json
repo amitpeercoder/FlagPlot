@@ -74,28 +74,28 @@
       "hash": "7548c1b108bf6d74"
     }
   ],
-  "doctrine_version": "supply-65",
+  "doctrine_version": "supply-64",
   "format": "flagplot-saved-game",
   "hashes": [
     {
       "day": 1,
-      "hash": "93c900c1cba3aac4"
+      "hash": "cfb0de98a2dc039d"
     },
     {
       "day": 2,
-      "hash": "fbd30e5199e67b42"
+      "hash": "d3bbdddf4bc693cd"
     },
     {
       "day": 3,
-      "hash": "c76d8befafcc92e4"
+      "hash": "416ab7a96105a0cf"
     },
     {
       "day": 4,
-      "hash": "1814cb32622cf169"
+      "hash": "98d9ad6c0d53cafa"
     },
     {
       "day": 5,
-      "hash": "14abff8a456e1445"
+      "hash": "0da3a4f98dd45952"
     }
   ],
   "orders": [
@@ -863,7 +863,7 @@
       "unit": "task_force:26"
     }
   ],
-  "rules_version": 36,
+  "rules_version": 37,
   "scenario": {
     "file": "data/scenarios/07_full_slice.toml",
     "hash": "984de13e1d2a00a4"
@@ -874,6 +874,6 @@
   },
   "seed": 1942,
   "staff": [],
-  "state_version": "flagplot-state-v60",
-  "version": 29
+  "state_version": "flagplot-state-v61",
+  "version": 30
 }

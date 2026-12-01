@@ -1484,7 +1484,8 @@ fn gives_fight_supply(figures: &sim_core::refdata::GroundFigures) -> bool {
 }
 
 /// Properties: no proof and no recorded game moves. No scenario on file
-/// names a ground file that gives the figures of 0209 but the table's copies
+/// names a ground file that gives the figures of 0209 but the table's copies,
+/// their games under the scale of decision 0251 (`the-scale/`)
 /// and the folders of scenarios 119, 122 and 123, and no figures file in
 /// `data/reference` (live or frozen) gives them but `ground_hunger.toml` and
 /// scenario 123's own. (That every scenario and recorded game gives the
@@ -1510,6 +1511,14 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0239).
             || rel.starts_with("ladder/")
+            // The 39 days under the scale of decision 0251: games of
+            // `table-rear-bases/` under another scale, as scenario 119's like
+            // test has them. Its four overlays state no ground line of their
+            // own and were passed over here; the file stage 5's games are
+            // played on, written out in full (decision 0257), states the line
+            // of the file it is built on (the architect's ruling on pull
+            // request 868, Nov 30, 2026).
+            || rel.starts_with("the-scale/")
             // The table's 39 days laid on the wide map for timing alone
             // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
             // a copy of a game of `table-rear-bases/`, and that one file only.
@@ -1574,9 +1583,11 @@ fn property_no_new_state() {
     // patrol, and decision 0228 to v59, for whether a side's staff chooses its
     // sources of supply, and decision 0232 the rules label to 35, for a
     // sub-intent the commander writes, and decision 0239 to 36, for a base
-    // formed by a march as a command; none touches this rule.
-    assert_eq!(sim_core::hash::STATE_VERSION, b"flagplot-state-v60");
-    assert_eq!(sim_core::world::RULES_VERSION, 36);
+    // formed by a march as a command, and decision 0248's first build to v61
+    // and 37, for an operation's name and the orders told to wait; none
+    // touches this rule.
+    assert_eq!(sim_core::hash::STATE_VERSION, b"flagplot-state-v61");
+    assert_eq!(sim_core::world::RULES_VERSION, 37);
     let root = common::data_dir().join("..");
     let file = root.join("crates/sim-cli/tests/recorded_games/eastern_solomons_haiku/save.json");
     let saved = sim_cli::save::read(file.to_str().expect("a path")).expect("the save reads");

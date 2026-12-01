@@ -419,7 +419,7 @@ impl Day<'_, '_> {
             let from_there = distance_nm(hex, place);
             // At preserve the force the staff moves a force to look only with
             // leave to launch given.
-            if risk == Risk::Preserve && !self.state.leaves.launch {
+            if risk == Risk::Preserve && !self.state.leaves_for(end.id).launch {
                 let reason = serving(end, plan)
                     .evidence(why.clone(), today)
                     .evidence(hex_words.clone(), today)

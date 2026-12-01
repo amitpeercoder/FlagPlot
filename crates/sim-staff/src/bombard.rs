@@ -324,7 +324,7 @@ impl Day<'_, '_> {
                 .find(|other| other.kind.force() == Some(id) && other.kind.code() == kind.code())
                 .map(|other| (other.id, other.kind, other.parent));
             if let Some((task, task_kind, parent)) = standing {
-                if self.state.root_of(task) == island.id {
+                if self.state.tree_of(task) == island.id {
                     continue;
                 }
                 let aim = crate::reasons::aim(

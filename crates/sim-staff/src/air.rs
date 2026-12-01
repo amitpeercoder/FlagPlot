@@ -475,7 +475,7 @@ pub(crate) fn propose(view: &SideView<'_>, intent: IntentId) -> Option<Proposal>
         .get(&intent)
         .filter(|i| i.in_force() && is_air(i.kind))?;
     let plan = state.plans.get(&found.plan)?;
-    let root = state.root_of(intent);
+    let root = state.tree_of(intent);
     let known = view.known_to(sim_core::pictures::CommandRef::Area);
     let area = known.view();
     let day = Day::run(view, &area, Some(root))?;
@@ -558,10 +558,15 @@ impl<'v, 'a> Day<'v, 'a> {
         {
             return None;
         }
+        let mut planned = state.clone();
+        // Decision 0248, ruling 11: the operations' plans are let go (by the
+        // approvals the supply doctrine hands in) before any order under one
+        // is served.
+        crate::operation::lead(&mut planned);
         let mut day = Day {
             view,
             area,
-            state: state.clone(),
+            state: planned,
             today: view.day() + 1,
             scope,
             real: StaffDecisions::default(),
@@ -634,7 +639,7 @@ impl<'v, 'a> Day<'v, 'a> {
 
     pub(crate) fn in_scope(&self, intent: IntentId) -> bool {
         self.scope
-            .is_none_or(|root| self.state.root_of(intent) == root)
+            .is_none_or(|root| self.state.tree_of(intent) == root)
     }
 
     pub(crate) fn target(&mut self, in_scope: bool) -> &mut StaffDecisions {
@@ -746,8 +751,27 @@ impl<'v, 'a> Day<'v, 'a> {
                     }
                 }
             }
-            let leaves = self.state.leaves;
+            let leaves = self.state.leaves_for(id);
+            // Decision 0248, rule 18: an order under an operation waits for
+            // the operation's plan, not for the side's leaves.
+            let operation = crate::operation::words(&self.state, id);
             if now == PlanState::Draft {
+                if !leaves.prepare && operation.is_some() {
+                    let said = operation.clone().unwrap_or_default();
+                    let reason = serving(&intent, &plan)
+                        .evidence(format!("{} is a draft", plan.id), today)
+                        .binding(said.clone())
+                        .worked(format!(
+                            "{} is a draft and {said}, so the staff makes nothing ready for it.",
+                            plan_for(self.view, &intent, &plan)
+                        ))
+                        .would_change(
+                            "the operation's plan made ready, or the commander approving the plan",
+                        )
+                        .done();
+                    self.target(in_scope).no_orders.push(reason);
+                    return;
+                }
                 if !leaves.prepare {
                     let reason = serving(&intent, &plan)
                         .evidence(format!("{} is a draft", plan.id), today)
@@ -801,7 +825,53 @@ impl<'v, 'a> Day<'v, 'a> {
             if matches!(intent.kind, IntentKind::TakePlace { .. }) {
                 return;
             }
+            // Decision 0248, rule 17: a hold the commander told to wait is
+            // not released while a limit he set is unmet (the leaves' step
+            // reads it, as the take's doctrine does for a take).
+            if now == PlanState::Preparing
+                && matches!(intent.kind, IntentKind::Hold { .. })
+                && intent.maker == sim_core::command::Maker::Commander
+            {
+                let told = crate::told::Waiting::of(self.told_limits(&intent));
+                if told.holds() {
+                    let noticed = told.never_met() && self.noticed(NoticeKind::CannotMeet, plan.id);
+                    let reason = told
+                        .bind(
+                            serving(&intent, &plan)
+                                .evidence(format!("{} is preparing", plan.id), today),
+                        )
+                        .worked(format!(
+                            "{} is ready, but {}",
+                            plan_for(self.view, &intent, &plan),
+                            told.sentence(plan.id, noticed)
+                        ))
+                        .would_change("the limit met, or the commander clearing it")
+                        .done();
+                    if told.never_met() && !noticed {
+                        self.notice(in_scope, reason, NoticeKind::CannotMeet, &plan);
+                    } else {
+                        self.target(in_scope).no_orders.push(reason);
+                    }
+                    return;
+                }
+            }
             if now == PlanState::Preparing {
+                if !leaves.launch && operation.is_some() {
+                    let said = operation.clone().unwrap_or_default();
+                    let reason = serving(&intent, &plan)
+                        .evidence(format!("{} is preparing", plan.id), today)
+                        .binding(said.clone())
+                        .worked(format!(
+                            "{} is ready, but {said}.",
+                            plan_for(self.view, &intent, &plan)
+                        ))
+                        .would_change(
+                            "the operation's plan released, or the commander releasing the plan",
+                        )
+                        .done();
+                    self.waits_for_go(in_scope, reason, id);
+                    return;
+                }
                 if !leaves.launch {
                     let reason = serving(&intent, &plan)
                         .evidence(format!("{} is preparing", plan.id), today)
