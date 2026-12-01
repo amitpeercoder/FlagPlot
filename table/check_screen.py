@@ -2562,6 +2562,9 @@ def choosing_on_the_chart():
         slip covered the stop paper's head and left NEXT DAY and CARRY ON showing under it. Under 1100 px the slip's three
         buttons are drawn before its names and its place's rows, by the style and not by the order of the page's elements, which
         is K7's: a port of six rows pushed them out of reach.)
+        (Mended by the architect on what the tester found on stage 5b, Dec 1, 2026: from 1100 px the slip's right edge is 280 px from the window's, where it was 200: with a unit
+        held the Staff button is wider, "STAFF \u00b7 2 HELD", and the slip lay over its left end. And the slip's title is no longer
+        cut to one line: it runs to two, and is cut after that; on a patrol the order's heading was lost to the cut.)
     K6. `coverTop()`, a new function, is the slip's `offsetHeight` where it is shown and 0 where it is not, and `easeView` eases
         a second offset, `viewY`, to half of it, which `applyView` gives the camera with `viewX`: the chart's view is moved down so
         that what was at the middle of the window is at the middle of the part below the slip. `coverRight` counts a paper that
@@ -2932,12 +2935,12 @@ function main() {
     check("#slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }" in css and css.count("#slip { position: fixed;") == 1, "K5: the style holds #slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }")
     media = css[css.index("@media (min-width: 1100px) {\n  #slip"):]
     media = media[:media.index("\n}\n") + 3]
-    check("  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }" in media and css.count("@media (min-width: 1100px) {") == 1,
-          "K5: in one block @media (min-width: 1100px) { the slip lies between the stop paper and the menus: #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }")
+    check("  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 280px; }" in media and css.count("@media (min-width: 1100px) {") == 1,
+          "K5: in one block @media (min-width: 1100px) { the slip lies between the stop paper and the menus: #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 280px; }")
     check(".stoppaper { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sp-w); z-index: 12;" in css and ".menus { position: fixed; top: 12px; right: 16px; z-index: 20;" in css and ".view { position: fixed; bottom: 16px; right: 16px; z-index: 6;" in css,
           "K5: the stop paper (12), the menus (20, at the right, 12 px from the top) and the chart's controls (at the bottom right) are where they were, so that the slip (25) lies over the head of the stop paper and the menus under 1100 px and clear of them above it, and the controls are not under it")
     # ---- K6: the view
-    ev = cut_function(text, "  function easeView() {")
+    ev = cut_function(text, "  function easeView(gone) {")
     view_code = cut_function(text, "  function coverTop() {") + "\n" + cut_function(text, "  function applyView() {") + "\n" + cut_function(text, "  function coverRight() {") + "\n" + ev + r"""
 let viewX = null, viewY = 0, picking = false, slipBase = 0; const camera = { setViewOffset(...a) { camera.offset = a; }, updateProjectionMatrix() {} }; const window = { innerWidth: 1000, innerHeight: 800 };
 function coverLeft() { return left; } let left = 0;
@@ -3086,6 +3089,12 @@ def one_way_to_pick():
 
         (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: the step is 0.35 of what is left at each frame the page draws, which is a fifth of a second at
         sixty frames a second and longer on a slow machine; "a third of a second" is of a machine that keeps its frames.)
+
+        (Mended by the architect on what the tester found on stage 5b, Dec 1, 2026: the view moves by the time gone and not by the frames drawn: `easeView(gone)` moves `1 - (1 -
+        0.35) ^ (gone \u00d7 60)` of what is left, `gone` the seconds since the last frame, 0.5 at most, so that it is 0.35 at
+        sixty frames a second, as before, and arrives in the same third of a second on a machine that draws few. A touch made
+        straight after a base's card closed missed five times of five on a page drawing few frames, the chart still moving
+        under it. Called with no time it takes one step of 0.35, which is what the check's steps hold.)
 
     What does not change.
     J12. What a course, a march, a station and an area send, key for key; `pickRoute`, `pickMarch`, `pickStation` and `pickArea` but
@@ -3260,7 +3269,7 @@ function main() {
 }
 """
     e = run_in_node(ease + ev, None)
-    check("* 0.35" in one("easeView") and "* 0.12" not in one("easeView") and one("easeView").count("* 0.35") == 2 and e["first"] == [0, 0] and e["one"] == [-63.0, -21.0] and e["twenty"] == [-180, -60] and e["back"][1] == -39.0,
+    check("1 - Math.pow(1 - 0.35, gone * 60)" in one("easeView") and "gone == null ? 0.35" in one("easeView") and "* 0.12" not in one("easeView") and one("easeView").count("* k;") == 2 and "easeView(gone)" in text and "var gone = Math.min(0.5, (now - last) / 1000)" in text and e["first"] == [0, 0] and e["one"] == [-63.0, -21.0] and e["twenty"] == [-180, -60] and e["back"][1] == -39.0,
           f"J11: in easeView each step moves the view 0.35 of what is left, sideways and up and down alike, so that it has arrived within 20 steps, a third of a second ({e})")
     # J12: what each sends, key for key, and what is not changed
     check("{ kind: 'set_route', waypoints: force.route.map(function (w) { return [w.q, w.r]; }) }" in text and "ro.act_at = " in text and "ro.stand_at = " in text and "orders: [{ unit: h, order: { kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r] } }]" in text
