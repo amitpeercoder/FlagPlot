@@ -34,7 +34,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 61
+      "const": 62
     },
     "operation_name_offered": {
       "type": "string",

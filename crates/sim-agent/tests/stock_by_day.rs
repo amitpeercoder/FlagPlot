@@ -122,7 +122,308 @@
 //! - S3's sum holds of every pair of days of both lists, worked by the test
 //!   from the answer's own figures.
 
+use crate::support;
+
+use std::collections::BTreeMap;
+
+use serde_json::{json, Value};
+use sim_agent::{Seat, Session};
+use sim_core::state::Side;
+use support::{load, schemas};
+
+/// Scenario 36 with its commands taken out, played as `holds_and_preview.rs`
+/// plays it, the scenario's two commands given.
+fn player_with_scenario_36_commands() -> (Session, support::validator::Schemas) {
+    let mut scenario = load("36_one_convoy.toml", 1942);
+    scenario.replace_commands(BTreeMap::new());
+    let name = scenario.name.clone();
+    let session = Session::new(
+        scenario.world,
+        &name,
+        scenario.days,
+        Seat::Player,
+        Seat::Script(BTreeMap::new()),
+    )
+    .with_staffs(sim_staff::staffs());
+    (session, schemas())
+}
+
+fn call(
+    session: &mut Session,
+    schemas: &support::validator::Schemas,
+    tool: &str,
+    args: Value,
+) -> Value {
+    let answer = session
+        .call(Side::Allied, tool, &args)
+        .unwrap_or_else(|e| panic!("{tool}: {e}"));
+    let kind = answer["kind"].as_str().expect("an answer has a kind");
+    let errors = schemas.check(&format!("{kind}.schema.json"), &answer);
+    assert!(errors.is_empty(), "{tool} {args}: {errors:?}\n{answer}");
+    answer
+}
+
+fn given_game() -> (Session, support::validator::Schemas) {
+    let (mut session, schemas) = player_with_scenario_36_commands();
+    let a = call(
+        &mut session,
+        &schemas,
+        "set_intent",
+        json!({"base": 2, "floor_days": 30, "interval_days": 15}),
+    );
+    assert_eq!(a["status"], "queued", "{a}");
+    let a = call(
+        &mut session,
+        &schemas,
+        "set_limit",
+        json!({"limit": "forces", "intent": 1, "ships": [1, 2], "source": 1}),
+    );
+    assert_eq!(a["status"], "queued", "{a}");
+    (session, schemas)
+}
+
+fn dec_of(value: &Value) -> i64 {
+    value
+        .as_str()
+        .unwrap_or_else(|| panic!("a decimal string, not {value}"))
+        .parse::<i64>()
+        .unwrap_or_else(|_| panic!("a whole number of tons or days, not {value}"))
+}
+
+/// The runs of a side as (load, arrive, ship numbers) of the answer.
+fn runs_of(side: &Value) -> Vec<(String, u64, u64, Vec<u64>)> {
+    side["runs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            (
+                r["load_t"].as_str().unwrap().to_string(),
+                r["days"]["load"].as_u64().unwrap(),
+                r["days"]["arrive"].as_u64().unwrap(),
+                r["ships"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|s| s.as_u64().unwrap())
+                    .collect(),
+            )
+        })
+        .collect()
+}
+
+/// One row of a hand calculation's table: the days it covers, the stock at
+/// the start of the first of them and the step it falls by (0 for one day),
+/// the landing, the days of supply at the first and last of them, and
+/// whether they are below the floor.
+struct Row {
+    first: u64,
+    last: u64,
+    stock_first: i64,
+    landing: i64,
+    below: bool,
+}
+
+/// Every cell of a table of the doc comment, asserted: `days` of 31 entries,
+/// `use_t` 10 on each, the stock falling by 10 t a day inside a row, the
+/// figure the stock over 10.
+fn assert_table(side: &Value, floor: i64, rows: &[Row]) {
+    let sbd = &side["stock_by_day"];
+    assert!(
+        sbd["hex"]["q"].is_i64() && sbd["hex"]["r"].is_i64(),
+        "{sbd}"
+    );
+    assert_eq!(sbd["floor_days"], floor, "{sbd}");
+    let days = sbd["days"].as_array().expect("a list of days");
+    assert_eq!(days.len(), 31, "{sbd}");
+    let mut seen = 0;
+    for row in rows {
+        for day in row.first..=row.last {
+            let cell = &days[(day - 1) as usize];
+            let stock = row.stock_first - 10 * (day - row.first) as i64;
+            let landing = if day == row.first { row.landing } else { 0 };
+            assert_eq!(cell["day"], day, "{cell}");
+            assert_eq!(dec_of(&cell["stock_t"]), stock, "day {day}: {cell}");
+            assert_eq!(dec_of(&cell["use_t"]), 10, "day {day}: {cell}");
+            assert_eq!(dec_of(&cell["days"]), stock / 10, "day {day}: {cell}");
+            assert_eq!(dec_of(&cell["landing_t"]), landing, "day {day}: {cell}");
+            assert_eq!(cell["below_floor"], row.below, "day {day}: {cell}");
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 31);
+}
+
 #[test]
-fn the_stock_by_day_is_stated_and_not_yet_built() {
-    panic!("decision 0252, stage 8a: the statements above are written and the test is the developer's to write; this one test is replaced by theirs");
+fn the_stock_by_day_is_the_staffs_reading_cell_for_cell() {
+    let (mut session, schemas) = given_game();
+    let hash = session.state_hash();
+    let v = call(
+        &mut session,
+        &schemas,
+        "preview",
+        json!({"command": "set_intent", "intent": 1, "base": 2, "floor_days": 40, "interval_days": 15}),
+    );
+    assert_eq!(v["day"], 1, "the orders are for day 1");
+    let now = &v["as_things_stand"];
+    let with = &v["with_change"];
+
+    // S4 and the runs the figures rest on: stop if they are not these.
+    let load_of = |side: &Value| -> Vec<(String, u64, u64)> {
+        runs_of(side)
+            .into_iter()
+            .map(|(load, from, to, _)| (load, from, to))
+            .collect()
+    };
+    assert_eq!(
+        load_of(now),
+        vec![("360".to_string(), 1, 2), ("150".to_string(), 16, 17)],
+        "{now}"
+    );
+    assert_eq!(
+        load_of(with),
+        vec![("460".to_string(), 1, 2), ("150".to_string(), 16, 17)],
+        "{with}"
+    );
+    assert_eq!(now["runs"].as_array().unwrap().len(), 2);
+    assert_eq!(with["runs"].as_array().unwrap().len(), 2);
+    assert_eq!(with["first_day_below"], 1);
+
+    // S1, S2: the key, 31 days, the two tables cell for cell.
+    // As things stand: a floor of 30 days.
+    assert_table(
+        now,
+        30,
+        &[
+            Row {
+                first: 1,
+                last: 2,
+                stock_first: 100,
+                landing: 0,
+                below: true,
+            },
+            Row {
+                first: 3,
+                last: 3,
+                stock_first: 80,
+                landing: 360,
+                below: true,
+            },
+            Row {
+                first: 4,
+                last: 17,
+                stock_first: 430,
+                landing: 0,
+                below: false,
+            },
+            Row {
+                first: 18,
+                last: 18,
+                stock_first: 290,
+                landing: 150,
+                below: true,
+            },
+            Row {
+                first: 19,
+                last: 31,
+                stock_first: 430,
+                landing: 0,
+                below: false,
+            },
+        ],
+    );
+    // With the change: a floor of 40 days.
+    assert_table(
+        with,
+        40,
+        &[
+            Row {
+                first: 1,
+                last: 2,
+                stock_first: 100,
+                landing: 0,
+                below: true,
+            },
+            Row {
+                first: 3,
+                last: 3,
+                stock_first: 80,
+                landing: 460,
+                below: true,
+            },
+            Row {
+                first: 4,
+                last: 17,
+                stock_first: 530,
+                landing: 0,
+                below: false,
+            },
+            Row {
+                first: 18,
+                last: 18,
+                stock_first: 390,
+                landing: 150,
+                below: true,
+            },
+            Row {
+                first: 19,
+                last: 31,
+                stock_first: 530,
+                landing: 0,
+                below: false,
+            },
+        ],
+    );
+
+    // The hex is base 2's, the same in both.
+    assert_eq!(now["stock_by_day"]["hex"], with["stock_by_day"]["hex"]);
+
+    // S3: the next day's stock is this day's less its use plus its landing,
+    // not below 0, for every pair of days of both lists; and each run is in
+    // `landing_t` on the day after its arrival.
+    for side in [now, with] {
+        let days = side["stock_by_day"]["days"].as_array().unwrap();
+        for pair in days.windows(2) {
+            let (a, b) = (&pair[0], &pair[1]);
+            let next =
+                (dec_of(&a["stock_t"]) - dec_of(&a["use_t"]) + dec_of(&a["landing_t"])).max(0);
+            assert_eq!(dec_of(&b["stock_t"]), next, "{a} then {b}");
+        }
+        for (load, _, arrive, _) in runs_of(side) {
+            let cell = &days[arrive as usize]; // the day after arrival, day n at index n - 1
+            assert_eq!(cell["day"], arrive + 1);
+            assert_eq!(cell["landing_t"].as_str().unwrap(), load, "{cell}");
+        }
+    }
+
+    // The answer's own other keys are as before the key was added (S4 is
+    // held by the runs above and by `holds_and_preview.rs`); nothing changed.
+    assert_eq!(session.state_hash(), hash);
+}
+
+#[test]
+fn a_preview_of_an_order_that_is_not_a_supply_order_has_the_key_null() {
+    // S5: a hold of base 2 alone.
+    let (mut session, schemas) = player_with_scenario_36_commands();
+    let v = call(
+        &mut session,
+        &schemas,
+        "preview",
+        json!({"command": "set_intent", "intent_kind": "hold", "base": 2}),
+    );
+    assert!(v["with_change"]["stock_by_day"].is_null(), "{v}");
+    assert!(
+        v["with_change"]
+            .as_object()
+            .unwrap()
+            .contains_key("stock_by_day"),
+        "the key is there, and null: {v}"
+    );
+    assert!(
+        v["as_things_stand"]
+            .as_object()
+            .unwrap()
+            .contains_key("stock_by_day"),
+        "{v}"
+    );
 }

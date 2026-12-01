@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 
 use sim_core::command::{Displaced, IntentKind, Proposal, ProposedRun, Reason, Shortfall};
 use sim_core::fixed::Fixed;
+use sim_core::hex::Hex;
 use sim_core::ids::{IntentId, ShipId, TaskForceId};
 use sim_core::view::SideView;
 
@@ -119,6 +120,8 @@ pub(crate) fn propose(view: SideView<'_>, intent: IntentId) -> Option<Proposal> 
 
     let mut runs: Vec<ProposedRun> = Vec::new();
     let mut shortfall = served.shortfall.clone();
+    // The loop's readings as it ends, the draft's runs landed in them.
+    let mut kept: Option<(Hex, Readings)> = None;
     if let Setup::Ready(params) = setup(&view, view.command_state(), intent, plan) {
         let planner = Planner::new(&view, &fleet, params, &before);
         if let Some(mut readings) = Readings::build(
@@ -187,8 +190,11 @@ pub(crate) fn propose(view: SideView<'_>, intent: IntentId) -> Option<Proposal> 
                     _ => day += 1,
                 }
             }
+            kept = Some((planner.params.destination_hex, readings));
         }
     }
+    let stock_by_day =
+        kept.map(|(hex, readings)| readings.stock_by_day(hex, floor_days, PROPOSAL_DAYS));
 
     let source = intent
         .limits
@@ -276,6 +282,7 @@ pub(crate) fn propose(view: SideView<'_>, intent: IntentId) -> Option<Proposal> 
         plan: plan.id,
         plan_state: plan.state,
         projection,
+        stock_by_day,
         decisions,
         runs,
         shortfall,

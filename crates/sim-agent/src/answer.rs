@@ -200,7 +200,12 @@ pub const FORMAT: &str = "flagplot-agent";
 /// `orders` (in the order they begin), the three waits in a supply's and a
 /// hold's `plan_order`, and the words of `NoWaitLimitOn`, `NotAnEndToWaitFor`
 /// and `Bad name`.
-pub const VERSION: u32 = 61;
+/// 62 adds `stock_by_day` to each side of `preview` (decision 0252, stage 8a):
+/// the staff's readings of the stock at the base, 31 days from the day the
+/// orders are for, with each day's stock, use, days of supply, landing and
+/// whether it is below the floor; null where the staff has no proposal for the
+/// intent or no readings.
+pub const VERSION: u32 = 62;
 
 /// The answer to a question about something the side does not know of: a
 /// unit of the enemy, a number that does not exist, an event the side may not

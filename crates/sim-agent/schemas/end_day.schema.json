@@ -19,7 +19,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 61
+      "const": 62
     },
     "kind": {
       "const": "end_day"

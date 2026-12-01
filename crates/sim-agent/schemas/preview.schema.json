@@ -35,7 +35,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 61
+      "const": 62
     },
     "kind": {
       "const": "preview"
@@ -109,6 +109,7 @@
         "runs",
         "next_run",
         "first_day_below",
+        "stock_by_day",
         "binds"
       ],
       "additionalProperties": false,
@@ -164,6 +165,9 @@
             "integer",
             "null"
           ]
+        },
+        "stock_by_day": {
+          "$ref": "command_defs.schema.json#/$defs/stock_by_day"
         },
         "stations": { "$ref": "defs.schema.json#/$defs/patrol_stations" },
         "tree": { "description": "Decision 0221, the staff's reading: for the intent with the change, the tree the staff would form, as propose gives it (null for a kind that forms none). Given only in with_change, where the staff has a proposal for the intent.", "$ref": "propose.schema.json#/properties/tree" },
@@ -222,6 +226,7 @@
         "runs",
         "next_run",
         "first_day_below",
+        "stock_by_day",
         "binds"
       ],
       "additionalProperties": false,
@@ -277,6 +282,9 @@
             "integer",
             "null"
           ]
+        },
+        "stock_by_day": {
+          "$ref": "command_defs.schema.json#/$defs/stock_by_day"
         },
         "stations": { "$ref": "defs.schema.json#/$defs/patrol_stations" },
         "tree": { "description": "Decision 0221, the staff's reading: for the intent with the change, the tree the staff would form, as propose gives it (null for a kind that forms none). Given only in with_change, where the staff has a proposal for the intent.", "$ref": "propose.schema.json#/properties/tree" },
