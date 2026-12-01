@@ -931,4 +931,4 @@ What any command sends is what it sent: a landing with every line set sends, und
 
 An ended order's paper; a watched game; the YOUR LIMITS link "on your landing at Lunga" (no reason of that game turns on a limit of his landing; `limitJump` is held in node by YP11); the plan's paper's YOUR PLAN at 1160 and 760 (1440 and 400 were drawn); the draft's YOUR PLAN with a landing refused as a whole.
 
-`python3.12 table/check_screen.py --port 8850`, on the final files: see the commit message that follows; `grep "^def " table/check_screen.py | sort | uniq -d` prints nothing; `cargo fmt --all -- --check` passes. `cargo test --workspace` was not run, as the brief says.
+`python3.12 table/check_screen.py --port 8850`, on the final files: "all held (2295 checks)" (2263 before: 32 more, the checks of `the_landings_of_his_read_as_the_paper` in place of its one failing check); `grep "^def " table/check_screen.py | sort | uniq -d` prints nothing; `cargo fmt --all -- --check` passes. `cargo test --workspace` was not run, as the brief says.
