@@ -5888,7 +5888,7 @@ def the_dry_run_says_what_is_lacking(bridge):
 
     Through the bridge, on the 39 days, the person Allied against the engine:
     L11. `trial` of the preview of {"command": "set_intent", "intent_kind": "control_island", "island": 3} at the size small is
-        answered with `version` 60. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
+        answered with `version` 61. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
         one that opens "What it needs and lacks: ", and at most one that opens "What it needs and has, as your staff worked it in
         world ", which where it is there comes straight after that. They come after the line that begins "What the trial's enemy
         lost" and before any line that begins "Beside it", "Your" or "What was assumed". No line of it holds "nothing the plan
@@ -5961,8 +5961,8 @@ function main(x) { return x.map(function (c) { return needsLines(c.j, c.tried); 
     later = [i for i, t in enumerate(lines) if t.startswith(("Beside it", "Your", "What was assumed"))]
     in_place = (len(when_at) == 1 and len(lacks_at) == 1 and len(has_at) <= 1 and lacks_at[0] == when_at[0] + 1 and (not has_at or has_at[0] == lacks_at[0] + 1)
                 and len(enemy_at) == 1 and enemy_at[0] < when_at[0] and all(i > (has_at or lacks_at)[0] for i in later))
-    check(real.get("version") == 60 and in_place and not any("nothing the plan order gives" in t for t in lines),
-          f"L11: the real trial is answered with version 60 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
+    check(real.get("version") == 61 and in_place and not any("nothing the plan order gives" in t for t in lines),
+          f"L11: the real trial is answered with version 61 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
     tried_words = (textOf_python(lines, "Tried")[0] if textOf_python(lines, "Tried") else "")
     tried_words = re.sub(r"^Tried[^:]*: ", "", tried_words).split(", as it would go")[0].split(", the whole order")[0]
     seen = shown((real, tried_words))[0]
