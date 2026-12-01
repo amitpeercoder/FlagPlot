@@ -124,28 +124,31 @@ button:disabled { opacity: 0.45; cursor: default; }
 #paper .frow .sval { flex: 0 0 84px; text-align: right; }
 #paper #o-patrol .fl { flex: 0 0 auto; }
 #paper #o-patrol .sval { flex: 1 1 auto; text-align: left; }
+#paper #o-follow .fl { flex: 0 0 auto; }
+#o-force { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+#o-force[hidden] { display: none; }
 #paper #o-supply { display: flex; flex-direction: column; gap: 6px; }
 #paper #o-supply[hidden] { display: none; }
 #paper #o-supply .fl { flex: 0 0 auto; }
 #paper #o-supply input[type=number] { width: 4.5em; min-height: 34px; font: inherit; }
 #paper #o-supply .sval { flex: 1 1 auto; text-align: left; }
 #p-face { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
-#p-face .needs .limhead .fl { flex: 0 0 auto; }
+#p-face .needs .limhead .fl, #o-force .needs .limhead .fl { flex: 0 0 auto; }
 #p-limits-body, #p-plan-body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
-#p-limits .limline, #p-plan .limline, #p-face .limline { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid #cfc6a8; }
+#p-limits .limline, #p-plan .limline, #p-face .limline, #o-force .limline { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid #cfc6a8; }
 #p-limits .limline.isset { border-left-color: var(--paper-ink); }
-#p-limits .limline.notsent, #p-plan .limline.notsent, #p-face .limline.notsent { border-left-color: var(--enemy); }
-#p-limits .limline.focus, #p-plan .limline.focus, #p-face .limline.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
+#p-limits .limline.notsent, #p-plan .limline.notsent, #p-face .limline.notsent, #o-force .limline.notsent { border-left-color: var(--enemy); }
+#p-limits .limline.focus, #p-plan .limline.focus, #p-face .limline.focus, #o-force .limline.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
 .sheet .doc .ordl.focus { outline: 2px solid #f0c36a; outline-offset: 2px; }
-#p-limits .limhead, #p-plan .limhead, #p-face .limhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
-#p-limits .limhead .fl, #p-plan .limhead .fl, #p-face .limhead .fl { flex: 0 0 100%; font-size: 12px; color: var(--paper-dim); letter-spacing: 0.08em; }
+#p-limits .limhead, #p-plan .limhead, #p-face .limhead, #o-force .limhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+#p-limits .limhead .fl, #p-plan .limhead .fl, #p-face .limhead .fl, #o-force .limhead .fl { flex: 0 0 100%; font-size: 12px; color: var(--paper-dim); letter-spacing: 0.08em; }
 #p-limits .limlist, #p-plan .limlist { display: flex; flex-direction: column; padding-left: 14px; max-height: 190px; overflow-y: auto; }
-#p-face .limlist { display: flex; flex-direction: column; padding-left: 14px; }
+#p-face .limlist, #o-force .limlist { display: flex; flex-direction: column; padding-left: 14px; }
 .limfoot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-#p-face .limfoot, #p-limits .limfoot, #p-plan .limfoot { padding-left: 14px; }
-#p-face .limcount, #p-limits .limcount, #p-plan .limcount { font-size: 13px; color: var(--paper-dim); }
+#p-face .limfoot, #o-force .limfoot, #p-limits .limfoot, #p-plan .limfoot { padding-left: 14px; }
+#p-face .limcount, #o-force .limcount, #p-limits .limcount, #p-plan .limcount { font-size: 13px; color: var(--paper-dim); }
 #p-limits .limlist.lnrows, #p-plan .limlist.lnrows { max-height: none; overflow-y: visible; }
-#p-face .limfoot button, #p-limits .limfoot button, #p-plan .limfoot button, #p-list button.quiet { min-height: 30px; padding: 0 8px; font-size: 13px; letter-spacing: 0.04em; }
+#p-face .limfoot button, #o-force .limfoot button, #p-limits .limfoot button, #p-plan .limfoot button, #p-list button.quiet { min-height: 30px; padding: 0 8px; font-size: 13px; letter-spacing: 0.04em; }
 .order .dimf { color: var(--paper-dim); }
 .order .nw { white-space: nowrap; }
 .order .limlist label input, #p-list label input { flex: none; }
@@ -168,15 +171,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 #p-list .lrow, #p-list .lgh label { scroll-margin-top: 56px; scroll-margin-bottom: 120px; }
 #p-list .lships { padding-left: 30px; font-size: 13px; color: var(--paper-dim); }
 #p-list .lnone { color: var(--paper-dim); }
-#p-limits .limlist label, #p-plan .limlist label, #p-face .limlist label { min-height: 30px; }
-#p-limits .limkind, #p-plan .limkind, #p-face .limkind { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
-#p-limits .limkind label, #p-plan .limkind label, #p-face .limkind label { flex: 1 1 auto; min-height: 30px; }
-#p-limits .limkind button, #p-plan .limkind button, #p-face .limkind button { min-height: 30px; min-width: 34px; padding: 0 6px; font-size: 14px; }
-#p-limits select, #p-plan select, #p-limits input[type=number], #p-plan input[type=number], #p-face select, #p-face input[type=number] { min-height: 34px; font: inherit; max-width: 100%; }
-#p-limits input[type=number], #p-plan input[type=number], #p-face input[type=number] { width: 4.5em; }
-#p-limits .limkind button, #p-plan .limkind button, #p-face .limkind button { font-size: 14px; letter-spacing: 0; }
-#p-limits button.quiet, #p-plan button.quiet, #p-face button.quiet, #p-foot button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
-#p-limits .sval, #p-plan .sval, #p-face .sval { font-variant-numeric: tabular-nums; }
+#p-limits .limlist label, #p-plan .limlist label, #p-face .limlist label, #o-force .limlist label { min-height: 30px; }
+#p-limits .limkind, #p-plan .limkind, #p-face .limkind, #o-force .limkind { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+#p-limits .limkind label, #p-plan .limkind label, #p-face .limkind label, #o-force .limkind label { flex: 1 1 auto; min-height: 30px; }
+#p-limits .limkind button, #p-plan .limkind button, #p-face .limkind button, #o-force .limkind button { min-height: 30px; min-width: 34px; padding: 0 6px; font-size: 14px; }
+#p-limits select, #p-plan select, #p-limits input[type=number], #p-plan input[type=number], #p-face select, #o-force select, #p-face input[type=number], #o-force input[type=number] { min-height: 34px; font: inherit; max-width: 100%; }
+#p-limits input[type=number], #p-plan input[type=number], #p-face input[type=number], #o-force input[type=number] { width: 4.5em; }
+#p-limits .limkind button, #p-plan .limkind button, #p-face .limkind button, #o-force .limkind button { font-size: 14px; letter-spacing: 0; }
+#p-limits button.quiet, #p-plan button.quiet, #p-face button.quiet, #o-force button.quiet, #p-foot button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
+#p-limits .sval, #p-plan .sval, #p-face .sval, #o-force .sval { font-variant-numeric: tabular-nums; }
 #p-plan .planrow { display: flex; flex-direction: column; gap: 6px; padding-left: 8px; border-left: 2px solid #8d8672; }
 #p-plan .planrow.notsent { border-left-color: var(--enemy); }
 #p-plan .planrow.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
