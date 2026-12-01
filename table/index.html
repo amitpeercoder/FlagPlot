@@ -6588,7 +6588,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // What a line says of its count where its units are read one by one (decision 0252, the mend of a read that fails).
   function limReading(ent) { return Object.keys(ent).some(function (k) { return ent[k] === null; }); }
   function limFailed(ent) { return Object.keys(ent).filter(function (k) { return ent[k] && ent[k].failed; }).length; }
-  function countSays(named, offered, reading, failed) { return reading ? 'Reading what is offered.' : countWords(named, offered) + (failed > 0 ? ' \u00b7 ' + failed + ' could not be read' : ''); }
+  function countSays(named, offered, reading, failed) { return reading ? 'Reading what is offered.' : countWords(named, offered) + (failed > 0 ? ' \u00b7 not all could be read' : ''); }
   // The count a line says: Ships and forces and Protected ships are read through limGet, any other line says its words as they were.
   function lineSays(key, named, offered) { return key === 'ships' || key === 'protected' ? countSays(named, offered, limReading(limEnt), limFailed(limEnt)) : countWords(named, offered); }
   // The items a text is in: its label, one of its facts or, for a task force, the name of one of its ships. An empty text keeps all.
