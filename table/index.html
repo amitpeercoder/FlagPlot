@@ -1417,7 +1417,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     var bz = planZoom(), bu = u * bz; planDrawnAt = camDist; g.save(); g.font = '700 ' + Math.round(15 * bu) + "px 'Libre Caslon Text', Georgia, serif"; g.textBaseline = 'middle'; g.lineJoin = 'round'; try { g.letterSpacing = Math.round(1.5 * bu) + 'px'; } catch (e) {}
     M.bases.concat(M.enemyBases).forEach(function (b) { if (/^Landing at/.test(b.base.name)) return; var c = cpx(placeOf(b.place)), mine = M.bases.indexOf(b) >= 0, t = b.base.name.toUpperCase(); g.strokeStyle = 'rgba(232,238,230,0.85)'; g.lineWidth = 4 * bu; g.strokeText(t, c[0] + 12 * u, c[1] - 12 * u); g.fillStyle = mine ? '#12335c' : '#8a2019'; g.fillText(t, c[0] + 12 * u, c[1] - 12 * u); });
     g.restore();
-    if (planMarks) drawPlanMarks(u, ring);
+    // An order's plan is not drawn while units are chosen on the chart: its rings and tags outshout what may be touched.
+    if (planMarks && picking !== 'units') drawPlanMarks(u, ring);
     // The count beside each place of several things the line offers, painted on the chart past its mark (the marks themselves are meshes over the pieces: drawPickMarks).
     if (picking === 'units' && listLine[pickLine]) {
       var LP = listLine[pickLine], off = 0.75 * HEXR * PX; g.save(); g.font = '700 ' + Math.round(13 * u) + "px 'Courier Prime', monospace"; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.lineJoin = 'round';
@@ -7245,21 +7246,25 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // thicker with a disc where what lies there is named. pickMarkOf gives the figures, in parts of the hex's radius, for a lit place.
   var pickMarks = null;
   function pickMarkOf(pl) {
-    if (pl.named === 0) return { inner: 0.50, outer: 0.64, ring: 0.9, disc: 0 };
-    return { inner: 0.40, outer: 0.68, ring: 1, disc: pl.named === pl.n ? 0.45 : 0 };
+    if (pl.named === 0) return { inner: 0.46, outer: 0.70, ring: 1, disc: 0 };
+    return pl.named === pl.n ? { inner: 0, outer: 0.70, ring: 1, disc: 1 } : { inner: 0.30, outer: 0.70, ring: 1, disc: 0 };
   }
+  // How much larger a mark is drawn than its hex gives it, so that it is found sat right back: once leaned in, up to 2.4 times sat back.
+  function pickMarkScale() { return 1 + 1.4 * (planZoom() - 0.28) / 0.72; }
   function dropPickMarks() { if (!pickMarks) return; scene.remove(pickMarks); pickMarks.children.forEach(function (m) { m.geometry.dispose(); m.material.dispose(); }); pickMarks = null; }
   function drawPickMarks() {
     dropPickMarks(); var L = picking === 'units' ? listLine[pickLine] : null; if (!L) return;
     pickMarks = new THREE.Group();
     litPlaces(L.items(), L.has).forEach(function (pl) {
-      var v = placeOf(pl), k = pickMarkOf(pl), mk = function (geo, opacity) {
-        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1f4e8c, transparent: true, opacity: opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
-        m.rotation.x = -Math.PI / 2; m.position.set(v.x, 0.2, v.z); m.renderOrder = 5; pickMarks.add(m);
+      var v = placeOf(pl), k = pickMarkOf(pl), mk = function (geo, colour, opacity) {
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2; m.position.set(v.x, 0.2, v.z); m.renderOrder = 5; m.scale.setScalar(pickMarkScale()); pickMarks.add(m);
       };
       if (!v) return;
-      mk(new THREE.RingGeometry(k.inner * HEXR, k.outer * HEXR, 40), k.ring);
-      if (k.disc) mk(new THREE.CircleGeometry(0.40 * HEXR, 32), k.disc);
+      // A light edge first, so that the mark stands on sea, land and tile alike; then the mark in the navy of the side's own lettering.
+      mk(new THREE.RingGeometry(k.outer * HEXR, (k.outer + 0.10) * HEXR, 40), 0xf5efdc, 0.95);
+      if (k.disc) mk(new THREE.CircleGeometry(k.outer * HEXR, 40), 0x12335c, k.disc);
+      else mk(new THREE.RingGeometry(k.inner * HEXR, k.outer * HEXR, 40), 0x12335c, k.ring);
     });
     scene.add(pickMarks);
   }
@@ -7763,6 +7768,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (g && Math.abs(camDist - planDrawnAt) > planDrawnAt * 0.06) drawMarks();
     Object.keys(pieces).forEach(function (h) { pieces[h].grp.visible = sideShown('own'); }); statics.forEach(function (m) { m.visible = sideShown(m.userData.side); });
     // With a plan on the chart the pieces and their slips stand back, so that the plan is read.
+    if (pickMarks) { var pms = pickMarkScale(); pickMarks.children.forEach(function (m) { m.scale.setScalar(pms); }); }
     var faint = !!planMarks && planShown !== 'all'; if (faint !== ghosted) { ghosted = faint; var dim = function (grp) { var mats = grp.children[0].material, base = grp.userData.alpha == null ? 1 : grp.userData.alpha; (mats.length ? mats : [mats]).forEach(function (mt) { mt.transparent = faint || base < 1; mt.opacity = faint ? base * 0.3 : base; mt.needsUpdate = true; }); grp.children[0].castShadow = !faint; }; Object.keys(pieces).forEach(function (h) { dim(pieces[h].grp); }); statics.forEach(dim); labels.forEach(function (L) { L.sp.material.opacity = faint ? 0.3 : 1; L.pin.material.transparent = true; L.pin.material.opacity = faint ? 0.25 : 1; }); }
     flashes = flashes.filter(function (f) { f.userData.t += dt / 1.3; var k = f.userData.t; f.scale.setScalar(0.08 + k * 0.42); f.material.opacity = 0.9 * (1 - k); if (k >= 1) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); return false; } return true; });
     placeCamera(); easeView();
