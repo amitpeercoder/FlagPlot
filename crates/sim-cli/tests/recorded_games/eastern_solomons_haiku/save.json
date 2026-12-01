@@ -7,7 +7,7 @@
     },
     {
       "file": "data/scenarios/../reference/ship_classes_eastern_solomons.csv",
-      "hash": "2716ae28c805274f"
+      "hash": "4cf037062c3ec677"
     },
     {
       "file": "data/scenarios/../reference/port_sizes.csv",
@@ -15,7 +15,7 @@
     },
     {
       "file": "data/scenarios/../reference/aircraft_types_eastern_solomons.csv",
-      "hash": "8a7741632e7e7ec6"
+      "hash": "45d378506ed80fc2"
     },
     {
       "file": "data/scenarios/../reference/search.toml",

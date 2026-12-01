@@ -431,6 +431,10 @@ fn a_step_carries_only_the_pictures_that_changed() {
 /// into the ground files): the exports of the scenarios that name a ground file
 /// change in that file's hash under `inputs` and nothing else: checked against
 /// the exports of d4d1ff2d.
+/// Moved on Nov 30, 2026 for decision 0246's stage A: ship_classes_eastern_solomons.csv
+/// gained header lines only (later-dated exceptions that do nothing on that list); no
+/// figure of the file and no event of the game changed. Checked by the architect's word
+/// against the run baselines, none of which moved.
 /// Remade again for decision 0248's first build (the state layout v61), by the
 /// architect on Dec 1, 2026: every file changes in its state version and its
 /// day hashes and nothing else: checked against the exports of 8ad68635's own
@@ -445,7 +449,7 @@ fn a_scenario_with_command_levels_off_exports_as_it_did() {
     let before: [(&str, u64); 10] = [
         ("01_transit", 0xf47a_abe9_1539_8776),
         ("04a_night_action", 0x03f9_0994_ecac_638c),
-        ("05_eastern_solomons", 0x87f5_35d6_9d8d_c827),
+        ("05_eastern_solomons", 0xe788_0bb5_2f82_6804),
         ("21_landing", 0xd7dc_57f0_6653_645f),
         ("23_fight_ashore", 0x4485_962c_225e_c3a5),
         ("31_airfield_damage", 0xf8e2_2ebe_5e3a_75b1),

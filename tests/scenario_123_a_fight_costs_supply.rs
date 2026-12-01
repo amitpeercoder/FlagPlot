@@ -1484,7 +1484,8 @@ fn gives_fight_supply(figures: &sim_core::refdata::GroundFigures) -> bool {
 }
 
 /// Properties: no proof and no recorded game moves. No scenario on file
-/// names a ground file that gives the figures of 0209 but the table's copies
+/// names a ground file that gives the figures of 0209 but the table's copies,
+/// their games under the scale of decision 0251 (`the-scale/`)
 /// and the folders of scenarios 119, 122 and 123, and no figures file in
 /// `data/reference` (live or frozen) gives them but `ground_hunger.toml` and
 /// scenario 123's own. (That every scenario and recorded game gives the
@@ -1510,6 +1511,14 @@ fn property_no_game_on_file_moves() {
             || rel.starts_with("table-rear-bases/")
             // The games of the ladder are played on the live figures (decision 0239).
             || rel.starts_with("ladder/")
+            // The 39 days under the scale of decision 0251: games of
+            // `table-rear-bases/` under another scale, as scenario 119's like
+            // test has them. Its four overlays state no ground line of their
+            // own and were passed over here; the file stage 5's games are
+            // played on, written out in full (decision 0257), states the line
+            // of the file it is built on (the architect's ruling on pull
+            // request 868, Nov 30, 2026).
+            || rel.starts_with("the-scale/")
             // The table's 39 days laid on the wide map for timing alone
             // (decision 0242, step 5; the architect's ruling of Nov 28, 2026):
             // a copy of a game of `table-rear-bases/`, and that one file only.

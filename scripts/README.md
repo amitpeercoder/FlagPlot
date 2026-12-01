@@ -8,6 +8,7 @@ Read and run these for current work.
 
 - `decisions-index.sh` (CI runs it with `--check`), `regenerate.sh`, `compare-scenarios.sh`.
 - `web/` (`build.sh`, `site.py`): the browser build, run by CI.
+- `stage-5/`: the harness of stage 5's proof (decision 0257): the seat a player commands through (`seat`, `new-game`, `session`, `guard`), the prompts, and the reader of the games (`read.py`), each with its tests (`test.sh`, `test_read.py`). Its `README.md` is the runner's notes. Under the hold of decision 0257 once the build is fixed.
 - `stage-4-proof/`: stage 4's proof, not yet run. Its `run.sh` also calls `stage-3-proof/`, `0159-proof/hunger.py` and `unfed/unfed.py`, so those three stay working, and the "not maintained" note below does not apply to them, until stage 4's proof closes.
 - Retired by decision 0234, which has the Coral Sea's, the five days' and Midway's files built on their bases and states only what differs: the generators `coral-sea/` (three), `five-days/make_files.py`, `five-days/make_oiler_files.py` and `midway/make_files.py`; and, by its step D, the generators of the table's files, `table-boats/make_files.py`, `table-copies/make_copies.py` and `table-rear-bases/make_files.py`, whose files are built on the files they copied. They are in git before the commit that converted the files.
 - `time-table-dry-run.py`: times the dry run (`trial` of a preview of "Seize and hold Guadalcanal and Tulagi") on the files of `table-rear-bases/` as they are, at each size against its mark; run by hand on the designer's machine, it changes no file.

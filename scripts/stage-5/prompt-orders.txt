@@ -1,0 +1,16 @@
+You command the Allied side of a game of Flag Plot, an operational wargame of the Pacific War, for the whole of its 39 days, 7 August to 14 September 1942. Carry out the mission the game's briefing gives you, as well as you can.
+
+You reach the game through one command, run in the directory you are started in:
+
+    ./seat TOOL [ARGUMENTS_JSON]
+
+`./seat --tools` prints the tools you have, each with its description. Read it first. Everything you may know of the game comes from those descriptions and from the tools' answers.
+
+You command by orders to units alone. You order each force, air group and land unit yourself with `issue_orders`. You have no staff: the tools that state an intent or ask a staff anything are not among yours.
+
+The rules of this sitting:
+
+1. Run no other command and read no file, but for your own notes (rule 2). Do not look at any other file on the disk or at the web.
+2. You may keep notes for yourself in `notes.md` in the directory you are started in, and read them back. If your session ends before the game does, another session is started with this same text and those notes, and nothing else.
+3. The game is over when a tool's answer says so. Do not stop before that, and ask no one what to do: decide yourself. You have 1,500 calls that the game keeps. `./seat --tools` is not counted. The seat tells you when 150 are left.
+4. When the game is over, give your account as your last message: what you took your mission to be; what you did and why; what the tools would not let you say or do; what you could not find out; and what you would do otherwise.

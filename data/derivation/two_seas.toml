@@ -1,0 +1,388 @@
+# The ships and aircraft of the Coral Sea and Midway as one game, as of 1 May
+# 1942, for the game of decision 0246 ("Two seas, six weeks"), stage A, ruling
+# 6. The derivation tool turns this list into
+# data/reference/ship_classes_two_seas.csv, aircraft_types_two_seas.csv and
+# their sources and ships companions. It holds every ship of coral_sea.toml,
+# midway.toml, coral_sea_oilers.toml and coral_sea_japanese_oilers.toml once,
+# and Kikuzuki and Yuzuki beside Mikazuki under the Mutsuki class (ruling 10),
+# derived again for 1 May under class ids of its own: 7000 to 7046 for the
+# ships and 7100 to 7116 for the aircraft types, a block no other list or
+# reference file uses (the lists end at 6000 for the submarines and 6900 for a
+# placeholder). The exceptions it rests on are those of rules.toml, which are
+# read by every list by ship, class, type and row; none is added for this
+# list. Written on 2026-11-30 by a developer, for the architect to read.
+#
+# WHO IS HERE. The fourteen ships both battles hold (Yorktown, Astoria,
+# Portland, New Orleans, Minneapolis, Phelps, Monaghan, Aylwin, Anderson,
+# Hammann, Russell, Morris, Myoko and Haguro) are each once, in one class each
+# for the figures they share. Everything else is the union of the four lists.
+#
+# WHO IS LEFT OUT (ruling 9 and 10): Okinoshima, the transports, the minesweepers
+# and subchasers, Salt Lake City, Monssen, Cimarron, Platte, Tippecanoe, the
+# Support Force's tenders and Tatsuta, Tenryu, I-22, I-24 and Saratoga: no class
+# or no derivation, or a placeholder of the scenario's, not here.
+#
+# SURFACE FIRE (ruling 7) is modelled wherever the rows allow, the tool being
+# asked to read it for every ship: the list's surface_weapons_not_modelled is
+# the ships whose class stops it with an error, and no other. The oilers have
+# none by their kind.
+#
+# AMMUNITION NOT LIMITING (decision 0023, 3, and decision 0188, ruling 5; the
+# architect's word of Nov 30, 2026): where no row gives a gun's rounds, the
+# tool writes 9999 rounds a gun, "a marker, not an outfit", far above any real
+# outfit, so that ammunition never limits a fight, and it does so only while
+# the facts are silent; the sources file says so beside the figure. The reason
+# of decision 0023 is that Tenryu fired 80 rounds and Yubari 96 in a night, far
+# below any plausible outfit; decision 0188 reads it for a ship whose purpose
+# is a surface fight. Here it reaches every class whose only missing row for
+# its surface weapons is rounds a gun, named ship by ship in
+# main_gun_ammunition_not_limiting: the Modified Leander (Hobart), Mahan
+# (Perkins, Conyngham), Sims (Walke, Morris, Anderson, Hammann, Russell, Sims,
+# Hughes), Atlanta, Portland, Sendai (Jintsu) and Mutsuki (Mikazuki, Kikuzuki, Yuzuki)
+# classes and Yubari. A class that also lacks a gun, tube or warhead row, or
+# rests on an unconfirmed row with no exception, stays unmodelled.
+#
+# READ BY EXCEPTION (the architect's rulings of Nov 30, 2026, rules.toml, "Decision
+# 0246, stage A ... guns"): the New Orleans class (Minneapolis, New Orleans,
+# Astoria, Vincennes) and the Portland class read their nine 8-inch guns from
+# fits 246 and 266, as Northampton's row 254 is read by exception 8; the
+# Portland class carries no tubes (fits 14323, new, restating ship_class_facts
+# 1258 to 1261: historyofwar "built without the torpedo tubes installed on the
+# earlier cruisers", naval-encyclopedia "eliminated well before completion",
+# both grade C, so unconfirmed and read by an exception) and her rounds are
+# the ammunition-not-limiting marker; the Yugumo class (Kazagumo, Makigumo,
+# Yugumo) reads its 150 rounds a gun from ship_class_facts 13106, as the
+# Kagero, Shiratsuyu, Hatsuharu and Asashio classes read theirs.
+#
+# BLOCKED, with what each needs (a "no rows" is a missing row in the facts;
+# gaps.csv lines are given where it has one):
+# - Porter (Phelps, Balch), Farragut (Dewey, Farragut, Aylwin, Monaghan,
+#   Worden), Gridley (Maury) and Gleaves (Gwin): a row naming the torpedo model
+#   (their one tubes row each, fits 263, 226, 234 and 230, is unconfirmed and
+#   names the generic us-21in-torpedo, which has no warhead row), and, for
+#   Porter, Farragut and Gridley, rounds per gun as well (no rows). Gaps.csv
+#   149, 209, 512, 855 and 1102.
+# - Tone class (Tone, Chikuma), Mogami class (Kumano, Suzuya, Mikuma, Mogami),
+#   Nagara class (Nagara, Yura): the torpedo model on 1 May 1942; their rows
+#   name the generic jp-61cm-torpedo, which has no warhead row, and the rows
+#   that name a model are of one day (Mogami 1 March 1942) or of 1944 or
+#   December 1941 (gaps.csv 1952, 1954, 1956). Nagara and Yura lack rounds as
+#   well (gaps.csv 1947 and 1958).
+# - The carriers (Lexington, Yorktown, Enterprise, Hornet, Shokaku, Zuikaku,
+#   Shoho, Zuiho, Akagi, Kaga, Soryu, Hiryu): no list models a carrier's
+#   surface weapons (decision 0188, ruling 5), and the rows are missing: main
+#   battery, rounds and tubes for all but Akagi and Kaga, whose tubes alone are
+#   missing (gaps.csv 1949 and 1950); Lexington's fits 1202 cannot be read on 1
+#   May.
+#
+# CHOKAI carries her 25 mm of 3 May 1942 (fits 70) for the whole game,
+# anti-aircraft 6 as Midway's list has her, by a later-dated exception in
+# rules.toml: "Her refit begins on 3 May 1942 and she enters this game in
+# June; one state stands for the whole game (decision 0246's stage A, ruling
+# 6)."
+#
+# THE AIRCRAFT. Seventeen types, the union of the Coral Sea's and Midway's
+# lists, each once and each with its list's load, in the Coral Sea's order and
+# then Midway's. The TBD-1 reads Midway's 175 miles (aircraft type fact 12210,
+# Bates, 4 June) and not the Coral Sea's 180 (row 648), by ruling 8. The last
+# three, 7114 to 7116, are the SBD-2 (fact 647, the Coral Sea's reading, 7 May,
+# the nearer to the list's date; 12203 says the same 180), the B-17E (fits
+# 6819; 6820, of 4 June, is not read, for Midway's list reads 6819 alone and a
+# later row beside a row of the time is refused), and the PBY-5A (strike radius 12009, the 434 nm of the night of 3
+# June that Midway's list reads; the sheet's 575 and 610 nm, 12001 and 12002,
+# are of 1 September 1943 and are not read; torpedo fits 6822). Each rests on later-dated exceptions of rules.toml, under
+# "Decision 0246", with this reason: "The row states a characteristic of the
+# type as a source observed it on the battle's day. No row on file dates a
+# change to the type between 1 May and that day, and decision 0246 puts
+# Enterprise's and Hornet's air groups on figures of 3 June in the same way."
+# The PBY-5 is NOT here, stopped: her armour and tank rows (12005, 12006) are
+# read on Midway's list by plain exceptions, valid from "1942-06", which the
+# tool cannot read on 1 May, and a later-dated exception on the same rows makes
+# Midway's own reading on 3 June ambiguous ("cannot tell"); it needs a change
+# of the tool or of Midway's files, the architect's to rule.
+#
+# THE OILERS' ESTIMATES (decision 0207) are carried as the Coral Sea's two
+# lists have them: Neosho's cargo of oil and Toho Maru's displacement and
+# cargo, with their reasons. No experience values are derived here: the
+# experience tables are measured to an engagement's first day, and this list
+# has none.
+
+
+name = "Two seas"
+date = "1942-05-01"
+rules = "rules.toml"
+output = "../reference/ship_classes_two_seas.csv"
+aircraft_output = "../reference/aircraft_types_two_seas.csv"
+first_class_id = 7000
+first_aircraft_type_id = 7100
+air_figures = true
+
+ships = [
+    # Task Force 17, the Coral Sea's: the carriers and their screen, the attack group.
+    "cv-2-lexington", "cv-5-yorktown", "dd-417-morris", "dd-411-anderson", "dd-412-hammann",
+    "dd-414-russell", "ca-36-minneapolis", "ca-32-new-orleans", "ca-34-astoria", "ca-27-chester",
+    "ca-33-portland", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin", "dd-354-monaghan",
+    # The fuelling group.
+    "ao-23-neosho", "dd-409-sims", "dd-352-worden",
+    # The support group.
+    "hmas-australia", "ca-29-chicago", "hmas-hobart", "dd-377-perkins", "dd-416-walke",
+    # Task Force 16, Midway's, not named above.
+    "cv-6-enterprise", "cv-8-hornet", "ca-24-pensacola", "ca-26-northampton", "ca-44-vincennes",
+    "cl-51-atlanta", "dd-363-balch", "dd-371-conyngham", "dd-397-benham", "dd-398-ellet", "dd-401-maury",
+    "dd-410-hughes", "dd-433-gwin",
+    # The Striking Force of the Coral Sea.
+    "shokaku", "zuikaku", "myoko", "haguro", "akebono", "ushio", "ariake", "yugure", "shigure", "shiratsuyu",
+    # The Main Force of the Coral Sea, and the invasion force's escort.
+    "shoho", "aoba", "kinugasa", "kako", "furutaka", "sazanami", "yubari",
+    # The Tulagi force (decision 0246, ruling 10), of the Mutsuki class with Midway's Mikazuki.
+    "kikuzuki", "yuzuki", "mikazuki",
+    # The Japanese oiler.
+    "toho-maru",
+    # The First Carrier Striking Force of Midway.
+    "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "haruna", "kirishima", "nagara", "akigumo",
+    "kazagumo", "makigumo", "yugumo", "hamakaze", "isokaze", "tanikaze", "urakaze", "arashi", "hagikaze",
+    "maikaze", "nowaki",
+    # The transports' close screen.
+    "jintsu", "kuroshio", "oyashio", "amatsukaze", "hatsukaze", "tokitsukaze", "yukikaze", "arare", "kagero",
+    "kasumi", "shiranui",
+    # The Close Support Group.
+    "kumano", "suzuya", "mikuma", "mogami", "asashio", "arashio", "michishio", "oshio",
+    # The Second Fleet's main body, with Zuiho.
+    "atago", "chokai", "kongo", "hiei", "yura", "harusame", "murasame", "samidare", "yudachi", "asagumo",
+    "minegumo", "natsugumo", "zuiho",
+]
+
+# Assumption of the scenario, not a fact (decision 0029, 4; decision 0246, rule
+# 7): these ships' classes are blocked for surface fire, so their surface
+# weapons are written as 0. Every other ship's are read from the rows.
+surface_weapons_not_modelled = [
+    # Task Force 17, the Coral Sea's: the carriers and their screen, the attack group.
+    "cv-2-lexington", "cv-5-yorktown", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut", "dd-355-aylwin",
+    "dd-354-monaghan",
+    # The fuelling group.
+    "dd-352-worden",
+    # Task Force 16, Midway's, not named above.
+    "cv-6-enterprise", "cv-8-hornet", "dd-363-balch", "dd-401-maury", "dd-433-gwin",
+    # The Striking Force of the Coral Sea.
+    "shokaku", "zuikaku",
+    # The Main Force of the Coral Sea, and the invasion force's escort.
+    "shoho",
+    # The First Carrier Striking Force of Midway.
+    "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "nagara",
+    # The Close Support Group.
+    "kumano", "suzuya", "mikuma", "mogami",
+    # The Second Fleet's main body, with Zuiho.
+    "yura", "zuiho",
+]
+
+# Working assumption, not a fact (decision 0023, 3; decision 0188, ruling 5):
+# no row gives the rounds per gun of these ships' main guns, so their
+# ammunition is read as not limiting: 9999 rounds a gun, a marker and not an
+# outfit. See the header.
+main_gun_ammunition_not_limiting = [
+    "hmas-hobart", "dd-377-perkins", "dd-416-walke", "yubari",
+    "dd-417-morris", "dd-411-anderson", "dd-412-hammann", "dd-414-russell", "dd-409-sims", "dd-410-hughes",
+    "dd-371-conyngham", "cl-51-atlanta", "ca-33-portland", "jintsu", "mikazuki", "kikuzuki", "yuzuki",
+]
+
+# Working assumption, not a fact (decision 0019, 5): no row says whether these
+# ships carried a search radar on 1 May, and they are treated as not fitted.
+radar_unknown_means_none = [
+    # Task Force 17, the Coral Sea's: the carriers and their screen, the attack group.
+    "dd-417-morris", "dd-411-anderson", "dd-412-hammann", "dd-414-russell", "ca-36-minneapolis",
+    "ca-32-new-orleans", "ca-34-astoria", "dd-360-phelps", "dd-349-dewey", "dd-348-farragut",
+    "dd-355-aylwin", "dd-354-monaghan",
+    # The fuelling group.
+    "ao-23-neosho", "dd-409-sims", "dd-352-worden",
+    # The support group.
+    "hmas-hobart", "dd-377-perkins", "dd-416-walke",
+    # Task Force 16, Midway's, not named above.
+    "ca-24-pensacola", "ca-26-northampton", "ca-44-vincennes", "dd-363-balch", "dd-371-conyngham",
+    "dd-397-benham", "dd-398-ellet", "dd-401-maury", "dd-410-hughes", "dd-433-gwin",
+    # The Striking Force of the Coral Sea.
+    "shokaku", "zuikaku", "myoko", "haguro", "akebono", "ushio", "ariake", "yugure", "shigure", "shiratsuyu",
+    # The Main Force of the Coral Sea, and the invasion force's escort.
+    "shoho", "aoba", "kinugasa", "kako", "furutaka", "sazanami", "yubari",
+    # The Tulagi force (decision 0246, ruling 10), of the Mutsuki class with Midway's Mikazuki.
+    "kikuzuki", "yuzuki", "mikazuki",
+    # The Japanese oiler.
+    "toho-maru",
+    # The First Carrier Striking Force of Midway.
+    "akagi", "kaga", "soryu", "hiryu", "tone", "chikuma", "haruna", "kirishima", "nagara", "akigumo",
+    "kazagumo", "makigumo", "yugumo", "hamakaze", "isokaze", "tanikaze", "urakaze", "arashi", "hagikaze",
+    "maikaze", "nowaki",
+    # The transports' close screen.
+    "jintsu", "kuroshio", "oyashio", "amatsukaze", "hatsukaze", "tokitsukaze", "yukikaze", "arare", "kagero",
+    "kasumi", "shiranui",
+    # The Close Support Group.
+    "kumano", "suzuya", "mikuma", "mogami", "asashio", "arashio", "michishio", "oshio",
+    # The Second Fleet's main body, with Zuiho.
+    "atago", "chokai", "kongo", "hiei", "yura", "harusame", "murasame", "samidare", "yudachi", "asagumo",
+    "minegumo", "natsugumo", "zuiho",
+]
+
+# Working assumption, not a fact, as the Coral Sea's Japanese oilers list reads it (decision 0207,
+# first use): no source read gives Toho Maru's guns, which are never estimated,
+# and anti-aircraft guns unknown are treated as none.
+anti_aircraft_unknown_means_none = ["toho-maru"]
+
+# Neosho's cargo and Toho Maru's light displacement and cargo, estimated as the
+# Coral Sea's oilers lists estimate them (decision 0207), each entry as written there.
+[[estimate]]
+ship = "ao-23-neosho"
+attribute = "cargo_oil_capacity_bbl"
+method = "sisters"
+by = "the architect"
+date = "2026-11-21"
+reason = "Neosho was lost in May 1942 and no source gives her cargo; a ship with no row of her own for a figure her sisters differ in reads the least of theirs, the figure the rows support for any ship of the class. Settled by the architect, Nov 21, 2026 (decision 0206, rule 14; decision 0207, rule 20)."
+
+[[estimate]]
+ship = "toho-maru"
+attribute = "displacement_light_lt"
+method = "ratio"
+from = "deadweight_lt"
+by = "the architect"
+date = "2026-11-21"
+reason = "The record of a merchant hull requisitioned in 1941 holds no displacement, and three passes of research found none for any Japanese fast tanker; her toughness is read from nothing else. Her deadweight is on file, and two classes of the type oiler have both rows. Settled by the architect, Nov 21, 2026 (decision 0207)."
+
+# Her cargo of oil, estimated as her sisters (decision 0207, rule 5, the
+# second method): Toa Maru is the one ship of her class with a cargo row.
+[[estimate]]
+ship = "toho-maru"
+attribute = "cargo_capacity_lt"
+method = "sisters"
+by = "the architect"
+date = "2026-11-21"
+reason = "No source gives Toho Maru's cargo in a form that can be read; the Toa Maru class page gives her sister Toa Maru's capacity by weight, 12,687 metric tons, under her deadweight, and her barrels cannot be made tons, since no factor for her oil is on file. Settled by the architect, Nov 21, 2026 (decision 0207)."
+
+# The aircraft types, each with the load it attacks with (decision 0029, 7).
+# A fighter attacks nothing on the surface. Their ids follow this order from
+# 7100; a type added later goes at the end so that none moves.
+
+[[aircraft]]
+type = "f4f-3"
+
+[[aircraft]]
+type = "f4f-4"
+
+[[aircraft]]
+type = "f2a-3"
+
+[[aircraft]]
+type = "sbd-3"
+load = "us-bomb-1000lb-gp"
+combat_radius_row = 280
+combat_radius_reason = "200 miles, the Eastern Solomons search and strike distance of 24 August 1942, which the Eastern Solomons, Coral Sea and Midway lists read, read for 1 May: the same aircraft with the same load."
+
+[[aircraft]]
+type = "sb2u-3"
+load = "us-bomb-500lb-gp"
+
+[[aircraft]]
+type = "tbd-1"
+load = "us-torpedo-mk13"
+combat_radius_row = 12210
+combat_radius_reason = "About 175 miles, the combat radius of Task Force 16's torpedo planes named in the Naval War College analysis for the morning of 4 June 1942 (Bates, medium), read for 1 May on decision 0246's ruling 8: one type has one figure in one game, and Midway's reading is taken before the Coral Sea's 180 miles (row 648)."
+
+[[aircraft]]
+type = "a6m2-21"
+
+[[aircraft]]
+type = "d3a1-11"
+load = "jp-bomb-250kg"
+
+[[aircraft]]
+type = "b5n2"
+load = "jp-torpedo-type91"
+
+[[aircraft]]
+type = "b5n1"
+load = "jp-torpedo-type91"
+
+[[aircraft]]
+type = "e13a1"
+
+[[aircraft]]
+type = "a5m4"
+
+[[aircraft]]
+type = "g4m1-11"
+load = "jp-bomb-250kg"
+
+[[aircraft]]
+type = "g3m2"
+load = "jp-bomb-250kg"
+
+# Stopped, ruled on Nov 30, 2026 (decision 0246, stage A), added at the end so that no id moves.
+[[aircraft]]
+type = "sbd-2"
+load = "us-bomb-1000lb-gp"
+combat_radius_row = 647
+combat_radius_reason = "About 180 miles, the distance of the enemy at 0926 on 7 May 1942, to which Lexington launched VB-2's SBD-2s (Lexington's report, a row dated that day), the nearer to the list's date; row 12203 (4 June, Midway's list) says the same 180. The row states a characteristic of the type as a source observed it on the battle's day. No row on file dates a change to the type between 1 May and that day, and decision 0246 puts Enterprise's and Hornet's air groups on figures of 3 June in the same way."
+
+[[aircraft]]
+type = "b-17e"
+load = "us-bomb-600lb-gp"
+
+[[aircraft]]
+type = "pby-5a"
+load = "us-torpedo-mk13"
+
+# The class ids, pinned (decision 0077): 7000 to 7046, which no other list
+# uses. Aircraft type ids start at 7100 (7100 to 7116); the two blocks are
+# apart so that neither can reach the other.
+[class_ids]
+7000 = ["cv-2-lexington"]
+7001 = ["cv-5-yorktown", "cv-8-hornet"]
+7002 = [
+    "dd-417-morris", "dd-411-anderson", "dd-412-hammann", "dd-414-russell", "dd-409-sims", "dd-410-hughes",
+]
+7003 = ["ca-36-minneapolis", "ca-32-new-orleans"]
+7004 = ["ca-34-astoria", "ca-44-vincennes"]
+7005 = ["ca-27-chester", "ca-29-chicago"]
+7006 = ["ca-33-portland"]
+7007 = ["dd-360-phelps", "dd-363-balch"]
+7008 = ["dd-349-dewey", "dd-348-farragut", "dd-355-aylwin", "dd-354-monaghan", "dd-352-worden"]
+7009 = ["hmas-australia"]
+7010 = ["hmas-hobart"]
+7011 = ["dd-377-perkins"]
+7012 = ["dd-416-walke"]
+7013 = ["shokaku", "zuikaku"]
+7014 = ["myoko", "haguro"]
+7015 = ["akebono", "ushio", "sazanami"]
+7016 = ["ariake", "yugure"]
+7017 = ["shigure", "shiratsuyu", "harusame", "murasame", "samidare", "yudachi"]
+7018 = ["shoho", "zuiho"]
+7019 = ["aoba", "kinugasa"]
+7020 = ["kako", "furutaka"]
+7021 = ["yubari"]
+7022 = ["ao-23-neosho"]
+7023 = ["toho-maru"]
+7024 = ["cv-6-enterprise"]
+7025 = ["ca-24-pensacola"]
+7026 = ["ca-26-northampton"]
+7027 = ["cl-51-atlanta"]
+7028 = ["dd-371-conyngham"]
+7029 = ["dd-397-benham", "dd-398-ellet"]
+7030 = ["dd-401-maury"]
+7031 = ["dd-433-gwin"]
+7032 = ["akagi"]
+7033 = ["kaga"]
+7034 = ["soryu"]
+7035 = ["hiryu"]
+7036 = ["tone", "chikuma"]
+7037 = ["haruna", "kirishima", "kongo", "hiei"]
+7038 = ["nagara", "yura"]
+7039 = [
+    "akigumo", "hamakaze", "isokaze", "tanikaze", "urakaze", "arashi", "hagikaze", "maikaze", "nowaki",
+    "kuroshio", "oyashio", "amatsukaze", "hatsukaze", "tokitsukaze", "yukikaze", "kagero", "shiranui",
+]
+7040 = ["kazagumo", "makigumo", "yugumo"]
+7041 = ["jintsu"]
+7042 = [
+    "arare", "kasumi", "asashio", "arashio", "michishio", "oshio", "asagumo", "minegumo", "natsugumo",
+]
+7043 = ["kumano", "suzuya", "mikuma", "mogami"]
+7044 = ["atago"]
+7045 = ["chokai"]
+7046 = ["mikazuki", "kikuzuki", "yuzuki"]

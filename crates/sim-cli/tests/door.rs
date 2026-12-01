@@ -27,6 +27,13 @@
 //! 5b. A second `begin` on a door that has a game is refused; no function
 //!    of the door takes a side but `begin` and `resume`.
 //!
+//! 19a (stage 5, as amended on Nov 29, 2026). A game file whose header
+//!    carries `build` is one `sim-cli play` continues and exports as it does
+//!    the same file without the key, to the same saved game; a door begun
+//!    with a build's name gives every answer a door begun without one gives;
+//!    and a door that resumed such a file gives a game file whose header
+//!    still carries it.
+//!
 //! # The test owed on pull request 732 (B)
 //!
 //! Written by the architect in decision 0229, "The architect's rulings on
@@ -757,4 +764,117 @@ fn a_call_after_a_read_in_the_middle_of_midway_is_answered_alike_with_the_reads_
         "the saved games are the same"
     );
     assert_eq!(a.game_file().expect("file"), b.game_file().expect("file"));
+}
+
+// ---------------------------------------------------------------------
+// Statement 19a.
+// ---------------------------------------------------------------------
+
+const BUILD: &str = "0123456789abcdef-aecf9605";
+
+fn begun_on(scenario: &str, pack: &[u8], build: Option<&str>) -> Door {
+    let mut door = Door::new();
+    door.begin(
+        pack,
+        &json!({"scenario": scenario, "seat": "allied", "seed": null, "build": build}).to_string(),
+    )
+    .expect("the door begins");
+    door
+}
+
+fn header_of(file: &str) -> Value {
+    serde_json::from_str(file.lines().next().expect("a first line")).expect("the header is JSON")
+}
+
+#[test]
+fn a_header_with_a_build_changes_nothing_a_game_does() {
+    let scenario = scenario(EASTERN_SOLOMONS);
+    let pack = pack_bytes(&scenario);
+    let calls = eastern_solomons_calls();
+    let mut named = begun_on(&scenario, &pack, Some(BUILD));
+    let mut plain = begun_on(&scenario, &pack, None);
+    for (i, call) in calls.iter().enumerate() {
+        assert_eq!(
+            through(&mut named, call),
+            through(&mut plain, call),
+            "call {} ({}) is answered alike with a build named",
+            i + 1,
+            call.0
+        );
+    }
+    let with = named.game_file().expect("a file");
+    let without = plain.game_file().expect("a file");
+    assert_eq!(header_of(&with)["build"], json!(BUILD));
+    assert!(header_of(&without).get("build").is_none());
+    // Apart from the one key the two files are the same.
+    let mut head = header_of(&with);
+    head.as_object_mut().expect("an object").remove("build");
+    assert_eq!(head, header_of(&without));
+    assert_eq!(
+        with.lines().skip(1).collect::<Vec<_>>(),
+        without.lines().skip(1).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        named.saved_game().expect("saved"),
+        plain.saved_game().expect("saved")
+    );
+    // `play` reads each to one saved game.
+    let dir = temp_dir("build");
+    let a = dir.join("with.game");
+    let b = dir.join("without.game");
+    std::fs::write(&a, &with).expect("written");
+    std::fs::write(&b, &without).expect("written");
+    let save_with = export_save(a.to_str().expect("a path"));
+    let save_without = export_save(b.to_str().expect("a path"));
+    assert_eq!(save_with, save_without);
+    assert_eq!(save_with, named.saved_game().expect("saved"));
+    // `play` leaves the header as it finds it, and goes on from the file.
+    let cut = before_the_day_ends(&calls);
+    let mut half_named = begun_on(&scenario, &pack, Some(BUILD));
+    for call in &calls[..cut] {
+        through(&mut half_named, call);
+    }
+    let kept = half_named.game_file().expect("a file");
+    let path = dir.join("half.game");
+    std::fs::write(&path, &kept).expect("written");
+    let call = ("queued", json!({}));
+    let _ = play_answer(&play_call(path.to_str().expect("a path"), None, &call));
+    let first_line = std::fs::read_to_string(&path).expect("read back");
+    assert_eq!(
+        first_line.lines().next(),
+        kept.lines().next(),
+        "play leaves the first line as it is"
+    );
+}
+
+#[test]
+fn a_door_that_resumed_a_file_with_a_build_gives_it_again() {
+    let scenario = scenario(EASTERN_SOLOMONS);
+    let pack = pack_bytes(&scenario);
+    let calls = eastern_solomons_calls();
+    let cut = before_the_day_ends(&calls);
+    let mut named = begun_on(&scenario, &pack, Some(BUILD));
+    for call in &calls[..cut] {
+        through(&mut named, call);
+    }
+    let file = named.game_file().expect("a file");
+    let mut resumed = Door::new();
+    resumed.resume(&pack, &file).expect("the door resumes");
+    let again = resumed.game_file().expect("a file");
+    assert_eq!(header_of(&again)["build"], json!(BUILD));
+    assert_eq!(again, file, "the file given again is the file taken up");
+}
+
+#[test]
+fn a_build_that_is_not_a_name_is_refused() {
+    let scenario = scenario(EASTERN_SOLOMONS);
+    let pack = pack_bytes(&scenario);
+    for bad in [json!(5), json!(""), json!("a\nb"), json!(["x"])] {
+        let mut door = Door::new();
+        let request = json!({"scenario": scenario, "seat": "allied", "build": bad});
+        assert!(
+            door.begin(&pack, &request.to_string()).is_err(),
+            "{bad} is refused"
+        );
+    }
 }
