@@ -699,3 +699,19 @@ Through a bridge on the table's copy of scenario 133 (game A for the contact, ga
 - A contact lost: the paper stays open only where the clock is moved by something else, as game B allows; the clock was run by a call through the bridge, and the contact's card after the loss was drawn after the page's own NEXT PULSE.
 - The station order at 1160, 760 and 400 px was not drawn (the carrier's paper, the same blank, was).
 - `python3.12 table/check_screen.py --port 8850`, on the final files, "all held (2205 checks)" (2127 before; 78 more: the 45 checks of `every_order_has_a_paper`, the two that each of its runs in node adds, and the new asserts of the restated ones). A first run on the same files went through a wrapper that goes on past a failed check instead of stopping: no check failed in it, and it ended "all held (2205 checks)".
+
+### The architect's rulings on the build of stage 6 (Dec 1, 2026)
+
+Read at the manager's merge of `main`: the developer's commits against V1 to V13 and the notes of A9, B5, Q3 and T4, the body of `every_order_has_a_paper` against its statements, every older check he restated, the documents and his account of the pictures.
+
+1. **What reaches the engine is what reached it,** and the checks hold it. For an order against a contact the page's own `askPreview` is held to send the card's keys with the distance chosen and no `task_force`, and the game through a bridge is held to queue, after one `preview` and one `approve`, the one `set_intent` the card's button sent, with no limit. A carrier's and a station order send `task_force`, `hex` and their kind as before. `follow_code` reads "the call the button sent" from the entry the button opens, which is what is sent when nothing is set on the paper.
+2. **The first job found what was hoped:** the staff reads an order against a held contact as any order, with a tree, and the stage did not stop.
+3. **The older checks were restated rightly.** `a_force_ordered` no longer holds a distance chosen on the card, since there is none: the distance is 2 until the paper's choice is 4, and V4 and V7 hold that. T4's case of a station order says "not single", as its note of this stage has it, and its case of a paper with nothing at its left still says single. `orders_on_the_card`, `a_refusal_at_dusk_through_a_bridge`, `the_orders_of_rung_three`, `the_staffs_reading` and `the_limits_on_the_paper` needed nothing and hold.
+4. **The developer's choices stand:** the fourth argument of `missing` tested for null and nothing else; a change of the distance asked through `limAsk`; `GIVEN_ON` set as SIGN AND SEND is pressed, as the card set it; the force's blank outside `p-face` with the rules of a line of its own.
+5. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip is in the line below.
+
+Not drawn by anyone: a station order at 1160, 760 and 400; DESTROY and SHADOW at 1160 and 760 with the reading open.
+
+Found by the developer and older than the stage, each to the mend that follows it (the architect's rulings on what the tester found, below): YOUR ORDERS says "Station Placeholder night force B", a word a player is never to read; SIGNED says "Operate the carrier force from" with no force named.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip after the merge of `main`: "all held (2205 checks)".
