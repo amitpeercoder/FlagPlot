@@ -715,3 +715,20 @@ Not drawn by anyone: a station order at 1160, 760 and 400; DESTROY and SHADOW at
 Found by the developer and older than the stage, each to the mend that follows it (the architect's rulings on what the tester found, below): YOUR ORDERS says "Station Placeholder night force B", a word a player is never to read; SIGNED says "Operate the carrier force from" with no force named.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip after the merge of `main`: "all held (2205 checks)".
+
+### The architect's rulings on what the tester found on stage 5b, and four small mends (Dec 1, 2026)
+
+A tester tried stage 5b by hand with real clicks and keys. What passed: Escape from the keyboard in all five picks; a march and a station at 1160 and 760; a pick from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; the table in its place after a window is made narrow. What did not, and the ruling on each. The mends are the architect's, on a branch of their own cut from stage 6's tip, `claude/order-paper-pick-mends`, with a dated note in each statement they touch.
+
+1. **A touch straight after a card closes missed, the chart still moving under it: mended.** The view moved a share of what was left at each frame drawn, so on a page that draws few frames it took seconds. It moves by the time gone now (J11's note): the same third of a second on any machine. The chart still moves when a card closes, since it is centred on the part nothing covers; what was wrong was how long it took.
+2. **At 1160 px the slip lay over the Staff button: mended.** From 1100 px the slip's right edge is 280 px from the window's (K5's note). Seen at 1160: the slip ends 100 px short of the menus.
+3. **A long order's heading was cut out of the slip's title: mended.** The title has the slip's full width from 1100 px and runs to two lines (K5's note). Seen at 1160 with a patrol's heading: said whole.
+4. **At 400 px a card's lower buttons lie under the chart's controls: held in open work.** It is the card's and older than this record's stages; it is taken up with the card's own layout at a narrow width, with the card that has no gutter at its left.
+5. **"Placeholder" in YOUR ORDERS: mended.** `sayIntent` said a carrier's and a station order with the force's name as the file has it; it says it through `cleanName` now, as every other name on the table is said. A player never reads that word.
+6. **SIGNED says "Operate the carrier force" with no force named: held in open work,** as a small mend: the entry names its force and the line that says it does not find her.
+7. **A ring that moved at 400 px when the slip grew:** the view does not follow the slip's height (`slipBase`), and the architect could not make it move; the likeliest cause is the first fault, the view still on its way when the place's rows came. It is tried again with the first mend in.
+8. **What the tester felt, which is no fault and is told to the designer:** a hold given from the chart alone took twelve touches, and for fifteen ships and seventeen air groups the list was quicker; the chart was quicker for the source. That is as it should be at that size. The chart earns its place where there are many places and the commander knows where his forces lie; ALL IN VIEW names what is in view and the count says how many that was.
+
+Tried by the architect in a browser at 1160 on the 39 days: the slip and the menus, and the title in two lines. Not tried by him: the view's ease on a slow page, which wants the tester's five touches again; "Station Night force B" in YOUR ORDERS.
+
+`python3.12 table/check_screen.py --port 8880`, on the tip of the mends with every change in: "all held (2205 checks)".

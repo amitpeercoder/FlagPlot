@@ -638,7 +638,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
    and from 1100 a bar between the stop paper and the menus. It says what is being chosen, how many are named, and what lies at the place last touched. */
 #slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }
 #slip { box-sizing: border-box; max-height: 46vh; overflow-y: auto; padding: 8px 14px 10px; background: var(--paper); color: var(--paper-ink); font-family: var(--f-type); font-size: 14px; line-height: 1.35; border-bottom: 4px solid var(--own); box-shadow: 0 4px 12px rgba(0,0,0,0.4); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title title" "count count" "btns btns" "named named" "here here"; gap: 2px 14px; align-items: baseline; }
-#slip-title { grid-area: title; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#slip-title { grid-area: title; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 #slip-count { grid-area: count; color: var(--paper-dim); font-size: 13px; white-space: nowrap; }
 #slip-named { grid-area: named; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #slip-named button { margin-left: 8px; }
@@ -656,8 +656,8 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 #slip label { display: flex; align-items: baseline; gap: 6px; }
 body.slipping #sheet { visibility: hidden; }
 @media (min-width: 1100px) {
-  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }
-  #slip { border-bottom: 0; border-left: 4px solid var(--own); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title title btns" "count named btns" "here here here"; }
+  #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 280px; }
+  #slip { border-bottom: 0; border-left: 4px solid var(--own); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title title title" "count named btns" "here here here"; }
   #slip-btns { padding-top: 0; justify-content: flex-end; align-self: start; }
 }
 @media (min-width: 1160px) {
@@ -3921,12 +3921,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (where && i.kind === 'deny') return 'Deny the waters round ' + where;
     if (where && i.kind === 'patrol') return i.distance ? 'Patrol the waters within ' + i.distance + (+i.distance === 1 ? ' hex' : ' hexes') + ' of ' + where + ' with submarines' : 'Patrol the waters round ' + where + ' with submarines';
     var tfn = i.task_force != null && ((M.forces.filter(function (f) { return num(f.task_force.handle) === Number(i.task_force.handle ? num(i.task_force.handle) : i.task_force); })[0] || {}).task_force || {}).name;
-    if (where && i.kind === 'operate_carriers') return 'Operate ' + (tfn || 'the carrier force') + ' from ' + where;
+    if (where && i.kind === 'operate_carriers') return 'Operate ' + (tfn ? cleanName(tfn) : 'the carrier force') + ' from ' + where;
     if (where && i.kind === 'strike_ships') return 'Strike ships from ' + where;
     if (where && i.kind === 'ready_landing') return 'Ready a landing at ' + where;
     if (where && i.kind === 'bombard') return 'Bombard ' + where;
     if (where && i.kind === 'search_waters') return 'Search the waters from ' + where;
-    if (where && i.kind === 'stand_at') return 'Station ' + (tfn || 'the force') + ' at ' + where;
+    if (where && i.kind === 'stand_at') return 'Station ' + (tfn ? cleanName(tfn) : 'the force') + ' at ' + where;
     var w = (WORD[i.kind] || i.kind.replace(/_/g, ' ')).toLowerCase(); return (w.charAt(0).toUpperCase() + w.slice(1) + ' ' + where).trim();
   }
   // What a plan that waits would order, a line to an order, in the words the table already uses
@@ -7827,11 +7827,13 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden && !(id === 'paper' && n.classList.contains('slipped'))) r = Math.max(r, 16 + (id === 'paper' ? Math.min(n.offsetWidth, 400) : n.offsetWidth)); }); return r; }
   // The slip that stands along the top while units are chosen on the chart (decision 0252, stage 5a, K6): its height where it is shown, else none.
   function coverTop() { return picking ? slipBase : 0; }
-  function easeView() {
-    var w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2, wantY = -coverTop() / 2, moved = false;
+  // The view moves 0.35 of what is left at each sixtieth of a second, by the time gone and not by the frames drawn, so that it
+  // arrives as soon on a machine that draws few frames (called with no time, it takes one such step).
+  function easeView(gone) {
+    var k = gone == null ? 0.35 : 1 - Math.pow(1 - 0.35, gone * 60), w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2, wantY = -coverTop() / 2, moved = false;
     if (viewX === null) { viewX = want; viewY = wantY; applyView(); return; }
-    if (Math.abs(want - viewX) < 0.3) { if (viewX !== want) { viewX = want; moved = true; } } else { viewX += (want - viewX) * 0.35; moved = true; }
-    if (Math.abs(wantY - viewY) < 0.3) { if (viewY !== wantY) { viewY = wantY; moved = true; } } else { viewY += (wantY - viewY) * 0.35; moved = true; }
+    if (Math.abs(want - viewX) < 0.3) { if (viewX !== want) { viewX = want; moved = true; } } else { viewX += (want - viewX) * k; moved = true; }
+    if (Math.abs(wantY - viewY) < 0.3) { if (viewY !== wantY) { viewY = wantY; moved = true; } } else { viewY += (wantY - viewY) * k; moved = true; }
     if (moved) applyView();
   }
   function resize() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; applyView(); }
@@ -7872,7 +7874,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
 
   var tmp = new THREE.Vector3(), last = performance.now();
   function frame(now) {
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var gone = Math.min(0.5, (now - last) / 1000), dt = Math.min(0.05, gone); last = now;
     if (moveT < 1) {
       moveT = Math.min(1, moveT + dt / 1.7); var e = ease(moveT);
       Object.keys(pieces).forEach(function (h) { var p = pieces[h]; p.grp.position.lerpVectors(p.from, p.to, e); });
@@ -7885,7 +7887,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (pickMarks) { var pms = pickMarkScale(); pickMarks.children.forEach(function (m) { m.scale.setScalar(pms); }); }
     var faint = !!planMarks && planShown !== 'all'; if (faint !== ghosted) { ghosted = faint; var dim = function (grp) { var mats = grp.children[0].material, base = grp.userData.alpha == null ? 1 : grp.userData.alpha; (mats.length ? mats : [mats]).forEach(function (mt) { mt.transparent = faint || base < 1; mt.opacity = faint ? base * 0.3 : base; mt.needsUpdate = true; }); grp.children[0].castShadow = !faint; }; Object.keys(pieces).forEach(function (h) { dim(pieces[h].grp); }); statics.forEach(dim); labels.forEach(function (L) { L.sp.material.opacity = faint ? 0.3 : 1; L.pin.material.transparent = true; L.pin.material.opacity = faint ? 0.25 : 1; }); }
     flashes = flashes.filter(function (f) { f.userData.t += dt / 1.3; var k = f.userData.t; f.scale.setScalar(0.08 + k * 0.42); f.material.opacity = 0.9 * (1 - k); if (k >= 1) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); return false; } return true; });
-    placeCamera(); easeView();
+    placeCamera(); easeView(gone);
     var near = 0.6 * HEXR * Math.sqrt(3);
     labels.forEach(function (L) {
       var a = L.anchor(), show = sideShown(L.side) && (labelsShown === 'all' ? (L.tier === 0 || (L.tier === 1 && cur.zoom > 0.3) || (L.tier === -1 && cur.zoom <= 0.3)) : labelsShown === 'pointer' && !!hoverAt && Math.hypot(a.x - hoverAt.x, a.z - hoverAt.z) < near);
