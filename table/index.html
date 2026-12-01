@@ -4172,8 +4172,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   // What a line offers: null where the line is not a landing of his in force (the staff's take, an order, a task of the staff's).
   function hisLine(i, entries, can) {
-    if (!i || i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || i.in_force === false) return null;
-    var held = giveBackQueued(i.number, entries);
+    // A landing whose give-back is signed is out of force in the state at once, with what is signed taken in: its row stands until 1800 and says so.
+    var held = giveBackQueued(i && i.number, entries);
+    if (!i || i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || (i.in_force === false && !held)) return null;
     return { mark: whoseLine(i), rows: hisLineRows(i, entries, can), giveBack: !!can && !held, held: held };
   }
   // What THE ORDER says on the paper that gives a landing back.
@@ -4295,7 +4296,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
           if (i !== top) {
             var ok = p && signed('approve', 'plan', p.number), off = p && signed('cancel_plan', 'plan', p.number), waits = p && !ok && !off && ((p.state === 'preparing' && !st.leaves.launch) || (p.state === 'draft' && !st.leaves.prepare));
             var acts = w.some(function (x) { return x.verdict !== 'No order today'; }), cannot = w.some(function (x) { return /cannot (meet|be met)/i.test(x.r.worked || ''); });
-            t.word = !i.in_force ? 'ENDED' : (p && p.state === 'complete') ? 'DONE' : off ? 'CANCELLED FROM 1800' : ok ? 'APPROVED' : waits ? 'WAITS FOR YOU' : acts ? 'ORDERS TODAY' : cannot ? 'CANNOT BE MET' : (p && (p.state === 'preparing' || p.state === 'draft')) ? 'PREPARING' : 'STANDING';
+            t.word = (!i.in_force && t.his && t.his.held) ? 'GIVEN BACK FROM 1800' : !i.in_force ? 'ENDED' : (p && p.state === 'complete') ? 'DONE' : off ? 'CANCELLED FROM 1800' : ok ? 'APPROVED' : waits ? 'WAITS FOR YOU' : acts ? 'ORDERS TODAY' : cannot ? 'CANNOT BE MET' : (p && (p.state === 'preparing' || p.state === 'draft')) ? 'PREPARING' : 'STANDING';
             t.dim = t.word === 'ENDED' || t.word === 'DONE'; if (p) planTasks.push({ p: p, label: t.label });
           }
           st.intents.filter(function (c) { return c.parent === i.number; }).forEach(function (c) { t.kids.push(make(c, depth + 1)); });
@@ -6790,7 +6791,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var lim = null, limCtx = null, limTimer = 0, limDraw = 0, limSeq = 0, limEnt = {}, limMarked = null, previewLimits = { count: 0, keys: [] };
   var LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source', 'area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge'];
   // The place the order is about: the waters touched, or the base.
-  function draftPlace() { if (limCtx) { var h = taskHex(limCtx.top); return h ? { q: h[0], r: h[1] } : { q: 0, r: 0 }; } return draft.q != null ? { q: draft.q, r: draft.r } : (draft.base && draft.base.place) || { q: 0, r: 0 }; }
+  function draftPlace() { if (paper && paper.kind === 'landing' && paper.landing) return { q: paper.landing.hex[0], r: paper.landing.hex[1] }; if (!limCtx && !draft) return { q: 0, r: 0 }; if (limCtx) { var h = taskHex(limCtx.top); return h ? { q: h[0], r: h[1] } : { q: 0, r: 0 }; } return draft.q != null ? { q: draft.q, r: draft.r } : (draft.base && draft.base.place) || { q: 0, r: 0 }; }
   function limKind() { if (limCtx) return limCtx.kind; var e = draft && draft.ends && draft.ends[draft.end]; return e ? e[1].intent_kind : null; }
   // An entity of the game, read once for the draft; null while it is being read, and the part is drawn again when it comes.
   var LIM_TRIES = 3;
@@ -7838,7 +7839,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       if (!ctx && got !== sent.count) say('refused', 'Limits: ' + got + ' of ' + sent.count + ' went.');
       // Each landing he wrote went with its own limits: what the engine queued for it is checked against what was sent.
       if (!ctx) (sent.under || []).forEach(function (n, k) { var u = (a.under_queued || [])[k], went = u ? u.limits_queued || 0 : 0; if (went !== n) say('refused', 'Of ' + landingWords(sent.landings[k].l.hex) + ', ' + went + ' of ' + n + ' limits went.'); });
-      return signedRefresh().then(function () { if (ctx && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') readPlan(ctx.root); });
+      // The paper read again is the order's own: a change to a landing of his is read at that landing's row of YOUR PLAN, on its order's paper.
+      return signedRefresh().then(function () { if (ctx && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') { var f = orderFound(ctx.root), top = f && f.root != null ? f.root : ctx.root; readPlan(top, top !== ctx.root ? ctx.root : null); } });
     }).catch(function (err) {
       p.busy = false; if (paper !== p) return;
       var said = err && err.said ? err.said : { key: null, words: refusalWords(err && err.message) };
