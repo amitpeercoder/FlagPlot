@@ -64,7 +64,10 @@ def check(holds, words):
 
 def page_scripts_parse():
     """Every inline <script> of the page parses: each one's text is written to a temporary file and
-    `node --check` is run on it. A syntax error once passed every other check."""
+    `node --check` is run on it. A syntax error once passed every other check. Then, every `  function NAME(`
+    at two spaces' indent in the page's script has a name of its own: a name declared twice in one function
+    scope is replaced by the later declaration without an error, and the earlier function is never run (the
+    chart's plan was once not drawn for that reason)."""
     import re
     import shutil
     node = shutil.which("node")
@@ -81,6 +84,11 @@ def page_scripts_parse():
                 out.write(body)
             done = subprocess.run([node, "--check", path], capture_output=True, text=True)
             check(done.returncode == 0, f"inline script {number} of the page parses" + ("" if done.returncode == 0 else ": " + done.stderr.strip()))
+    # A second declaration of a name in one function scope silently replaces the first, so the earlier
+    # one is never called and nothing says so.
+    names = [name for body in scripts for name in re.findall(r"^  function (\w+)\(", body, re.M)]
+    twice = sorted({name for name in names if names.count(name) > 1})
+    check(names and not twice, f"no function at two spaces' indent in the page's script is declared twice ({len(names)} names" + (f"; twice: {', '.join(twice)}" if twice else "") + ")")
 
 
 def outcomes_said_one_way():
