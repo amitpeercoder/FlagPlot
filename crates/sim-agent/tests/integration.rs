@@ -56,6 +56,7 @@ mod seat;
 mod seat_mends;
 mod shells;
 mod skills;
+mod stock_by_day;
 mod supply_lines;
 mod told_ashore;
 mod told_of_arrivals;
