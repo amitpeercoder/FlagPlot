@@ -456,3 +456,22 @@ Built against the architect's dated notes on K1, K4 to K9 and K12, in `table/ind
 **Staff readings at DONE** on a hold with every line answered: calls 40 before the pick, 40 after three changes, 41 after DONE: one.
 
 **Still looks wrong:** with the rings kept inside the hex, they are nearly hidden under the port names and the tiles sat back, and at sea a force's tile covers its ring; leaned in the named ports show as thick blue rings, the offered ones as small dashes, and a force at sea shows no ring at all. The rings do not touch. Time to redraw: ALL IN VIEW 1.9 ms, TAKE BACK 0.9 ms (synchronous). Not tried: 1160 px, a change of limits over the plan's paper, a written landing, the course, march and station picks, 80 rings leaned in beyond the picture above, twenty forces named.
+
+### The architect's ruling on the second pass of stage 5a: the marks are over the pieces (Dec 1, 2026)
+
+The second pass built every ruling of the first and each was seen by eye. What it showed, in two pictures the manager and the architect both read: a named port's whole ring reads well; a force offered and not named has no mark to be seen, because her ring is painted on the chart inside her hex and her tile stands on it; and so the chart does not say what a touch will name, which is what the stage is for.
+
+Ruled, with the figures in K8's note of this day: a mark is a ring laid level over its hex, above the pieces and drawn over them, from 0.50 to 0.64 of the hex's radius where the place is offered and from 0.40 to 0.68 with a disc inside where it is named; what the line does not offer is drawn at a quarter strength and the chart under the pick is washed harder. The architect's own ruling 6 on the first pass, that a ring keep inside its hex, is what hid the rings; the marks still do not touch their neighbours, since they stand round the hex and the centres are 1.73 of a radius apart. The architect did not build it: it is the pieces' own drawing, which he has not read, and it is the developer's third pass.
+
+**The third pass by eye, in this order, each with a picture saved as a file. The first six are needed before 5a is merged.**
+
+1. The 39 days, a hold at Espiritu Santo, ships and forces, at 1440 sat right back: every offered place found at a glance; then one force named and one port with all its things named.
+2. The same paper, air groups: the forces' tiles that hold no group offered are faint, and it shows.
+3. The trial at 1440: sat right back with 80 places; leaned in with twenty forces named among offered.
+4. The trial at 400 px sat right back: the marks do not run together.
+5. A pick begun from a change of limits over the plan's paper: the chart clear, both papers back at DONE.
+6. A course set for a force, a march chosen for a land unit and a boat's station chosen, each to its end: the three picks of a place this stage does not move still work.
+7. A written landing's Ships and forces picked on the chart.
+8. One paper and one pick at 1160.
+
+**These may wait for stage 5b's developer, who works the same pick:** a landing's Wait for; boats picked on a patrol; ALL IN VIEW over a dozen ports by eye (its time is measured); the time of a touch through the pointer's own path.

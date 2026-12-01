@@ -2549,6 +2549,28 @@ def choosing_on_the_chart():
         radius on the chart for a dashed ring, 0.48 for a whole one, so that the rings of neighbouring hexes do not touch however
         far back the player sits. The rows `slip-here` shows for a place are the list's rows without a force's ships named under
         them.)
+        (Amended Dec 1, 2026, by the architect on the second pass of the build: the marks are over the pieces and not under
+        them. As built, a place's ring was painted on the chart, kept inside its hex, and a tile standing on the hex covered it:
+        a force offered and not named looked as a force not offered does, and the chart did not say what a touch would name. This
+        takes the place of the rings painted on the chart and of the note before it on their radius; the count stays painted,
+        and `litPlaces` is what is drawn, as before.
+        - A mark is a flat ring laid level over its hex, above the pieces, drawn after them and over them whatever stands on the
+          hex (a mesh of `THREE.RingGeometry`, turned level, with a material that is `transparent`, has `depthTest: false` and a
+          `renderOrder` above every piece's). The marks are the children of one group, `pickMarks`, made again by `drawPickMarks()`
+          at every change of the pick and taken from the scene by `endPick`. Their colour is the side's blue, `0x1f4e8c`.
+        - Offered and nothing there named: a ring from 0.50 to 0.64 of the hex's radius (`HEXR`), at 0.9.
+        - Everything there named: a ring from 0.40 to 0.68 of the hex's radius at 1, and inside it a disc of 0.40 of the radius
+          at 0.45 (`THREE.CircleGeometry`). Some there named and not all: that ring, and no disc.
+        - So a mark stands round a tile and shows past its edges, a named place is filled and an offered one is open, and the
+          rings of neighbouring hexes, whose centres are 1.73 of the radius apart, do not touch. `pickMarkOf(place)`, a new pure
+          function, gives {inner, outer, ring, disc} in parts of the radius and the two strengths for a lit place: (n 1, named
+          0) is {0.50, 0.64, 0.9, 0}; (n 1, named 1) is {0.40, 0.68, 1, 0.45}; (n 3, named 1) is {0.40, 0.68, 1, 0}; (n 3, named
+          3) is {0.40, 0.68, 1, 0.45}.
+        - The count is painted on the chart where it was, and stands past the ring: its left edge at 0.75 of the hex's radius
+          right of the hex's centre and its foot as far above it.
+        - What the line does not offer is plainly put by: its piece's tile is drawn at 0.25, where it was 0.35, and the wash
+          over the chart is `rgba(232, 226, 205, 0.6)`, where it was 0.45. A piece the line offers, and every piece of a lit
+          place, is at full strength. `endPick` puts every tile back as it was.)
     K9. A touch, while `picking === 'units'`: `up` hands the point to `pickUnits(p)`, which finds the hex nearest it as the other
         picks do and the lit place there. Where there is none, `slip-here` says "Nothing offered lies there." and nothing changes.
         Where one item lies there, it is named, or taken off if it was named, and `slip-here` shows it as a row with its tick and
