@@ -3046,7 +3046,181 @@ def one_way_to_pick():
     J13. Nothing of this stage is at size: a place is one touch. The trial is used only to see that a pick of a place begins and
         ends on a chart that is full."""
     print("-- one way to pick: a course, a march, a station and Keep within take the slip; the paper is put by; Escape ends any pick", flush=True)
-    check(False, "one_way_to_pick: the statements are written by the architect; the body is the developer's and is not written yet")
+    import re
+    text = page_text()
+    css = re.search(r"<style>(.*?)</style>", text, re.S).group(1)
+    one = lambda name: cut_function(text, f"  function {name}(")
+    # ---- J1: the picks, and what begins and ends each
+    check("route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p, e)" in cut_function(text, "  function up(e) {"),
+          "J1: up hands a touch to each pick's own function, as it did, and picking keeps its five values")
+    check("function startRoute() { startPlace('route'); }" in text and "function startStation() { startPlace('station'); }" in text
+          and "mv.addEventListener('click', function () { startPlace('area'); });" in text and "mc.addEventListener('click', function () { startPlace('march'); });" in text,
+          "J1: startRoute, startStation, the click of MOVE ON THE CHART and the click of a march's CHOOSE ON THE CHART each call startPlace and set nothing of the slip themselves")
+    check("function stopRoute" not in text and "function stopStation" not in text and "stopRoute(" not in text and "stopStation(" not in text and "say('picking'" not in text and "DONE ON THE CHART" not in text and 'say("picking"' not in text,
+          "J7: stopRoute and stopStation are gone, and the page's text holds neither say('picking' nor DONE ON THE CHART")
+    # ---- J2, J3, J4, J5, J6, J7, J8, J11: the page's own functions, run in node with stand-ins for the page
+    heads = ["cleanName", "num", "hexDist", "placeSlip", "slipBuild", "slipSync", "placeSync", "slipSays", "startPlace", "endPick", "leavePick", "pickUndo", "routeOut", "wpName", "pickRoute", "pickStation", "pickArea", "pickMarch",
+             "startRoute", "startStation", "turnToNearest", "endMarch", "nearestHex", "inView", "escapeOnce"]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + "var PLACE_CONTROL = " + re.search(r"var PLACE_CONTROL = (\{.*?\});", text).group(1) + ";\n" + r"""
+Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; };
+Node.prototype.focus = function () { const s = this; log.push('focus:' + Object.keys(made).find(k => made[k] === s)); }; Node.prototype.scrollIntoView = function () {};
+Object.defineProperty(Node.prototype, 'id', { set(v) { this._id = v; made[v] = this; }, get() { return this._id; } });
+Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, remove: c => { if (s.cls) s.cls.delete(c); }, contains: c => !!(s.cls && s.cls.has(c)) }; } });
+const window = { innerWidth: 1000, innerHeight: 800 }; document.activeElement = null; document.body = new Node('body');
+const log = [], canvas = { classList: { add(c) { log.push('canvas+' + c); }, remove(c) { log.push('canvas-' + c); } } };
+let picking = false, pickLine = null, pickDone = [], pickAt = null, pickDid = false, slipBase = 0, force = null, paper = { kind: 'force', dirty: false }, marchDraft = null, stationDraft = null, stationPicked = null, lim = null, g = true, listLine = {};
+function setDrawer(o) { log.push('drawer:' + o); } function turnTo(pl) { log.push('turn:' + pl.q + ',' + pl.r); } function drawMarks() { log.push('drawMarks'); } function showRoute() { log.push('showRoute'); } function paperShow() { log.push('paperShow'); }
+function drawLimits(f) { log.push('drawLimits:' + f); } function limSet(k, c, f) { log.push('limSet:' + f); c(); } function unfadePieces() {} function dropPickMarks() {} function showPrompt() {} function draftSet() { log.push('draftSet'); } function lineId(k) { return 'lim-' + k; } function limAsk() { log.push('limAsk'); }
+let screens = {}; function screenOf(q, r) { return screens[q + ',' + r] || null; } function pickBox() { return { left: 0, top: 60, right: 1000, bottom: 800 }; } function draftPlace() { return { q: 0, r: 0 }; }
+const hexes = [[0, 0, 'a', 0, 0, 0], [1, 0, 'b', 1, 0, 0], [2, 0, 'c', 2, 0, 0], [5, 0, 'land', 5, 0, 1]]; function world(lat, lon) { return { distanceTo: p => Math.hypot(lat - p.x, lon - p.y) }; }
+function listOver() { return false; } function tearUpAsking() {} function closeList() {} function shutMenus() {} const MENUS = []; function forget() {} function shutDrawer() {} function paperDraft() { return { orders: [], words: [] }; }
+const slipState = () => ({ picking, line: pickLine, canvas: log.filter(x => /canvas/.test(x)).slice(-1)[0], slipped: $('paper').classList.contains('slipped'), body: document.body.classList.contains('slipping'), hidden: $('slip').hidden, empty: $('slip').kids.length === 0 });
+const ids = n => n.kids.map(k => k.id);
+function main() {
+  const out = {}; $('p-title').textContent = 'Task Force 16'; M.hexNames['1,0'] = 'Saltmere'; M.hexNames['2,0'] = 'Thornwick'; $('slip').hidden = true; $('slip').offsetHeight = 90;
+  out.says = [placeSlip('route', 0), placeSlip('route', 2), placeSlip('march', 0), placeSlip('station', 0), placeSlip('area', 0)];
+  // J2, J3, J4: a course
+  force = { f: {}, route: [] }; log.length = 0; startPlace('route');
+  out.route0 = { ...slipState(), base: slipBase, drawer: log.filter(x => /drawer/.test(x)), marks: log.filter(x => x === 'drawMarks').length, other: log.filter(x => /fade|wash|mark:/.test(x)).length, title: $('slip-title').textContent, count: $('slip-count').textContent, named: $('slip-named').textContent,
+    btns: ids($('slip-btns')), words: $('slip-btns').kids.map(k => k.textContent), types: $('slip-btns').kids.map(k => k.type), undoOff: $('slip-undo').disabled, here: $('slip-here').kids.length, focus: log.filter(x => /focus/.test(x)) };
+  pickRoute({ x: 1, y: 0 }); pickRoute({ x: 1, y: 0 }); pickRoute({ x: 2, y: 0 });
+  out.route2 = { route: force.route.map(w => w.q + ',' + w.r), count: $('slip-count').textContent, here: $('slip-here').kids.map(r => r.textContent), outs: $('slip-here').kids.map(r => r.kids[1].textContent + '|' + r.kids[1].attrs['aria-label']), undoOff: $('slip-undo').disabled, dirty: paper.dirty, picking };
+  $('slip-here').kids[0].kids[1].onclick(); out.takenOut = { route: force.route.map(w => w.q + ',' + w.r), here: $('slip-here').kids.map(r => r.textContent), count: $('slip-count').textContent };
+  $('slip-undo').onclick(); out.undone = { route: force.route.length, here: $('slip-here').kids.length, count: $('slip-count').textContent, undoOff: $('slip-undo').disabled };
+  pickRoute({ x: 2, y: 0 }); log.length = 0; endPick();
+  out.routeEnd = { ...slipState(), log: log.filter(x => !/canvas/.test(x)), kept: force.route.length };
+  // J2, J3, J5: a station
+  stationDraft = { from: null, place: null }; stationPicked = function (hh) { stationDraft.place = { q: hh[0], r: hh[1] }; paper.dirty = true; endPick(); log.push('picked:' + hh[0] + ',' + hh[1]); };
+  log.length = 0; startPlace('station');
+  out.station0 = { ...slipState(), title: $('slip-title').textContent, count: $('slip-count').textContent, named: $('slip-named').textContent, btns: ids($('slip-btns')), words: $('slip-btns').kids.map(k => k.textContent) };
+  pickStation({ x: 5, y: 0 }); out.stationLand = { picking, here: $('slip-here').textContent, place: stationDraft.place };
+  log.length = 0; pickStation({ x: 1.2, y: 0 }); out.stationWater = { ...slipState(), place: stationDraft.place, log: log.filter(x => !/canvas/.test(x)) };
+  log.length = 0; startPlace('station'); log.length = 0; endPick(); out.stationDone = { ...slipState(), place: stationDraft.place, log: log.filter(x => !/canvas/.test(x)) };
+  // J2, J3, J5: the middle of Keep within; the staff is asked once, by limSet, where the middle was moved
+  lim = { area: { q: 0, r: 0, dist: 3 } }; log.length = 0; startPlace('area');
+  out.area0 = { ...slipState(), title: $('slip-title').textContent, count: $('slip-count').textContent, btns: ids($('slip-btns')) };
+  log.length = 0; pickArea({ x: 2.1, y: 0 }); out.area1 = { ...slipState(), area: lim.area, log: log.filter(x => !/canvas|drawMarks/.test(x)) };
+  startPlace('area'); log.length = 0; endPick(); out.area2 = { ...slipState(), area: lim.area, log: log.filter(x => !/canvas|drawMarks/.test(x)) };
+  // J2, J6: a march
+  marchDraft = { hexes: [{ q: 2, r: 0 }, { q: 1, r: 0 }], from: { q: 0, r: 0 }, chosen: '', choose: k => log.push('choose:' + k) };
+  log.length = 0; startPlace('march');
+  out.march0 = { ...slipState(), title: $('slip-title').textContent, count: $('slip-count').textContent, btns: ids($('slip-btns')), turn: log.filter(x => /turn:/.test(x)) };
+  pickMarch({ x: 0, y: 0 }); out.marchOff = { picking, here: $('slip-here').textContent };
+  log.length = 0; pickMarch({ x: 2, y: 0 }); out.marchOn = { ...slipState(), log: log.filter(x => !/canvas|drawMarks/.test(x)) };
+  screens = { '1,0': [300, 300] }; log.length = 0; startPlace('march'); out.marchInView = { turn: log.filter(x => /turn:/.test(x)), picking }; endMarch(); out.marchEnded = { ...slipState(), draft: marchDraft };
+  // J7, J8: Escape ends any pick
+  const esc = {};
+  for (const kind of ['route', 'station', 'area', 'march', 'units']) {
+    force = { f: {}, route: [] }; lim = { area: { q: 0, r: 0, dist: 3 } }; marchDraft = { hexes: [{ q: 1, r: 0 }], from: { q: 0, r: 0 }, choose() {} }; screens = { '1,0': [300, 300] };
+    if (kind === 'units') { picking = 'units'; pickLine = 'ships'; listLine = { ships: { name: 'Ships and forces' } }; } else startPlace(kind);
+    let prevented = 0; log.length = 0; escapeOnce({ key: 'Escape', preventDefault() { prevented += 1; } });
+    esc[kind] = [picking, prevented, marchDraft ? 'march kept' : 'march gone'];
+  }
+  out.esc = esc;
+  return out;
+}
+"""
+    r = run_in_node(code, None)
+    # J2, J3: the slip of each place, through startPlace and placeSlip
+    check(r["says"] == [{"line": "Course", "says": "Touch the chart for the first waypoint."}, {"line": "Course", "says": "Touch the chart to add another."}, {"line": "March", "says": "Touch a marked place on the chart."},
+                        {"line": "Station", "says": "Touch open water on the chart for her station."}, {"line": "Keep within", "says": "Touch the chart for the middle of the area."}],
+          f"J3: placeSlip gives the line and the sentence of each pick: a course's first waypoint and the next, a march, a station, the middle of Keep within ({r['says']})")
+    r0 = r["route0"]
+    check(r0["picking"] == "route" and "canvas+picking" in r0["canvas"] and r0["slipped"] and r0["body"] and r0["hidden"] is False and r0["base"] == 90 and r0["drawer"] == ["drawer:false"] and r0["other"] == 0 and r0["marks"] == 1,
+          f"J2: startPlace sets picking, the canvas's class, the paper's class slipped, the body's class slipping, shuts the drawer, shows the slip and keeps slipBase, and draws the chart once, with no wash, no faint piece and no mark of its own ({r0})")
+    check(r0["title"] == "Task Force 16 · Course" and r0["count"] == "Touch the chart for the first waypoint." and r0["named"] == "" and r0["btns"] == ["slip-undo", "slip-done"] and r0["words"] == ["TAKE BACK THE LAST", "DONE"] and r0["undoOff"] is True and r0["here"] == 0 and set(r0["types"]) == {"button"},
+          f"J3, J4: a course's slip has the paper's heading and \" · Course\", the sentence, no names, TAKE BACK THE LAST (off where there is no waypoint) and DONE, and no ALL IN VIEW ({r0})")
+    check("focus:slip-done" in r0["focus"], "J2: the focus goes to DONE as for units")
+    r2 = r["route2"]
+    check(r2["route"] == ["1,0", "2,0"] and r2["count"] == "Touch the chart to add another." and r2["here"] == ["1. Saltmere✕", "2. Thornwick✕"] and r2["outs"] == ["✕|Take waypoint 1 out", "✕|Take waypoint 2 out"] and r2["undoOff"] is False and r2["dirty"] is True and r2["picking"] == "route",
+          f"J4: each touch adds a waypoint as it did (not twice at the last one), and the slip says the second sentence and lists them, \"1. \" and the place's name, each with the button that takes it out, \"Take waypoint N out\" ({r2})")
+    check(r["takenOut"] == {"route": ["2,0"], "here": ["1. Thornwick✕"], "count": "Touch the chart to add another."} and r["undone"] == {"route": 0, "here": 0, "count": "Touch the chart for the first waypoint.", "undoOff": True},
+          f"J4: the button of one waypoint takes it out and the slip is drawn again; TAKE BACK THE LAST takes out the last, says the first sentence again, and is disabled where there is none ({r['takenOut']}, {r['undone']})")
+    check(r["routeEnd"]["picking"] is False and r["routeEnd"]["slipped"] is False and r["routeEnd"]["body"] is False and r["routeEnd"]["hidden"] is True and r["routeEnd"]["empty"] is True and r["routeEnd"]["kept"] == 1
+          and r["routeEnd"]["log"][:1] == ["showRoute"] and "focus:f-route-add" in r["routeEnd"]["log"] and "canvas-picking" in r["routeEnd"]["canvas"],
+          f"J7, J4: endPick for a course takes the classes off, hides and empties the slip, keeps the course, draws the paper's list with showRoute and gives the focus to ADD ON THE CHART ({r['routeEnd']})")
+    show = one("showRoute"); ps = one("placeSync")
+    check("wphint" not in text and "DONE ON THE CHART" not in show and "Touch the chart" not in show and "act there" in show and "stand the night" in show and "'ADD ON THE CHART'" in show and "ch.id = 'f-route-add'" in show and "routeOut(n)" in show
+          and "act there" not in ps and "stand the night" not in ps and "checkbox" not in ps,
+          "J4: the paper's list of waypoints has the ticks \"act there\" and \"stand the night\" and ADD ON THE CHART, and no sentence of what to touch and no DONE ON THE CHART; the slip has no ticks")
+    check("if ($('f-crs').checked) { var ch = el('button', 'wpchange', 'ADD ON THE CHART');" in show and "e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); }" in text,
+          "J4: ticking Course shows the list and ADD ON THE CHART and begins no pick")
+    # J3, J5: a station
+    s0 = r["station0"]
+    check(s0["picking"] == "station" and s0["slipped"] and s0["hidden"] is False and s0["title"] == "Task Force 16 · Station" and s0["count"] == "Touch open water on the chart for her station." and s0["named"] == "" and s0["btns"] == ["slip-done"] and s0["words"] == ["DONE"],
+          f"J3: a station's slip says the paper's heading, \" · Station\" and the sentence, and has DONE alone ({s0})")
+    check(r["stationLand"] == {"picking": "station", "here": "Touch open water.", "place": None}, f"J5: a touch a station does not take says \"Touch open water.\" in slip-here and the pick goes on ({r['stationLand']})")
+    w = r["stationWater"]
+    check(w["picking"] is False and w["hidden"] is True and w["slipped"] is False and w["place"] == {"q": 1, "r": 0} and "paperShow" in w["log"] and "focus:b-station-chart" in w["log"] and w["log"][-1] == "picked:1,0",
+          f"J5, J7: one touch on open water chooses the place and ends the pick with endPick, which draws the paper again and gives the focus to the station's button ({w})")
+    d = r["stationDone"]
+    check(d["picking"] is False and d["hidden"] is True and d["place"] == {"q": 1, "r": 0} and "paperShow" in d["log"] and "focus:b-station-chart" in d["log"],
+          f"J5: DONE or Escape ends the pick with what was chosen before ({d})")
+    # J3, J5: the middle of Keep within
+    a0, a1, a2 = r["area0"], r["area1"], r["area2"]
+    check(a0["picking"] == "area" and a0["title"] == "Task Force 16 · Keep within" and a0["count"] == "Touch the chart for the middle of the area." and a0["btns"] == ["slip-done"],
+          f"J3: the slip of the middle of Keep within says the heading, \" · Keep within\", the sentence, and has DONE alone ({a0})")
+    check(a1["picking"] is False and a1["hidden"] is True and a1["area"] == {"q": 2, "r": 0, "dist": 3} and a1["log"] == ["drawLimits:lim-area-move", "focus:lim-area-move", "limSet:lim-area-move"],
+          f"J5, J7: one touch moves the middle and ends the pick: the paper's limits are drawn, the focus goes to MOVE ON THE CHART, and the change goes through limSet, which asks the staff once ({a1})")
+    check(a2["picking"] is False and a2["area"] == {"q": 2, "r": 0, "dist": 3} and a2["log"] == ["drawLimits:lim-area-move", "focus:lim-area-move"],
+          f"J5, J7: DONE or Escape ends it with nothing moved, and asks nothing ({a2})")
+    ep = one("endPick")
+    check("limSet(" not in ep[:ep.index("var key")] and "draftSet(" not in ep[:ep.index("var key")] and "limAsk(" not in ep[:ep.index("var key")] and "lim.area = " not in ep,
+          "J7: endPick for a place asks the staff nothing: where the middle was moved the one call is pickArea's own limSet")
+    # J6: a march
+    m0 = r["march0"]
+    check(m0["picking"] == "march" and m0["slipped"] and m0["title"] == "Task Force 16 · March" and m0["count"] == "Touch a marked place on the chart." and m0["btns"] == ["slip-done"] and m0["turn"] == ["turn:1,0"],
+          f"J3, J6: a march's slip says the heading, \" · March\" and the sentence; where no ringed place is in view the table turns to the nearest ({m0})")
+    check(r["marchInView"] == {"turn": [], "picking": "march"}, f"J6: where a ringed place is in view the table does not turn ({r['marchInView']})")
+    check(r["marchOff"] == {"picking": "march", "here": "Touch one of the marked places."}, f"J6: a touch elsewhere says \"Touch one of the marked places.\" in slip-here, and the pick goes on ({r['marchOff']})")
+    mo = r["marchOn"]
+    check(mo["picking"] is False and mo["hidden"] is True and mo["log"][:1] == ["choose:2,0"] and "paperShow" in mo["log"] and "focus:l-march-chart" in mo["log"],
+          f"J6, J7: one touch on a ringed place chooses it as the choice on the paper does and ends the pick, and the focus goes to the march's button ({mo})")
+    check(r["marchEnded"]["picking"] is False and r["marchEnded"]["hidden"] is True and r["marchEnded"]["draft"] is None,
+          f"J6: endMarch, called where the paper is put away or March is unchosen, ends a march's pick and puts the march away ({r['marchEnded']})")
+    lc = cut_function(text, "  function landControls(form, u, held) {"); up = lc[lc.index("    function update() {"):]
+    check("picking" not in up and "canvas.classList" not in up and "say(" not in up and "id = 'l-march-chart'" in lc and "'CHOOSE ON THE CHART'" in lc and "destRow.appendChild(mc); form.appendChild(destRow);" in lc.replace("\n        ", " ")
+          and "marchDraft = { hexes: destList, from: u.place, chosen: pick('ldest'), choose:" in up and "else { endMarch(); }" in up,
+          "J6: choosing March no longer begins a pick: update sets the march's choices and no pick, and the button l-march-chart, CHOOSE ON THE CHART, lies with the places, which are ringed as before")
+    check("if (marchDraft && (!$('card').hidden || paper)) marchDraft.hexes.forEach(" in text and "c.name = 'ldest'" in lc and "marchDraft.choose(hh[0] + ',' + hh[1]); endPick();" in text,
+          "J6, J12: a march's places are ringed on the chart whenever the paper or the card is open, with no pick on, and are chosen on the paper by the radio ldest as before")
+    # J8: Escape
+    check(r["esc"] == {k: [False, 1, "march kept"] for k in ("route", "station", "area", "march", "units")},
+          f"J8: Escape ends any pick, once, and a march's pick leaves the march and its place as the paper has them ({r['esc']})")
+    esc = one("escapeOnce")
+    check(esc.index("if (picking) endPick();") < esc.index("else if (listOver())") and "endMarch" not in esc and "stopRoute" not in esc and "showPrompt" not in esc.split("else if (listOver())")[0],
+          "J8: the listener's first answer is if (picking) endPick(); and Escape no longer puts the march itself away")
+    # J9, J10: the paper under a pick
+    sizing = [x for x in re.findall(r"^\s+(#paper[^{]*\{[^}]*\})", css, re.M)]
+    check(":has(#scene.picking)" not in css and not re.search(r"body:not\(:has", css) and any(x.startswith("#paper:not(.single) {") for x in sizing) and any(x.startswith("#paper {") for x in sizing) and "#paper.slipped { display: none; }" in css,
+          "J9: the style's rules for the paper's sizes begin #paper and none holds :has(#scene.picking); a slipped paper is not on the screen at any width")
+    check("document.body.classList.add('slipping'); setDrawer(false);" in one("startPlace") and "body.slipping .stoppaper, body.slipping .menus { display: none; }" in css and "body.slipping #sheet { visibility: hidden; }" in css and r0["body"] is True and r0["drawer"] == ["drawer:false"],
+          "J10: under 1100 px the stop paper and the menus are put by for these picks as for units, and a paper for reading under the order paper at every width: startPlace sets slipping and shuts the drawer")
+    check("function coverTop() { return picking ? slipBase : 0; }" in text, "J10: under 760 px the chart has the window but for the slip: the view is put down by the slip's height for every pick")
+    # J11: the ease
+    ease = one("easeView") + "\n" + one("applyView") + "\n" + one("coverTop") + "\n" + one("coverRight")
+    ev = r"""
+let viewX = null, viewY = 0, picking = false, slipBase = 0; const camera = { setViewOffset() {}, updateProjectionMatrix() {} }; const window = { innerWidth: 1000, innerHeight: 800 }; let left = 0; function coverLeft() { return left; }
+Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { contains: c => !!(s.cls && s.cls.has(c)) }; } });
+function main() {
+  $('card').hidden = true; $('card').offsetWidth = 0; $('paper').hidden = true; $('paper').offsetWidth = 0; easeView(); const out = { first: [viewX, viewY] };
+  picking = 'route'; slipBase = 120; left = 360; easeView(); out.one = [Math.round(viewX * 100) / 100, Math.round(viewY * 100) / 100];
+  for (let i = 1; i < 20; i++) easeView(); out.twenty = [viewX, viewY];
+  picking = false; easeView(); out.back = [Math.round(viewX * 100) / 100, Math.round(viewY * 100) / 100]; return out;
+}
+"""
+    e = run_in_node(ease + ev, None)
+    check("* 0.35" in one("easeView") and "* 0.12" not in one("easeView") and one("easeView").count("* 0.35") == 2 and e["first"] == [0, 0] and e["one"] == [-63.0, -21.0] and e["twenty"] == [-180, -60] and e["back"][1] == -39.0,
+          f"J11: in easeView each step moves the view 0.35 of what is left, sideways and up and down alike, so that it has arrived within 20 steps, a third of a second ({e})")
+    # J12: what each sends, key for key, and what is not changed
+    check("{ kind: 'set_route', waypoints: force.route.map(function (w) { return [w.q, w.r]; }) }" in text and "ro.act_at = " in text and "ro.stand_at = " in text and "orders: [{ unit: h, order: { kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r] } }]" in text
+          and "orders.push({ unit: h, order: { kind: 'march', hex: [+hx[0], +hx[1]] } })" in text and "lim.area = { q: hh[0], r: hh[1], dist: lim.area.dist }" in text,
+          "J12: a course, a march, a station and an area send what they sent, key for key")
+    check("else if (!picking && !paper && !playing && downAt" in text and "var LIMITS_OFFERED" in text and "function pickUnits(p, at) {" in text,
+          "J12: a touch on the chart when no paper is open, and the pick of units, are as they were")
+    # J13: nothing at size
+    check("litPlaces(" not in one("startPlace") and "litPlaces(" not in one("placeSync") and "items(" not in one("startPlace"),
+          "J13: a place is one touch: no list of places is made to begin or draw it")
 
 
 def the_readings_mends():
@@ -4922,7 +5096,7 @@ def the_limits_on_the_paper(bridge):
           "the page chooses no source of its own (decision 0228, rule 21): an order from a base's card is sent with no source unless the player sets one")
     check("top.supplied_from && top.supplied_from.chosen_by === 'staff'" in text and "', our choice'" in text,
           "the plan's paper says of the base the staff chose that it is our choice, with the CHANGE the line has (decision 0228, rule 19)")
-    check("area: pickArea" in text and "picking === 'route' || picking === 'station' || picking === 'area'" in text and "MOVE ON THE CHART" in text,
+    check("area: pickArea" in text and "if (picking) leavePick();" in cut_function(text, "  function dropPaper() {") and "MOVE ON THE CHART" in text,
           "the chart's touch moves the area's middle, and tearing the paper up ends it")
     check("LEAVE TO THE STAFF" in text and "CLEAR IT" in text and "CHOOSE UNITS" in text and "'Strike ' + word + ' ' + m[2]" in text and "These waters first" in text, "each set line has its way back (LEAVE TO THE STAFF on the plan's paper, CLEAR IT on a narrowing line, CHOOSE UNITS on a forces line), and the strike order has its up and down")
     model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
