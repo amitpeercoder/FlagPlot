@@ -5154,6 +5154,9 @@ def rung_three_on_the_list(bridge):
         RUNG_THREE_MISSION_WORDS, letter for letter; its guidance has five paragraphs, of which the third is "Then tell the staff that
         plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food.";
         the guidance names "Landing force", "Saltmere" and "risk", and names no day but "day 21" (it does not give the days away).
+        Its fourth paragraph has the supply planned with the landing and told to wait (the designer's ruling of Nov 30, 2026, decision
+        0248's as-built page, ruling 37): it names "Merrowdale", "After the capture" and "wait", and does not say that the staff
+        "takes no order" for a place that is the enemy's.
         Number 2: `when` {"base_is_yours": 2}, from and to as number 1, subject "Emberholt is ours", the same three headings; its
         guidance names "Merrowdale", "Saltmere" and "two numbers", has three paragraphs, and its second is RUNG_THREE_RUN_WORDS, letter
         for letter: the timing of a run said in the page's days, as the architect mended it on Nov 29, 2026 (as-built, "Rung 3's second
@@ -5208,6 +5211,8 @@ def rung_three_on_the_list(bridge):
           and guidance[2] == "Then tell the staff that plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food."
           and all(w in " ".join(guidance) for w in ("Landing force", "Saltmere", "risk")) and day_words == {"day 21"},
           "K3: the mission is one paragraph, the designer's words; the guidance has five paragraphs, the third as written, names the Landing force, Saltmere and the risk, and gives no day away but day 21")
+    check(all(w in guidance[3] for w in ("Merrowdale", "After the capture", "wait")) and "takes no order" not in " ".join(guidance),
+          "K3: the fourth paragraph has the supply planned with the landing and told to wait, After the capture, and nowhere says the staff takes no order for the enemy's place")
     guidance2 = " ".join(two["parts"][2]["text"])
     check(two["number"] == 2 and two["when"] == {"base_is_yours": 2} and two["from"] == "Area Commander" and two["to"] == "Commander, Saltmere" and two["subject"] == "Emberholt is ours"
           and [x["heading"] for x in two["parts"]] == ["1. Situation", "2. Mission", "3. Guidance"] and all(w in guidance2 for w in ("Merrowdale", "Saltmere", "two numbers")),

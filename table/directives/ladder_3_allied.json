@@ -1,5 +1,5 @@
 {
-  "note": "The directives for the Allied seat of rung 3 of the ladder (decision 0237). A placeholder: the command, the places, the ships and the men are invented, and every name in it is invented (decision 0241). Written for the game in its own words. The mission is the record's with the day the designer gave it on Nov 28, 2026. The second is received when Emberholt is the seat's.",
+  "note": "The directives for the Allied seat of rung 3 of the ladder (decision 0237). A placeholder: the command, the places, the ships and the men are invented, and every name in it is invented (decision 0241). Written for the game in its own words. The mission is the record's with the day the designer gave it on Nov 28, 2026. The second is received when Emberholt is the seat's. The supply planned ahead and told to wait is the designer's ruling of Nov 30, 2026 (decision 0248, as-built, ruling 37).",
   "directives": [
     {
       "number": 1,
@@ -26,7 +26,7 @@
             "Two things are yours to decide: the risk of the landing, and the food that follows it.",
             "Order your staff to capture Emberholt. On the order name the Landing force, the Saltmere battalion, and Saltmere as its source, and set the risk under LIMITS. At a balanced risk the staff rehearses the landing for longer, and wants a count of the enemy before it goes; pressed, it goes sooner and on what it knows. Once a day has been fought the order's plan, under YOUR ORDERS, says when it expects the men ashore, and you may change the risk there.",
             "Then tell the staff that plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food.",
-            "The staff lands the men with their rations and sends no food after them unless you order it, and it takes no order to supply a place that is still the enemy's. You will have word from me when Emberholt is ours.",
+            "The staff lands the men with their rations and sends no food after them unless you order it. Plan the food now, with the landing: order Emberholt kept supplied from its card on the chart, name Merrowdale, and Saltmere as her source, and set the days of food it is never to fall below and the days more that each run brings. Tell that order to wait, After the capture: it lies ready and acts when Emberholt is ours. You will have word from me then.",
             "When day 21 is fought you are told whether the mission was met and, if it was not, why. If it goes badly, begin again. Good luck."
           ]
         }
@@ -56,7 +56,7 @@
         {
           "heading": "3. Guidance",
           "text": [
-            "Order Emberholt kept supplied: name Merrowdale, and Saltmere as her source, and set the two numbers, the days of food it is never to fall below and the days more that each run brings. The card of Emberholt and the card of the landing place both take the order, and it feeds the same men.",
+            "Your order to keep Emberholt supplied, if you gave it to wait for this, acts from now: read it under YOUR ORDERS, and see that Merrowdale, Saltmere as her source and the two numbers, the days of food it is never to fall below and the days more that each run brings, are as you mean them. If you gave none, give it now. The card of Emberholt and the card of the landing place both take the order, and it feeds the same men.",
             "The orders you give this evening are for the day now beginning. A run ordered now is loaded during that day, sails at the start of the next and lands in its morning, when that night's meal is already eaten: a day begins in the evening, with the night's meal. Count the rations, and do not leave it late.",
             "An order only to hold Emberholt sends no food, unless it names a ship and a source."
           ]
