@@ -2244,6 +2244,17 @@ fn fed_beside_words(
 pub fn propose(view: &SideView<'_>, staff: &dyn Staff, intent: u32) -> Result<Value, CallError> {
     let n = Names::new(view);
     let today = view.day() + 1;
+    // An operation has no proposal of its own: the staff proposes for each
+    // of its orders (decision 0248, rule 22; the architect's ruling 29).
+    if view
+        .command_state()
+        .intents_in_force()
+        .any(|found| found.id.raw() == intent && matches!(found.kind, IntentKind::Operation))
+    {
+        return Err(CallError::new(format!(
+            "intent:{intent} is an operation: the staff proposes for each of its orders and not for the operation (plan_order of intent:{intent} lists them)"
+        )));
+    }
     let Some(proposal) = staff.propose(*view, IntentId::new(intent)) else {
         return Err(not_in_force(intent));
     };

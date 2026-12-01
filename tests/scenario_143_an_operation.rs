@@ -1853,3 +1853,30 @@ fn in_every_game_no_order_of_the_operation_is_released_by_the_staff_before_the_g
         }
     }
 }
+
+/// The architect's ruling 29 on step 2's build (rule 22): `propose` of an
+/// operation gives no proposal, and says why in words that are true; of an
+/// order of the operation it answers as of a root, its chain naming the
+/// operation.
+#[test]
+fn propose_of_an_operation_says_it_proposes_for_its_orders() {
+    let mut s = session_of(&text());
+    ask(&mut s, "end_day", json!({}));
+    let refused = s
+        .call(Side::Allied, "propose", &json!({"intent": 1}))
+        .expect_err("no proposal for an operation");
+    assert_eq!(
+        refused.message,
+        "intent:1 is an operation: the staff proposes for each of its orders and not for the operation (plan_order of intent:1 lists them)"
+    );
+    let order = ask(&mut s, "propose", json!({"intent": 3}));
+    assert_eq!(order["kind"], "propose", "{order}");
+    assert_eq!(
+        order["reason"]["serves"]["chain"][0]["intent"], 1,
+        "{order}"
+    );
+    assert_eq!(
+        order["reason"]["serves"]["chain"][0]["statement"], "the operation Placeholder Anvil",
+        "{order}"
+    );
+}

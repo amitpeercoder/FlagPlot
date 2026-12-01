@@ -276,10 +276,13 @@
 //!   does. Through the seat's tools, after day 1 is played: the answer to
 //!   that `set_limit` says "is released: this limit holds nothing now"; in
 //!   the main game, where plan 2 is preparing, it does not.
-//! - **13. Refused, each alone,** as step 1 has it (ruling 6: step 2 lifts
-//!   the first two, and the architect restates them then). A "not before" on
-//!   a hold of the commander's: `NoWaitLimitOn`. An "after" on intent 1
-//!   naming a "keep supplied" of the commander's: `NotAnEndToWaitFor`. A
+//! - **13. Refused, each alone,** restated when step 2 was built (ruling 6;
+//!   rule 17). Taken in, with nothing refused: a "not before" on a hold of
+//!   the commander's, and an "after" on intent 1 naming a "keep supplied" of
+//!   the commander's; each limit stands as set. Refused: a "not before" on a
+//!   "cover" of his, `NoWaitLimitOn`; an "after" naming that cover, and one
+//!   naming an operation of his, `NotAnEndToWaitFor`, in the words "intent:N
+//!   is not an order of the commander's whose end can be waited for". A
 //!   "not before" on a supply the staff formed: `NoWaitLimitOn`.
 //!   - **A staff's supply reads no wait** (ruling 3). In the two orders'
 //!     place, intent 1, "control island 1", the island being base 4 at C,
@@ -2039,11 +2042,11 @@ fn v12_the_tools_answer_says_the_limit_holds_nothing() {
 
 // ---------------------------------------------------------------- Variant 13
 
-/// Fails until step 1 is built (today intent 2's own commands are refused
-/// too). Step 2 lifts both of these refusals: the architect restates this
-/// test then, and nobody else does (ruling 6).
+/// Restated by the architect when step 2 was built (ruling 6; rule 17): the
+/// two refusals step 1 had are lifted, and what rule 17 still refuses is
+/// stated beside them.
 #[test]
-fn v13_refused_a_wait_on_a_hold_and_an_after_naming_a_supply() {
+fn v13_a_wait_on_a_hold_and_an_after_naming_a_supply_are_taken_in() {
     let more = format!(
         "{}{}{}{}",
         command_table(
@@ -2058,7 +2061,30 @@ fn v13_refused_a_wait_on_a_hold_and_an_after_naming_a_supply() {
         set_limit(1, "limit = \"after\"\nintent = 1\nother_intent = 6"),
     );
     let t = changed(&text(), "days = 9\n", "days = 1\n");
-    let g = play(&at(&t, "orders", &more));
+    let taken = at(&t, "orders", &more);
+    let g = play(&taken);
+    g.nothing_refused();
+    let state = &g.mornings[&1].state;
+    assert_eq!(state.intents[&intent(5)].limits.not_before, Some(3));
+    assert_eq!(state.intents[&intent(1)].limits.after, Some(intent(6)));
+
+    // What rule 17 still refuses: a wait on a kind that is none of the
+    // five, and an "after" naming an operation or such a kind.
+    let still = format!(
+        "{}{}{}{}{}",
+        command_table(
+            1,
+            "kind = \"set_intent\"\nintent = 7\nintent_kind = \"cover\"\nbase = 1"
+        ),
+        set_limit(1, "limit = \"not_before\"\nintent = 7\nfrom_day = 3"),
+        set_limit(1, "limit = \"after\"\nintent = 5\nother_intent = 7"),
+        command_table(
+            1,
+            "kind = \"set_intent\"\nintent = 8\nintent_kind = \"operation\"\nname = \"Placeholder Anvil\""
+        ),
+        set_limit(1, "limit = \"after\"\nintent = 5\nother_intent = 8"),
+    );
+    let g = play(&at(&taken, "orders", &still));
     let refused: Vec<(u32, CommandRefusal)> = g
         .refusals()
         .into_iter()
@@ -2067,9 +2093,14 @@ fn v13_refused_a_wait_on_a_hold_and_an_after_naming_a_supply() {
     assert_eq!(
         refused,
         vec![
-            (1, CommandRefusal::NoWaitLimitOn(intent(5))),
-            (1, CommandRefusal::NotAnEndToWaitFor(intent(6))),
+            (1, CommandRefusal::NoWaitLimitOn(intent(7))),
+            (1, CommandRefusal::NotAnEndToWaitFor(intent(7))),
+            (1, CommandRefusal::NotAnEndToWaitFor(intent(8))),
         ]
+    );
+    assert_eq!(
+        refused[1].1.to_string(),
+        "intent:7 is not an order of the commander's whose end can be waited for"
     );
 }
 

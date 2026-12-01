@@ -158,9 +158,13 @@
 //! - **No ring of waits.** An "after" that would have two intents each
 //!   wait for the other, directly or through a third, is refused at
 //!   intake as an "after" naming its own intent is.
-//! - **Refused at intake.** A "not before" on a "hold" is refused. An
-//!   "after" that names its own intent, a "hold", or an intent of the
-//!   staff's is refused. A "wait for" that names a task force of the
+//! - **Refused at intake.** A "not before" on a "cover" is refused. An
+//!   "after" that names its own intent, a "cover", or an intent of the
+//!   staff's is refused. (Restated by the architect for decision 0248,
+//!   step 2: until then the kind was a "hold", which rule 17 lets be told
+//!   to wait and be waited for; scenario 142's variant 13 states that. A
+//!   "cover" is a kind neither is true of, so the test keeps what it was
+//!   for.) A "wait for" that names a task force of the
 //!   other side is refused with the reason a forces limit naming it is
 //!   refused with, so that the refusal tells nothing of the enemy.
 //! - The same start gives the same orders; a save on day 3 and a resume
@@ -1033,7 +1037,7 @@ fn refused_at_intake() {
         format!("[[command]]\nday = {day}\nside = \"allied\"\nkind = \"set_limit\"\n{body}\n")
     };
     let extra = [
-        "[[command]]\nday = 1\nside = \"allied\"\nkind = \"set_intent\"\nintent = 5\nintent_kind = \"hold\"\nbase = 1\n".to_string(),
+        "[[command]]\nday = 1\nside = \"allied\"\nkind = \"set_intent\"\nintent = 5\nintent_kind = \"cover\"\nbase = 1\n".to_string(),
         set(1, "limit = \"not_before\"\nintent = 5\nfrom_day = 3"),
         set(1, "limit = \"after\"\nintent = 1\nother_intent = 1"),
         set(1, "limit = \"after\"\nintent = 1\nother_intent = 5"),

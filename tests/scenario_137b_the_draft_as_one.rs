@@ -548,7 +548,7 @@
 //! were written by the architect that day, before the tool was changed.**
 //! Each has an empty test below marked `#[ignore = "statement written,
 //! not built"]`; the build fills each to its statement and takes the
-//! mark off. The agent's interface is then version 58 (60 since decision 0243).
+//! mark off. The agent's interface is then version 58 (60 since decision 0243, 61 since decision 0248's first build).
 //!
 //! Unless a statement says otherwise, the game is statement 14's:
 //! draft W approved and day 1 resolved, the evening of day 1 with
@@ -676,7 +676,7 @@
 //!
 //! - The answers of statements 19 to 23 are checked against their
 //!   schemas (`preview`, `command`), and each carries the version of the
-//!   agent's interface, 60 (58 until a ship's `cargo_capacity_t` was added, 59 until decision 0243). `sim_agent::VERSION` is 60.
+//!   agent's interface, 61 (58 until a ship's `cargo_capacity_t` was added, 59 until decision 0243, 60 until decision 0248's first build). `sim_agent::VERSION` is 61.
 //! - The arguments `sim-cli` lists for the tool `preview` give
 //!   `command` as one of `set_intent`, `set_limit` and
 //!   `withdraw_intent`. (It is tested in `sim-cli`, beside the tests of
@@ -715,7 +715,7 @@
 //! - **The answers are checked against their schemas** (`preview`,
 //!   `command`, `trial`, `trial_described`), and each carries the
 //!   version of the agent's interface, 57 (58 once statements 19 to 24
-//!   are built, and 60 since decision 0243: that build changes the number in this property's test,
+//!   are built, and 60 since decision 0243 and 61 since decision 0248's first build: that build changes the number in this property's test,
 //!   on the architect's word given here, and nothing else of it).
 //!
 //! # What this assumes of the build
@@ -2579,7 +2579,7 @@ fn the_words_the_schemas_and_the_version() {
     }
     for answer in &answers {
         checked(answer);
-        assert_eq!(answer["version"], 60, "{answer}");
+        assert_eq!(answer["version"], 61, "{answer}");
         let all = answer.to_string().to_lowercase();
         assert!(!all.contains('%'), "a per cent sign in {answer}");
         for word in [
@@ -2593,7 +2593,7 @@ fn the_words_the_schemas_and_the_version() {
             assert!(!all.contains(word), "{word:?} in {answer}");
         }
     }
-    assert_eq!(sim_agent::VERSION, 60);
+    assert_eq!(sim_agent::VERSION, 61);
 }
 
 /// The withdrawal of intent 3, the take of B, as a preview.
@@ -2944,7 +2944,7 @@ fn s24_the_interface_and_the_words() {
     answers.push(g.ask("approve", json!({"preview": 2})));
     for answer in &answers {
         checked(answer);
-        assert_eq!(answer["version"], 60, "{answer}");
+        assert_eq!(answer["version"], 61, "{answer}");
         let all = answer.to_string().to_lowercase();
         assert!(!all.contains('%'), "a per cent sign in {answer}");
         for word in [
@@ -2963,7 +2963,7 @@ fn s24_the_interface_and_the_words() {
         .map(|a| a["kind"].as_str().unwrap().to_string())
         .collect();
     assert!(kinds.contains("preview") && kinds.contains("command"));
-    assert_eq!(sim_agent::VERSION, 60);
+    assert_eq!(sim_agent::VERSION, 61);
 
     // The live enemy is not read: a Japanese fighting unit of 300 men added
     // ashore at B, of which the Allied side holds nothing.
