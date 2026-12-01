@@ -732,3 +732,61 @@ A tester tried stage 5b by hand with real clicks and keys. What passed: Escape f
 Tried by the architect in a browser at 1160 on the 39 days: the slip and the menus, and the title in two lines. Not tried by him: the view's ease on a slow page, which wants the tester's five touches again; "Station Night force B" in YOUR ORDERS.
 
 `python3.12 table/check_screen.py --port 8880`, on the tip of the mends with every change in: "all held (2205 checks)".
+
+## Stage 7: an order in force reads as its paper, as planned, in two parts (Dec 1, 2026)
+
+Written by the architect with the statements, before any code, by an architect who took the work over at stage 6's end and read the record, this file and the page first. The record's stage 7 is cut in two, as stages 4 and 5 were: the order itself, and the landings a commander writes under it. The first lays out the plan's paper; the second moves a landing's lines on three papers that share one function (`landingRows`) and takes a landing's lines out of the tree, and each is enough to read in one pull request.
+
+**Stage 7a, the order itself.** The statements are IF1 to IF12 in `an_order_in_force_reads_as_its_paper` in `table/check_screen.py`, with notes of that day in `limits_in_force`, `reason_limits_as_links`, `the_plan_paper_marks_whose_line` (W5), `every_limit_is_the_commanders` (E11), `every_order_has_a_paper` (V13) and `limits_stand_open` (L6). `a_reason_leads_to_his_line` is not restated in 7a: R5 is of a landing's line and waits for 7b. Class 2, the table alone, with one row of `docs/rules/differences.md`.
+
+What is settled for it:
+
+1. **The plan's paper stays a paper that is read,** as the record has it: on `#sheet`, under the title THE PLAN, at the sheet's width and in one column at every width. It has no foot and no signature.
+2. **A row is changed by CHANGE, which opens the paper of a change of limits, as now.** A change to an order in force is itself an order: the staff reads it, it may be tried, it is signed and may be taken back. A row answered in place would give this paper a draft, a reading and a foot, and it would be a second order paper.
+3. **The parts and their order:** the line "Order N · given day D", which stands where a draft's head line stands and keeps its words; the heading; the strip; THE ORDER; FORCES; LIMITS; THE STAFF'S PLAN; then the folds and WITHDRAW THIS ORDER as now. YOUR PLAN comes between FORCES and LIMITS with 7b.
+4. **The heading is the order in the table's words,** as YOUR ORDERS says it, and the tree's root is drawn bare, as it is in a draft's reading. The order is said once.
+5. **A deny is said with its distance once signed, wherever an order is said.** `sayIntent` says "Deny the waters round Lunga Roads, within 80 miles". This ends row 88 of `docs/rules/differences.md`: the difference was that the distance was in no words once signed, and the heading of this paper could not say the order as given while `sayIntent` left it out. The row is struck through in 7a's pull request, as the page's ended rows are, with: "Made on Dec 1, 2026 (decision 0252, stage 7a): `sayIntent` says a deny with its distance, so YOUR ORDERS, THE ORDERS, SIGNED and the plan's paper say it as its draft's heading did. The words of the place still differ, "the waters about" on a draft and "the waters round" once signed; that is the table's and stands." The developer writes the day the code is made.
+6. **THE ORDER says the kind's own blanks as sent, and none can be changed:** the two numbers of a supply order, a patrol's waters, the distance round a force, the force of a carrier's or a station order. No command changes any of them on an order in force, so the rows have no CHANGE. A deny has no part THE ORDER, as on its draft.
+7. **FORCES and LIMITS are the rows the LIMITS fold held, divided as the order paper divides them,** the risk first in LIMITS. Each row keeps its id, its words and its buttons. There is no fold.
+8. **The rank is the last row of LIMITS:** "Rank: first", or "Rank: Not ranked", with THE ORDERS, which opens at this order's line. It is a fact and sends nothing, as on a draft.
+9. **Pursuit is a row of LIMITS,** out of the fold RISK AND TIMING. It is the one thing on the paper that was sent from behind a closed fold, which rule 2 ends for the order paper and which the designer's first words were about. Its words, its three choices and what each sends are as they were. The fold keeps what is tried and sends nothing.
+10. **The staff's part is labelled THE STAFF'S PLAN.** It is where a draft's paper has THE STAFF'S READING: the plans with their APPROVE and CANCEL, the plan as ordered, and the tree.
+11. **The strip is the place as a link and then the facts a draft's strip has,** with the miles by sea from the source the order has. For an order against a force the box that says what is followed stands there, as now.
+
+**What is kept as it is, and why it is said:** LEAVE TO THE STAFF stays the word on every set row of the plan's paper, a narrowing limit's among them, where the order paper says CLEAR IT. E9 has it from decision 0245, which the designer agreed; it is told to him as a difference and is not changed here.
+
+**Stage 7b, the landings of his.** Planned here; its statements are written when 7a is read.
+
+1. **YOUR PLAN on the plan's paper,** between FORCES and LIMITS, on an order to seize and hold an island: a row for each landing under the order. A landing of his has its name, YOURS, its lines open with CHANGE and the way back each has now, and GIVE IT BACK TO THE STAFF; a take the staff has yet to form has "left to the staff" and WRITE IT where it is offered now. The fold "LIMITS · ..." of a landing goes: nothing that is sent is behind a fold. In the tree his landing keeps its line and its mark and loses its lines, and a reason's link to his landing (R5) leads to its row of YOUR PLAN.
+2. **A written landing's nine lines, in the paper's order, on every paper:** By the end of; then Ships and forces, Land units, Supplied from; then Risk, Not before, Wait for, After, Knowledge. On the landing's own paper they stand under the paper's labels: By the end of in THE ORDER under the paper's sentence, the three in FORCES, the five in LIMITS, and the part headed "THE LANDING · ..." goes; the paper then has two columns at a wide window. In YOUR PLAN, on a draft and on the plan's paper, they stand under the landing's own row in that order with no label between them: a second THE ORDER, FORCES and LIMITS inside YOUR PLAN would read as the paper's own.
+3. **The order they are shown in is not the order they are sent in.** `LANDING_LINES` is the model's and gives the bodies their places in what is sent, which a refusal is read back by; it is not reordered. The order shown is a list of its own.
+4. Restated with it: `the_plan_paper_marks_whose_line` (W6, W9, W10), `a_reason_leads_to_his_line` (R3, R5), `your_plan_on_the_order_paper`, `every_line_that_names_a_unit` (G4, G5), `limits_stand_open` (L2) and `one_paper_for_every_order` (Q8).
+
+### What is judged by eye in stage 7a
+
+**First, before any code, on this branch as cut (stage 6 and the pick mends), each with a picture saved as a file; a fault is reported at once and not mended inside this stage.** These are what a tester found on stage 5b and the last architect mended without seeing, and what nobody drew of stage 6:
+
+1. Five touches, each made straight after a base's card closes, on a force's tile at sea: how many land on what was aimed at. Before the view was eased by time they missed 5 of 5.
+2. At 400 px, a pick of ships and forces on a hold: a touch on a port with several things, so that the slip grows with its rows. Whether the ring under the finger moves.
+3. On the 39 days, a station order signed for the night force: YOUR ORDERS says "Station Night force B at ..." and the word "Placeholder" is nowhere on the page.
+4. A station order's paper at 1160, 760 and 400 px.
+5. DESTROY THIS FORCE and SHADOW IT at 1160 and 760 px with the reading open.
+
+**Then, of this stage, at 1440, 1160, 760 and 400 px, with pictures saved as files:**
+
+- **Rung 2, the supply order in force:** the paper from YOUR ORDERS: the heading, the strip with Thornwick's men, stock and days and the miles from Saltmere, "Never below" and "Each run brings", the ships and the source with CHANGE, the risk first in LIMITS, "Rank: Not ranked" and THE ORDERS, THE STAFF'S PLAN with its tree. Set beside the draft of the same order: that each thing is where the draft had it.
+- **The 39 days:** an order to seize and hold an island in force and its plan waiting (APPROVE and CANCEL in THE STAFF'S PLAN, a landing of his still under its line in the tree, WRITE IT); a hold; a cover; a deny, with its distance in the heading, in YOUR ORDERS and under SIGNED; a patrol; a carrier's order and a station order with "The force: ..."; an order against a force, with what is followed in the strip's place and "Round the force: ...".
+- **The rank:** two orders ranked on THE ORDERS, then each plan's paper ("Rank: first", "Rank: second"); THE ORDERS from the row, opened at that order's line and marked, and the way back to the plan's paper, if the page gives one.
+- **Pursuit** as a row of LIMITS on an order that has it; a choice pressed, the paper read again with it pressed.
+- **CHANGE and LEAVE TO THE STAFF** from a row of FORCES and from a row of LIMITS: the change's paper over this one, signed, and the plan's paper read again with the row changed.
+- **A link:** "From your order: ..." under a task, and a YOUR LIMITS link in a WHY from a draft's reading, each bringing the row into view and marking it.
+- **A plan paged to the next and back; SHOW ON CHART; an order that is ended; a game that is watched** (no CHANGE, no THE ORDERS, no pursuit's choices).
+- **At 400 px:** that every row's words and buttons fit the sheet with nothing cut, and the heading of a long order wraps.
+
+### Found on reading, and not this stage's
+
+- **A patrol is said in hexes once signed, whatever the chart shows.** `sayIntent` says "Patrol the waters within 2 hexes of ... with submarines" where the draft's row and the card say miles (`round`). It is the deny's fault of row 88 in another form, and wants a row of its own or a mend with 7b.
+- **"given day 2"** at the head of the plan's paper is a day's number where the table says dates elsewhere (`dateOf`). Left as it is: its words are held by `limits_in_force` and `orders_and_signed`.
+- **THE ORDERS opened from the plan's paper** takes the sheet; whether it gives a way back to the plan is not known and is on the list above.
+- **LEAVE TO THE STAFF on a narrowing limit of an order in force,** against CLEAR IT on a draft, as said above.
+- **SIGNED's "Operate the carrier force" with no force named** and **the card's lower buttons under the chart's controls at 400 px** are still held in open work, from the rulings on the tester's finds.

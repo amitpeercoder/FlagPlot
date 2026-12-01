@@ -743,6 +743,8 @@ def every_limit_is_the_commanders():
         (Amended Nov 30, 2026, decision 0252, stage 4a: stands, and is the order of the rows on the paper and in the list. The source's bases, which had
         no order of their own but their numbers, are ordered so too: by hex distance from the order's place, then by name.)
     E11. An order in force on the plan's paper shows 'none' as "None", unbound as "Left to the staff", named units ticked.
+        (Amended Dec 1, 2026, decision 0252, stage 7a: stands, word for word. The rows it reads are in the part FORCES of the plan's paper and
+        no longer in a LIMITS fold; the check reads them where they are drawn.)
     E12. Risk starts at 'balanced'."""
     import re
     print("-- every limit is the commander's to name: the forces lines and the source start unanswered, a narrowing limit is not set", flush=True)
@@ -977,6 +979,9 @@ def limits_stand_open():
         the staff (`paper.kind === 'staff'` and no `limCtx`). It sends nothing: 'rank' is not in `LINES`, `LIMITS_OFFERED` is as it
         was, and `limitBodies` of any kind gives what it gave. Opening THE ORDERS from it tears nothing up: the draft and what was
         filled in are there when that paper is put away.
+        (Amended Dec 1, 2026, decision 0252, stage 7a: this is of the order paper, and stands. The plan's paper of an order in force has a row of
+        rank of its own, drawn by another function, which says the rank the order has: IF8 of
+        `an_order_in_force_reads_as_its_paper`.)
         (Amended Nov 30, 2026, decision 0252, stage 2: the change-of-limits paper still draws no row of rank; where it changes the risk, the risk's row is
         now in `p-limits-body`, as Q9 has it, and not in `p-face`.)
 
@@ -3350,7 +3355,11 @@ def every_order_has_a_paper():
     What does not change.
     V13. `LIMITS_OFFERED`; `sayIntent` and `destroyOrderWords`, which say an order once signed; what the staff does with any of
         these orders; the orders the other kinds of card offer; a contact's card but for V1; SIGNED, YOUR ORDERS and the plan's
-        paper; no tool is asked anything new, and no crate changes."""
+        paper; no tool is asked anything new, and no crate changes.
+        (Amended Dec 1, 2026, decision 0252, stage 7a: this was of stage 6, and stage 7a changes two of the things it names. `sayIntent` says
+        a deny with its distance, and nothing else of it changes (IF3 of `an_order_in_force_reads_as_its_paper`); and the plan's
+        paper is laid out as the order's paper. `destroyOrderWords`, `LIMITS_OFFERED`, SIGNED and YOUR ORDERS but for a deny's
+        words are as they were.)"""
     print("-- every order has a paper: an order against a contact, a carrier's order and a station order", flush=True)
     import re
     text = page_text()
@@ -3616,6 +3625,158 @@ function main() {
           and "if (i.kind === 'destroy_force') return destroyOrderWords(i);" in cut_function(text, "  function sayIntent(i, said) {"), "V13: sayIntent and destroyOrderWords, which say an order once signed, are as they were")
     new = ["followOffer", "drawOrderLine", "limForces", "showFollow", "followDistance", "followChosen", "forceMission", "draftForce", "endsInForce"]
     check(not any(re.search(r"\b(api|act|reach|fetch)\(", cut_function(text, f"function {h}(")) for h in new), "V13: no tool is asked anything new: none of the functions this stage adds calls the staff or any tool")
+
+
+def an_order_in_force_reads_as_its_paper():
+    """Decision 0252, stage 7a: an order in force reads as its paper (rule 1's last paragraph). The plan's paper, THE PLAN on
+    `#sheet`, says the order as it was given under the order paper's labels in the order paper's order: the heading, the strip,
+    THE ORDER, FORCES, LIMITS, each row as it was sent with the CHANGE it has now; then the staff's part, THE STAFF'S PLAN, with
+    the tree as now. By the page's text and by the page's own functions run in node. Written by the architect before the build;
+    the words and figures here are his and are changed by nobody else. What any command sends is what it sent.
+
+    The stage is cut in two. This is 7a, the order itself. 7b is the landings of his: YOUR PLAN on this paper, and a written
+    landing's nine lines among THE ORDER, FORCES and LIMITS; it is planned in the as-built file and its statements are written
+    when 7a is read. Until 7b a landing of his keeps its lines where they are, under its own line of the tree (`hisBlock`), and
+    WRITE IT stays on the line of a take the staff has yet to form (`writeBlock`).
+
+    Settled for it. The paper stays one that is read: it is on `#sheet` at the sheet's width, in one column at every width of
+    window, under the sheet's title THE PLAN, and has no foot and no signature of its own. A row is changed as it is now, by
+    CHANGE, which opens the paper of a change of limits over this one: a change to an order in force is itself read by the staff
+    and signed, and a row answered in place would make this paper a second draft. A row of THE ORDER has no CHANGE, since no
+    command changes the days of a supply order, a distance or a force on an order in force.
+
+    Every word a player reads that this stage adds: the label "THE STAFF'S PLAN" (IF10); the rows of THE ORDER, "Never below 5
+    days of supply", "Each run brings 10 days more", "Each run brings: Left to the staff", "Patrol these waters, within 80
+    miles", "Round the force: within 160 miles" and "The force: Task Force 17" (IF5); "Rank: first" and the like, and "Rank:
+    Not ranked", with the button THE ORDERS (IF8); and a deny said with its distance, "Deny the waters round Lunga Roads, within
+    80 miles", wherever an order is said (IF3). The labels THE ORDER and FORCES are the order paper's. Words that go: "Nothing to
+    set." on the plan's paper; and the order's own line at the head of the tree, which is the paper's heading now.
+
+    The paper's order.
+    IF1. `readPlan` puts into `sheet-doc`, in this order and nothing between them:
+         the line it has now, `<p class="lead">`, "Order N · given day D" and " · leave to launch given" where that leave
+         is given, word for word as now: it stands where a draft's head line stands;
+         the heading, `<h3 class="ptitle" id="plan-title">` (IF2);
+         the strip, `<div id="plan-strip">` (IF4), or for an order against a force the box `followPaper(top)` gives, as now;
+         the part THE ORDER, `<div class="pp" id="plan-the">` (IF5);
+         the part FORCES, `<div class="pp" id="plan-forces">` (IF6);
+         the part LIMITS, `<div class="pp" id="plan-limits">` (IF7);
+         the part THE STAFF'S PLAN, `<div class="pp" id="plan-staff">` (IF10);
+         then what follows the tree now, in the order it has now: the fold DRY RUN, the fold RISK AND TIMING, the fold THE
+         STAFF'S WORKING IN FULL, WITHDRAW THIS ORDER and the line "Worked now, inside the day; the staff works it again at
+         1800." Each part's first child is its label, `<span class="pl">`: "THE ORDER", "FORCES", "LIMITS", "THE STAFF'S PLAN".
+         A part with no row is not put in, and no line says why. The sheet's title is "THE PLAN" (`sheetAs('THE PLAN')`), and the
+         sheet's own rules of width are not changed: the paper is one column at 1440 px as at 400.
+    IF2. The heading is the order in the table's own words, `sayIntent(top, {})`, as YOUR ORDERS says it, and never the staff's
+         statement of it (`said`). The tree is drawn with its root bare, `paperNode(tree, true)`, for a plan in force and for a
+         plan that waits, so the order is said once on the paper: the root has no line of its own, and what stood under that
+         line stands as it did (its units, its facts, its cautions, its WHY and the tasks under it). `PAPER_TASKS` is filled as
+         now, so a link to the order in a reason reads as it did. A task under the order has its line as now.
+    IF3. `sayIntent` says a deny with its distance: for {kind: 'deny', hex: [3, 4], distance: 2}, the hex named "Lunga Roads", it
+         is "Deny the waters round Lunga Roads, within 80 miles" on a chart of 40 miles to the hex, and "Deny the waters round
+         Lunga Roads, 2 hexes round" where the hexes are shown: 'Deny the waters round ' + where + ', ' + round(i.distance). With
+         no distance it is "Deny the waters round Lunga Roads", as it was. Where the staff's statement of the intent is given
+         (`said[i.number]`) that is said, as now. Nothing else of `sayIntent` changes, and `destroyOrderWords` does not. So YOUR
+         ORDERS, THE ORDERS, SIGNED where it says an order through `sayIntent`, and this paper's heading say a deny as its draft's
+         heading said it, with the distance; row 88 of `docs/rules/differences.md` is ended in the same pull request.
+    IF4. The strip is the order's place as a link (`placeLink`), then the pieces of `stripWords`, the link and each piece joined
+         by " · ". The place is the order's own: its base's, its target's or its hex (`taskHex(top)`). For a base of ours
+         the pieces are those of {kind: 'own', men, supply_t, dos}, read as Q5 reads them for a draft (the men ashore of the
+         side's land units in its hex, the base's `supply_t` and `days_of_supply` from the page's own copy of it); for an enemy
+         place those of {kind: 'enemy', est}, the estimate the side holds, if any; for waters (a deny, a patrol, a carrier's and
+         a station order) none but the miles. `from` is, for a base or an enemy place, the base the row "Supplied from" of FORCES
+         names (the order's own source, or the one the staff chose, `supplied_from.base`), and for waters the nearest base of
+         ours by `hexDist`; its miles are the `distance_nm` of one `measure`, {question: 'sea_route', from: 'base:N', to: the
+         place's hex}, as Q5 has it. The piece is left out while the answer is awaited, where no route is found and where there
+         is no such base; an answer is drawn only if the paper still shows that order, and is kept for that pair of base and
+         place, so that the paper read again (`planAgain`, the next order and back) asks nothing. An order with no place of its
+         own, an island's, has no strip. An order against a force has none: `followPaper`'s box says what is followed, as now.
+         No other call is made for the strip.
+
+    The order as it was given.
+    IF5. THE ORDER holds the kind's own blanks as they were sent, read from the order in `command_state`. A new pure function,
+         `orderRows(top)`, gives them as a list of {key, said}, with `round`, `nm` and `dayCount` as the page has them:
+         {kind: 'keep_supplied', floor_days: 5, interval_days: 10} gives [{key: 'floor', said: "Never below 5 days of supply"},
+         {key: 'interval', said: "Each run brings 10 days more"}]; with floor_days 1 the first is "Never below 1 day of supply";
+         with interval_days null the second is "Each run brings: Left to the staff" (the constant `LEFT`); with floor_days null
+         there is no first row.
+         {kind: 'patrol', distance: 2} gives [{key: 'distance', said: "Patrol these waters, within 80 miles"}] ('Patrol these
+         waters, ' + round(distance)), and none where the distance is null.
+         {kind: 'destroy_force', distance: 4} gives [{key: 'distance', said: "Round the force: within 160 miles"}], whether it
+         destroys or shadows.
+         {kind: 'operate_carriers', task_force: 17} and {kind: 'stand_at', task_force: 17}, the force named "Task Force 17", give
+         [{key: 'force', said: "The force: Task Force 17"}]: the force's number read as `sayIntent` reads it (a number, or an
+         object with a handle), and its name through `nm`, so no "Placeholder" is said.
+         {kind: 'deny', distance: 2} gives []: a deny's distance is in its heading (IF3), as on its draft. 'hold', 'cover',
+         'neutralise', 'take_place' and 'control_island' give [].
+         Each row is `<div class="limrow" id="pord-KEY" data-key="KEY">` holding `<span class="limsaid">` with the words, and no
+         button, input or link: `orderRows` and the function that draws its rows name no `openLimitPaper`, `act(` or `api(`.
+    IF6. FORCES and LIMITS hold the rows the plan's LIMITS fold held, divided as the order paper divides them. A new pure
+         function `planKeys(kind)` gives {forces, limits}: the keys of `PLAN_LINES` the kind offers (the risk by `offers(kind,
+         'risk')`, any other by `lineOffered(kind, key)`), those of `FORCES_LINES` under `forces` in `PLAN_LINES`' order, and the
+         rest under `limits` with the risk first and the others in `PLAN_LINES`' order:
+         hold: {forces: [ships, air_groups, land_units, source], limits: [risk, targets]};
+         keep_supplied: {forces: [ships, source], limits: [risk, area, protected]};
+         cover: {forces: [air_groups], limits: [risk]};
+         take_place and control_island: {forces: [ships, air_groups, land_units, source], limits: [risk, area, targets,
+         not_before, wait_for, after, knowledge]};
+         neutralise and deny: {forces: [ships, air_groups], limits: [risk, targets]};
+         patrol: {forces: [submarines], limits: []};
+         operate_carriers: {forces: [], limits: [risk, targets]}; stand_at: {forces: [], limits: [risk]};
+         destroy_force: {forces: [ships, air_groups], limits: [risk]}.
+         A row is what it was, element for element: `<div class="limrow" id="plim-KEY">` with its `data-key`, its `data-group`,
+         its role and label; `<span class="limsaid">` with the words it had ("Ships and forces: Task Force 17, from where they
+         lie", "Air groups: None", "Land units: Left to the staff", "Supplied from: None named", "Supplied from: Saltmere, our
+         choice", "Keep within: Not set", "Risk: balanced"), and ", from " and the link of the order above where the line is read
+         from one; CHANGE, `plim-KEY-change`, which calls `openLimitPaper(top.number, key, false)`; and, where the line is set on
+         the order itself and is not the risk, LEAVE TO THE STAFF, `plim-KEY-back`, which calls `openLimitPaper(top.number, key,
+         true)`. Both buttons are drawn where the seat may sign and the order is in force, as now. E9 and E11 stand.
+    IF7. LIMITS is a part and not a fold: the functions that draw the plan's paper make no `<details>` and no `<summary>` for
+         FORCES or LIMITS, and the class `fold limits` is gone from the page. Its rows, in this order: those of
+         `planKeys(kind).limits`; then the row of pursuit, where the order has one (IF9); then the row of rank, where the order
+         is ranked among the orders (IF8). "Nothing to set." is drawn nowhere on the plan's paper: an order with no row for
+         LIMITS, a patrol that is ended, has no part LIMITS.
+    IF8. The row of rank says the order's place among the orders and leads to where the ranks are set. A new pure function
+         `rankSaid(priority)`: rankSaid(1) is "Rank: first", rankSaid(3) "Rank: third", rankSaid(10) "Rank: tenth", rankSaid(11)
+         "Rank: 11th" (the words of `ORDINAL`, as SIGNED says a rank), and rankSaid(null) "Rank: Not ranked". The row is `<div
+         class="limrow" id="plim-rank" data-key="rank">`, its role "group" and its label "Rank", holding `<span class="limsaid">`
+         with `rankSaid(top.limits.priority)` (null where the order has no limits), then, where the page is not watched (`WATCH`),
+         a button of the class `quiet` with the id `plim-rank-orders` and the words "THE ORDERS", whose click calls
+         `readOrders({ n: top.number, at: 'line', mark: true })`: THE ORDERS opens at this order's line, marked, as a reason's link
+         to a rank opens it (`openLimit`). It is the last row of LIMITS, and is drawn for an order THE ORDERS lists: one in
+         force, with no parent, whose `maker` is null or "commander" (the test of `ordersOfCommander`). It sends nothing: the
+         function that draws it names no `set_limit`, `act(` or `openLimitPaper`. The rank is set on THE ORDERS, as now.
+    IF9. Pursuit is a row of LIMITS and is no longer inside the fold RISK AND TIMING, so that nothing this paper sends is behind
+         a fold. Where the order has `pursue` and the page is not watched, the row is `<div class="limrow" id="plim-pursuit"
+         data-key="pursuit">`, holding `<span class="limsaid">Pursuit</span>` and the group it has now, `<div class="seg"
+         role="group" aria-label="Pursuit">`, with its three buttons ASK ME, GO AND REPORT and STAY, the one that stands pressed
+         (`aria-pressed`), and each other calling `act('set_pursuit', { intent: root, leave: ... }, ...)` with the words it says
+         now and reading the plan again. It comes after the rows of `planKeys` and before the row of rank. The fold RISK AND TIMING
+         keeps "The risk is balanced.", TRY IT FIRST for each other risk, "Not before day" with its TRY IT FIRST, and its last
+         line: things that are tried and send nothing until he says so.
+
+    The staff's part.
+    IF10. THE STAFF'S PLAN holds, in the order they have now: the line of what must be known before a take goes, where there is
+         one; each plan's line with its APPROVE PLAN N and CANCEL PLAN N; "The plan as ordered"; the tree, its root bare (IF2);
+         and "The staff has made nothing of it yet. It plans at 1800." where that is said now. It is drawn on every plan's paper.
+         Nothing in it changes but the root's line.
+
+    A link that leads to a limit.
+    IF11. `readPlan(root, focus, { kind })` and "From your order: " under a task still lead to the limit's row: `limitJump(kind)`
+         finds the row by its `data-key` in `sheet-doc`, in FORCES for the forces (the first of `FORCES_LINES` drawn) and in LIMITS
+         for any other, brings it into view, marks it and puts the focus on its CHANGE. There is no fold to open for it. A limit
+         of a landing of his is still found at that landing's line (`data-his`), until 7b.
+
+    What does not change.
+    IF12. What CHANGE, LEAVE TO THE STAFF, a pursuit's choice, APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT
+         FIRST send, key for key; the paper of a change of limits, the give-back's and the landing's; `hisBlock`, `hisLine`,
+         `hisLineRows` and `writeBlock`, and so GIVE IT BACK TO THE STAFF, WRITE IT and a landing's own lines; every task's line,
+         its mark YOURS or THE STAFF’S, its state, its WHY, YOUR LIMITS and YOUR PLAN in a WHY and where each link leads;
+         `planAgain`; the plans paged from one to the next; SHOW ON CHART; how the paper is opened (YOUR ORDERS, THE ORDERS, a
+         slip, a card, a link); the order paper, `#paper`, of which this stage changes nothing; no tool is asked anything new but
+         the strip's one `measure` (IF4), and no crate changes."""
+    print("-- an order in force reads as its paper", flush=True)
+    check(False, "IF1 to IF12 are stated and not yet built: the developer replaces this one check with theirs (decision 0252, stage 7a)")
 
 
 def the_readings_mends():
@@ -5585,7 +5746,12 @@ def limits_in_force(bridge):
     """The limits of an order in force, on its plan's paper (decision 0222, "As built: step 4, the table"): the page holds the
     LIMITS part of the plan's paper, its own paper for a limit changed, the way to open the plan at a limit, a base's reserve and
     SIGNED's words; the pure pieces (what a signed limit says, the body a line sends) are run in node; and the engine takes what
-    the page sends, a limit changed or cleared on an order in force, one by itself, and a base's reserve."""
+    the page sends, a limit changed or cleared on an order in force, one by itself, and a base's reserve.
+    (Amended Dec 1, 2026, decision 0252, stage 7a: the plan's paper has no LIMITS fold. Its rows stand in two parts, FORCES and LIMITS, as
+    `an_order_in_force_reads_as_its_paper` has them (IF6, IF7): each row is the row it was, with its id, its words, its CHANGE and
+    its LEAVE TO THE STAFF, and what each sends is what it sent. The pursuit is a row of LIMITS and no longer in RISK AND TIMING,
+    which keeps TRY IT FIRST and the not-before what-if (IF9). The checks here that cut `planLimits` or quote the fold are
+    restated in what they cut and quote, and in nothing they hold of what is said or sent.)"""
     import re
     print("-- the limits of an order in force: the plan's paper, the paper for a change, and the engine taking it", flush=True)
     text = page_text()
@@ -5761,7 +5927,11 @@ def reason_limits_as_links(bridge):
     """A reason's limits are links (decision 0222, rules 11, 12 and 17): by the page's text, by the words of each kind run in node, and
     through the bridge, where the engine's real reasons are asked for and put through the page's own `proposedTree`. What is chosen: the
     engine's `limits` list on a reason is what the page reads (nothing in the page reads limit words out of a reason's text); the link
-    in a browser is tried by hand."""
+    in a browser is tried by hand.
+    (Amended Dec 1, 2026, decision 0252, stage 7a: a link to a limit of an order in force leads to that limit's row in FORCES or in LIMITS of
+    the plan's paper, by `limitJump` as before; there is no fold to open for it (IF11 of `an_order_in_force_reads_as_its_paper`).
+    A link to a rank opens THE ORDERS as before, and the plan's paper now has a row of rank that leads there too (IF8). The words
+    of every link and where each is drawn are as they were.)"""
     import re
     print("-- a reason's limits are links: the words, where a link goes, and the engine's reasons through proposedTree", flush=True)
     text = page_text()
@@ -6781,6 +6951,9 @@ def the_plan_paper_marks_whose_line(bridge):
     W5. In `command_state` the intents under the order are intents N + 1 and N + 2 with `maker` "commander" and the rest with `maker`
         "staff"; the page marks N + 1 and N + 2 YOURS, every other task under the order THE STAFF’S, the `ready_landing` beneath a
         landing of his among them, and the order's own line not at all. The tool `order` for N gives each task the same `maker`.
+        (Amended Dec 1, 2026, decision 0252, stage 7a: the order's own line is not drawn in the tree: the root is bare and the order is the
+        paper's heading, which has no mark (IF2 of `an_order_in_force_reads_as_its_paper`). W1 holds what `whoseLine` gives for a
+        line with no parent, as before. W6, W9 and W10, of a landing's own lines, stand as written until stage 7b.)
     W6. His landing at Lunga shows its limits: After and Not before, each with CHANGE and LEAVE TO THE STAFF; Risk with CHANGE
         alone (no tool unsets a risk: item 24); and its day ("By the end of") with neither. What CHANGE sends for "Not before: day 5"
         (`preview` of a `set_limit` `not_before` on N + 2) is not refused and is approved; what LEAVE TO THE STAFF sends for
@@ -9462,6 +9635,7 @@ def main():
     choosing_on_the_chart()
     one_way_to_pick()
     every_order_has_a_paper()
+    an_order_in_force_reads_as_its_paper()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
