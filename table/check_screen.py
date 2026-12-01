@@ -948,6 +948,12 @@ def limits_stand_open():
         targets, rank. 'take_place' and 'control_island': risk, area, targets, not_before, wait_for, after, knowledge, rank.
         'patrol': rank. The words "Nothing to set." are no longer drawn in LIMITS on a new order to the staff: the row of rank is
         always there.
+        (Restated by the architect on Dec 1, 2026, on the merge of decision 0248's build with this stage: a supply order of the
+        commander's may be told to wait (decision 0248, rule 11: its paper "gains the three lines a landing's has, by the names
+        they have there"), so the kind offers `not_before`, `wait_for` and `after` (`offersWaits`), and by this statement's own rule
+        they are drawn where `LINES` has them, after the lines the kind had and before the row of rank. The rows of
+        'keep_supplied' are: risk, area, protected, not_before, wait_for, after, rank. It has no row of knowledge, which is a
+        landing's alone. No other kind's rows change.)
     L5. A narrowing limit's row that is set has the class `isset` beside `limline`, and one that is not set does not: the rows of
         area, targets, protected, not_before, wait_for, after and knowledge. The risk's row and the row of rank never have it. The
         page's style holds one rule for it, `#p-limits .limline.isset { border-left-color: var(--paper-ink); }`. Nothing else of a
@@ -1086,7 +1092,7 @@ function main() {
 """
     r = run_in_node(code, None)
     # L4
-    want = {"keep_supplied": ["risk", "area", "protected", "rank"], "hold": ["risk", "targets", "rank"], "cover": ["risk", "rank"], "stand_at": ["risk", "rank"], "destroy_force": ["risk", "rank"],
+    want = {"keep_supplied": ["risk", "area", "protected", "not_before", "wait_for", "after", "rank"], "hold": ["risk", "targets", "rank"], "cover": ["risk", "rank"], "stand_at": ["risk", "rank"], "destroy_force": ["risk", "rank"],
             "deny": ["risk", "targets", "rank"], "neutralise": ["risk", "targets", "rank"], "operate_carriers": ["risk", "targets", "rank"],
             "take_place": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"], "control_island": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"],
             "patrol": ["rank"], "written_landing": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"]}
