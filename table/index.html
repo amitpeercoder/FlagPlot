@@ -209,7 +209,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .wp > span { flex: 1 1 120px; }
 .order .wp label { min-height: 30px; font-size: 12px; }
 .order .wp .wpx { min-height: 28px; padding: 0 8px; border: 0; font-size: 13px; color: var(--paper-dim); }
-.wphint { font-size: 12px; color: var(--paper-dim); }
 .order .wpchange { min-height: 30px; padding: 0 10px; font-size: 12px; align-self: flex-start; }
 .frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .frow .fl { flex: 0 0 82px; font-size: 12px; color: var(--paper-dim); }
@@ -625,13 +624,14 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 #slip-here:empty { display: none; }
 #slip-here .sl-head { font-weight: 700; padding-top: 4px; border-top: 1px solid #8d8672; }
 #slip-here .lrow { padding: 1px 0; }
+#slip-here .wp { flex-wrap: nowrap; justify-content: space-between; }
+#slip button.wpx { min-height: 30px; padding: 0 10px; border: 0; font-size: 13px; color: var(--paper-dim); }
 #slip-btns { grid-area: btns; display: flex; flex-wrap: wrap; gap: 6px 8px; padding-top: 4px; }
 #slip button { min-height: 36px; padding: 0 12px; background: transparent; color: var(--paper-ink); border: 1.5px solid var(--paper-ink); border-radius: 0; font-family: var(--f-ui); font-size: 14px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; }
 #slip button#slip-done { background: var(--own); color: var(--paper); border-color: var(--own); }
 #slip button:disabled { opacity: 0.4; cursor: default; }
 #slip button#slip-more { min-height: 28px; padding: 0 8px; font-size: 12px; }
 #slip label { display: flex; align-items: baseline; gap: 6px; }
-#paper.slipped { display: none; }
 body.slipping #sheet { visibility: hidden; }
 @media (min-width: 1100px) {
   #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }
@@ -639,16 +639,17 @@ body.slipping #sheet { visibility: hidden; }
   #slip-btns { padding-top: 0; justify-content: flex-end; align-self: start; }
 }
 @media (min-width: 1160px) {
-  body:not(:has(#scene.picking)) #paper:not(.single) { width: min(820px, calc(100% - var(--sp-w) - 80px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }
-  body:not(:has(#scene.picking)) #paper:not(.single) > * { grid-column: 1 / -1; }
-  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-a { grid-column: 1; }
-  body:not(:has(#scene.picking)) #paper:not(.single) > #p-col-b { grid-column: 2; }
+  #paper:not(.single) { width: min(820px, calc(100% - var(--sp-w) - 80px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }
+  #paper:not(.single) > * { grid-column: 1 / -1; }
+  #paper:not(.single) > #p-col-a { grid-column: 1; }
+  #paper:not(.single) > #p-col-b { grid-column: 2; }
   body.papered #prompt { right: 200px; }
 }
 @media (max-width: 760px) {
-  body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }
-  body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }
+  #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }
+  #paper.abovesheet { z-index: 45; }
 }
+#paper.slipped { display: none; }
 body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
 #game-says { font-family: var(--f-type); font-size: 13px; line-height: 1.4; color: var(--ink); }
 #game-says:empty { display: none; }
@@ -2595,12 +2596,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // Posture, a march to a neighbouring hex, and what the unit does on a quiet day. Only what the engine would
   // take is offered. Signing holds the unit from the staff first, as an order to a force does.
   var marchDraft = null;
-  function endMarch() { marchDraft = null; if (picking === 'march') { picking = false; canvas.classList.remove('picking'); } }
+  function endMarch() { marchDraft = null; if (picking === 'march') leavePick(); }
   function pickMarch(p) {
     var hd = 1e9, hh = null; hexes.forEach(function (h) { var d = world(h[3], h[4]).distanceTo(p); if (d < hd) { hd = d; hh = h; } });
     if (!marchDraft || !hh) return;
-    if (!marchDraft.hexes.some(function (d) { return d.q === hh[0] && d.r === hh[1]; })) { say('picking', 'Touch one of the marked places.'); return; }
-    marchDraft.choose(hh[0] + ',' + hh[1]);
+    if (!marchDraft.hexes.some(function (d) { return d.q === hh[0] && d.r === hh[1]; })) { slipSays('Touch one of the marked places.'); return; }
+    marchDraft.choose(hh[0] + ',' + hh[1]); endPick();
   }
   function compassWord(from, to) {
     var a = hexAt[from.q + ',' + from.r], b = hexAt[to.q + ',' + to.r]; if (!a || !b) return '';
@@ -2633,6 +2634,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         dests.forEach(function (d) {
           var l = el('label'), c = el('input'), nm = M.hexNames[key(d)] || whereIs(d), way = compassWord(u.place, d); c.type = 'radio'; c.name = 'ldest'; c.value = key(d); l.appendChild(c); l.appendChild(el('span', '', nm + (way ? ' (' + way + ')' : ''))); dseg.appendChild(l); destList.push(d);
         });
+        var mc = el('button', 'wpchange', 'CHOOSE ON THE CHART'); mc.type = 'button'; mc.id = 'l-march-chart'; mc.addEventListener('click', function () { startPlace('march'); }); destRow.appendChild(mc);
         form.appendChild(destRow);
       }
     }
@@ -2661,7 +2663,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       if (destRow) destRow.hidden = marching !== 'go';
       jobRow.hidden = !working_;
       nomake.textContent = working_ && !baseHere ? (u.place ? 'It will make no work here: there is no base of your side in this hex.' : 'It will make no work until it is ashore at a base of your side.') : '';
-      if (marching === 'go') { marchDraft = { hexes: destList, chosen: pick('ldest'), choose: function (k) { var c = form.querySelector('input[name="ldest"][value="' + k + '"]'); if (c) { c.checked = true; paper.dirty = true; paperShow(); } } }; if (!picking) { picking = 'march'; canvas.classList.add('picking'); say('picking', 'Touch a marked place on the chart, or choose it from the list.'); } }
+      if (marching === 'go') { marchDraft = { hexes: destList, from: u.place, chosen: pick('ldest'), choose: function (k) { var c = form.querySelector('input[name="ldest"][value="' + k + '"]'); if (c) { c.checked = true; paper.dirty = true; paperShow(); } } }; }
       else { endMarch(); }
       var d = draft(), cost = []; if ((d.marches || (d.attacks && pick('lpos') !== u.posture)) && u.fieldworks && parseFloat(u.fieldworks) > 0) cost.push(d.marches ? 'A march leaves its fieldworks behind.' : 'An attack leaves its fieldworks behind.');
       if (d.marches && u.men_aboard > 0) cost.push('Only the men ashore march: the ' + commas(u.men_aboard) + ' aboard stay aboard.');
@@ -3173,25 +3175,24 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   // The order to a boat: a station, chosen by touching the chart. It acts at 1800, as a station always has.
   var stationPicked = null;
-  function startStation() { picking = 'station'; canvas.classList.add('picking'); say('picking', 'Touch open water on the chart for her station.'); }
-  function stopStation() { if (picking === 'station') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }
+  function startStation() { startPlace('station'); }
   function pickStation(p) {
     var hd = 1e9, hh = null; hexes.forEach(function (h) { var d = world(h[3], h[4]).distanceTo(p); if (d < hd) { hd = d; hh = h; } });
     if (!hh || !paper || !stationPicked) return;
-    if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }
+    if (hh[5] !== 0) { slipSays('Touch open water.'); return; }
     stationPicked(hh);
   }
   function boatControls(form, b) {
-    var h = b.submarine.handle, row = el('div', 'frow'), val = el('span', ''), pick = el('button', 'wpchange', 'CHOOSE ON THE CHART'); pick.type = 'button';
+    var h = b.submarine.handle, row = el('div', 'frow'), val = el('span', ''), pick = el('button', 'wpchange', 'CHOOSE ON THE CHART'); pick.type = 'button'; pick.id = 'b-station-chart';
     row.appendChild(el('span', 'fl', 'Station')); row.appendChild(val); form.appendChild(row); form.appendChild(pick);
     stationDraft = { from: b.place, place: null };
     function show() {
       val.textContent = ''; if (stationDraft.place) val.appendChild(placeLink(stationDraft.place)); else val.textContent = 'not chosen';
-      pick.textContent = picking === 'station' ? 'DONE ON THE CHART' : stationDraft.place ? 'CHOOSE AGAIN ON THE CHART' : 'CHOOSE ON THE CHART'; if (g) drawMarks();
+      pick.textContent = stationDraft.place ? 'CHOOSE AGAIN ON THE CHART' : 'CHOOSE ON THE CHART'; if (g) drawMarks();
     }
-    pick.addEventListener('click', function () { if (picking === 'station') stopStation(); else startStation(); show(); });
-    stationPicked = function (hh) { stationDraft.place = { q: hh[0], r: hh[1] }; paper.dirty = true; stopStation(); show(); paperShow(); };
-    startStation(); show();
+    pick.addEventListener('click', function () { startStation(); });
+    stationPicked = function (hh) { stationDraft.place = { q: hh[0], r: hh[1] }; paper.dirty = true; endPick(); show(); paperShow(); };
+    show();
     return {
       draft: function () {
         if (!stationDraft || !stationDraft.place) return { orders: [], words: [] };
@@ -5314,10 +5315,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function listOver() { return !$('p-list').hidden && $('paper').classList.contains('abovesheet'); }
   function escapeOnce(e) {
     if (e.key !== 'Escape') return;
-    if (picking === 'route') { stopRoute(); showRoute(); }
-    else if (picking === 'march') { endMarch(); showPrompt('', ''); paperShow(); }
-    else if (picking === 'units') endPick();
-    else if (picking) { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
+    if (picking) endPick();
     else if (listOver()) closeList();
     else if (!$('sheet').hidden) $('sheet').hidden = true;
     else if (!$('p-list').hidden) closeList();
@@ -5876,7 +5874,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     clearTimeout(limTimer); clearTimeout(limDraw); limSeq += 1; lim = null; limCtx = null; limEnt = {}; $('paper').classList.remove('abovesheet'); $('paper').classList.remove('single'); shutList(); listLine = {}; limMarked = null; $('p-limits').hidden = true; $('p-limits-line').hidden = true; $('p-limits-body').textContent = ''; $('p-face').textContent = '';
     stripClear(); sayReading(''); sayNeeds('');
     $('p-plan').hidden = true; $('p-plan-body').textContent = ''; planReset();
-    if (picking === 'units') leavePick(); else if (picking === 'route' || picking === 'station' || picking === 'area') { picking = false; canvas.classList.remove('picking'); }
+    if (picking) leavePick();
     stationDraft = null; patrolStations = null; stationPicked = null;
     $('paper').hidden = true; $('p-says').textContent = ''; $('p-unit').textContent = '';
     if ($('card').hidden) airReach = null;
@@ -5948,7 +5946,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         if (e.target.id === 'f-fuel') $('f-fuelfrom').hidden = !$('f-fuel').checked;
         if (e.target.id === 'f-base') $('f-basefrom').hidden = !$('f-base').checked;
         if (e.target.name === 'shp') { $('f-ships').hidden = fPick('shp') !== 'detach'; $('f-join').hidden = fPick('shp') !== 'join'; }
-        if (e.target.id === 'f-crs') { if ($('f-crs').checked) startRoute(); else { force.route = []; stopRoute(); showRoute(); } }
+        if (e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); }
       }
     }
     if (paper.kind === 'staff' && e.type === 'input' && e.target.id === 'o-dist') showPatrol();
@@ -6018,24 +6016,24 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // The course: each touch of the chart adds a waypoint, in order, while the course is being set. A waypoint but the last may be
   // marked to act at (halt for work there) or to stand at (wait out the night there). The list is in the paper, which stays open.
   function wpName(w) { return M.hexNames[w.q + ',' + w.r] || whereIs({ q: w.q, r: w.r }); }
-  function startRoute() { picking = 'route'; canvas.classList.add('picking'); showRoute(); }
-  function stopRoute() { if (picking === 'route') { picking = false; canvas.classList.remove('picking'); } }
+  function startRoute() { startPlace('route'); }
   function showRoute() {
     var box = $('f-route'); box.textContent = ''; if (!force) return; box.hidden = !$('f-crs').checked;
     force.route.forEach(function (w, n) { var row = el('div', 'wp'), last = n === force.route.length - 1; row.appendChild(el('span', '', (n + 1) + '. ' + wpName(w)));
       if (!last) [['act', 'act there'], ['stand', 'stand the night']].forEach(function (k) { var l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = !!w[k[0]]; c.addEventListener('change', function () { w[k[0]] = c.checked; paper.dirty = true; paperShow(); }); l.appendChild(c); l.appendChild(document.createTextNode(' ' + k[1])); row.appendChild(l); });
-      var x = el('button', 'wpx', '✕'); x.type = 'button'; x.title = 'Take this waypoint out'; x.setAttribute('aria-label', 'Take waypoint ' + (n + 1) + ' out'); x.addEventListener('click', function () { force.route.splice(n, 1); paper.dirty = true; showRoute(); paperShow(); }); row.appendChild(x); box.appendChild(row); });
-    if ($('f-crs').checked) {
-      var on = picking === 'route';
-      if (on) box.appendChild(el('div', 'wphint', force.route.length ? 'Touch the chart to add another.' : 'Touch the chart for the first waypoint.'));
-      var ch = el('button', 'wpchange', on ? 'DONE ON THE CHART' : 'ADD ON THE CHART'); ch.type = 'button'; ch.addEventListener('click', function () { if (picking === 'route') stopRoute(); else startRoute(); showRoute(); }); box.appendChild(ch);
-    }
+      row.appendChild(routeOut(n)); box.appendChild(row); });
+    if ($('f-crs').checked) { var ch = el('button', 'wpchange', 'ADD ON THE CHART'); ch.type = 'button'; ch.id = 'f-route-add'; ch.addEventListener('click', function () { startRoute(); }); box.appendChild(ch); }
     if (g) drawMarks();
+  }
+  // The button that takes waypoint n out, on the paper's list and in the slip's.
+  function routeOut(n) {
+    var x = el('button', 'wpx', '✕'); x.type = 'button'; x.title = 'Take this waypoint out'; x.setAttribute('aria-label', 'Take waypoint ' + (n + 1) + ' out');
+    x.addEventListener('click', function () { force.route.splice(n, 1); paper.dirty = true; showRoute(); paperShow(); if (picking === 'route') { slipSync(); $('slip-done').focus({ preventScroll: true }); } }); return x;
   }
   function pickRoute(p) {
     var hd = 1e9, hh = null; hexes.forEach(function (h) { var d = world(h[3], h[4]).distanceTo(p); if (d < hd) { hd = d; hh = h; } });
     if (!hh || !force) return; var lastW = force.route[force.route.length - 1]; if (lastW && lastW.q === hh[0] && lastW.r === hh[1]) return;
-    force.route.push({ q: hh[0], r: hh[1] }); paper.dirty = true; showRoute(); $('p-says').textContent = ''; paperShow();
+    force.route.push({ q: hh[0], r: hh[1] }); paper.dirty = true; showRoute(); $('p-says').textContent = ''; paperShow(); slipSync();
   }
   function fPick(n) { return (document.querySelector('#p-force input[name="' + n + '"]:checked') || {}).value || ''; }
   // What the draft would order, as the orders themselves and as words.
@@ -6862,19 +6860,19 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   function areaLine() {
     var name = LINE_NAME.area, row = limRow('area', name), head = limHead(name), a = lim.area, seg = el('span', 'limkind');
-    seg.appendChild(limRadio('lim-area', 'lim-area-staff', 'staff', NOT_SET, !a, function () { limSet(null, function () { lim.area = null; if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }); }));
+    seg.appendChild(limRadio('lim-area', 'lim-area-staff', 'staff', NOT_SET, !a, function () { limSet(null, function () { lim.area = null; if (picking === 'area') leavePick(); }); }));
     seg.appendChild(limRadio('lim-area', 'lim-area-within', 'within', 'Within', !!a, function () { limSet(null, function () { lim.area = { q: draftPlace().q, r: draftPlace().r, dist: lim.areaDist || 3 }; }); }));
     head.appendChild(seg); row.appendChild(head);
     if (a) {
-      var d = el('div', 'limkind'), n = el('input'), out = el('span', 'sval', round(a.dist)), where = el('span', ''), mv = el('button', '', picking === 'area' ? 'DONE ON THE CHART' : 'MOVE ON THE CHART');
+      var d = el('div', 'limkind'), n = el('input'), out = el('span', 'sval', round(a.dist)), where = el('span', ''), mv = el('button', '', 'MOVE ON THE CHART');
       n.type = 'number'; n.min = '1'; n.max = '10'; n.step = '1'; n.value = String(a.dist); n.id = 'lim-area-dist'; n.setAttribute('aria-label', 'Keep within, in hexes');
       n.addEventListener('input', function () { var v = parseInt(n.value, 10); if (v >= 1 && v <= 10) { a.dist = v; lim.areaDist = v; lim.touched = true; out.textContent = round(v); limSummary(); limAsk(); if (g) drawMarks(); } });
       n.addEventListener('change', function () { var v = Math.max(1, Math.min(10, parseInt(n.value, 10) || a.dist)); limSet(null, function () { a.dist = v; lim.areaDist = v; }); });
       d.appendChild(n); d.appendChild(el('span', '', 'hexes')); d.appendChild(out); row.appendChild(d);
       where.appendChild(document.createTextNode('Round ')); where.appendChild(placeLink({ q: a.q, r: a.r })); row.appendChild(where);
       mv.type = 'button'; mv.id = 'lim-area-move';
-      mv.addEventListener('click', function () { if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } else { picking = 'area'; canvas.classList.add('picking'); say('picking', 'Touch the chart for the middle of the area.'); } drawLimits('lim-area-move'); });
-      row.appendChild(mv); row.appendChild(limBack('area', name, 'lim-area-staff', function () { lim.area = null; if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); } }));
+      mv.addEventListener('click', function () { startPlace('area'); });
+      row.appendChild(mv); row.appendChild(limBack('area', name, 'lim-area-staff', function () { lim.area = null; if (picking === 'area') leavePick(); }));
     }
     return row;
   }
@@ -6882,7 +6880,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function pickArea(p) {
     var hd = 1e9, hh = null; hexes.forEach(function (h) { var d = world(h[3], h[4]).distanceTo(p); if (d < hd) { hd = d; hh = h; } });
     if (!hh || !lim || !lim.area) return;
-    picking = false; canvas.classList.remove('picking'); showPrompt('', '');
+    endPick();
     limSet(null, function () { lim.area = { q: hh[0], r: hh[1], dist: lim.area.dist }; }, 'lim-area-move');
   }
   function targetsLine(kind) {
@@ -7134,20 +7132,28 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   function pickBox() { return { left: coverLeft(), top: $('slip').getBoundingClientRect().bottom, right: window.innerWidth, bottom: window.innerHeight }; }
   function hereHead(pl) { var known = M.hexNames[pl.q + ',' + pl.r]; return known ? 'At ' + known : hexWords({ q: pl.q, r: pl.r }); }
+  // What the slip says for a place being picked (decision 0252, stage 5b, J3): the line it names and the sentence of what to touch. n is how many waypoints a course has.
+  function placeSlip(kind, n) {
+    if (kind === 'route') return { line: 'Course', says: n ? 'Touch the chart to add another.' : 'Touch the chart for the first waypoint.' };
+    if (kind === 'march') return { line: 'March', says: 'Touch a marked place on the chart.' };
+    if (kind === 'station') return { line: 'Station', says: 'Touch open water on the chart for her station.' };
+    return { line: 'Keep within', says: 'Touch the chart for the middle of the area.' };
+  }
   function slipBuild() {
-    var s = $('slip'), L = listLine[pickLine], btns = el('div', ''), mk = function (id, words, fn) { var b = el('button', '', words); b.type = 'button'; b.id = id; b.addEventListener('click', fn); return b; }, c;
+    var s = $('slip'), L = picking === 'units' ? listLine[pickLine] : null, btns = el('div', ''), mk = function (id, words, fn) { var b = el('button', '', words); b.type = 'button'; b.id = id; b.addEventListener('click', fn); return b; }, c;
     s.textContent = ''; btns.id = 'slip-btns';
-    c = el('div', ''); c.id = 'slip-title'; c.textContent = $('p-title').textContent + ' · ' + L.name; s.appendChild(c);
+    c = el('div', ''); c.id = 'slip-title'; c.textContent = $('p-title').textContent + ' · ' + (L ? L.name : placeSlip(picking, 0).line); s.appendChild(c);
     c = el('div', ''); c.id = 'slip-count'; s.appendChild(c);
     c = el('div', ''); c.id = 'slip-named'; s.appendChild(c);
     c = el('div', ''); c.id = 'slip-here'; s.appendChild(c);
-    btns.appendChild(mk('slip-undo', 'TAKE BACK THE LAST', function () { pickUndo(); }));
-    if (!L.one) btns.appendChild(mk('slip-all', 'ALL IN VIEW', function () { pickAll(); }));
+    if (L || picking === 'route') btns.appendChild(mk('slip-undo', 'TAKE BACK THE LAST', function () { pickUndo(); }));
+    if (L && !L.one) btns.appendChild(mk('slip-all', 'ALL IN VIEW', function () { pickAll(); }));
     btns.appendChild(mk('slip-done', 'DONE', function () { endPick(); }));
     s.appendChild(btns);
   }
   // The slip's count, names and what lies at the place last touched, from the draft.
   function slipSync() {
+    if (picking && picking !== 'units') { placeSync(); return; }
     var L = listLine[pickLine]; if (!L) return;
     var items = L.items(), named = items.filter(function (it) { return L.has(it.h); }), said = slipNames(named.map(function (it) { return it.label; }), 3), box = $('slip-named'), more;
     $('slip-count').textContent = lineSays(pickLine, named.length, items.length);
@@ -7156,6 +7162,16 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     $('slip-undo').disabled = !pickDone.length;
     hereDraw();
   }
+  // The slip of a place: what to touch, and for a course the waypoints so far, each with the button that takes it out.
+  function placeSync() {
+    var n = picking === 'route' && force ? force.route.length : 0, box = $('slip-here');
+    $('slip-count').textContent = placeSlip(picking, n).says; $('slip-named').textContent = ''; box.textContent = '';
+    if (picking !== 'route' || !force) return;
+    force.route.forEach(function (w, i) { var r = el('div', 'wp'); r.appendChild(el('span', '', (i + 1) + '. ' + wpName(w))); r.appendChild(routeOut(i)); box.appendChild(r); });
+    $('slip-undo').disabled = !n;
+  }
+  // What a touch the pick does not take says, in the slip, and the pick goes on.
+  function slipSays(words) { var box = $('slip-here'); box.textContent = ''; box.appendChild(el('div', '', words)); }
   function hereDraw() {
     var box = $('slip-here'), L = listLine[pickLine], active = document.activeElement, keep = active && box.contains(active) ? active.id : null, at, f;
     box.textContent = ''; if (!pickAt || !L) return;
@@ -7185,6 +7201,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     pickDone.push({ h: hs, was: was }); pickDid = true; pickSync(); return true;
   }
   function pickUndo() {
+    if (picking === 'route') { if (force && force.route.length) { force.route.pop(); paper.dirty = true; showRoute(); paperShow(); slipSync(); } return; }
     var last = pickDone.pop(), L = listLine[pickLine]; if (!last || !L) return;
     L.set(function () { last.h.slice().reverse().forEach(function (h, i) { L.apply(h, last.was[last.h.length - 1 - i]); }); }, null);
     pickSync();
@@ -7215,8 +7232,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (at && at.n === 1) pickName([at.items[0].h], !L.has(at.items[0].h)); else slipSync();
   }
   // Where no lit place is in view as the pick begins, the table is turned to the one nearest the order's place, as ON CHART turns it.
-  function turnToLit() {
-    var L = listLine[pickLine], lit = L ? litPlaces(L.items(), L.has) : [], box = pickBox(), here = draftPlace();
+  function turnToLit() { var L = listLine[pickLine]; turnToNearest(L ? litPlaces(L.items(), L.has) : [], draftPlace()); }
+  function turnToNearest(lit, here) {
+    var box = pickBox();
     if (!lit.length || lit.some(function (pl) { var s = screenOf(pl.q, pl.r); return s && inView(s[0], s[1], box); })) return;
     lit.sort(function (a, b) { return hexDist(a, here) - hexDist(b, here); }); turnTo(lit[0]);
   }
@@ -7228,14 +7246,33 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     slipBuild(); slipSync(); slipBase = $('slip').offsetHeight; fadePieces(); drawPickMarks(); turnToLit(); if (g) drawMarks();
     $('slip-done').focus({ preventScroll: true });
   }
+  // A place picked (decision 0252, stage 5b): the same slip as for units, with no wash, no faint pieces and no marks of its own; the chart draws what it drew for the pick before.
+  function startPlace(kind) {
+    if (!paper) return;
+    if (picking) leavePick();
+    picking = kind; pickLine = null; pickDone = []; pickAt = null; pickDid = false;
+    canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;
+    slipBuild(); slipSync(); slipBase = $('slip').offsetHeight;
+    if (kind === 'march' && marchDraft) turnToNearest(marchDraft.hexes.slice(), marchDraft.from || { q: 0, r: 0 });
+    if (g) drawMarks();
+    $('slip-done').focus({ preventScroll: true });
+  }
   // The pick undone, with nothing drawn again: the classes off, the slip hidden and emptied, the pieces as they were.
   function leavePick() {
     picking = false; pickLine = null; pickDone = []; pickAt = null; pickDid = false;
     canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = ''; unfadePieces(); dropPickMarks();
   }
   // The pick ended, as DONE and Escape end it: what was named stays named, the paper is back at the line, and the staff is asked once where anything was done.
+  var PLACE_CONTROL = { route: 'f-route-add', station: 'b-station-chart', march: 'l-march-chart', area: 'lim-area-move' };
   function endPick() {
-    if (picking !== 'units') return;
+    if (!picking) return;
+    if (picking !== 'units') {
+      var kind = picking, c;
+      leavePick();
+      if (kind === 'route') showRoute(); else if (kind === 'area') drawLimits('lim-area-move'); else paperShow();
+      c = $(PLACE_CONTROL[kind]); if (c) { if (c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); c.focus({ preventScroll: true }); }
+      if (g) drawMarks(); return;
+    }
     var key = pickLine, did = pickDid, id = lineId(key) + '-chart', b;
     leavePick();
     draftSet(/^pl-/.test(key) ? 'plan' : 'limit', did ? function () {} : null, id);
@@ -7401,7 +7438,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // them where it makes one (and says so), and then the staff reads the order.
   function endChanged() {
     if (!draft) return; var e = draft.ends[draft.end], kind = e[1].intent_kind, mine = ++limSeq;
-    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; nothingToName(lim); limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area') { picking = false; canvas.classList.remove('picking'); showPrompt('', ''); }
+    lim = newLim(); if (kind === 'keep_supplied') lim.ships.mode = 'only'; nothingToName(lim); limMarked = null; limEnt = {}; planReset(); drawPlan(); if (picking === 'area') leavePick();
     $('p-limits').hidden = false; drawLimits(); limSummary(); drawStrip();
     previewSeq += 1; previewNo = null; $('p-sign').disabled = true; $('p-dry').disabled = true; $('o-preview').textContent = 'Asking the staff.'; sayReading('Asking the staff.'); limNeeds(); $('o-pv-sum').textContent = 'THE STAFF\'S READING'; clearTimeout(limTimer);
     var go = function () { if (mine === limSeq && draft) askPreview(); };
@@ -7712,12 +7749,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function coverLeft() { return window.innerWidth >= 1100 && !$('stop').hidden ? $('stop').offsetWidth : 0; }
   function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden && !(id === 'paper' && n.classList.contains('slipped'))) r = Math.max(r, 16 + (id === 'paper' ? Math.min(n.offsetWidth, 400) : n.offsetWidth)); }); return r; }
   // The slip that stands along the top while units are chosen on the chart (decision 0252, stage 5a, K6): its height where it is shown, else none.
-  function coverTop() { return picking === 'units' ? slipBase : 0; }
+  function coverTop() { return picking ? slipBase : 0; }
   function easeView() {
     var w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2, wantY = -coverTop() / 2, moved = false;
     if (viewX === null) { viewX = want; viewY = wantY; applyView(); return; }
-    if (Math.abs(want - viewX) < 0.3) { if (viewX !== want) { viewX = want; moved = true; } } else { viewX += (want - viewX) * 0.12; moved = true; }
-    if (Math.abs(wantY - viewY) < 0.3) { if (viewY !== wantY) { viewY = wantY; moved = true; } } else { viewY += (wantY - viewY) * 0.12; moved = true; }
+    if (Math.abs(want - viewX) < 0.3) { if (viewX !== want) { viewX = want; moved = true; } } else { viewX += (want - viewX) * 0.35; moved = true; }
+    if (Math.abs(wantY - viewY) < 0.3) { if (viewY !== wantY) { viewY = wantY; moved = true; } } else { viewY += (wantY - viewY) * 0.35; moved = true; }
     if (moved) applyView();
   }
   function resize() { var w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; applyView(); }

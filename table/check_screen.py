@@ -1620,7 +1620,7 @@ def the_paper_at_three_sizes():
           "T2: the wrappers are columns 10 px apart, outside any @media, and a wrapper with nothing shown takes no room")
     # T3
     two, n_two = block("@media (min-width: 1160px) {")
-    pick = "body:not(:has(#scene.picking)) #paper:not(.single)"
+    pick = "#paper:not(.single)"  # Dec 1, 2026, stage 5b: the rules no longer wait for the pick to be off (T7)
     five = [pick + " { width: min(820px, calc(100% - var(--sp-w) - 80px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 10px; align-content: start; }",
             pick + " > * { grid-column: 1 / -1; }", pick + " > #p-col-a { grid-column: 1; }", pick + " > #p-col-b { grid-column: 2; }", "body.papered #prompt { right: 200px; }"]
     check(n_two == 1 and rules_of(two) == five, f"T3: one block @media (min-width: 1160px) holds these five rules and no other ({rules_of(two)})")
@@ -1653,15 +1653,15 @@ function main() {
     # the page has two blocks that open so: the older, of the menus and the card, and this stage's; the one held here is the one whose first rule sizes the paper
     wholes = [b for b in re.findall(r"@media \(max-width: 760px\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}", css) if "#paper {" in b]
     whole, n_whole = (wholes[0] if wholes else ""), len(wholes)
-    two_w = ["body:not(:has(#scene.picking)) #paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }", "body:not(:has(#scene.picking)) #paper.abovesheet { z-index: 45; }"]
+    two_w = ["#paper { left: 0; right: 0; top: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; z-index: 30; }", "#paper.abovesheet { z-index: 45; }"]
     check(n_whole == 1 and rules_of(whole) == two_w, f"T6: one block @media (max-width: 760px) holds these two rules and no other ({rules_of(whole)})")
     check(outside_media(wrap1) and ".sheetwrap { z-index: 40;" in css and "#paper .pfoot { position: sticky; bottom: -14px; background: var(--paper); margin-bottom: -14px; padding-bottom: 14px; }" in css,
           "T6: a paper that is read is at 40 and the foot is held by Q12's rule, which this stage leaves as it is")
     # T7
     sizing = [r for r in rules_of(two) + rules_of(whole) if "#prompt" not in r]
-    check(len(sizing) == 6 and all(r.startswith("body:not(:has(#scene.picking))") for r in sizing) and 'id="scene"' in text and "canvas.classList.add('picking')" in text and "canvas.classList.remove('picking')" in text
+    check(len(sizing) == 6 and all(r.startswith("#paper") for r in sizing) and ":has(#scene.picking)" not in css and 'id="scene"' in text and "canvas.classList.add('picking')" in text and "canvas.classList.remove('picking')" in text
           and "classList.add('wide')" not in text and "classList.add('narrow')" not in text,
-          f"T7: every rule of T3 and T6 that sizes the paper is under body:not(:has(#scene.picking)), and the class picking is the one the page already sets ({len(sizing)} rules)")
+          f"T7 (as amended Dec 1, 2026, stage 5b): every rule of T3 and T6 that sizes the paper begins #paper and the style holds no :has(#scene.picking), and the class picking is the one the page already sets ({len(sizing)} rules)")
     # T8
     check(rules_of(two)[-1] == "body.papered #prompt { right: 200px; }" and "body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px); }" in css
           and css.index("body.papered #prompt { right: calc(") < css.index("@media (min-width: 1160px)") and "#prompt, body.papered #prompt { top: calc(var(--sp-h, 190px) + 8px)" in css,
@@ -2727,7 +2727,7 @@ function main() {
     check(b["land"] == [20, 70] and b["boats"] == [40, 40] and b["slowest"] < 50, f"K16: of 80 land units the 70 ashore lie at 20 places (the 10 aboard have none) and 40 boats lie at 40, and each call returns in under 50 ms (the slowest took {b['slowest']:.2f} ms) ({b['land']}, {b['boats']})")
     # ---- K13 and K9 to K12: the page's own pick, run in node with stand-ins for the page, over a line of five items at three hexes
     pick_heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "kindLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "staffOffered", "leftWords",
-                  "litPlaces", "slipNames", "inView", "nearestHex", "hereHead", "slipBuild", "slipSync", "hereDraw", "pickSync", "pickName", "pickChange", "pickUndo", "pickAll", "pickUnits", "pickHex", "tileHex", "itemHex", "hexDist", "turnToLit", "startPick", "leavePick", "endPick", "pieceFaint", "fadePieces", "unfadePieces", "draftSet", "limSet", "coverTop"]
+                  "litPlaces", "slipNames", "inView", "nearestHex", "hereHead", "slipBuild", "slipSync", "hereDraw", "pickSync", "pickName", "pickChange", "pickUndo", "pickAll", "pickUnits", "pickHex", "tileHex", "itemHex", "hexDist", "turnToLit", "turnToNearest", "startPick", "leavePick", "endPick", "pieceFaint", "fadePieces", "unfadePieces", "draftSet", "limSet", "coverTop"]
     pick = "".join(cut_function(text, f"  function {h}(") + "\n" for h in pick_heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
 Node.prototype.focus = function () {}; Node.prototype.scrollIntoView = function () {}; Node.prototype.contains = function () { return false; };
@@ -2881,7 +2881,7 @@ function main() {
     check("picking = 'units'; pickLine = id; pickDone = [];" in sp and "canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;" in sp and "drawMarks()" in sp
           and "picking = false;" in lv and "canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = '';" in lv and "unfadePieces()" in lv
           and "lineId(key) + '-chart'" in ep and "draftSet(/^pl-/.test(key) ? 'plan' : 'limit', did ? function () {} : null, id)" in ep and "scrollIntoView" in ep and ".focus(" in ep and "leavePick()" in ep
-          and "if (picking === 'units') leavePick();" in cut_function(text, "  function dropPaper() {"),
+          and "if (picking) leavePick();" in cut_function(text, "  function dropPaper() {"),
           "K4: startPick and endPick set and undo the pick, the classes, the slip and the marks; endPick draws the line again with the focus on its CHOOSE ON THE CHART and dropPaper ends a pick")
     check("#paper.slipped { display: none; }" in css and css.count("#paper.slipped") == 1, "K4: the style holds #paper.slipped { display: none; }")
     narrow_css = css[css.index("@media (max-width: 1099px) {\n  :root { --sp-w: 0px; }"):]
@@ -2913,7 +2913,7 @@ function main() {
 }
 """
     r = run_in_node(view_code, None)
-    check("viewY" in ev and "-coverTop() / 2" in ev and "picking === 'units' ? slipBase : 0" in cut_function(text, "  function coverTop() {") and "camera.setViewOffset(w, h, viewX || 0, viewY || 0, w, h)" in cut_function(text, "  function applyView() {") and "classList.contains('slipped')" in cut_function(text, "  function coverRight() {"),
+    check("viewY" in ev and "-coverTop() / 2" in ev and "picking ? slipBase : 0" in cut_function(text, "  function coverTop() {") and "camera.setViewOffset(w, h, viewX || 0, viewY || 0, w, h)" in cut_function(text, "  function applyView() {") and "classList.contains('slipped')" in cut_function(text, "  function coverRight() {"),
           "K6: applyView gives the camera viewY beside viewX, and easeView eases viewY to half the slip's height, upward (a negative offset moves the picture down)")
     check(r["rest"] == [0, 0] and r["down"] == [0, -60] and r["grown"] == [0, -60] and r["leftAside"] == [-180, -60] and r["back"] == [0, 0] and r["paper"] == [208, 0] and r["slipped"] == [0, [0, 0]],
           f"K6 (as amended): with a pick on the chart is moved down by half the slip's height as it was when the pick began, and does not follow the slip as it grows, and sideways as before (a stop column 360 wide, a paper 820 wide counted as 400), and with it down the view is as it was; a paper that is slipped counts as 0 ({r})")
@@ -2950,17 +2950,17 @@ function main() {
     # ---- K9, K10, K12, K14, K15: how a touch, DONE and Escape are wired
     check("units: pickUnits" in cut_function(text, "  function up(e) {") and "source: pickSource" not in text, "K9: up hands a touch to pickUnits while units are picked")
     esc = cut_function(text, "  function escapeOnce(e) {")
-    check(esc.index("picking === 'route'") < esc.index("picking === 'march'") < esc.index("else if (picking === 'units') endPick();") < esc.index("else if (picking) {") < esc.index("else if (listOver())"),
-          "K14: Escape answers a place being picked first as it did and, for units, ends the pick with endPick, which keeps what was named, before the list, the paper and the rest")
+    check(esc.index("if (picking) endPick();") < esc.index("else if (listOver())") and esc.index("if (picking) endPick();") == esc.index("if (e.key !== 'Escape') return;") + len("if (e.key !== 'Escape') return;\n    "),
+          "K14 (as amended Dec 1, 2026, stage 5b: J8): Escape answers a place being picked first, for every pick, with endPick, which keeps what was named, before the list, the paper and the rest")
     dss = cut_function(text, "  function draftSet(scope, change, focusId, quiet) {")
     check("if (quiet) {" in dss and dss.index("if (quiet) {") < dss.index("drawLimits(focusId)") and "limAsk()" not in dss[:dss.index("if (scope === 'limit') {")] and "picking === 'units'" in text[text.index("function limSet("):text.index("function limSet(") + 200] and "picking === 'units'" in text[text.index("function planSet("):text.index("function planSet(") + 200],
           "K12: draftSet takes a fourth argument quiet, which limSet and planSet pass as true while units are picked, and then it draws nothing and asks nothing")
     check(text.index("<form class=\"order gives\" id=\"paper\"") < form_end < text.index('<div id="slip"') and "'button'" in cut_function(text, "  function slipBuild() {") and "mk('slip-done', 'DONE'" in cut_function(text, "  function slipBuild() {"),
           "K14: the slip is not in the paper's form, and its buttons are of type button, so that Enter on one presses it and signs nothing")
-    check(css.count("body:not(:has(#scene.picking)) #paper:not(.single)") >= 3 and "body:not(:has(#scene.picking)) #paper {" in css and "@media (max-width: 760px) {\n  body:not(:has(#scene.picking)) #paper {" in css,
-          "K15: the rule of stage 3 that makes the paper a card while #scene.picking holds stands in the page for the four picks of a place; a slipped paper is not shown at any width (K4)")
+    check(":has(#scene.picking)" not in css and css.count("#paper.slipped { display: none; }") == 1 and css.index("#paper.slipped { display: none; }") > css.index("@media (max-width: 760px) {\n  #paper {"),
+          "K15 (ended Dec 1, 2026, stage 5b: J2, J9): no rule of the style waits for the pick to be off; a slipped paper is not shown at any width (K4), and the rule that hides it comes after the media blocks that size the paper, so that the grid of the wide paper cannot show it")
     # ---- K17: what does not change
-    check(all(w in text for w in ("Touch the chart for the middle of the area.", "Touch open water on the chart for her station.", "Touch a marked place on the chart, or choose it from the list.", "Touch open water.", "Touch one of the marked places."))
+    check(all(w in text for w in ("Touch the chart for the middle of the area.", "Touch open water on the chart for her station.", "Touch a marked place on the chart.", "Touch open water.", "Touch one of the marked places."))
           and "route: pickRoute, station: pickStation, area: pickArea, units: pickUnits" in text and "pickMarch" in text and "var LIMITS_OFFERED" in text and "var LINES = " in text and "var FACE_ORDER" in text
           and "else if (!picking && !paper && !playing && downAt" in text,
           "K17: the four picks of a place and their prompts, what a line offers and its order, and a touch on the chart with no paper open are as they were")
@@ -3272,7 +3272,7 @@ def the_fold_and_the_keys():
     escapes = re.findall(r"e\.key\s*[!=]==\s*'Escape'", text)
     check(len(escapes) == 1 and text.count("addEventListener('keydown', escapeOnce)") == 1, "exactly one listener answers Escape")
     body = text[text.index("function escapeOnce"):text.index("document.addEventListener('keydown', escapeOnce)")]
-    order = ["picking === 'route'", "else if (listOver()) closeList();", "else if (!$('sheet').hidden)", "else if (!$('p-list').hidden) closeList();", "else if (paper)", "$('card').hidden", "MENUS.some", "$('stopfold').open", "drawer-open"]
+    order = ["if (picking) endPick();", "else if (listOver()) closeList();", "else if (!$('sheet').hidden)", "else if (!$('p-list').hidden) closeList();", "else if (paper)", "$('card').hidden", "MENUS.some", "$('stopfold').open", "drawer-open"]
     at = [body.find(o) for o in order]
     check(all(a >= 0 for a in at) and at == sorted(at), "Escape answers, in order: a place being picked, the list of a paper that lies over a paper for reading, a paper for reading, the list, a draft, a card, a menu, the fold, the drawer")
     check("function listOver() { return !$('p-list').hidden && $('paper').classList.contains('abovesheet'); }" in text, "the list is the topmost thing where its paper lies over a paper for reading")
@@ -3693,7 +3693,7 @@ def the_submarines():
           "the order is offered for a boat on station or on passage and sound, which the engine takes, and not for one going home, sunk or gone home")
     controls = cut_function(text, "function boatControls(form, b)")
     check("kind: 'station', hex: [stationDraft.place.q, stationDraft.place.r]" in controls and "'Take station at '" in controls and "startStation();" in controls
-          and "picking === 'station'" in controls and "if (hh[5] !== 0) { say('picking', 'Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p, e)" in text,
+          and "'CHOOSE AGAIN ON THE CHART'" in controls and "if (hh[5] !== 0) { slipSays('Touch open water.'); return; }" in text and "({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p, e)" in text,
           "the paper's order is a station, touched on the chart and drawn there (open water only), with the way to choose again")
     check(re.search(r"var INSIDE_KINDS = \{[^}]*\}", text) and "station" not in re.search(r"var INSIDE_KINDS = \{[^}]*\}", text).group(0) and "station: 'Station'" in text,
           "a station is not an order that acts inside a day: the paper says when it acts as every such order does")
