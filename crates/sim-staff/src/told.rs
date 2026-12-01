@@ -329,13 +329,19 @@ pub(crate) fn told_limits(
                     .plans
                     .get(&found_intent.plan)
                     .map_or("ended", |plan| plan.state.name());
-                found.push(never(
-                        thing,
-                        format!(
-                            "{limit_words}: the plan of {other} is {ended} and its place is not the side's, so its place will not be taken for it as it stands"
-                        ),
-                        limit,
-                    ));
+                // A hold's and a supply's end is not always a place not the
+                // side's (a supply's base may be the side's and below its
+                // floor), so their words say the end and not the place (the
+                // architect's reading of pull request 874).
+                let words = match found_intent.kind {
+                    IntentKind::Hold { .. } | IntentKind::KeepSupplied { .. } => format!(
+                        "{limit_words}: the plan of {other} is {ended} and its end is not met ({not_yet}), so it will not be met for it as it stands"
+                    ),
+                    _ => format!(
+                        "{limit_words}: the plan of {other} is {ended} and its place is not the side's, so its place will not be taken for it as it stands"
+                    ),
+                };
+                found.push(never(thing, words, limit));
             }
             Some(found_intent) if found_intent.in_force() => {
                 found.push(waiting(
