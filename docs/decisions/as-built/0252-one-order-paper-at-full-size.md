@@ -414,3 +414,24 @@ Built by a developer against K1 to K17 (`choosing_on_the_chart`), in `table/inde
 `python3.12 table/check_screen.py --port 8850`, on the final files: "all held (2081 checks)" (it runs `check_watch.py`).
 
 **Where the page and a statement disagree:** none. Two things found by eye that the statements do not say: the stop paper's foot (NEXT DAY and CARRY ON) hangs under the slip below 1100 px, as the slip covers only the head; and `drawPlan` is declared twice in the page's script (the chart's plan marks at the top, the paper's YOUR PLAN part below), so the later one wins and `drawMarks`' call `drawPlan(u, ring)` reaches the paper's. That is older than this stage and not touched; it wants the architect's eye.
+
+### The architect's rulings on the first pass of stage 5a (Dec 1, 2026)
+
+The build's first pass was tried by eye in part and showed faults of design. Ruled before the second pass; the statements K1, K4 to K9 and K12 carry each as a dated note, and the full reading follows the second pass.
+
+1. **A touch finds what the player sees.** It looks first for the piece or the base's tile under it, then for the hex under it, then for the lit place within one hex. He asked to name ports and forces from the map, and a touch on the mark he sees must name it.
+2. **Where nothing lit is in view when a pick begins, the table turns to the nearest lit place,** as ON CHART turns it.
+3. **The chart is moved once, by the slip's height as the pick begins,** and does not follow the slip as it grows.
+4. **Under 1100 px the stop paper and the menus are put by for the pick,** and the drawer is shut. A paper for reading under the order paper is put by too, at every width.
+5. **A land unit aboard is at her ship's force or port,** where the page holds it.
+6. **A ring keeps inside its hex.** At 400 px sat right back a hex is too small to touch whatever is drawn in it; the player leans in, or uses the list, and the rings must at least not run together.
+7. **The slip's buttons come before its names under 1100 px,** by the style. It stands.
+8. **The slip's rows for a place leave out a force's ships.** It stands.
+
+The developer's choices stand: the change that does nothing at DONE; `startPick` taking the line's key; a line that takes one ending its pick only when something was named; the wash under the rings; what makes a piece offered.
+
+### A function declared twice, found by the manager: a mend of its own, ahead of the rest
+
+`drawPlan` is declared twice in `table/index.html`, in one scope: `drawPlan(u, ring)`, which draws an order's plan on the chart, and `drawPlan(focusId)`, which draws YOUR PLAN on the order paper, added with decision 0232's step 3 (commit 8a817ae5). The later declaration is the one the page has, so the call in `drawMarks`, `if (planMarks) drawPlan(u, ring)`, draws the paper's part and no plan on the chart. Read in the page's text on `origin/main` by the architect: both are at the top of the page's one function, and no other function of the page is declared twice. Not looked at in a browser by him. It is a fault on the live page: with PLANS on, no order's plan is drawn on the chart, and has not been since that commit.
+
+The mend, class 2, a branch of its own cut from `origin/main`, before stage 5a's second pass is merged: the chart's function is named `drawPlanMarks(u, ring)`, in its declaration and its one call; and `table/check_screen.py` gains one check in `page_scripts_parse` or beside it, that no function is declared twice at the top of the page's script (every `  function NAME(` of two spaces' indent has a name of its own). The architect is shown PLANS on the chart, on the 39 days with an order in force, before and after.

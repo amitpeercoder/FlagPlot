@@ -2486,6 +2486,11 @@ def choosing_on_the_chart():
         ship and a ship of a force her port's or her force's; an air group where `airPlace` has it; a land unit its place where it
         has one; a boat hers; a base its own. An item with no `hex` (a unit aboard with no place of its own) is not on the chart
         and is named from the list.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: a land unit aboard ship has a place for this: the hex of the task force, or of the port, that
+        holds the first ship she is aboard, where the page holds that force's ships (`u.aboard[0].ship` among the ships of a
+        force read through `limGet`, or among a base's ships in port). On the first day of the 39 days the chart offered none of
+        the ten units afloat; a player touches the transports and finds them in the slip. Where the page cannot tell where her
+        ship lies she has no `hex`, as before. `itemHex` gives it and no tool is asked anything new.)
     K2. In the foot of each such line (`limfoot`, G9), after CHOOSE FROM THE LIST, a quiet button CHOOSE ON THE CHART
         (`P-chart`, P the line's id as `lineId` gives it: `lim-ships-chart`, `lim-source-chart`, `pl-3_3-ships-chart`), on every
         paper that has the line, at every count. Its click is `startPick(id)`.
@@ -2498,15 +2503,30 @@ def choosing_on_the_chart():
         the chart's marks. The style holds `#paper.slipped { display: none; }`. `endPick()` undoes each: `picking = false`, the
         classes off, the slip hidden and emptied, the paper shown, `drawLimits` or the plan drawn again with the focus on the
         line's CHOOSE ON THE CHART, the line brought into view, and the staff asked once (K12). `dropPaper` ends a pick.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: while units are picked the body has the class `slipping`, set by `startPick` and taken off by
+        `endPick`, and the style holds, outside any `@media`, `body.slipping #sheet { visibility: hidden; }`: a paper for reading
+        that the order paper lay over, the plan's paper under a change of limits, is put by with it, since it would lie over the
+        chart; it is there again when the pick ends. `startPick` also shuts the stop paper's drawer where it is open
+        (`setDrawer(false)`).)
     K5. Where the slip lies, by the style: `#slip { position: fixed; z-index: 25; top: 0; left: 0; right: 0; }` and, in one block
         `@media (min-width: 1100px) {`, `#slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }`. So from 1100 px it is
         a bar along the top of the chart, between the stop column and the menus; under 1100 px it runs the window's width along
         the top, over the stop paper's head and the menus, and the chart's own controls at the bottom right stay in reach. Under
         760 px the chart has the whole window but for it.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: under 1100 px the stop paper and the menus are put by while units are picked: in the block
+        `@media (max-width: 1099px) {` the style holds `body.slipping .stoppaper, body.slipping .menus { display: none; }`. The
+        slip covered the stop paper's head and left NEXT DAY and CARRY ON showing under it. Under 1100 px the slip's three
+        buttons are drawn before its names and its place's rows, by the style and not by the order of the page's elements, which
+        is K7's: a port of six rows pushed them out of reach.)
     K6. `coverTop()`, a new function, is the slip's `offsetHeight` where it is shown and 0 where it is not, and `easeView` eases
         a second offset, `viewY`, to half of it, which `applyView` gives the camera with `viewX`: the chart's view is moved down so
         that what was at the middle of the window is at the middle of the part below the slip. `coverRight` counts a paper that
         is `slipped` as 0.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: the view is moved by the slip's height as it is when the pick begins, kept in `slipBase` by
+        `startPick` after the slip is first drawn and before `slip-here` holds anything; `coverTop()` gives `slipBase` while a pick
+        is on and 0 otherwise, and does not read the slip's height again. The chart drifted each time the slip grew or shrank.
+        And where, when the pick begins, no lit place is in view (`inView`, K11), the table is turned to the lit place nearest the
+        order's place, by `turnTo`, as ON CHART turns it: leaned in on rung 2 both bases lay behind the slip.)
     K7. What the slip holds, in this order, each with the id given: `slip-title`, the order's heading and the line's name with
         " · " between ("Hold Espiritu Santo · Ships and forces"); `slip-count`, the count as the paper says it; `slip-named`,
         the labels of the first three named, in the list's order, with ", " between, and where more are named a quiet button "and
@@ -2525,12 +2545,24 @@ def choosing_on_the_chart():
         ring whose `n` is above 1, the count: "3" where none is named and "1/3" where one of three is. The pieces of the side's
         things that the line does not offer are drawn faint (their group's `visible` is not changed; their tile's material is set
         to 0.35 and put back by `endPick`), and those it offers are as they are. Nothing of the enemy is drawn differently.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: a ring's radius is no more than fits its hex: the lesser of the figure above and 0.42 of the hex's
+        radius on the chart for a dashed ring, 0.48 for a whole one, so that the rings of neighbouring hexes do not touch however
+        far back the player sits. The rows `slip-here` shows for a place are the list's rows without a force's ships named under
+        them.)
     K9. A touch, while `picking === 'units'`: `up` hands the point to `pickUnits(p)`, which finds the hex nearest it as the other
         picks do and the lit place there. Where there is none, `slip-here` says "Nothing offered lies there." and nothing changes.
         Where one item lies there, it is named, or taken off if it was named, and `slip-here` shows it as a row with its tick and
         its facts, as the list shows a row. Where several lie there none is changed, and `slip-here` shows them all as rows with
         their ticks under a head that says the place ("At Saltmere", or its position where it has no name of ours), in the list's
         order, and a tick there names or takes off as a tick in the list does. A touch elsewhere replaces what `slip-here` shows.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: a touch finds what the player sees, and not only the hex under his finger. `pickUnits` takes the
+        point and the touch's place on the screen, and looks, in this order: for a piece or a base's tile under the touch
+        (`tileAt`, as a touch with no paper open finds one), whose hex is then the place; else for the hex nearest the point, as
+        before; and where that hex is not lit, for the lit place nearest it within one hex (`hexDist` of 1), the nearer to the
+        point where two are. Only where none of the three finds a lit place does `slip-here` say "Nothing offered lies there."
+        A touch on Espiritu Santo's mark, which sits off its hex's centre, named nothing. `pickHex(tile, hex, lit)`, a new pure
+        function, holds the order: a tile with a lit hex gives that hex; a tile whose hex is not lit, or none, gives `hex` where
+        it is lit; else the one lit place at distance 1, or the first of several in the list's order; else null.)
     K10. A line that takes one (`one`): naming a unit, by a touch or by a tick in `slip-here`, unticks any other and ends the pick
         (`endPick`), as the source's pick did. ALL IN VIEW is not offered.
     K11. ALL IN VIEW names every item of every lit place that is in view. `inView(x, y, box)`, a new pure function: a point of the
@@ -2548,6 +2580,8 @@ def choosing_on_the_chart():
         the staff is not asked and no reading is drawn. `endPick` asks the staff once, by one `draftSet` of the line's scope with
         no change, where anything was done in the pick; where nothing was, it asks nothing. After each change the slip's count and
         names and the chart's marks are drawn again from the draft.
+        (Amended Dec 1, 2026, by the architect on the first pass of the build: `endPick` asks the staff by a `draftSet` whose change does nothing, where anything was done in
+        the pick, and makes no call where nothing was: `draftSet` asks only for a change, and DONE makes none.)
     K13. What is named on the chart is what is named: after `endPick` the line's rows on the paper are F3's of the draft, and the
         list opened then shows the same ticks. Run in node with stand-ins for the page: over a line of five items at three hexes,
         a touch on a hex of one names it, a second takes it off; a touch on a hex of three changes nothing and gives three rows;
