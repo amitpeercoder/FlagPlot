@@ -19,7 +19,8 @@
 # day. The rations feed the nights of days 13, 14 and 15, so a supply run
 # must land on day 15 at the latest: an order to keep base 2 supplied given
 # on day 13 or 14 does that, one given on day 15 lands a day late, and one
-# given before day 13 is refused. A hold of base 2 given with the landing,
+# given before day 13 is taken in, waits for the base and is served from day
+# 13 (decision 0248, rule 7). A hold of base 2 given with the landing,
 # with ship 4 and base 1 named, has the staff form the supply on day 13.
 #
 # No command is in force: the commander gives the orders. The test adds

@@ -70,6 +70,9 @@ impl Morning {
         let state = view.command_state();
         let today = view.day() + 1;
         let mut effective = state.clone();
+        // Decision 0248, ruling 11: the operations' plans are let go before
+        // any order under one is served, and read so the same morning.
+        crate::operation::lead(&mut effective);
         let mut aside = Vec::new();
         if !state.holds.is_empty() {
             for plan in state.plans.values().filter(|plan| plan.state.approved()) {

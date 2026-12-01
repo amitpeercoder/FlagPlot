@@ -638,6 +638,7 @@ fn kind_json(n: &Names<'_>, kind: IntentKind) -> Value {
         | IntentKind::BuildUp { .. }
         | IntentKind::TakePlace { .. }
         | IntentKind::ControlIsland { .. }
+        | IntentKind::Operation
         | IntentKind::Bombard { .. } => (None, None),
     };
     // The date of a landing and the wants of a build-up (decision 0141).
@@ -795,6 +796,14 @@ fn intent_json(n: &Names<'_>, staff: &dyn Staff, view: &SideView<'_>, intent: &I
     if let (Some(map), Value::Object(kind)) = (body.as_object_mut(), kind_json(n, intent.kind)) {
         map.extend(kind);
     }
+    // Decision 0248, rule 12a: an operation's name, kept in the command
+    // state; written only for an operation.
+    if matches!(intent.kind, IntentKind::Operation) {
+        body["name"] = state
+            .operation_names
+            .get(&intent.id)
+            .map_or(Value::Null, |name| json!(name));
+    }
     // The phase of a take-a-place intent (decision 0142): `null` for the
     // other kinds.
     body["phase"] = json!(view.place_phase(intent.id).map(|phase| phase.name()));
@@ -946,6 +955,7 @@ fn amendment_text(n: &Names<'_>, plan: &Plan, change: &AmendmentChange) -> Strin
     let command = match change {
         AmendmentChange::Intent(kind) => CommandKind::SetIntent {
             parent: None,
+            name: None,
             intent: plan.intent,
             kind: *kind,
         },
@@ -1501,11 +1511,14 @@ pub fn command_state(view: &SideView<'_>, staff: &dyn Staff, queued: &[CommandKi
         }
     }
     for plan in state.plans.values() {
+        // Decision 0248, rule 18: the leaves a plan under an operation is
+        // served by are the operation's plan's.
+        let leaves = state.leaves_for(plan.intent);
         match plan.state {
             PlanState::Draft => notes.push(format!(
                 "plan:{} is a draft: {}",
                 plan.id.raw(),
-                if state.leaves.prepare {
+                if leaves.prepare {
                     "the staff will prepare it if the intent has a forces limit, or you can approve it."
                 } else {
                     "approve it to prepare it (you withheld the leave to prepare)."
@@ -1514,7 +1527,7 @@ pub fn command_state(view: &SideView<'_>, staff: &dyn Staff, queued: &[CommandKi
             PlanState::Preparing => notes.push(format!(
                 "plan:{} is preparing: {}",
                 plan.id.raw(),
-                if state.leaves.launch {
+                if leaves.launch {
                     "the staff will release it."
                 } else {
                     "approve it to release it (the leave to launch is withheld)."
@@ -1764,6 +1777,8 @@ fn task_words(view: &SideView<'_>, kind: IntentKind) -> String {
         }
         // Decision 0218, 11.
         IntentKind::Patrol { hex, distance } => sim_core::command::patrol_words(hex, distance),
+        // Decision 0248, rule 12: said as it is, an operation.
+        IntentKind::Operation => "an operation".to_string(),
         // Decision 0220: the force by its report, never its number.
         IntentKind::DestroyForce {
             contact,
@@ -1955,6 +1970,10 @@ pub fn plan_order(view: &SideView<'_>, staff: &dyn Staff, intent: u32) -> Result
         .collect();
     let mission = n.text(&order.mission);
     let mut text = vec![format!("Mission: {mission}.")];
+    // Decision 0248, rule 22: an operation lists its orders in the order
+    // they begin, each with its state, what it waits for and the day its own
+    // plan order expects its end.
+    let operation_orders = operation_orders_json(view, &n, staff, intent);
     if !order.phases.is_empty() {
         let line: Vec<String> = order
             .phases
@@ -2028,9 +2047,110 @@ pub fn plan_order(view: &SideView<'_>, staff: &dyn Staff, intent: u32) -> Result
             "expected_ashore": order.expected_ashore,
             "need_to_know": order.need_to_know.as_ref().map(|need| need_json(&n, need)),
             "tasks": tasks,
+            "orders": operation_orders,
             "text": text,
         }),
     ))
+}
+
+/// The orders of the operation `operation`, in the order they begin
+/// (decision 0248, rule 22): by how many orders each waits behind, then by
+/// number. `null` for an intent that is no operation.
+fn operation_orders_json(
+    view: &SideView<'_>,
+    n: &Names<'_>,
+    staff: &dyn Staff,
+    operation: u32,
+) -> Value {
+    let state = view.command_state();
+    let id = sim_core::ids::IntentId::new(operation);
+    if !state
+        .intents
+        .get(&id)
+        .is_some_and(|found| matches!(found.kind, IntentKind::Operation))
+    {
+        return Value::Null;
+    }
+    let orders = staff.plan_orders(*view);
+    // How many of the operation's orders each waits behind, by "after".
+    let depth = |start: sim_core::ids::IntentId| -> usize {
+        let mut seen = std::collections::BTreeSet::new();
+        let mut at = start;
+        let mut count = 0;
+        while seen.insert(at) {
+            let Some(next) = state
+                .waits_read_up(at)
+                .after
+                .into_iter()
+                .map(|(other, _)| other)
+                .find(|other| {
+                    state
+                        .intents
+                        .get(other)
+                        .is_some_and(|o| o.parent == Some(id))
+                })
+            else {
+                break;
+            };
+            count += 1;
+            at = next;
+        }
+        count
+    };
+    let mut listed: Vec<(usize, u32, Value)> = Vec::new();
+    for order in orders {
+        let Some(found) = state.intents.get(&order.intent) else {
+            continue;
+        };
+        if found.parent != Some(id) || !found.in_force() {
+            continue;
+        }
+        listed.push((
+            depth(found.id),
+            found.id.raw(),
+            json!({
+                "intent": found.id.raw(),
+                "kind": found.kind.name(),
+                "plan": order.plan.raw(),
+                "plan_state": order.plan_state.name(),
+                "waits_for": order.waits_for.iter().map(|w| waited_json(n, w)).collect::<Vec<_>>(),
+                "expected_end": order.expected_ashore,
+            }),
+        ));
+    }
+    listed.sort_by_key(|(depth, number, _)| (*depth, *number));
+    json!(listed
+        .into_iter()
+        .map(|(_, _, body)| body)
+        .collect::<Vec<_>>())
+}
+
+/// The name an operation is offered (decision 0248, rule 12a): the first on
+/// the side's own list that no operation the side has stated, or has queued,
+/// has used; with none left, "Operation N", N the number the next intent
+/// stated would take. Drawn from nothing: the same game at the same point is
+/// offered the same name.
+pub(crate) fn operation_name_offered(
+    view: &SideView<'_>,
+    list: &[String],
+    queued: &[CommandKind],
+) -> String {
+    let mut used: Vec<&str> = view
+        .command_state()
+        .operation_names
+        .values()
+        .map(String::as_str)
+        .collect();
+    used.extend(queued.iter().filter_map(|c| match c {
+        CommandKind::SetIntent {
+            name: Some(name), ..
+        } => Some(name.as_str()),
+        _ => None,
+    }));
+    list.iter()
+        .find(|name| !used.contains(&name.as_str()))
+        .cloned()
+        .unwrap_or_else(|| format!("Operation {}", next_free_intent(view, queued)))
 }
 
 /// The lines of a "control an island" order that say which tasks beneath it
@@ -2124,6 +2244,17 @@ fn fed_beside_words(
 pub fn propose(view: &SideView<'_>, staff: &dyn Staff, intent: u32) -> Result<Value, CallError> {
     let n = Names::new(view);
     let today = view.day() + 1;
+    // An operation has no proposal of its own: the staff proposes for each
+    // of its orders (decision 0248, rule 22; the architect's ruling 29).
+    if view
+        .command_state()
+        .intents_in_force()
+        .any(|found| found.id.raw() == intent && matches!(found.kind, IntentKind::Operation))
+    {
+        return Err(CallError::new(format!(
+            "intent:{intent} is an operation: the staff proposes for each of its orders and not for the operation (plan_order of intent:{intent} lists them)"
+        )));
+    }
     let Some(proposal) = staff.propose(*view, IntentId::new(intent)) else {
         return Err(not_in_force(intent));
     };
@@ -2260,6 +2391,7 @@ fn tree_json(n: &Names<'_>, view: &SideView<'_>, proposal: &Proposal) -> Value {
                     intent: own.id,
                     kind: own.kind,
                     parent: Some(parent),
+                    name: None,
                 },
                 None,
             ),
@@ -2582,6 +2714,7 @@ fn allowed_keys(tool: &str) -> &'static [&'static str] {
             "island",
             "contact",
             "search_only",
+            "name",
         ],
         "withdraw_intent" => &["intent"],
         "set_limit" => &[
@@ -2683,6 +2816,9 @@ pub(crate) fn request(
             Some("take_place") => &["hex", "base", "by_day"],
             Some("control_island") => &["island", "by_day"],
             Some("bombard") => &["task_force", "target"],
+            // Decision 0248, rule 12: an operation takes its name, which
+            // every kind may carry for the engine to refuse.
+            Some("operation") => &[],
             _ => &["base", "floor_days", "interval_days"],
         };
         if let (Some(name), Some(key)) = (
@@ -2729,6 +2865,7 @@ pub(crate) fn request(
                 "bombard" => {
                     "a task_force (your own force's number) and a target (the enemy base) and nothing else"
                 }
+                "operation" => "a name (1 to 24 letters, digits and spaces) and nothing else",
                 "build_up" => {
                     "a base (your own), wants (a list of airfield, mend, defences, port, aircraft) and defences (the points, 1 to 100, when defences is a want) and nothing else"
                 }
@@ -3112,6 +3249,26 @@ pub(crate) fn command_answer(
                             ));
                         }
                     }
+                }
+            }
+            // Decision 0248, rule 5: a wait set on a plan that is released is
+            // taken in and holds nothing.
+            if let CommandKind::SetLimit(limit) = &request.kind {
+                let state = after.command_state();
+                let released = limit
+                    .intent()
+                    .filter(|_| limit.is_wait())
+                    .and_then(|on| state.intents.get(&on))
+                    .map(|on| on.plan)
+                    .filter(|plan| {
+                        state.plans.get(plan).is_some_and(|found| {
+                            found.state == sim_core::command::PlanState::Released
+                        })
+                    });
+                if let Some(plan) = released {
+                    notes.push(format!(
+                        "{plan} is released: this limit holds nothing now. A plan you want stopped you cancel."
+                    ));
                 }
             }
             if matches!(request.kind, CommandKind::Approve { .. }) {

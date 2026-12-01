@@ -181,16 +181,34 @@
 //! - Day 21, reading 9: the reading of day 23 is 3 t: run 2, 15 t, loading
 //!   day 21; it never sails. S ends at 131 t.
 //!
-//! ## Case D: press, and the supply order on day 12. Refused
+//! ## Case D: press, and the supply order on day 12. Taken in, and it waits
+//!
+//! Restated by the architect on Nov 30, 2026, for decision 0248, rule 7:
+//! until then the order was refused ("base:2 is not one of the side's
+//! bases"), the forces limit after it too, and 600 went unfed on each night
+//! from day 16 to day 21. What the case is for is unchanged: what the
+//! player is given when he orders the supply before the place is his.
 //!
 //! The commander's commands are taken before the day is fought, and base 2
 //! is Japanese until the end of day 12. "Keep base 2 supplied" on day 12 is
-//! refused: "base:2 is not one of the side's bases". The forces limit after
-//! it is refused too: "intent:3 is not in force". No order is in force and
-//! no run is sent. **600 are unfed at E on each night from day 16 to day
-//! 21,** six nights. The unit has 6 nights of hunger at the end. S ends at
-//! 167 t. Press with no supply order at all is this case without its
-//! refusals.
+//! taken in as intent 3, for a base on the side's map that is not the
+//! side's, with plan 2 drafted; its forces limit is taken in after it.
+//! Nothing is refused.
+//!
+//! - Day 12: the staff makes plan 2 ready and releases it, both leaves
+//!   being given, and gives one reason: base 2 is not one of the side's
+//!   bases and the supply waits for it (decision 0248, rule 8). No run is
+//!   weighed and nothing is loaded.
+//! - Day 13: base 2 is the side's. The plan is released already, so the
+//!   supply is served that morning as any is (rule 9): the reading is 9,
+//!   and from here **every run, load, day and stock is case A's.** Run 1 of
+//!   15 t is ordered on day 13 and run 2 of 15 t on day 18; 600 of 600 are
+//!   fed at E on each night from day 13 to day 21; S ends at 137 t and ship
+//!   4 with 196 t of fuel.
+//!
+//! Press with no supply order at all is what this case was: no run, 600
+//! unfed at E on each night from day 16 to day 21, six nights of hunger at
+//! the end, and S at 167 t. It keeps a test of its own.
 //!
 //! ## Case E: press, and a hold given with the landing. The mission is met
 //!
@@ -290,10 +308,14 @@
 //!    on the night of day 16 and on no other; the unit's nights of hunger
 //!    are 1 after day 16 and 0 after day 17; base 2 holds 6 t and base 1
 //!    131 t at the end.
-//! 7. Case D: both commands of day 12 are refused, with the reasons above;
-//!    no run is added; 600 unfed at (3,3) on each night from day 16 to day
-//!    21 and on no other; the unit's nights of hunger are 6 at the end; base
-//!    2 is Allied at the end.
+//! 7. Case D: neither command of day 12 is refused; intent 3 is in force
+//!    after day 12 for base 2, which is Japanese that day; plan 2 is made
+//!    ready and released on day 12; no run is added on day 12; from day 13
+//!    the runs, their days, the stocks of bases 1, 2 and 3, the men fed
+//!    and ship 4's fuel are case A's. Press with no supply order: nothing
+//!    is refused; no run is added; 600 unfed at (3,3) on each night from
+//!    day 16 to day 21 and on no other; the unit's nights of hunger are 6
+//!    at the end; base 2 is Allied and base 1 holds 167 t at the end.
 //! 8. Case E: the staff forms "keep base 2 supplied at 5 days", with no
 //!    interval, under intent 2 on day 13 and forms no supply before; runs of
 //!    30 t on days 14 and 20; the stock at E after each day is the table's;
@@ -812,17 +834,50 @@ fn supply_ordered_on_day_fifteen_is_a_day_late() {
 }
 
 /// Statement 7: case D, a supply order before the place is the side's is
-/// refused.
+/// taken in and waits for it (decision 0248, rules 7 to 9), and from the
+/// morning the place is the side's it is case A.
 #[test]
-fn a_supply_order_before_the_place_is_ours_is_refused() {
+fn a_supply_order_before_the_place_is_ours_waits_for_it() {
     let g = game(&supply_on(12));
+    assert_eq!(g.refused(), vec![]);
+    assert_eq!(g.truth[12].bases[&base(2)].side, Side::Allied);
+    assert_eq!(g.truth[11].bases[&base(2)].side, Side::Japanese);
+    let state = g.scenario.world.command_state(Side::Allied);
+    let order = &state.intents[&IntentId::new(3)];
     assert_eq!(
-        g.refused(),
-        vec![
-            (12, "base:2 is not one of the side's bases".to_string()),
-            (12, "intent:3 is not in force".to_string()),
-        ]
+        order.kind,
+        IntentKind::KeepSupplied {
+            base: base(2),
+            floor_days: 2,
+            interval_days: Some(5)
+        }
     );
+    assert_eq!(order.plan.raw(), 2);
+    assert_eq!(g.plan_day(2, PlanState::Preparing), Some(12));
+    assert_eq!(g.plan_day(2, PlanState::Released), Some(12));
+    assert_eq!(g.plan_day(2, PlanState::Failed), None);
+    // From the morning the place is the side's, case A.
+    assert_eq!(runs_of(&g), vec![(13, n(15)), (18, n(15))]);
+    let days: Vec<_> = g.runs().iter().map(days_of).collect();
+    assert_eq!(days, vec![(13, 14, 14, 17), (18, 19, 19, 22)]);
+    let e: Vec<Fixed> = (12..=21).map(|d| g.stock_e(d)).collect();
+    assert_eq!(e, tons(&[9, 6, 18, 15, 12, 9, 6, 18, 15, 12]));
+    let b2: Vec<Fixed> = (12..=21).map(|d| g.stock_of(d, 2)).collect();
+    assert_eq!(b2, tons(&[0, 0, 15, 12, 9, 6, 3, 15, 12, 9]));
+    let s: Vec<Fixed> = (12..=21).map(|d| g.stock_of(d, S)).collect();
+    assert_eq!(s, tons(&[167, 152, 152, 152, 152, 152, 137, 137, 137, 137]));
+    assert_eq!(g.fed(e_hex()), all_fed(13..=21));
+    assert!(g.unfed_days(e_hex()).is_empty());
+    assert_eq!(g.truth[21].land_units[&unit(1)].hunger_nights, 0);
+    assert_eq!(g.truth[21].ships[&ship(4)].fuel_t, n(196));
+}
+
+/// Statement 7, its second half: press with no supply order, which is what
+/// case D was while its order was refused. Nothing feeds the place.
+#[test]
+fn press_with_no_supply_order_goes_hungry() {
+    let g = game(&press());
+    assert_eq!(g.refused(), vec![]);
     assert!(g.runs().is_empty());
     assert_eq!(g.unfed_days(e_hex()), (16..=21).collect::<Vec<_>>());
     for (day, men, fed, unfed) in g.fed(e_hex()) {

@@ -285,6 +285,8 @@ fn cited(truth: &TruthState, commands: &BTreeMap<Side, CommandState>) -> Vec<(St
             // Decision 0220: what an order keeps of the force it follows, citing
             // no event.
             followed: _,
+            // Decision 0248: an operation's name, citing no event.
+            operation_names: _,
         } = command;
         // A leave to pursue by answer names the event of the answer
         // (decision 0214).

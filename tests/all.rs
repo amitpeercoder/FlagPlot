@@ -201,6 +201,10 @@ mod scenario_13b_afternoon_base_strike;
 mod scenario_140_men_then_food;
 #[path = "scenario_141_the_scale_of_the_39_days.rs"]
 mod scenario_141_the_scale_of_the_39_days;
+#[path = "scenario_142_capture_then_supply.rs"]
+mod scenario_142_capture_then_supply;
+#[path = "scenario_143_an_operation.rs"]
+mod scenario_143_an_operation;
 #[path = "scenario_14a_experience.rs"]
 mod scenario_14a_experience;
 #[path = "scenario_15a_unready_fire.rs"]
@@ -385,6 +389,8 @@ mod scenario_the_39_days_on_the_wide_sea;
 mod scenario_the_wide_sea;
 #[path = "scenarios_built_on_another.rs"]
 mod scenarios_built_on_another;
+#[path = "setting_a_root_again_after_its_plan_was_cancelled.rs"]
+mod setting_a_root_again_after_its_plan_was_cancelled;
 #[path = "store_of_distances.rs"]
 mod store_of_distances;
 #[path = "table_rear_bases_files.rs"]

@@ -189,12 +189,17 @@ impl Default for MadeIds {
 /// with men) and 35 from decision 0232 (a sub-intent the commander writes, a
 /// command the old rules refused) and 36 from decision 0239 (with command
 /// levels on a base formed by a march is a command, which changes a game with
-/// command levels on in which a march forms one). A
+/// command levels on in which a march forms one) and 37 from decision 0248,
+/// step 2 (a supply, a hold and an operation the commander may tell to wait,
+/// an operation and the orders under it, and a supply of a base not yet the
+/// side's, which a saved game under the old rules could hold only refused, and
+/// the commander's supply of a base that is lost, which waits where it was
+/// failed). A
 /// pull request
 /// raises it by one
 /// when it changes a rule in a way that changes what an existing game would do; a
 /// change that leaves every existing game as it was leaves it alone.
-pub const RULES_VERSION: u32 = 36;
+pub const RULES_VERSION: u32 = 37;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct SimConfig {
@@ -434,6 +439,11 @@ pub struct World {
     /// never changed by play, so it is not state and is not hashed. `None`
     /// for a live game.
     pub(crate) supplied_in_full: Option<Side>,
+    /// The names each side's tools offer for its operations, in order, as
+    /// its scenario gives them (decision 0248, rule 12a). Data, set once
+    /// where the game is made and never changed by play, read by no rule of
+    /// the engine, so not state and not hashed.
+    pub(crate) operation_names: BTreeMap<Side, Vec<String>>,
     /// The trace of the choices made, while it is on (decision 0100, 7).
     /// Not state: how to record, never what happens, like `config`. A cell,
     /// because the choices are made by functions that only read the world.
@@ -657,6 +667,7 @@ impl World {
             objectives: None,
             game_days: None,
             supplied_in_full: None,
+            operation_names: BTreeMap::new(),
             choice_trace: TraceCell::default(),
             domain: None,
         })
@@ -720,6 +731,23 @@ impl World {
     /// figures of decision 0209 are given.
     pub fn set_supplied_in_full(&mut self, side: Side) {
         self.supplied_in_full = Some(side);
+    }
+
+    /// Gives `side` the names its tools offer for its operations (decision
+    /// 0248, rule 12a), in order. Configuration, as the game's days are: it
+    /// changes no state, no event and no hash.
+    pub fn set_operation_names(&mut self, side: Side, names: Vec<String>) {
+        if names.is_empty() {
+            self.operation_names.remove(&side);
+        } else {
+            self.operation_names.insert(side, names);
+        }
+    }
+
+    /// The names `side`'s tools offer for its operations, in order (decision
+    /// 0248, rule 12a); none where its scenario gives none.
+    pub fn operation_names(&self, side: Side) -> &[String] {
+        self.operation_names.get(&side).map_or(&[], Vec::as_slice)
     }
 
     /// The side taken as supplied in full (decision 0209, 12), `None` for a

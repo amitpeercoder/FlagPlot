@@ -78,6 +78,9 @@ pub(crate) struct CommandSpec {
     /// Decision 0232, rule 1: the intent a `set_intent` stands under, a
     /// sub-intent the commander writes. Only a `set_intent` takes it.
     parent: Option<u32>,
+    /// Decision 0248, rule 12a: an operation's name. Any text is taken here;
+    /// the game refuses a bad one, and a name on another kind.
+    name: Option<String>,
     intent_kind: Option<String>,
     base: Option<u32>,
     target: Option<u32>,
@@ -149,6 +152,7 @@ impl CommandSpec {
         note(self.limit.is_some(), "limit");
         note(self.intent.is_some(), "intent");
         note(self.parent.is_some(), "parent");
+        note(self.name.is_some(), "name");
         note(self.intent_kind.is_some(), "intent_kind");
         note(self.base.is_some(), "base");
         note(self.target.is_some(), "target");
@@ -219,6 +223,9 @@ impl CommandSpec {
         // The keys the kind takes, and so the keys it refuses.
         let allowed: &[&str] = match (self.kind.as_str(), self.limit.as_deref()) {
             ("set_intent", _) => match self.intent_kind.as_deref() {
+                // Decision 0248, rule 12: an operation has no field but its
+                // name, which any `set_intent` may carry.
+                Some("operation") => &["intent", "intent_kind"],
                 None | Some("keep_supplied") => {
                     &["intent", "intent_kind", "base", "floor_days", "interval_days"]
                 }
@@ -244,7 +251,7 @@ impl CommandSpec {
                 Some("raid") => &["intent", "intent_kind", "base", "target"],
                 Some(other) => {
                     return Err(format!(
-                        "{what} has intent_kind \"{other}\", which is not keep_supplied, cover, hold, neutralise, raid, deny, strike_ships, search_waters, stand_at, operate_carriers, ready_landing, build_up, take_place, control_island or bombard, or patrol, or destroy_force"
+                        "{what} has intent_kind \"{other}\", which is not keep_supplied, cover, hold, neutralise, raid, deny, strike_ships, search_waters, stand_at, operate_carriers, ready_landing, build_up, take_place, control_island or bombard, or patrol, or destroy_force, or operation"
                     ))
                 }
             },
@@ -343,7 +350,10 @@ impl CommandSpec {
         for key in self.given() {
             // Decision 0232, rule 1: any kind of `set_intent` takes a
             // `parent`; the engine refuses a pair that is not open to him.
-            let parent_of_an_intent = key == "parent" && self.kind == "set_intent";
+            // Decision 0248, rule 12a: so does any take a `name`; the engine
+            // refuses it on a kind that is not an operation.
+            let parent_of_an_intent =
+                (key == "parent" || key == "name") && self.kind == "set_intent";
             if !allowed.contains(&key) && !parent_of_an_intent {
                 return Err(format!("{what} does not take \"{key}\""));
             }
@@ -375,6 +385,7 @@ impl CommandSpec {
         let kind = match self.kind.as_str() {
             "set_intent" => CommandKind::SetIntent {
                 parent: self.parent.map(IntentId::new),
+                name: self.name.clone(),
                 intent: intent()?,
                 kind: match self.intent_kind.as_deref() {
                     Some("neutralise") => IntentKind::Neutralise {
@@ -399,6 +410,8 @@ impl CommandSpec {
                             distance: need(self.distance, "distance")?,
                         }
                     }
+                    // Decision 0248, rule 12.
+                    Some("operation") => IntentKind::Operation,
                     // Decision 0220, R12: the number of a contact in the
                     // commander's picture (the contacts of a scenario are
                     // numbered in the order the file gives them), the distance
@@ -870,6 +883,13 @@ impl BelievedIntentSpec {
                     "{what} has intent_kind \"{name}\", which names a task force: a side cannot name a force of the enemy's, so a believed intent is of a kind that names only a base, a hex or an island"
                 ))
             }
+            // Decision 0248, rule 12: an operation is the commander's own
+            // paper, with a name and orders under it.
+            Some("operation") => {
+                return Err(format!(
+                    "{what} has intent_kind \"operation\", which is the commander's own paper: a believed intent is of a kind that names only a base, a hex or an island"
+                ))
+            }
             // Decision 0220, R12: it names a contact of a commander's own
             // picture, which a believed intent has none of.
             Some("destroy_force") => {
@@ -890,6 +910,7 @@ impl BelievedIntentSpec {
             limit: None,
             intent: Some(1),
             parent: None,
+            name: None,
             intent_kind: self.intent_kind.clone(),
             base: self.base,
             target: self.target,

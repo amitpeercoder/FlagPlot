@@ -41,6 +41,7 @@ mod look;
 mod morning;
 mod neutralise;
 mod night;
+mod operation;
 mod order;
 mod patrol;
 mod picture;
@@ -448,7 +449,15 @@ use sim_core::view::SideView;
 /// one another, and a force readying a landing is no free ship of a supply
 /// pool. It gives the orders `supply-62` gave to a side that wrote nothing,
 /// with two takes under no island and no landing's force in a supply pool.
-pub const DOCTRINE_VERSION: &str = "supply-63";
+///
+/// `supply-64` adds decision 0248, step 2: the supply of a base the side does
+/// not hold waits for it (the commander's own; the staff's is marked failed as
+/// before), a supply, a hold and an operation the commander made may be told to
+/// wait, an operation's plan is let go before any order under it and the leaves
+/// an order under it is served by are its plan's, and an order is a tree of its
+/// own. It gives the orders `supply-63` gave to a side with no operation, no
+/// wait on a supply or a hold and no commander's supply of a base not its own.
+pub const DOCTRINE_VERSION: &str = "supply-64";
 
 /// The staff: the doctrine for keeping a base supplied (stage 1) and, after
 /// it, the air doctrine for holding a place and covering a base from the air

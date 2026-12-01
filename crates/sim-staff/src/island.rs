@@ -206,8 +206,8 @@ impl Day<'_, '_> {
         in_scope: bool,
     ) {
         // What the island's own tree formed stands without a word.
-        let root = self.state.root_of(end.id);
-        if self.state.root_of(other.id) == root {
+        let root = self.state.tree_of(end.id);
+        if self.state.tree_of(other.id) == root {
             return;
         }
         let by = match other.maker {
@@ -969,7 +969,7 @@ impl Day<'_, '_> {
             let words =
                 crate::reasons::waters_words(first, other.kind.waters().map_or(0, |(_, d)| d));
             self.island_stands(end, plan, &other, &words, in_scope);
-            return (self.state.root_of(other.id) == end.id).then_some(other);
+            return (self.state.tree_of(other.id) == end.id).then_some(other);
         }
         let kind = IntentKind::Deny {
             hex: first,

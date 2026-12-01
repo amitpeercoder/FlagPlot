@@ -246,8 +246,9 @@
 //! lacks", "What it needs and has", "no other plan", "What was
 //! assumed", "Where the worlds part".
 //!
-//! **T8. The interface is version 60.** `sim_agent::VERSION` is 60 and
-//! the main case's answer says `version` 60. The answer passes its
+//! **T8. The interface is version 61** (60 until decision 0248's first
+//! build). `sim_agent::VERSION` is 61 and the main case's answer says
+//! `version` 61. The answer passes its
 //! schema, and no schema changes but in that number.
 //!
 //! Not stated on a played case, and read in the code by the architect:
@@ -1275,12 +1276,12 @@ fn a_day_waited_for_is_said_under_when_and_under_lacking() {
     the_three_are_plain(&a);
 }
 
-/// T8 (decision 0243): the interface is version 60.
+/// T8 (decision 0243; decision 0248 raised it to 61): the interface is version 61.
 #[test]
-fn the_interface_is_version_60() {
-    assert_eq!(sim_agent::VERSION, 60);
+fn the_interface_is_version_61() {
+    assert_eq!(sim_agent::VERSION, 61);
     let a = &main_case().answer;
-    assert_eq!(a["version"], 60);
+    assert_eq!(a["version"], 61);
     checked(a);
 }
 

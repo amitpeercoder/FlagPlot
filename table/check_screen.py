@@ -952,6 +952,12 @@ def limits_stand_open():
         targets, rank. 'take_place' and 'control_island': risk, area, targets, not_before, wait_for, after, knowledge, rank.
         'patrol': rank. The words "Nothing to set." are no longer drawn in LIMITS on a new order to the staff: the row of rank is
         always there.
+        (Restated by the architect on Dec 1, 2026, on the merge of decision 0248's build with this stage: a supply order of the
+        commander's may be told to wait (decision 0248, rule 11: its paper "gains the three lines a landing's has, by the names
+        they have there"), so the kind offers `not_before`, `wait_for` and `after` (`offersWaits`), and by this statement's own rule
+        they are drawn where `LINES` has them, after the lines the kind had and before the row of rank. The rows of
+        'keep_supplied' are: risk, area, protected, not_before, wait_for, after, rank. It has no row of knowledge, which is a
+        landing's alone. No other kind's rows change.)
     L5. A narrowing limit's row that is set has the class `isset` beside `limline`, and one that is not set does not: the rows of
         area, targets, protected, not_before, wait_for, after and knowledge. The risk's row and the row of rank never have it. The
         page's style holds one rule for it, `#p-limits .limline.isset { border-left-color: var(--paper-ink); }`. Nothing else of a
@@ -1090,7 +1096,7 @@ function main() {
 """
     r = run_in_node(code, None)
     # L4
-    want = {"keep_supplied": ["risk", "area", "protected", "rank"], "hold": ["risk", "targets", "rank"], "cover": ["risk", "rank"], "stand_at": ["risk", "rank"], "destroy_force": ["risk", "rank"],
+    want = {"keep_supplied": ["risk", "area", "protected", "not_before", "wait_for", "after", "rank"], "hold": ["risk", "targets", "rank"], "cover": ["risk", "rank"], "stand_at": ["risk", "rank"], "destroy_force": ["risk", "rank"],
             "deny": ["risk", "targets", "rank"], "neutralise": ["risk", "targets", "rank"], "operate_carriers": ["risk", "targets", "rank"],
             "take_place": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"], "control_island": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"],
             "patrol": ["rank"], "written_landing": ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge", "rank"]}
@@ -1414,7 +1420,8 @@ function main() {
 }
 """
     dl = run_in_node(code, None)
-    check(dl["supply"] == {"face": ["ships", "source"], "body": ["risk", "area", "protected", "rank"], "forces": True} and dl["hold"] == {"face": ["ships", "air_groups", "land_units", "source"], "body": ["risk", "targets", "rank"], "forces": True}
+    # (The architect, Dec 1, 2026: a supply order's rows are L4's as restated that day, with the three waits of decision 0248.)
+    check(dl["supply"] == {"face": ["ships", "source"], "body": ["risk", "area", "protected", "not_before", "wait_for", "after", "rank"], "forces": True} and dl["hold"] == {"face": ["ships", "air_groups", "land_units", "source"], "body": ["risk", "targets", "rank"], "forces": True}
           and dl["station"] == {"face": [], "body": ["risk", "rank"], "forces": False} and dl["patrol"] == {"face": ["submarines"], "body": ["rank"], "forces": True},
           f"Q7: on a new order to the staff the forces lines and the source are drawn into p-face (so FORCES is shown) and the rest into p-limits-body, as L4 has them; a station order has no FORCES ({dl['supply']}, {dl['hold']}, {dl['station']}, {dl['patrol']})")
     check(dl["limForces"] == {"face": ["ships", "air_groups", "land_units", "source"], "body": [], "forces": True} and dl["limSource"] == {"face": ["ships", "source"], "body": [], "forces": True}
@@ -2163,8 +2170,10 @@ def every_line_that_names_a_unit():
           and all(w not in ans for w in ("fetch(", "XMLHttpRequest", "flagplotDoor", "BASE")) and "This is a trial at size: nothing is asked of the staff." in ans,
           "G12: the hook is beside flagplotLayout, sets TRIAL, hands the page the model, draws the chart again and opens the paper; reach's first line answers from trialAnswer, whose text holds no fetch, no XMLHttpRequest and no name of the door; nothing in the page calls it")
     # G13 text
+    # (The architect, Dec 1, 2026, on the merge of decision 0248's build: a supply order's list has `waits`, that record's rule 11, and is quoted so;
+    # G13's point, that this stage changed none of the lists, stands.)
     check("var LANDING_LINES = ['ships', 'land_units', 'source', 'not_before', 'wait_for', 'after', 'knowledge', 'risk', 'by_day'];" in text
-          and "hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']," in text and "keep_supplied: ['ships', 'source', 'area', 'protected', 'risk']," in text
+          and "hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']," in text and "keep_supplied: ['ships', 'source', 'area', 'protected', 'waits', 'risk']," in text
           and "take_place: ['ships', 'air_groups', 'land_units', 'source', 'area', 'targets', 'landing', 'risk']," in text and "written_landing: ['ships', 'land_units', 'source', 'landing', 'risk']" in text
           and "limfoot" not in cut_function(text, "  function planLimits(top) {"),
           "G13: LIMITS_OFFERED and LANDING_LINES are as they were, and the plan's paper of an order in force draws none of the new form")
@@ -7656,6 +7665,9 @@ def rung_three_on_the_list(bridge):
         RUNG_THREE_MISSION_WORDS, letter for letter; its guidance has five paragraphs, of which the third is "Then tell the staff that
         plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food.";
         the guidance names "Landing force", "Saltmere" and "risk", and names no day but "day 21" (it does not give the days away).
+        Its fourth paragraph has the supply planned with the landing and told to wait (the designer's ruling of Nov 30, 2026, decision
+        0248's as-built page, ruling 37): it names "Merrowdale", "After the capture" and "wait", and does not say that the staff
+        "takes no order" for a place that is the enemy's.
         Number 2: `when` {"base_is_yours": 2}, from and to as number 1, subject "Emberholt is ours", the same three headings; its
         guidance names "Merrowdale", "Saltmere" and "two numbers", has three paragraphs, and its second is RUNG_THREE_RUN_WORDS, letter
         for letter: the timing of a run said in the page's days, as the architect mended it on Nov 29, 2026 (as-built, "Rung 3's second
@@ -7710,6 +7722,8 @@ def rung_three_on_the_list(bridge):
           and guidance[2] == "Then tell the staff that plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food."
           and all(w in " ".join(guidance) for w in ("Landing force", "Saltmere", "risk")) and day_words == {"day 21"},
           "K3: the mission is one paragraph, the designer's words; the guidance has five paragraphs, the third as written, names the Landing force, Saltmere and the risk, and gives no day away but day 21")
+    check(all(w in guidance[3] for w in ("Merrowdale", "After the capture", "wait")) and "takes no order" not in " ".join(guidance),
+          "K3: the fourth paragraph has the supply planned with the landing and told to wait, After the capture, and nowhere says the staff takes no order for the enemy's place")
     guidance2 = " ".join(two["parts"][2]["text"])
     check(two["number"] == 2 and two["when"] == {"base_is_yours": 2} and two["from"] == "Area Commander" and two["to"] == "Commander, Saltmere" and two["subject"] == "Emberholt is ours"
           and [x["heading"] for x in two["parts"]] == ["1. Situation", "2. Mission", "3. Guidance"] and all(w in guidance2 for w in ("Merrowdale", "Saltmere", "two numbers")),
@@ -7765,8 +7779,8 @@ def the_orders_of_rung_three(bridge):
 
     In the page's text (none of this is changed by the build: it is what the rung rests on):
     P1. `ends` offers for an enemy base 'Capture ' + its name + ' only' with {intent_kind 'take_place', base n} and 'Neutralise ' + its
-        name, and no hold and no supply; for a base of the seat's it offers 'Hold ' + its name, 'Keep it supplied' and 'Cover it from
-        the air'. `LIMITS_OFFERED.take_place` holds ships, land_units, source and risk, and `LIMITS_OFFERED.hold` holds ships and
+        name, then 'Keep it supplied' (decision 0248, rule 11; restated by the architect on Nov 30, 2026: until then it offered no
+        supply), and no hold; for a base of the seat's it offers 'Hold ' + its name, 'Keep it supplied' and 'Cover it from the air'. `LIMITS_OFFERED.take_place` holds ships, land_units, source and risk, and `LIMITS_OFFERED.hold` holds ships and
         source.
 
     The page's own limits model, cut from its text and run in node:
@@ -7779,9 +7793,9 @@ def the_orders_of_rung_three(bridge):
     P3. A preview of `rung_three_take("press")` is valid and not refused; its `command` has `intent_kind` "take_place", `hex` [3, 3]
         and `intent` 1 and no key `base`; its `shown_limits` has two entries. A preview of `rung_three_take("balanced")` is valid and
         its `shown_limits` has one.
-    P4. A preview of `rung_three_supply()` is refused, with the reason "base:2 is not one of the side's bases" and `of_batch.position`
-        1: the supply order cannot be given while the place is the enemy's (case D of the hand calculation), and P1 is why the page
-        never asks.
+    P4. A preview of `rung_three_supply()` is valid and not refused, and its `command` has `base` 2: the supply order may be given
+        while the place is the enemy's and waits for it (decision 0248, rule 7; case D of the hand calculation as restated on Nov 30,
+        2026, by the architect: until then it was refused with "base:2 is not one of the side's bases").
     P5. Nothing is signed (`queued` has no entry), and the game is put away.
 
     The mend to SIGNED (found on rung 1 as `main` stands: a supply order signed from the page leaves SIGNED saying "NOT READ Could not
@@ -7801,9 +7815,9 @@ def the_orders_of_rung_three(bridge):
     enemy_line = [l for l in ends.split("\n") if "target.kind === 'enemy'" in l][0]
     own_line = [l for l in ends.split("\n") if "target.kind === 'own'" in l][0]
     check("'Capture ' + target.name + ' only', { intent_kind: 'take_place', base: n }" in enemy_line and "'Neutralise ' + target.name" in enemy_line
-          and "hold" not in enemy_line.replace("holds", "") and "keep_supplied" not in enemy_line
+          and "hold" not in enemy_line.replace("holds", "") and "['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide]" in enemy_line
           and all(w in own_line for w in ("'Hold ' + target.name", "'Keep it supplied'", "'Cover it from the air'")),
-          "P1: an enemy base's card offers capture and neutralise, with no hold and no supply; the seat's own offers hold, keep it supplied and cover")
+          "P1: an enemy base's card offers capture, neutralise and keep it supplied, with no hold; the seat's own offers hold, keep it supplied and cover")
     offered = text[text.index("  var LIMITS_OFFERED"):text.index("  var TARGET_KINDS")]
     check("take_place: ['ships', 'air_groups', 'land_units', 'source', 'area', 'targets', 'landing', 'risk']" in offered and "hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk']" in offered,
           "P1: LIMITS_OFFERED for the capture holds ships, land units, source and risk, and for the hold ships and source")
@@ -7827,9 +7841,9 @@ function main(x) {
     check(press["valid"] is True and press.get("status") != "refused" and press["command"]["intent_kind"] == "take_place" and press["command"]["hex"] == [3, 3] and press["command"]["intent"] == 1
           and "base" not in press["command"] and len(press["shown_limits"]) == 2 and balanced["valid"] is True and len(balanced["shown_limits"]) == 1,
           "P3: a preview of the capture is valid, takes the base as its hex (3,3) and shows two limits at press and one at balanced")
-    refused = person.call("preview", rung_three_supply())["ok"]
-    check(refused["status"] == "refused" and refused["reason"] == "base:2 is not one of the side's bases" and refused["of_batch"]["position"] == 1,
-          "P4: the supply order is refused while the place is the enemy's, as the first of its batch")
+    supply = person.call("preview", rung_three_supply())["ok"]
+    check(supply["valid"] is True and supply.get("status") != "refused" and supply["command"]["base"] == 2,
+          "P4: a preview of the supply order is valid while the place is the enemy's")
     check(person.call("queued")["ok"]["entries"] == [] and post(bridge.table + "/new") == {"ok": True}, "P5: nothing was signed, and the game is put away")
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "hexDist", "nm", "unitNo", "nameText", "sayIntent", "signedWith", "signedOwnLimits", "signedPlanWords", "signedLine")) + re.search(r"^  var WORD = \{.*?\};$", text, re.M).group(0) + "\n" + model + r"""
 const config = { islands: [] }; let hexRaw = false;
@@ -7960,6 +7974,65 @@ function main(x) { return x.map(function (c) { M.bases = c.bases.map(n => ({ bas
                     whens[(entry["id"], side, d["number"])] = d["when"]
     check(whens == {(RUNG_THREE, "allied", 2): {"base_is_yours": 2}, ("guadalcanal-39-days", "allied", 2): {"base_is_yours": 1}},
           f"S8: no directive file but rung 3's and the 39 days' Allied one has a directive whose `when` is not \"start\" ({whens})")
+
+
+def the_supply_order_may_be_told_to_wait():
+    """Decision 0248, step 1, rule 11: a supply order's three lines of waits and its place a base that is not the side's, by the page's
+    text and by the page's own functions run in node. Written for the build; the architect reads it.
+
+    The model (between `var LIMITS_OFFERED` and its end marker), run in node:
+    Y1. `lineOffered` says yes to `not_before`, `wait_for` and `after` for `keep_supplied`, `take_place`, `control_island` and
+        `written_landing`, and no for every other kind; `knowledge` is offered to a landing's kinds and not to a supply order.
+    Y2. `limitBodies` of a `keep_supplied` draft with "not before 8", a task force to wait for and "after" order 1 is the three
+        `set_limit` bodies, in that order, after the forces body and the source's; the same draft as a `hold` sends none of the three.
+    Y3. `limitsLine` of that draft says them in the table's words ("Not before", "Wait for", "After"); of a supply draft with none set
+        it says nothing of them (the fold's rows say "Not set").
+    Y4. `limitPlan` keys them `not_before`, `wait_for` and `after`, one body each, so that the plan paper changes each by itself.
+
+    In the page's text:
+    Y5. The ends of a base that is the enemy's offer "Keep it supplied" (`keep_supplied`, the base) after "Neutralise", as the side's own
+        base's ends offer it, so that the order is given from the chart's base as any is.
+    Y6. The fold's line for `keep_supplied` is drawn from `LINES` by `limLine`, which returns no row for a kind that offers no waits
+        (`offersWaits`), and `knowledge` stays a landing's."""
+    print("-- the supply order may be told to wait", flush=True)
+    text = page_text()
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the limits model ----")]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ["cleanName", "num", "hexDist", "hexWords"]) + model + r"""
+function dateOf(d) { return 'day ' + (d + 1); } function sayIntent() { return 'Capture Thornwick'; } const hexes = [];
+function main() {
+  M.names['task_force:2'] = 'Task Force 2'; M.names['base:1'] = 'Saltmere'; M.names['base:2'] = 'Thornwick';
+  M.state = { intents: [{ number: 1, kind: 'take_place', in_force: true, hex: [4, 0] }] };
+  const out = {}, kinds = ['keep_supplied', 'take_place', 'control_island', 'written_landing', 'hold', 'cover', 'deny', 'neutralise', 'operate_carriers', 'patrol', 'stand_at', 'destroy_force'];
+  out.offered = {}; kinds.forEach(k => out.offered[k] = ['not_before', 'wait_for', 'after', 'knowledge'].map(key => lineOffered(k, key)));
+  const draft = kind => { const l = newLim(); l.ships = { mode: 'only', task_forces: [3], ships: [] }; l.source = 1; l.not_before = 8; l.wait_for = { task_force: 2 }; l.after = 1; return l; };
+  const some = draft(), none = newLim(); none.ships = some.ships; none.source = 1;
+  out.bodies = { keep_supplied: limitBodies('keep_supplied', some).map(b => b.limit), hold: limitBodies('hold', some).map(b => b.limit) };
+  out.after = limitBodies('keep_supplied', some).filter(b => b.limit === 'after')[0];
+  out.line = limitsLine('keep_supplied', some);
+  out.bare = limitsLine('keep_supplied', none);
+  out.keys = limitPlan('keep_supplied', some).map(p => p.key);
+  return out;
+}
+"""
+    said = run_in_node(code, None)
+    yes = {"keep_supplied", "take_place", "control_island", "written_landing"}
+    check(all(said["offered"][k][:3] == [k in yes] * 3 for k in said["offered"]) and said["offered"]["keep_supplied"][3] is False
+          and said["offered"]["take_place"][3] is True and said["offered"]["written_landing"][3] is True and said["offered"]["control_island"][3] is True,
+          f"Y1: the three lines of waits are offered to a supply order and to a landing's kinds, and to no other; knowledge only to a landing's ({said['offered']})")
+    check(said["bodies"]["keep_supplied"] == ["forces", "not_before", "wait_for", "after"] and said["bodies"]["hold"] == ["forces"]
+          and said["after"] == {"limit": "after", "other_intent": 1},
+          f"Y2: a supply draft sends the forces body then its three waits; a hold sends none of them ({said['bodies']})")
+    check("Not before: " in said["line"] and "Wait for: Task Force 2" in said["line"] and "After: " in said["line"] and "Not before" not in said["bare"] and "After" not in said["bare"],
+          f"Y3: the supply draft's limits are said in the table's words, and none set says nothing of them ({said['line']!r}, {said['bare']!r})")
+    check(said["keys"] == ["ships", "not_before", "wait_for", "after"], f"Y4: each wait is one body under its own key ({said['keys']})")
+    ends = cut_function(text, "  function ends(target) {")
+    enemy = ends[ends.index("if (target.kind === 'enemy')"):ends.index("if (target.kind === 'own')")]
+    check("['Neutralise ' + target.name" in enemy and "['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide]" in enemy
+          and enemy.index("Neutralise") < enemy.index("Keep it supplied"),
+          "Y5: the ends of the enemy's base offer \"Keep it supplied\" after \"Neutralise\"")
+    row = cut_function(text, "  function limLine(key, kind) {")
+    check("if (!offersWaits(kind) || (key === 'knowledge' && !o('landing'))) return null;" in row and "function offersWaits(kind) { return offers(kind, 'landing') || offers(kind, 'waits'); }" in text,
+          "Y6: limLine draws the three waits for a kind that offers waits and knowledge for a landing's only")
 
 
 def the_verdict_of_a_place_held():
@@ -8474,7 +8547,7 @@ def the_dry_run_says_what_is_lacking(bridge):
 
     Through the bridge, on the 39 days, the person Allied against the engine:
     L11. `trial` of the preview of {"command": "set_intent", "intent_kind": "control_island", "island": 3} at the size small is
-        answered with `version` 60. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
+        answered with `version` 61. Its `text` holds exactly one line that opens "When it could go: ", straight after it exactly
         one that opens "What it needs and lacks: ", and at most one that opens "What it needs and has, as your staff worked it in
         world ", which where it is there comes straight after that. They come after the line that begins "What the trial's enemy
         lost" and before any line that begins "Beside it", "Your" or "What was assumed". No line of it holds "nothing the plan
@@ -8547,8 +8620,8 @@ function main(x) { return x.map(function (c) { return needsLines(c.j, c.tried); 
     later = [i for i, t in enumerate(lines) if t.startswith(("Beside it", "Your", "What was assumed"))]
     in_place = (len(when_at) == 1 and len(lacks_at) == 1 and len(has_at) <= 1 and lacks_at[0] == when_at[0] + 1 and (not has_at or has_at[0] == lacks_at[0] + 1)
                 and len(enemy_at) == 1 and enemy_at[0] < when_at[0] and all(i > (has_at or lacks_at)[0] for i in later))
-    check(real.get("version") == 60 and in_place and not any("nothing the plan order gives" in t for t in lines),
-          f"L11: the real trial is answered with version 60 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
+    check(real.get("version") == 61 and in_place and not any("nothing the plan order gives" in t for t in lines),
+          f"L11: the real trial is answered with version 61 and its lines stand in their place: one of when, straight after it one of what is lacking, at most one of what is had ({real.get('version')}, {when_at}, {lacks_at}, {has_at})")
     tried_words = (textOf_python(lines, "Tried")[0] if textOf_python(lines, "Tried") else "")
     tried_words = re.sub(r"^Tried[^:]*: ", "", tried_words).split(", as it would go")[0].split(", the whole order")[0]
     seen = shown((real, tried_words))[0]
@@ -9091,6 +9164,7 @@ def main():
     a_force_ordered()
     the_verdict_in_words()
     the_verdict_of_a_place_held()
+    the_supply_order_may_be_told_to_wait()
     dated_directives_in_words()
     if not os.path.exists(args.sim_cli):
         sys.exit(f"{args.sim_cli} is not built: cargo build --release -p sim-cli")

@@ -195,7 +195,12 @@ pub const FORMAT: &str = "flagplot-agent";
 /// 60 puts a trial's "what it needs and has" on three lines of its words, when
 /// it could go, what it lacks and what it has (decision 0243); no field
 /// changes.
-pub const VERSION: u32 = 60;
+/// 61 adds decision 0248, step 2: the intent kind `operation` with its `name`,
+/// `command_state`'s `operation_name_offered`, a `plan_order` of an operation's
+/// `orders` (in the order they begin), the three waits in a supply's and a
+/// hold's `plan_order`, and the words of `NoWaitLimitOn`, `NotAnEndToWaitFor`
+/// and `Bad name`.
+pub const VERSION: u32 = 61;
 
 /// The answer to a question about something the side does not know of: a
 /// unit of the enemy, a number that does not exist, an event the side may not

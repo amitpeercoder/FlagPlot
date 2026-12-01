@@ -19,6 +19,7 @@
     "expected_ashore",
     "need_to_know",
     "tasks",
+    "orders",
     "text"
   ],
   "additionalProperties": false,
@@ -31,7 +32,7 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 60
+      "const": 61
     },
     "kind": {
       "const": "plan_order"
@@ -286,6 +287,28 @@
         }
       ],
       "description": "The need to know of a take whose plan is preparing; null otherwise."
+    },
+    "orders": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["intent", "kind", "plan", "plan_state", "waits_for", "expected_end"],
+            "additionalProperties": false,
+            "properties": {
+              "intent": { "type": "integer" },
+              "kind": { "type": "string" },
+              "plan": { "type": "integer" },
+              "plan_state": { "enum": ["draft", "preparing", "released", "complete", "failed", "cancelled"] },
+              "waits_for": { "type": "array" },
+              "expected_end": { "type": ["integer", "null"] }
+            }
+          }
+        },
+        { "type": "null" }
+      ],
+      "description": "Decision 0248, rule 22: of an operation, its orders in the order they begin, each with its plan's state, what it waits for and the day its own plan order expects its end; null for any other intent."
     },
     "tasks": {
       "type": "array",

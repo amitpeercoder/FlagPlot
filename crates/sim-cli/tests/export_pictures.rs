@@ -435,6 +435,10 @@ fn a_step_carries_only_the_pictures_that_changed() {
 /// gained header lines only (later-dated exceptions that do nothing on that list); no
 /// figure of the file and no event of the game changed. Checked by the architect's word
 /// against the run baselines, none of which moved.
+/// Remade again for decision 0248's first build (the state layout v61), by the
+/// architect on Dec 1, 2026: every file changes in its state version and its
+/// day hashes and nothing else: checked against the exports of 8ad68635's own
+/// build, each of the ten, field by field.
 #[test]
 fn a_scenario_with_command_levels_off_exports_as_it_did() {
     fn fnv(bytes: &[u8]) -> u64 {
@@ -443,16 +447,16 @@ fn a_scenario_with_command_levels_off_exports_as_it_did() {
         })
     }
     let before: [(&str, u64); 10] = [
-        ("01_transit", 0xa407_e2bd_bfce_654c),
-        ("04a_night_action", 0x5e17_7bed_e014_7a94),
-        ("05_eastern_solomons", 0xca2b_9c71_e49b_154d),
-        ("21_landing", 0x9be4_b1b5_35ea_6860),
-        ("23_fight_ashore", 0x3987_d6d3_a4a4_ac2c),
-        ("31_airfield_damage", 0x8d74_08a1_756c_620a),
-        ("36_one_convoy", 0x973c_ddfc_7158_e6e8),
-        ("43_keep_two_bases_fed", 0x4081_388c_af5c_8774),
-        ("50_neutralise_a_base", 0x9cf8_d365_d290_174d),
-        ("58_a_carrier_force_closes", 0x6281_26b2_f513_db13),
+        ("01_transit", 0xf47a_abe9_1539_8776),
+        ("04a_night_action", 0x03f9_0994_ecac_638c),
+        ("05_eastern_solomons", 0xe788_0bb5_2f82_6804),
+        ("21_landing", 0xd7dc_57f0_6653_645f),
+        ("23_fight_ashore", 0x4485_962c_225e_c3a5),
+        ("31_airfield_damage", 0xf8e2_2ebe_5e3a_75b1),
+        ("36_one_convoy", 0xa187_aff9_a4c7_7d93),
+        ("43_keep_two_bases_fed", 0xabd2_89dc_adc3_2ca8),
+        ("50_neutralise_a_base", 0x07e9_0563_5da3_1c2f),
+        ("58_a_carrier_force_closes", 0xd98a_8fc8_6fec_a9e3),
     ];
     let prefix6 = br#"{"format":"flagplot-replay","version":6,"#;
     let prefix5 = br#"{"format":"flagplot-replay","version":5,"#;

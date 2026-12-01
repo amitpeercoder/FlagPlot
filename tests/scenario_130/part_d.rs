@@ -560,8 +560,10 @@ fn digests(relative: &str, days: u32) -> Vec<(u64, u64)> {
 /// itself is read by nothing in the day: that is a property of the
 /// engine, whose hash and day read no reason, shown by every other game
 /// on file giving the hash it gave. The state hashes were remade for the
-/// state's layout v58 (decision 0223, stage 0), v59 (decision 0228) and v60 (decision
-/// 0220); every digest is as it was, a notice's `follow: None`, the field
+/// state's layout v58 (decision 0223, stage 0), v59 (decision 0228), v60 (decision
+/// 0220) and v61 (decision 0248: with the label put back to v60 and the count
+/// of operation names not written, each hash is the one pinned before, as the
+/// architect ran it on Dec 1, 2026); every digest is as it was, a notice's `follow: None`, the field
 /// decision 0220 added, being left out of the text digested (the architect's
 /// ruling of Nov 24, 2026, in decision 0220).
 #[test]
@@ -589,48 +591,48 @@ const PINNED: &[Pinned] = &[
         S116,
         4,
         &[
-            (0x3e9471db3f271f83, 0x661cd42fbafd2b5e),
-            (0x95b0d40d764b58df, 0x71194a63e9b46cf1),
-            (0x52d252dc0c6e9693, 0x342f60124116d86f),
-            (0x638dde120404fd8f, 0x656027b30b72d70a),
+            (0x6ab92b7ff3e89202, 0x661cd42fbafd2b5e),
+            (0xca82d79f76791b72, 0x71194a63e9b46cf1),
+            (0x96794be55b447c8a, 0x342f60124116d86f),
+            (0x2cf761c28faa3d16, 0x656027b30b72d70a),
         ],
     ),
     (
         "54_a_force_that_stands_by_night.toml",
         3,
         &[
-            (0x99f4a6126b9aa39a, 0xa80a9a4a55c850f0),
-            (0x812c9363765a1828, 0x09a83d2eebb5527b),
-            (0x2574162eedbeeefc, 0x4a1c194224410cb0),
+            (0xcc3c750f58b4d015, 0xa80a9a4a55c850f0),
+            (0xf34ca03344daad4d, 0x09a83d2eebb5527b),
+            (0x9a7167436fbe29f1, 0x4a1c194224410cb0),
         ],
     ),
     (
         "86_fed_with_the_lift.toml",
         4,
         &[
-            (0x1d5c05f6d95ef607, 0xb237741f6139a881),
-            (0x14363dbdaf1dc5af, 0x1d6e037b3595d27a),
-            (0x0687aed894769677, 0xacf61aef0523d659),
-            (0x56e922508a201a33, 0x613984aef5fc075d),
+            (0xc4a740b36469ff22, 0xb237741f6139a881),
+            (0x5a5cfd3076cd55a0, 0x1d6e037b3595d27a),
+            (0xf45da950f0b3cb8e, 0xacf61aef0523d659),
+            (0x6ad9161eb4cd026a, 0x613984aef5fc075d),
         ],
     ),
     (
         "81_told_to_wait.toml",
         4,
         &[
-            (0x5063fcc764be45ad, 0x49959b8201418bcb),
-            (0x444859a717810b69, 0x9b2677b0215848cd),
-            (0x9a946ae01eac6ba3, 0x1f27cd7ff58a73e1),
-            (0x0811e106aea4acc9, 0x58e85cf9e3cd634f),
+            (0x86c0aa0b8d55804e, 0x49959b8201418bcb),
+            (0xe4d76a04204b6d3e, 0x9b2677b0215848cd),
+            (0xe47598d1a31344b8, 0x1f27cd7ff58a73e1),
+            (0x128205fb7c4c51d2, 0x58e85cf9e3cd634f),
         ],
     ),
     (
         "82_how_much_must_be_known.toml",
         3,
         &[
-            (0x3506da9650853e8a, 0xdc58225c411e3afe),
-            (0xe8b00b7c1ac0fddd, 0x86e2df66d204821e),
-            (0x97ae5647e98885a6, 0x87c6d5c7f0810bad),
+            (0x9314f9c70b7319e7, 0xdc58225c411e3afe),
+            (0x00224228dceb02a2, 0x86e2df66d204821e),
+            (0x51b37b80d33a49c5, 0x87c6d5c7f0810bad),
         ],
     ),
 ];

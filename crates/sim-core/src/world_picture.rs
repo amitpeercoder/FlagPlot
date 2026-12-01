@@ -308,6 +308,7 @@ fn walk_held_ids(
             submarine_doctrine: _,
             staff_chooses_sources: _,
             followed: _,
+            operation_names: _,
         } = command;
         // A pursuit by answer names the event of the commander's answer.
         for (force, pursuit) in pursuits.iter_mut() {

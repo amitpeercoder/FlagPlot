@@ -6110,7 +6110,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // is in force. The page's checks cut it from this text and run it in node; nothing in it touches the page but the names it reads.
   var LIMITS_OFFERED = {
     hold: ['ships', 'air_groups', 'land_units', 'source', 'targets', 'risk'],
-    keep_supplied: ['ships', 'source', 'area', 'protected', 'risk'],
+    keep_supplied: ['ships', 'source', 'area', 'protected', 'waits', 'risk'],
     cover: ['air_groups', 'risk'],
     deny: ['ships', 'air_groups', 'in_place', 'targets', 'waters_first', 'risk'],
     neutralise: ['ships', 'air_groups', 'in_place', 'targets', 'risk'],
@@ -6132,6 +6132,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // What is not named yet beside a forces line left unanswered, one sentence for each (decision 0245, rule 1).
   var NOT_NAMED = { ships: 'No ship named yet.', air_groups: 'No air group named yet.', land_units: 'No land unit named yet.', submarines: 'No boat named yet.', source: 'No source named yet.' };
   function offers(kind, key) { return (LIMITS_OFFERED[kind] || []).indexOf(key) >= 0; }
+  // The three limits that tell an order to wait (decision 0248, rule 11) are offered where the kind has a landing's lines and where it has `waits`
+  // alone, a supply order's; knowledge is a landing's only.
+  function offersWaits(kind) { return offers(kind, 'landing') || offers(kind, 'waits'); }
   // A unit by its name; never by its number.
   function nm(h) { var n = M.names[h]; return n ? cleanName(n) : String(h).split(':')[0].replace(/_/g, ' '); }
   function unitNo(x) { return x == null ? null : typeof x === 'object' ? (x.handle ? num(x.handle) : x.number) : typeof x === 'string' && x.indexOf(':') >= 0 ? num(x) : Number(x); }
@@ -6157,10 +6160,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (o('area') && lim.area) { var hs = []; hexes.forEach(function (h) { if (hexDist({ q: h[0], r: h[1] }, lim.area) <= lim.area.dist) hs.push([h[0], h[1]]); }); out.push({ body: { limit: 'area', hexes: hs }, key: 'area' }); }
     if (o('targets') && lim.targets && lim.targets.kinds.length) { var t = { limit: 'targets', kinds: lim.targets.kinds.slice() }; if (o('waters_first')) t.waters_first = !!lim.targets.waters_first; out.push({ body: t, key: 'targets' }); }
     if (o('protected') && lim.protected && lim.protected.length) out.push({ body: { limit: 'protected', ships: lim.protected.slice() }, key: 'protected' });
-    if (o('landing')) {
+    if (offersWaits(kind)) {
       if (lim.not_before != null) out.push({ body: { limit: 'not_before', from_day: lim.not_before }, key: 'not_before' });
       if (lim.wait_for) out.push({ body: lim.wait_for.task_force != null ? { limit: 'wait_for', task_force: lim.wait_for.task_force } : { limit: 'wait_for', land_unit: lim.wait_for.land_unit }, key: 'wait_for' });
       if (lim.after != null) out.push({ body: { limit: 'after', other_intent: lim.after }, key: 'after' });
+    }
+    if (o('landing')) {
       if (lim.knowledge) { var k = { limit: 'knowledge', knowledge: lim.knowledge.knowledge }; if (lim.knowledge.knowledge === 'recent_count') k.within_days = lim.knowledge.within_days; out.push({ body: k, key: 'knowledge' }); }
     }
     return out;
@@ -6186,10 +6191,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (o('area') && lim.area) parts.push(LINE_NAME.area + ': ' + areaWords(lim.area));
     if (o('targets') && lim.targets && lim.targets.kinds.length) parts.push(LINE_NAME.targets + ': ' + lim.targets.kinds.map(function (k) { return k === 'auxiliary' ? 'auxiliaries' : k + 's'; }).join(', then ') + (o('waters_first') && lim.targets.waters_first ? '; these waters first' : ''));
     if (o('protected') && lim.protected && lim.protected.length) parts.push(LINE_NAME.protected + ': ' + names(lim.protected, 'ship').join(', '));
-    if (o('landing')) {
+    if (offersWaits(kind)) {
       if (lim.not_before != null) parts.push(LINE_NAME.not_before + ': ' + (dateOf(lim.not_before - 1) || 'day ' + lim.not_before));
       if (lim.wait_for) parts.push(LINE_NAME.wait_for + ': ' + (lim.wait_for.task_force != null ? nm('task_force:' + lim.wait_for.task_force) : nm('land_unit:' + lim.wait_for.land_unit)));
       if (lim.after != null) parts.push(LINE_NAME.after + ': ' + afterWords(lim.after));
+    }
+    if (o('landing')) {
       if (lim.knowledge) parts.push(LINE_NAME.knowledge + ': ' + knowledgeWords(lim.knowledge));
     }
     if (o('risk') && lim.risk && lim.risk !== 'balanced') parts.push(LINE_NAME.risk + ': ' + lim.risk);
@@ -6252,7 +6259,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var PLAN_LINES = ['ships', 'air_groups', 'land_units', 'submarines', 'source', 'area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge', 'risk'];
   var FORCES_LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source'];
   function limGroup(key) { return FORCES_LINES.indexOf(key) >= 0 ? 'forces' : key; }
-  function lineOffered(kind, key) { return ['not_before', 'wait_for', 'after', 'knowledge'].indexOf(key) >= 0 ? offers(kind, 'landing') : offers(kind, key); }
+  function lineOffered(kind, key) { return ['not_before', 'wait_for', 'after'].indexOf(key) >= 0 ? offersWaits(kind) : key === 'knowledge' ? offers(kind, 'landing') : offers(kind, key); }
   // What one line of a draft says, or null where it says nothing (not answered, left to the staff, or not set).
   function limPart(kind, l, key) {
     if (key === 'risk') return l.risk ? LINE_NAME.risk + ': ' + l.risk : null;
@@ -6958,7 +6965,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (key === 'area' && o('area')) return areaLine();
     if (key === 'targets' && o('targets')) return targetsLine(kind);
     if (key === 'protected' && o('protected')) return protectedLine();
-    if (!o('landing')) return null;
+    if (!offersWaits(kind) || (key === 'knowledge' && !o('landing'))) return null;
     if (key === 'not_before') {
       var days = [], from = clock.at === 'dusk' ? M.day : M.day + 1, last = M.lastDay || from + 30; for (var d = from; d <= last; d++) days.push([String(d), dateOf(d - 1) || 'Day ' + d]);
       return chooseLine('not_before', days, lim.not_before == null ? '' : String(lim.not_before), function (v) { limSet(null, function () { lim.not_before = v === '' ? null : parseInt(v, 10); }, 'lim-not_before-sel'); }, function () { lim.not_before = null; });
@@ -7457,7 +7464,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function ends(target) {
     var list = [], n = target.base ? num(target.base.base.handle) : null, wide = null;
     if (n != null) config.islands.forEach(function (i) { if (i.base === n || (i.places && i.places.indexOf(n) >= 0)) { if (wide == null) wide = list.length; list.push(['Seize and hold ' + i.name, { intent_kind: 'control_island', island: i.number }, null, null]); } });
-    if (target.kind === 'enemy') list.push(['Capture ' + target.name + ' only', { intent_kind: 'take_place', base: n }, null, wide], ['Neutralise ' + target.name, { intent_kind: 'neutralise', target: n }, null, wide]);
+    // The commander may keep a base supplied that is not yet his: the order waits for it (decision 0248, rules 7 and 11).
+    if (target.kind === 'enemy') list.push(['Capture ' + target.name + ' only', { intent_kind: 'take_place', base: n }, null, wide], ['Neutralise ' + target.name, { intent_kind: 'neutralise', target: n }, null, wide], ['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide]);
     if (target.kind === 'own') { var hold = list.length; list.push(['Hold ' + target.name, { intent_kind: 'hold', base: n }, null, wide], ['Keep it supplied', { intent_kind: 'keep_supplied', base: n }, null, wide != null ? wide : hold, hold], ['Cover it from the air', { intent_kind: 'cover', base: n }, null, wide != null ? wide : hold, hold]); }
     if (target.kind === 'waters') list.push(['Deny these waters, ' + round(2), { intent_kind: 'deny', hex: [target.q, target.r], distance: 2 }, null], ['Deny these waters, ' + round(4), { intent_kind: 'deny', hex: [target.q, target.r], distance: 4 }, null]);
     // Submarines patrol waters, where the side has boats: the staff gives each its station. The distance is chosen in the paper.

@@ -1,0 +1,333 @@
+# Scenario 143: an operation.
+#
+# Decision 0248, step 2 (rules 12 to 23): the operation. One order that holds
+# four others on the ground of scenario 142, with a second place: take the
+# place at B at once; keep base 2 supplied after B is taken; take the place at
+# C after the supply of base 2 has met its floor; keep base 4 supplied after C
+# is taken. The commander lets it go once and each order begins when its
+# condition is met.
+#
+# The map is scenario 27's: A at (0,0), port size 5; B at (4,0), 160 nm from
+# A, and C at (0,6), 240 nm from A, each with port size 0. Allied base 1 at A
+# has 1,000 t of supply and no fuel to give. Japanese base 2, an airfield, at
+# B and Japanese base 4, an anchorage, at C have no gun, no aircraft, no man
+# and no stock, and are on the Allied map. Stopped in port at A with nothing
+# aboard: task force 1, two placeholder troop transports (ships 1 and 2);
+# task force 3, one placeholder cargo ship (ship 4); task force 5, one
+# placeholder troop transport (ship 5); task force 6, one placeholder cargo
+# ship (ship 6). Units 1, 2 and 3, Allied fighting units of 600 men, are
+# ashore at A. No base has a reserve. The Allied side holds no contact and no
+# estimate. The Allied side's list of names for its operations is
+# "Placeholder Anvil", then "Placeholder Bellows".
+#
+# On day 1 the commander states intent 1, an operation named "Placeholder
+# Anvil", and writes four orders under it: intent 2, take the place at B, with
+# task force 1, units 1 and 2 and base 1 as the source; intent 3, keep base 2
+# supplied at 3 days with a run every 6, with task force 3 and base 1, after
+# intent 2; intent 4, take the place at C, with task force 5, unit 3 and base
+# 1, after intent 3; intent 5, keep base 4 supplied at 20 days with a run
+# every 6, with task force 6 and base 1, after intent 4. He gives leave to
+# prepare and to launch, which lets the operation go on day 1. The game is 14
+# days. There is no Japanese man, so no die is rolled.
+#
+# The hand calculation is in tests/scenario_143_an_operation.rs. The test runs
+# this file on the frozen step 1 figures with scenario 69's ground figures,
+# preparation_per_day 100, which this file names. It builds its variants, the
+# four orders as roots among them, from the text of this file using the marks
+# below.
+#
+# Written before the rule is built (decision 0072): this file is in a folder
+# of its own, so no loop over data/scenarios/*.toml reads it. The kind
+# `operation`, a command's key `name` and the table `[operation_names]` are
+# decision 0248's (rules 12 and 12a) and the loader does not take them until
+# step 2 is built: until then this file does not load.
+#
+# PLACEHOLDER DATA. The bases, ships, units, figures, names and map are
+# invented.
+
+name = "Placeholder scenario 143: An operation"
+placeholder = true
+seed = 1942
+days = 14
+map = "../../map/placeholder_preparing.toml"
+ship_classes = [
+    "../../reference/ship_classes.csv",
+    "../../reference/ship_classes_placeholder_transports.csv",
+]
+port_sizes = "../../reference/port_sizes.csv"
+aircraft_types = "../../reference/aircraft_types.csv"
+search = "../../reference/search.toml"
+surface_combat = "../../reference/surface_combat.toml"
+ground = "../../reference/ground_placeholder_scenario_69.toml"
+
+# The names the Allied side's tools offer for its operations, in order
+# (decision 0248, rule 12a). Invented, in a game invented whole.
+[operation_names]
+allied = ["Placeholder Anvil", "Placeholder Bellows"]
+
+# The bases.
+[[base]]
+id = 1
+name = "Placeholder base A"
+side = "allied"
+q = 0
+r = 0
+supply_t = 1000
+fuel_t = 0
+
+[[base]]
+id = 2
+name = "Placeholder airfield B"
+side = "japanese"
+q = 4
+r = 0
+supply_t = 0
+fuel_t = 0
+
+[[base]]
+id = 4
+name = "Placeholder anchorage C"
+side = "japanese"
+q = 0
+r = 6
+supply_t = 0
+fuel_t = 0
+
+# MARK: bases
+
+# The forces, each stopped in port at base 1 with nothing aboard.
+[[task_force]]
+id = 1
+name = "Placeholder transport force 1"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 1
+name = "Placeholder troop transport 1"
+class = 10
+side = "allied"
+fuel_t = 1000
+task_force = 1
+
+[[ship]]
+id = 2
+name = "Placeholder troop transport 2"
+class = 10
+side = "allied"
+fuel_t = 1000
+task_force = 1
+
+[[task_force]]
+id = 3
+name = "Placeholder supply force 3"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 4
+name = "Placeholder cargo ship 4"
+class = 3
+side = "allied"
+fuel_t = 1000
+task_force = 3
+
+[[task_force]]
+id = 5
+name = "Placeholder transport force 5"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 5
+name = "Placeholder troop transport 5"
+class = 10
+side = "allied"
+fuel_t = 1000
+task_force = 5
+
+[[task_force]]
+id = 6
+name = "Placeholder supply force 6"
+side = "allied"
+at_base = 1
+mission = "transport"
+
+[[ship]]
+id = 6
+name = "Placeholder cargo ship 6"
+class = 3
+side = "allied"
+fuel_t = 1000
+task_force = 6
+
+# MARK: forces
+
+# The land units, ashore at A, fighting units on the defence.
+[[land_unit]]
+id = 1
+name = "Placeholder First"
+side = "allied"
+men = 600
+q = 0
+r = 0
+
+[[land_unit]]
+id = 2
+name = "Placeholder Second"
+side = "allied"
+men = 600
+q = 0
+r = 0
+
+[[land_unit]]
+id = 3
+name = "Placeholder Third"
+side = "allied"
+men = 600
+q = 0
+r = 0
+
+# MARK: units
+
+# The Allied commander's commands
+
+# Intent 1: the operation.
+# MARK: the operation
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 1
+intent_kind = "operation"
+name = "Placeholder Anvil"
+
+# MARK: its orders
+
+# Intent 2: take the place at B, at once.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 2
+parent = 1
+intent_kind = "take_place"
+hex = [4, 0]
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 2
+task_forces = [1]
+land_units = [1, 2]
+source = 1
+
+# Intent 3: keep base 2 supplied, after B is taken.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 3
+parent = 1
+intent_kind = "keep_supplied"
+base = 2
+floor_days = 3
+interval_days = 6
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 3
+task_forces = [3]
+source = 1
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "after"
+intent = 3
+other_intent = 2
+
+# Intent 4: take the place at C, after the supply of base 2 has met its
+# floor.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 4
+parent = 1
+intent_kind = "take_place"
+hex = [0, 6]
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 4
+task_forces = [5]
+land_units = [3]
+source = 1
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "after"
+intent = 4
+other_intent = 3
+
+# Intent 5: keep base 4 supplied, after C is taken.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 5
+parent = 1
+intent_kind = "keep_supplied"
+base = 4
+floor_days = 20
+interval_days = 6
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "forces"
+intent = 5
+task_forces = [6]
+source = 1
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_limit"
+limit = "after"
+intent = 5
+other_intent = 4
+
+# MARK: the leaves
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "prepare"
+given = true
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "launch"
+given = true
+
+# MARK: orders

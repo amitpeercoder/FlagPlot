@@ -317,6 +317,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             "kind = \"set_intent\"\nintent = 1\nbase = 2\nfloor_days = 10\ninterval_days = 15"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent,
             kind: IntentKind::KeepSupplied {
@@ -332,6 +333,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             "kind = \"set_intent\"\nintent = 1\nbase = 2\nfloor_days = 10"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent,
             kind: IntentKind::KeepSupplied {
@@ -389,7 +391,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 3\nintent_kind = \"ready_landing\"\ntask_force = 2\nhex = [6, 0]\nby_day = 6"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(3),
                 kind: IntentKind::ReadyLanding {
                     force: TaskForceId::new(2),
@@ -402,7 +404,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 3\nintent_kind = \"ready_landing\"\ntask_force = 2\nhex = [6, 0]"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(3),
                 kind: IntentKind::ReadyLanding {
                     force: TaskForceId::new(2),
@@ -415,7 +417,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 4\nintent_kind = \"build_up\"\nbase = 1\nwants = [\"airfield\", \"defences\"]\ndefences = 10"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(4),
                 kind: IntentKind::BuildUp {
                     base: BaseId::new(1),
@@ -428,7 +430,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 5\nintent_kind = \"take_place\"\nhex = [6, 0]\nby_day = 9"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(5),
                 kind: IntentKind::TakePlace {
                     hex: Hex::new(6, 0),
@@ -441,6 +443,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             "kind = \"set_intent\"\nintent = 5\nintent_kind = \"take_place\"\nhex = [6, 0]"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(5),
             kind: IntentKind::TakePlace {
@@ -454,7 +457,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 6\nintent_kind = \"control_island\"\nisland = 2\nby_day = 9"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(6),
                 kind: IntentKind::ControlIsland {
                     island: 2,
@@ -467,6 +470,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             "kind = \"set_intent\"\nintent = 6\nintent_kind = \"control_island\"\nisland = 2"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(6),
             kind: IntentKind::ControlIsland {
@@ -480,7 +484,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 5\nintent_kind = \"bombard\"\ntask_force = 3\ntarget = 12"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(5),
                 kind: IntentKind::Bombard {
                     force: TaskForceId::new(3),
@@ -529,6 +533,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
                 "kind = \"set_intent\"\nintent = 3\nintent_kind = \"{name}\"\nbase = 2"
             ))),
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent: IntentId::new(3),
                 kind
@@ -539,7 +544,7 @@ fn every_commander_command_loads_as_the_command_it_names() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 1\nintent_kind = \"keep_supplied\"\nbase = 2\nfloor_days = 10"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent,
                 kind: IntentKind::KeepSupplied {
                     base: BaseId::new(2),
@@ -630,7 +635,7 @@ fn a_set_intent_takes_a_parent_and_no_other_command_does() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 2\nparent = 1\nintent_kind = \"take_place\"\nhex = [6, 0]"
             )),
-            CommandKind::SetIntent {
+            CommandKind::SetIntent { name: None,
                 parent: Some(IntentId::new(1)),
                 intent: IntentId::new(2),
                 kind: IntentKind::TakePlace {
@@ -645,6 +650,7 @@ fn a_set_intent_takes_a_parent_and_no_other_command_does() {
             "kind = \"set_intent\"\nintent = 2\nintent_kind = \"take_place\"\nhex = [6, 0]"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(2),
             kind: IntentKind::TakePlace {
@@ -659,6 +665,7 @@ fn a_set_intent_takes_a_parent_and_no_other_command_does() {
             "kind = \"set_intent\"\nintent = 2\nparent = 1\nintent_kind = \"hold\"\nbase = 2"
         )),
         CommandKind::SetIntent {
+            name: None,
             parent: Some(IntentId::new(1)),
             intent: IntentId::new(2),
             kind: IntentKind::Hold {
@@ -964,7 +971,7 @@ fn the_order_to_destroy_a_force_loads_with_its_contact_and_its_distance() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 1\nintent_kind = \"destroy_force\"\ncontact = 2\ndistance = 3"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(1),
                 kind: IntentKind::DestroyForce {
                     contact: 2,
@@ -977,7 +984,7 @@ fn the_order_to_destroy_a_force_loads_with_its_contact_and_its_distance() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 1\nintent_kind = \"destroy_force\"\ncontact = 2\ndistance = 0\nsearch_only = true"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(1),
                 kind: IntentKind::DestroyForce {
                     contact: 2,
@@ -1013,7 +1020,7 @@ fn the_patrol_order_a_hold_on_a_boat_and_a_limit_naming_boats_load() {
             only(&command(
                 "kind = \"set_intent\"\nintent = 3\nintent_kind = \"patrol\"\nhex = [5, -2]\ndistance = 4"
             )),
-            CommandKind::SetIntent { parent: None,
+            CommandKind::SetIntent { name: None, parent: None,
                 intent: IntentId::new(3),
                 kind: IntentKind::Patrol {
                     hex: Hex::new(5, -2),
@@ -1121,6 +1128,7 @@ fn a_command_with_a_wrong_key_or_value_is_refused() {
     assert_eq!(
         only(&aimed("neutralise", "target = 9")),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(4),
             kind: sim_core::command::IntentKind::Neutralise {
@@ -1131,6 +1139,7 @@ fn a_command_with_a_wrong_key_or_value_is_refused() {
     assert_eq!(
         only(&aimed("raid", "base = 2\ntarget = 9")),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(4),
             kind: sim_core::command::IntentKind::Raid {
@@ -1142,6 +1151,7 @@ fn a_command_with_a_wrong_key_or_value_is_refused() {
     assert_eq!(
         only(&aimed("deny", "hex = [3, -1]\ndistance = 4")),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(4),
             kind: sim_core::command::IntentKind::Deny {
@@ -1153,6 +1163,7 @@ fn a_command_with_a_wrong_key_or_value_is_refused() {
     assert_eq!(
         only(&aimed("strike_ships", "base = 2")),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(4),
             kind: sim_core::command::IntentKind::StrikeShips {
@@ -1163,6 +1174,7 @@ fn a_command_with_a_wrong_key_or_value_is_refused() {
     assert_eq!(
         only(&aimed("search_waters", "base = 2")),
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(4),
             kind: sim_core::command::IntentKind::SearchWaters {
