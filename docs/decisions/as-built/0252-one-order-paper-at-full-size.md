@@ -598,3 +598,28 @@ Read at the manager's merge of `main`: the developer's three commits against J1 
 Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; a touch at once after a card closes; Escape from the keyboard itself (it was sent by script). Once, after a window was made narrow, the table lay right of the middle and was cut at the edge, and it was not seen again. These go to a tester with stage 6, which opens the same papers.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2127 checks)".
+
+## Stage 6: every order to the staff on the paper, as planned (Dec 1, 2026)
+
+Written by the architect with the statements, before any code: V1 to V13 in `every_order_has_a_paper` in `table/check_screen.py`, with notes of that day in `the_paper_reads_as_the_order` (A9), `the_face_and_the_fold` (B5), `one_paper_for_every_order` (Q3) and `the_paper_at_three_sizes` (T4). Class 2, the table alone; no crate changes. The designer's answer to question 2 is its leave: an order against an enemy force opens the paper.
+
+Three things settled from the code before the statements:
+
+1. **`preview` takes an order against a contact.** Tried through a bridge on the Eastern Solomons: `set_intent` of `destroy_force`, with `search_only` and without, is read as any order; for a contact not held it answers "refused", "contact N is not held: the commander's picture holds no contact of that number". So no mend to a crate is needed, and a contact lost while the paper is open is a reading refused, said in the page's own words for it, "We no longer hold the report of the force." A preview of a contact that is held was not made, since the game tried held none: it is the developer's first job, and the stage stops if the staff's reading of one has no tree.
+2. **The force of a carrier's or a station order is a blank of THE ORDER,** in the one form of a line and registered for the list and the chart as any line that takes one. It is the order's own key and no limit, so it is not in FORCES. The card offers each kind once, "Operate carriers from here" and "Station a surface force here", and the heading says the kind and the waters.
+3. **A station order has a left column** once its force is a line of THE ORDER, and is no longer one column at a wide window.
+
+What else is settled:
+
+- **A contact's card keeps its two buttons and their words;** the choice of the distance leaves the card for the paper, where it is "Round the force", within 80 or 160 miles.
+- **The strip of a contact says what its card says** (how many ships, what the heaviest was taken for, how old the report is) and nothing more of the enemy.
+- **The heading of an order against a contact has no distance,** which is a blank; signed, the order is said with it, by the function that says it now. It is the difference a deny has (row 88 of `docs/rules/differences.md`), the table's own, and takes no row.
+- **What is signed is one approval of a reading,** as every order to the staff; with nothing set on the paper, what is queued is the command the card's button sent.
+
+The checks the record named for this stage that quote the card's buttons or open one of these orders by its button (`orders_on_the_card`, `follow_code`, `a_force_ordered`, `a_force_followed_through_a_bridge`, `a_refusal_at_dusk_through_a_bridge`, `the_empty_floor`, `the_orders_of_rung_three`, `the_staffs_reading`, `the_limits_on_the_paper`) are restated by the developer in quotation and in how they open the order, and listed here; what each holds of what reaches the engine is not changed.
+
+### What is judged by eye in stage 6
+
+**First, before any code:** through a bridge, a game in which the seat holds a contact (the check's own, `a_force_followed_through_a_bridge`, has one): `preview` of `destroy_force` and of the shadow for that contact, and what `with_change` holds (a tree, what it would hand in, its reason). If it holds no tree, stop and report.
+
+**Then, at 1440, 1160, 760 and 400 px, with pictures saved as files:** a contact's card with its two buttons and no distance; the paper of DESTROY THIS FORCE (the strip, Round the force, FORCES unanswered, LIMITS, the reading) and of SHADOW IT; a force named from the chart for it; signed, and its line under SIGNED and YOUR ORDERS as before; a contact lost: an order drafted on a contact, the clock run until it is lost with the draft torn up and drafted again from a card that no longer offers it, and, where the game lets a paper stay open, the refusal's words; a card of open water with "Operate carriers from here" and "Station a surface force here" once each on the 39 days; the carrier's paper with the three likeliest forces, one named from the row, from the list and from the chart; a station order in two columns at 1440; each signed, with what is queued read from SIGNED.

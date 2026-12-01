@@ -348,6 +348,14 @@ def the_paper_reads_as_the_order():
         waters about 9\u00b026\u2032S 160\u00b002\u2032E".
         e = ['Station Task Force 44 here', {intent_kind: 'stand_at', task_force: 44}]: "Station Task Force 44 in the waters about
         9\u00b026\u2032S 160\u00b002\u2032E".
+        (Amended Dec 1, 2026, decision 0252, stage 6: the last two headings are ended. The card offers a carrier's and a station order once each, and
+        the force is a blank of the paper: e = ['Operate carriers from here', {intent_kind: 'operate_carriers'}] gives "Operate
+        carriers from the waters about 9\u00b026\u2032S 160\u00b002\u2032E", and e = ['Station a surface force here', {intent_kind:
+        'stand_at'}] gives "Station a surface force in the waters about 9\u00b026\u2032S 160\u00b002\u2032E". And two headings are
+        new, of an order against a contact, whose target is {kind: 'contact', name: 'the enemy force', q, r}: e = ['DESTROY THIS
+        FORCE', {intent_kind: 'destroy_force', search_only: false}] gives "Destroy the enemy force reported at " and the place as
+        `hexWords` says it; with search_only true, "Shadow the enemy force reported at " and the place. V3 and V9 of
+        `every_order_has_a_paper`.)
     A10. No heading holds the word "Placeholder", "it" as a word by itself, "these waters" or "here".
     A11. In the page's text: `openDraft` sets `$('p-title').textContent = draftHeading(` once; for a unit's paper `openPaper` puts the
         unit's link in the heading, `$('p-title').appendChild(refTo(o.unit, o.name))`; for a change of limits and a give-back the
@@ -506,6 +514,9 @@ def the_face_and_the_fold():
         ship, ['ships']; with a task force named and source 1, []; with ship 1 and source 1, []. With ships.mode 'only' and nothing
         named it still holds 'ships'. For every other kind of B3 with a new model it is [].
         (Amended, E4: for every other kind with a new model it is the forces lines it offers and its source, in the order of the face.)
+        (Amended Dec 1, 2026, decision 0252, stage 6: `missing` takes a fourth argument, the force of the draft, and for 'operate_carriers' and
+        'stand_at' it gives ['force'] first where that is null: V9 of `every_order_has_a_paper`. For every other kind it is as it
+        was whatever the fourth argument.)
     B6. `sourceChoices(kind, bases, place)`, the bases a source may be chosen from, as [number as a string, name]: with bases 1
         "Saltmere", 2 "Thornwick" and 3 "Lunga", for 'keep_supplied' at place 2 it is [['1', 'Saltmere'], ['3', 'Lunga']] (the place
         itself is not offered); for 'hold' at place 2 it is all three, in that order.
@@ -1189,6 +1200,8 @@ def one_paper_for_every_order():
         was); a direct order has THE ORDER, WHAT IT DOES and IN WHOSE HANDS and neither FORCES, YOUR PLAN nor LIMITS.
 
     The strip.
+        (Amended Dec 1, 2026, decision 0252, stage 6: a station order and a carrier's order have THE ORDER, which holds the blank of their force, and
+        an order against a contact has it for the distance round the force: V4 and V9 of `every_order_has_a_paper`.)
     Q4. `stripWords(t)`, a new pure function beside the limits model, gives the strip's pieces as a list of strings, run in node
         with the page's own `commas`, `dayCount`, `aboutTons` and `daysOld` beside it:
         - {kind: 'own', men: 1000, supply_t: '25', dos: {days: '5', planned_use_t: '5'}} is ["1,000 men", "25 t of supply",
@@ -1519,6 +1532,8 @@ def the_paper_at_three_sizes():
         the right) are `single`; a supply order, a hold, a cover, a patrol, a change of a narrowing limit and each direct order are
         not. (Mended by the architect on reading the build, Nov 30, 2026: the statement first counted the left column alone; with the reading out of the right column a
         paper can have nothing there.)
+        (Amended Dec 1, 2026, decision 0252, stage 6: a station order has its force in its left column and is no longer `single`: V9 of
+        `every_order_has_a_paper`.)
     T5. Between 760 px and 1159 px, and for a `single` paper, nothing of this stage applies: the paper is 400 px in one column by
         `.order`'s own rule, as A14 has it.
 
@@ -3233,6 +3248,88 @@ function main() {
     # J13: nothing at size
     check("litPlaces(" not in one("startPlace") and "litPlaces(" not in one("placeSync") and "items(" not in one("startPlace"),
           "J13: a place is one touch: no list of places is made to begin or draw it")
+
+
+def every_order_has_a_paper():
+    """Decision 0252, stage 6: every order to the staff is given on the paper (rule 5). An order against an enemy force, which was
+    signed from the contact's card, opens the paper as every order does and is read by the staff before it is signed; and a
+    carrier's order and a station order are offered once each on a card, with the force a blank of the paper. By the page's text
+    and by the page's own functions run in node. Written by the architect before the build; the words and figures here are his
+    and are changed by nobody else. What reaches the engine for each of these orders is what reached it.
+
+    Found before the statements were written, through a bridge on the Eastern Solomons: `preview` takes `set_intent` of
+    `destroy_force`, with `search_only` or without, as it takes any order, and where the contact is not held answers `status`
+    "refused" with the reason "contact N is not held: the commander's picture holds no contact of that number". No crate changes.
+    A preview of a contact that is held was not made (the game tried held none); V7 is the stop for it.
+
+    Every word a player reads that this stage adds: "Round the force" (V4); "The force", "No force named yet." and "a force" in
+    what is not yet given (V9, V10); "Operate carriers from here" and "Station a surface force here" on a card (V9); and the
+    headings of V3 and V9. Words that go: a card's button for each force, "Operate Task Force 17 from here" and "Station Task Force
+    44 here"; and the two sentences said when an order against a force was signed from its card, "Signed: destroy the enemy
+    force. The staff takes it up at 1800." and "Signed: shadow the enemy force. The staff takes it up at 1800." (an order signed
+    on the paper is said as every order is).
+
+    An order against a contact.
+    V1. The card of a contact the seat holds, where no order holds that contact, has the two buttons it had, DESTROY THIS FORCE and
+        SHADOW IT, in that order, and no choice of the distance beside them. Each opens the order paper: `openPaper('staff',
+        {target, first})` with the target {kind: 'contact', contact: the contact as the seat holds it, name: 'the enemy force', q,
+        r: its place}, `first` 0 for destroy and 1 for shadow. `followOffer` calls no `act(`, and the page's text holds neither
+        of the two sentences that go. Where an order holds the contact the card says it and links it, as it did.
+    V2. `ends(target)` for a target of the kind 'contact' is exactly two entries: ['DESTROY THIS FORCE', {intent_kind:
+        'destroy_force', contact: N, distance: 2, search_only: false}] and ['SHADOW IT', the same with search_only true], N the
+        contact's number. For every other target it gives no entry of that kind.
+    V3. The heading is A9's as amended: "Destroy the enemy force reported at " or "Shadow the enemy force reported at " and the
+        place. It has no distance: the distance is a blank. The head line is "ORDER TO THE STAFF · DRAFT".
+    V4. THE ORDER holds one row, `<div class="frow" id="o-follow" hidden>`: the label "Round the force" and two choices of which one
+        is chosen, `o-follow-2` and `o-follow-4`, whose words are `round(2)` and `round(4)` ("within 80 miles", "within 160 miles"
+        on a chart of 40 miles to the hex), 2 chosen when the paper opens. It is shown for an order against a contact and for no
+        other. The choice is the order's `distance`; a change of it asks the staff again.
+    V5. FORCES and LIMITS are the limits model's for 'destroy_force', which is not changed: ships and forces and air groups, each
+        unanswered and answered as decision 0245 has it, from the paper, the list or the chart; then the risk, and the row of
+        rank.
+    V6. The strip, for a contact: `stripWords({kind: 'contact', ships: 3, taken: 'heavy_cruiser', age_pulses: 2})` is ["3 ships",
+        "heaviest seen heavy cruiser", "Report 2 pulses old"]; ({kind: 'contact', ships: 1, taken: 'destroyer', age_pulses: 0}) is
+        ["1 ship", "taken for destroyer", "Reported this pulse"]; with no `taken` the second piece is left out. They are the
+        words of the contact's card (Reported, Taken for or Heaviest seen, Age), from the contact as the seat's `list_contacts`
+        gives it, and nothing else of the enemy is said: no miles, no name, no class.
+    V7. The staff reads it before it is signed, as every order: `askPreview` sends `command: 'set_intent'` with the end's keys and
+        the distance chosen, and the limits the paper sets; SIGN AND SEND is one `approve` of that reading (`signStaff`), and DRY RUN
+        is offered where the game has a trial. With every forces line left to the staff and the risk balanced, what is queued is
+        one `set_intent` whose `intent_kind`, `contact`, `distance` and `search_only` are what the card's button sent, and no
+        limit. On signing, `GIVEN_ON[N]` is set as the card set it ({place, distance, search_only}), so that an order refused at
+        dusk is said as it was.
+    V8. A contact lost. Where the staff's reading is refused because the contact is no longer held, the page says "The staff
+        refuses it: We no longer hold the report of the force.": `refusalWords` of "contact 7 is not held: the commander's picture
+        holds no contact of that number" is "We no longer hold the report of the force.", with no number in it. SIGN AND SEND
+        waits, as for any refusal, and the paper stays to be torn up. An order signed and refused at dusk is said as it was
+        (`refusalsAtDusk`).
+
+    A carrier's order and a station order.
+    V9. `ends(target)` for waters gives, after the patrol's entry: ['Operate carriers from here', {intent_kind: 'operate_carriers',
+        hex: [q, r]}] once, where the side has a task force whose mission is 'carrier'; and ['Station a surface force here',
+        {intent_kind: 'stand_at', hex: [q, r]}] once, where it has one whose mission is 'surface_combat'. Neither has a
+        `task_force`. The headings are A9's as amended. THE ORDER holds the blank of the force, a line in the one form (F3, K2):
+        its name is "The force"; its items are the side's task forces of that mission, by hex distance from the waters and then
+        by name, each with the facts a force has; it takes one; it shows the three likeliest, since the order cannot do without
+        it; it is answered from its rows, from the list and from the chart; and it is registered for the list as 'force'. The
+        force named is the draft's own, `draft.force`, a number or null, and is no limit. So the paper has a left column and
+        `showParts` no longer makes a station order `single`.
+    V10. What the order needs: `missing(kind, lim, floor, force)` gives 'force' first for those two kinds while `draft.force` is
+        null; beside the empty blank the paper says "No force named yet." (`need-force`); `needsWords` says it as "a force"
+        ("Not yet given: a force."); and the staff is not asked and SIGN AND SEND waits until it is named. Named, `askPreview` sends
+        `task_force: draft.force` with the end's keys, as the card's button sent it: an order to operate Task Force 17 from a hex
+        sends {intent_kind: 'operate_carriers', task_force: 17, hex: [q, r]} and its limits, key for key as before.
+    V11. A change of the force is a change of the draft through `draftSet`, with the scope 'order': it draws THE ORDER and what is
+        not yet given, and asks the staff. The line's `set` is that call (G1, G7).
+    V12. An order of either kind that is in force at those waters is said on the card as it was, a line for each with its link,
+        and the kind is still offered, for another force.
+
+    What does not change.
+    V13. `LIMITS_OFFERED`; `sayIntent` and `destroyOrderWords`, which say an order once signed; what the staff does with any of
+        these orders; the orders the other kinds of card offer; a contact's card but for V1; SIGNED, YOUR ORDERS and the plan's
+        paper; no tool is asked anything new, and no crate changes."""
+    print("-- every order has a paper: an order against a contact, a carrier's order and a station order", flush=True)
+    check(False, "every_order_has_a_paper: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -9067,6 +9164,7 @@ def main():
     a_read_that_fails()
     choosing_on_the_chart()
     one_way_to_pick()
+    every_order_has_a_paper()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
