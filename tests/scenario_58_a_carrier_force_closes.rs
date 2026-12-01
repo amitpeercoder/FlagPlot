@@ -79,9 +79,13 @@
 //! ## Day 2
 //!
 //! The side holds no contact: there is nothing in reach and nothing to
-//! close on, and she goes back to her hex. (0,0) is 240 nm: full speed again, which she has. Two
-//! orders: the force's route to (0,0); and group 2's arc, the whole
-//! circle, there being no threat. She arrives at hour 32 and stops.
+//! close on, and she goes back to her hex. This is no chase, so she goes at
+//! cruise (decision 0247): 240 nm at 16 kn is 15 hours, more than the night.
+//! She is at full speed from the chase, so the staff gives three orders: her
+//! speed to cruise; the route to (0,0); and group 2's arc, the whole circle,
+//! there being no threat. She arrives at (0,0) at hour 39 (D2 09:00): 240 nm
+//! at 16 kn, 15 hours from hour 24; at the start of the morning of day 2 she
+//! is at (1,0). She stops.
 //!
 //! ## Day 3
 //!
@@ -89,10 +93,12 @@
 //!
 //! ## At the end
 //!
-//! One strike of 10. Fourteen staff orders: 12, 2 and 0. The force is at
-//! (0,0), stopped, having steamed 480 nm at 30 kn. Her fuel is not
-//! asserted as a number: the test asserts that she burnt what a force of
-//! the same ship ordered over the same two passages at full speed burns.
+//! One strike of 10. Fifteen staff orders: 12, 3 and 0. The force is at
+//! (0,0), stopped, having steamed 240 nm at 30 kn and 240 nm at 16 kn, and
+//! she ends at cruise speed. Her fuel is 3000 - 240 x 1.171875 - 240 x
+//! 0.333333 = 2638.75 t, and the test asserts that she burnt what a force
+//! of the same ship ordered over the same two passages, out at full speed
+//! and back at cruise, burns.
 //!
 //! # Properties
 //!
@@ -107,8 +113,10 @@
 //!   day 2 the contact is still held, at age 3, and is in reach from
 //!   (6,0), 240 nm: she stays, and the staff gives no order. The contact
 //!   is dropped at the end of the morning of day 2, at 5 pulses. On day 3
-//!   she holds none and goes back: two orders, the route to (0,0) and
-//!   group 2's arc, the whole circle. She arrives at hour 56.
+//!   she holds none and goes back, at cruise, being at full speed from the
+//!   chase: three orders, her speed to cruise, the route to (0,0) and
+//!   group 2's arc, the whole circle. She arrives at hour 63, in the
+//!   morning; at the start of that morning she is at (1,0).
 //! - **Preserve the force.** She does not close and is given no route or
 //!   speed, and the reason says preserve the force closes on nothing.
 //! - **A kind it does not close on.** With the contact a cruiser: at
@@ -133,10 +141,10 @@
 //!   reach. With a destroyer at (5,0) and the carrier at (12,0): at press
 //!   she closes on the carrier, to (6,0).
 //! - **Speed alone.** With no contact and the commander stating "operate
-//!   task force 1 from (6,0)": at balanced she is ordered to full speed
-//!   and arrives at hour 8; at preserve the force she is given no speed
-//!   order and arrives at hour 15, in the morning. With the hex (2,0), 80
-//!   nm, she goes at cruise at every risk and arrives at hour 5.
+//!   task force 1 from (6,0)": the passage is no chase, so at every risk
+//!   she is given a route and no speed order, goes at cruise and arrives at
+//!   hour 15, in the morning (at the start of the morning she is at (5,0)).
+//!   With the hex (2,0), 80 nm, she arrives at hour 5.
 //! - A held force is left alone; the same start gives the same orders; two
 //!   worlds that differ only in what the Allied side cannot see give the
 //!   same orders and reasons.
@@ -567,11 +575,15 @@ fn day_2_sends_her_back_and_day_3_has_no_order() {
     let played = play(&text());
     assert_eq!(
         played.orders(2),
-        vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+        vec![
+            Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+            Given::Force(1, route(&[(0, 0)])),
+            Given::Air(2, arc(0, 0))
+        ]
     );
     assert!(played.orders(3).is_empty(), "{:?}", played.orders(3));
-    assert_eq!(played.order_count(), vec![12, 2, 0]);
-    assert_eq!(played.all_orders().len(), 14);
+    assert_eq!(played.order_count(), vec![12, 3, 0]);
+    assert_eq!(played.all_orders().len(), 15);
     for (_, o) in played.all_orders() {
         assert_eq!(o.intent, intent(1));
     }
@@ -611,7 +623,7 @@ fn the_morning_of_day_1_sends_group_3s_10_at_the_contact_and_nothing_else_is_lau
 }
 
 #[test]
-fn she_reaches_6_0_at_hour_8_and_0_0_at_hour_32_and_stops() {
+fn she_reaches_6_0_at_hour_8_and_0_0_at_hour_39_and_stops() {
     let played = play(&text());
     played.nothing_refused();
     let arrivals: Vec<(Hex, Fixed)> = played
@@ -624,17 +636,17 @@ fn she_reaches_6_0_at_hour_8_and_0_0_at_hour_32_and_stops() {
             _ => unreachable!(),
         })
         .collect();
-    assert_eq!(arrivals, vec![(hex(6, 0), n(8)), (hex(0, 0), n(32))]);
+    assert_eq!(arrivals, vec![(hex(6, 0), n(8)), (hex(0, 0), n(39))]);
     let at = force_by_moment(&text());
     assert_eq!(at["1 Morning"], hex(6, 0));
     assert_eq!(at["1 Afternoon"], hex(6, 0));
     assert_eq!(at["2 Night"], hex(6, 0));
-    assert_eq!(at["2 Morning"], hex(0, 0));
+    assert_eq!(at["2 Morning"], hex(1, 0));
     assert_eq!(at["3 Night"], hex(0, 0));
     let f = played.force_at_end();
     assert_eq!(f.position(), hex(0, 0));
     assert_eq!(f.toward_hex, None);
-    assert_eq!(f.speed, SpeedSetting::Full);
+    assert_eq!(f.speed, SpeedSetting::Cruise);
     // Stopped: her route is done and she is neither under way nor halted.
     assert_eq!(f.route.next_index, f.route.waypoints.len(), "{:?}", f.route);
     assert!(
@@ -655,7 +667,7 @@ fn she_burns_what_the_same_ship_ordered_over_the_same_passages_burns() {
     let plain = format!(
         "{}{}",
         &t[..at],
-        "[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"full\"\n\n[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[6, 0]]\n\n[[order]]\nday = 2\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[0, 0]]\n"
+        "[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"full\"\n\n[[order]]\nday = 1\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[6, 0]]\n\n[[order]]\nday = 2\nside = \"allied\"\ntask_force = 1\nkind = \"set_speed\"\nspeed = \"cruise\"\n\n[[order]]\nday = 2\nside = \"allied\"\ntask_force = 1\nkind = \"set_route\"\nwaypoints = [[0, 0]]\n"
     );
     let by_orders = play(&plain);
     by_orders.nothing_refused();
@@ -663,7 +675,7 @@ fn she_burns_what_the_same_ship_ordered_over_the_same_passages_burns() {
     let a = by_staff.truth.last().expect("a state").ships[&ship(1)].fuel_t;
     let b = by_orders.truth.last().expect("a state").ships[&ship(1)].fuel_t;
     assert_eq!(a, b);
-    assert!(a < n(3000), "{a}");
+    assert_eq!(a, fx("2638.75"));
 }
 
 #[test]
@@ -727,17 +739,21 @@ fn balanced_closes_with_ten_orders_launches_nothing_stays_and_goes_back_on_day_3
     assert!(played.orders(2).is_empty(), "{:?}", played.orders(2));
     assert_eq!(
         played.orders(3),
-        vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+        vec![
+            Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+            Given::Force(1, route(&[(0, 0)])),
+            Given::Air(2, arc(0, 0))
+        ]
     );
-    assert_eq!(played.order_count(), vec![10, 0, 2]);
+    assert_eq!(played.order_count(), vec![10, 0, 3]);
     assert_eq!(played.force_at_end().position(), hex(0, 0));
     assert_eq!(played.force_at_end().toward_hex, None);
     let at = force_by_moment(&without_risk(&text()));
     assert_eq!(at["1 Morning"], hex(6, 0));
-    assert_eq!(at["3 Morning"], hex(0, 0));
+    assert_eq!(at["3 Morning"], hex(1, 0));
     assert_eq!(
         arrivals(&played),
-        vec![(hex(6, 0), n(8)), (hex(0, 0), n(56))]
+        vec![(hex(6, 0), n(8)), (hex(0, 0), n(63))]
     );
     // On day 2 the contact is held at age 3, 240 nm from (6,0): she stays.
     assert!(
@@ -982,26 +998,33 @@ fn commander_hex(text: &str, q: i32) -> String {
 }
 
 #[test]
-fn speed_alone_at_balanced_a_distant_hex_is_gone_to_at_full_speed_and_reached_at_hour_8() {
+fn speed_alone_at_balanced_a_distant_hex_is_gone_to_at_cruise_and_reached_at_hour_15() {
     let t = commander_hex(&without_risk(&text()), 6);
     let played = play(&t);
     played.nothing_refused();
     let orders = played.orders_to_force(1, 1);
-    assert!(orders.contains(&TaskForceOrder::SetSpeed(SpeedSetting::Full)));
+    assert!(!orders
+        .iter()
+        .any(|o| matches!(o, TaskForceOrder::SetSpeed(_))));
     assert!(orders.contains(&route(&[(6, 0)])));
     let at = force_by_moment(&t);
-    assert_eq!(at["1 Morning"], hex(6, 0));
-    assert_eq!(arrivals(&played), vec![(hex(6, 0), n(8))]);
+    assert_eq!(at["1 Morning"], hex(5, 0));
+    assert_eq!(arrivals(&played), vec![(hex(6, 0), n(15))]);
 }
 
 #[test]
-fn speed_alone_at_press_a_distant_hex_is_gone_to_at_full_speed() {
-    let played = play(&commander_hex(&text(), 6));
+fn speed_alone_at_press_a_distant_hex_is_gone_to_at_cruise_and_reached_at_hour_15() {
+    let t = commander_hex(&text(), 6);
+    let played = play(&t);
     played.nothing_refused();
     let orders = played.orders_to_force(1, 1);
-    assert!(orders.contains(&TaskForceOrder::SetSpeed(SpeedSetting::Full)));
+    assert!(!orders
+        .iter()
+        .any(|o| matches!(o, TaskForceOrder::SetSpeed(_))));
     assert!(orders.contains(&route(&[(6, 0)])));
-    assert_eq!(arrivals(&played), vec![(hex(6, 0), n(8))]);
+    let at = force_by_moment(&t);
+    assert_eq!(at["1 Morning"], hex(5, 0));
+    assert_eq!(arrivals(&played), vec![(hex(6, 0), n(15))]);
 }
 
 #[test]

@@ -457,7 +457,17 @@ use sim_core::view::SideView;
 /// an order under it is served by are its plan's, and an order is a tree of its
 /// own. It gives the orders `supply-63` gave to a side with no operation, no
 /// wait on a supply or a hold and no commander's supply of a base not its own.
-pub const DOCTRINE_VERSION: &str = "supply-64";
+/// `supply-65` adds decision 0247: the staff steams at cruise unless it
+/// chases, and a force whose fuel does not cover its passage does not go. It
+/// gives the orders `supply-64` gave to a side whose staff never sent a
+/// carrier force or a force with no home port over more than a night's
+/// cruise.
+/// `supply-66` adds decision 0250: while the picture of its command holds no
+/// contact believed a carrier, a carrier force searches the half circle about
+/// the middle of its narrow arc. It gives the orders `supply-65` gave to a
+/// side whose carrier forces held a carrier contact, or whose arc was already
+/// a half circle or more.
+pub const DOCTRINE_VERSION: &str = "supply-66";
 
 /// The staff: the doctrine for keeping a base supplied (stage 1) and, after
 /// it, the air doctrine for holding a place and covering a base from the air

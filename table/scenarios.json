@@ -133,9 +133,9 @@
       "id": "coral-sea",
       "map": "data/map/south_pacific.csv",
       "name": "The Coral Sea",
-      "dates": "6 to 10 May 1942",
-      "days": 5,
-      "start": "1942-05-06",
+      "dates": "5 to 10 May 1942",
+      "days": 6,
+      "start": "1942-05-05",
       "lines": [
         "Two American carriers and a cruiser group meet two Japanese fleet carriers and a light carrier in the Coral Sea, while a Japanese convoy makes for Port Moresby with the men to take it.",
         "Each side has an oiler with its carriers: the Neosho for the Allied side, the Toho Maru for the Japanese.",

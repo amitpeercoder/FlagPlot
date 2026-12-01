@@ -42,10 +42,10 @@ use sim_core::refdata::ShipKind;
 use sim_core::state::{AirGroupLocation, TaskForce};
 
 use crate::air::Day;
-use crate::carrier::{speed_for, CLOSE_MAX_AGE};
+use crate::carrier::CLOSE_MAX_AGE;
 use crate::neutralise::bomber_reach;
 use crate::reasons::{base_words, force_held_words, serving, waters_words};
-use crate::stand::{afloat, home_of, hours_to, margin, stopped, THREAT_HEXES};
+use crate::stand::{afloat, home_of, margin, stopped, THREAT_HEXES};
 use crate::turn_back::DANGER_HEXES;
 
 // ---------------------------------------------------------------------------
@@ -785,6 +785,12 @@ impl Day<'_, '_> {
         let home = home_of(self.view, force).map(|(b, _)| b);
         let home_hex = home.and_then(|b| self.view.bases().find(|x| x.id == b).map(|x| x.hex));
         let home_field = home_hex.map(|h| self.view.sea_distances_to(h));
+        // With no home port, the bases that would fuel it (decision 0247, 4).
+        let fuel_fields = if home.is_none() {
+            self.fuel_fields()
+        } else {
+            Vec::new()
+        };
         let full = self.weighed_full(force);
         let mut first_short: Option<(Hex, FuelRead)> = None;
         let mut chosen: Option<(Candidate, FuelRead)> = None;
@@ -800,6 +806,7 @@ impl Day<'_, '_> {
                 risk,
                 home.zip(home_hex),
                 home_field.as_ref(),
+                &fuel_fields,
                 full,
             );
             if read.in_fuel {
@@ -976,16 +983,6 @@ impl Day<'_, '_> {
                 ),
             });
         }
-        if home.is_none() {
-            cautions.push(Caution {
-                kind: CautionKind::FuelNotMeasured,
-                of: Some(EntityRef::TaskForce(id)),
-                hex: None,
-                words: format!(
-                    "{id} has no home port the staff knows, so its fuel was not measured"
-                ),
-            });
-        }
         Ok(Chosen {
             hex: station.hex,
             words,
@@ -1010,9 +1007,12 @@ impl Day<'_, '_> {
         })
     }
 
-    /// Rule 11: the fuel of the passage to `to` at the carrier doctrine's
-    /// speed and from it home at cruise, times the margin of the risk, for
-    /// every ship of the force.
+    /// Rule 11: the fuel of the passage to `to` at cruise (decision 0247, 1)
+    /// and from it home at cruise, times the margin of the risk, for every
+    /// ship of the force. With no home port, the passage out and on to the
+    /// nearest of `fuel_fields`' bases, or with none a quarter of capacity
+    /// beyond the passage (decision 0247, 4).
+    #[allow(clippy::too_many_arguments)]
     fn fuel_for(
         &self,
         force: &TaskForce,
@@ -1020,22 +1020,16 @@ impl Day<'_, '_> {
         risk: Risk,
         home: Option<(sim_core::ids::BaseId, Hex)>,
         home_field: Option<&BTreeMap<Hex, u32>>,
+        fuel_fields: &[FuelField],
         full: bool,
     ) -> FuelRead {
         let id = force.id;
-        if home.is_none() {
-            return no_home_read(id);
-        }
         let here = force.position();
-        // The passage out (decision 0130, 1, as the carrier doctrine sails).
+        // The passage out (decision 0247, 1): at cruise.
         let (out_nm, knots, speed) = if to == here && stopped(force) {
             (Fixed::ZERO, Fixed::ZERO, SpeedSetting::Cruise)
         } else {
-            let speed = if risk == Risk::Preserve {
-                SpeedSetting::Cruise
-            } else {
-                speed_for(risk, hours_to(self.view, id, to, SpeedSetting::Cruise))
-            };
+            let speed = SpeedSetting::Cruise;
             match self.view.forecast_route(id, &[to], Some(speed)) {
                 Some(f) if f.refusal.is_none() => (f.route_nm, f.speed_kn, speed),
                 _ => {
@@ -1047,6 +1041,19 @@ impl Day<'_, '_> {
                 }
             }
         };
+        if home.is_none() {
+            let nearest = self.nearest_fuel_field(fuel_fields, to);
+            return self.fuel_read(
+                force,
+                to,
+                (out_nm, knots, speed),
+                risk,
+                nearest.map(|f| (f.base, f.hex)),
+                nearest.map(|f| &f.field),
+                full,
+                true,
+            );
+        }
         self.fuel_read(
             force,
             to,
@@ -1055,7 +1062,40 @@ impl Day<'_, '_> {
             home,
             home_field,
             full,
+            false,
         )
+    }
+
+    /// The bases of the side that hold fuel above their reserve and fuel a
+    /// ship, each with the sea distances to it (decision 0247, 4).
+    pub(crate) fn fuel_fields(&self) -> Vec<FuelField> {
+        self.view
+            .bases()
+            .filter(|b| b.fuel_t > b.fuel_reserve_t && crate::stand::fuels_at(self.view, b.hex))
+            .map(|b| FuelField {
+                base: b.id,
+                hex: b.hex,
+                field: self.view.sea_distances_to(b.hex),
+            })
+            .collect()
+    }
+
+    /// The base among `fields` nearest `to` by the miles the engine charges,
+    /// the lower number on a tie.
+    pub(crate) fn nearest_fuel_field<'f>(
+        &self,
+        fields: &'f [FuelField],
+        to: Hex,
+    ) -> Option<&'f FuelField> {
+        fields
+            .iter()
+            .filter_map(|f| {
+                self.view
+                    .sea_charged_nm_in(&f.field, to, f.hex)
+                    .map(|nm| (nm, f.base, f))
+            })
+            .min_by_key(|(nm, base, _)| (*nm, *base))
+            .map(|(_, _, f)| f)
     }
 
     /// Rule 11 on a passage out already measured, `out` its charged miles,
@@ -1071,23 +1111,32 @@ impl Day<'_, '_> {
         home: Option<(sim_core::ids::BaseId, Hex)>,
         home_field: Option<&BTreeMap<Hex, u32>>,
         full: bool,
+        on_to_base: bool,
     ) -> FuelRead {
         let id = force.id;
         let (out_nm, knots, speed) = out;
-        let Some((home, home_hex)) = home else {
-            return no_home_read(id);
-        };
-        let home_text = base_words(self.view, home);
         let refused = |words: String| FuelRead {
             in_fuel: false,
             words,
             short: vec![format!("{id} as a whole")],
         };
-        let Some(home_nm) = home_field
-            .and_then(|field| self.view.sea_charged_nm_in(field, to, home_hex))
-            .map(|nm| Fixed::from_int(i64::from(nm)))
-        else {
-            return refused(format!("no sea route from {to} home to {home_text}"));
+        // With neither a home port nor a base that would fuel it: the passage
+        // out and a quarter of each ship's capacity still aboard (decision
+        // 0247, 4).
+        let (home_text, home_nm, neither) = match home {
+            Some((home, home_hex)) => {
+                let Some(home_nm) = home_field
+                    .and_then(|field| self.view.sea_charged_nm_in(field, to, home_hex))
+                    .map(|nm| Fixed::from_int(i64::from(nm)))
+                else {
+                    return refused(format!(
+                        "no sea route from {to} home to {}",
+                        base_words(self.view, home)
+                    ));
+                };
+                (base_words(self.view, home), home_nm, false)
+            }
+            None => (String::new(), Fixed::ZERO, true),
         };
         let m = margin(risk);
         let mut lines: Vec<String> = Vec::new();
@@ -1104,15 +1153,28 @@ impl Day<'_, '_> {
             };
             let out = crate::night::burn_of(self.view, ship, out_nm, knots).unwrap_or(Fixed::ZERO);
             let back = home_nm.mul_div(class.fuel_capacity_t, class.endurance_nm);
-            let need = (out + back) * m;
+            let quarter = if neither {
+                class.fuel_capacity_t / Fixed::from_int(4)
+            } else {
+                Fixed::ZERO
+            };
+            let need = (out + back) * m + quarter;
             let aboard = if full { capacity } else { fuel };
             if least.is_none_or(|(l, _)| aboard < l) {
                 least = Some((aboard, ship));
             }
-            lines.push(format!(
-                "{ship} needs {} t ({out} t out and {back} t home, times {m})",
-                need
-            ));
+            lines.push(if neither {
+                format!(
+                    "{ship} needs {} t ({out} t out, times {m}, and {quarter} t, a quarter of her capacity, still aboard)",
+                    need
+                )
+            } else {
+                let way = if on_to_base { "on to the base" } else { "home" };
+                format!(
+                    "{ship} needs {} t ({out} t out and {back} t {way}, times {m})",
+                    need
+                )
+            });
             if aboard < need {
                 short.push(format!("{ship}, {aboard} t aboard against {need} t needed"));
             }
@@ -1131,7 +1193,13 @@ impl Day<'_, '_> {
         FuelRead {
             in_fuel: short.is_empty(),
             words: format!(
-                "the passage out to {to}, {out_nm} nm at {speed_words}, and home to {home_text}, {home_nm} nm at cruise, times the {m} of the {} risk: {}; {aboard_words}",
+                "the passage out to {to}, {out_nm} nm at {speed_words}, {}, times the {m} of the {} risk: {}; {aboard_words}",
+                if neither {
+                    "with no home port and no base that can fuel it".to_string()
+                } else {
+                    let way = if on_to_base { "on" } else { "home" };
+                    format!("and {way} to {home_text}, {home_nm} nm at cruise")
+                },
                 risk.name(),
                 lines.join(", ")
             ),
@@ -1272,17 +1340,16 @@ impl Day<'_, '_> {
     }
 }
 
+/// A base that would fuel a force with no home port, and the sea distances to
+/// it.
+pub(crate) struct FuelField {
+    pub(crate) base: sim_core::ids::BaseId,
+    pub(crate) hex: Hex,
+    pub(crate) field: BTreeMap<Hex, u32>,
+}
+
 /// A home port and its hex.
 pub(crate) type HomePort = (sim_core::ids::BaseId, Hex);
-
-/// The fuel read of a force with no home port the staff knows (rule 11).
-fn no_home_read(id: TaskForceId) -> FuelRead {
-    FuelRead {
-        in_fuel: true,
-        words: format!("{id} has no home port the staff knows, so its fuel could not be measured against a passage home"),
-        short: Vec::new(),
-    }
-}
 
 /// The hexes of the way ahead for the coming day (rule 23): the hexes of the
 /// sea path from `here` to `station`, as many as a day at `knots` covers, and

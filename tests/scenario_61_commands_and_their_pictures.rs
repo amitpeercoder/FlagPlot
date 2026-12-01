@@ -33,9 +33,9 @@
 //! ## The game
 //!
 //! Every order, every reason, every arrival and every event is scenario
-//! 58's: twelve orders on day 1, two on day 2 and none on day 3; the
+//! 58's: twelve orders on day 1, three on day 2 and none on day 3; the
 //! force at (6,0) at hour 8; the strike of 10 in the morning of day 1,
-//! which finds nothing; the force back at (0,0) at hour 32.
+//! which finds nothing; the force back at (0,0) at hour 39.
 //!
 //! ## The pictures
 //!
@@ -66,7 +66,7 @@
 //!   events, the same orders and reasons, and the same state in every
 //!   field but the commands.
 //! - **Balanced.** The balanced property of scenario 58, with command
-//!   levels on: ten orders on day 1, none on day 2, two on day 3. Contact
+//!   levels on: ten orders on day 1, none on day 2, three on day 3. Contact
 //!   1 is in all three Allied pictures at ages 1, 2 and 3 after the three
 //!   pulses of day 1, at 4 after the night of day 2, and is dropped from
 //!   all of them at the end of the morning of day 2, at 5 pulses, in the
@@ -530,11 +530,11 @@ fn the_pictures_table_for_the_side_and_each_allied_command() {
 }
 
 #[test]
-fn the_game_is_scenario_58s_twelve_orders_two_orders_and_none() {
+fn the_game_is_scenario_58s_twelve_orders_three_orders_and_none() {
     let played = play(&text());
-    assert_eq!(played.order_count(), vec![12, 2, 0]);
+    assert_eq!(played.order_count(), vec![12, 3, 0]);
     assert_eq!(played.orders(1).len(), 12);
-    assert_eq!(played.orders(2).len(), 2);
+    assert_eq!(played.orders(2).len(), 3);
     assert!(played.orders(3).is_empty());
     let refused: Vec<_> = played
         .events
@@ -565,12 +565,12 @@ fn the_game_is_scenario_58s_twelve_orders_two_orders_and_none() {
         played.arrivals(),
         vec![
             (hex(6, 0), sim_core::fixed::Fixed::from_int(8)),
-            (hex(0, 0), sim_core::fixed::Fixed::from_int(32)),
+            (hex(0, 0), sim_core::fixed::Fixed::from_int(39)),
         ]
     );
     assert_eq!(played.force_at["1 Morning"], hex(6, 0));
     assert_eq!(played.force_at["2 Night"], hex(6, 0));
-    assert_eq!(played.force_at["2 Morning"], hex(0, 0));
+    assert_eq!(played.force_at["2 Morning"], hex(1, 0));
     assert_eq!(played.force_at["3 Night"], hex(0, 0));
     // No command was added or lost.
     assert_eq!(played.commands_at_end, ALLIED_COMMANDS.to_vec());
@@ -644,7 +644,7 @@ fn without_risk(text: &str) -> String {
 #[test]
 fn balanced_keeps_contact_1_in_all_three_pictures_until_the_morning_of_day_2() {
     let played = play(&without_risk(&text()));
-    assert_eq!(played.order_count(), vec![10, 0, 2]);
+    assert_eq!(played.order_count(), vec![10, 0, 3]);
     assert!(played.launches().is_empty());
     assert_eq!(played.ends.len(), 10);
     // Start, then ages 1, 2, 3 after the three pulses of day 1, 4 after the

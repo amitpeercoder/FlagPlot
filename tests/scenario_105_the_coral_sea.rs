@@ -1,4 +1,4 @@
-//! Scenario 105: the Coral Sea, 6 to 10 May 1942, a scenario for play.
+//! Scenario 105: the Coral Sea, 5 to 10 May 1942, a scenario for play.
 //!
 //! Proves decision 0188. What follows is the architect's, written before
 //! any of the scenario is built: the forces, where they start, the
@@ -13,11 +13,11 @@
 //!
 //! # The clock and the days
 //!
-//! The game begins at 1800 on 5 May 1942. Day 1 is 6 May and day 5 is 10
+//! The game begins at 1800 on 4 May 1942. Day 1 is 5 May and day 6 is 10
 //! May. Times are zone -11, the clock of the analysis of 1947.
 //!
-//! 1. The scenario has `days = 5`, and its header says the game begins at
-//!    1800 on 5 May 1942 and that day 1 is 6 May. (A scenario file has no
+//! 1. The scenario has `days = 6`, and its header says the game begins at
+//!    1800 on 4 May 1942 and that day 1 is 5 May. (A scenario file has no
 //!    key for a date.)
 //!
 //! # The map and the bases
@@ -47,14 +47,16 @@
 //! **Task force 2, the support group,** on the surface combat mission, 5
 //! ships: Australia, Chicago, Hobart, Perkins, Walke.
 //!
-//! Both start in hex (-3,5), the hex of 15 00 S, 160 00 E, where two
-//! sources have the forces join on the morning of 5 May (engagement
-//! positions 562, 566, 567), some ten hours before the game begins: a
-//! placeholder start, marked one. Left out and said in the header: the fuelling
-//! group (Neosho, Sims, Worden, Tippecanoe) and the search group (Tangier).
+//! Both start in hex (-1,-1): the force of engagement position 565 (0700
+//! on 4 May by a zone -10 clock, off Guadalcanal), which stayed through
+//! the strikes on Tulagi, the last aircraft landing at 1702 by that clock
+//! (event 2477), 1802 here (decision 0249). The support group's start is
+//! a placeholder, with Task Force 17. Left out and said in the header: the
+//! fuelling group (Neosho, Sims, Worden, Tippecanoe) and the search group
+//! (Tangier).
 //!
 //! 4. Task force 1 has those 16 ships and task force 2 those 5, each of
-//!    the class the list gives her, and both start at (-3,5).
+//!    the class the list gives her, and both start at (-1,-1).
 //! 5. The five ships of task force 2 have guns; no ship of task force 1
 //!    has (the list models surface fire for the support group alone on
 //!    the Allied side).
@@ -102,9 +104,10 @@
 //! **Task force 3, the Striking Force,** on the carrier mission, 10
 //! ships: Shokaku, Zuikaku; Myoko, Haguro; Akebono, Ushio, Ariake, Yugure,
 //! Shigure, Shiratsuyu (both sources: 404 to 413, 440 to 449). It starts
-//! in hex (4,-2). A row has it round the south-east tip of San Cristobal
-//! at 1900 on 5 May (engagement_events 2480) and gives no position; (4,-2)
-//! is the hex of that point on the map, and is marked a placeholder start.
+//! in hex (2,-9), a placeholder drawn between engagement position 17280
+//! (0820 on 3 May, some 630 to 650 miles north-west of Tulagi) and event
+//! 2480 (1900 on 5 May, round San Cristobal); ship fact 3503 and event 2472
+//! put it at work on 4 May (decision 0249).
 //!
 //! **Task force 4, the Main Force,** on the carrier mission, 6 ships:
 //! Shoho; Aoba, Kinugasa, Kako, Furutaka; Sazanami (381 to 386, 451 to
@@ -119,7 +122,7 @@
 //! "Placeholder transports". Uzuki is in one source alone and is left out.
 //!
 //! 8. Task forces 3 and 4 have those ships of those classes and start at
-//!    (4,-2) and (-2,-8). The five cruisers and destroyer of task force
+//!    (2,-9) and (-2,-8). The five cruisers and destroyer of task force
 //!    4 other than Shoho have guns; no ship of task force 3 has.
 //! 9. Task force 5 has Yubari, five ships named "Placeholder destroyer 1"
 //!    to "5" of the placeholder destroyer class, and ten named
@@ -201,11 +204,11 @@
 //! It left Rabaul at 1600 on 4 May for Port Moresby at 6.5 kn
 //! (engagement_events 2478; troop_lift_facts 759, 760). That hour is on
 //! the Japanese clock, zone -9: it is 1800 on 4 May on the clock used
-//! here. By 1800 on 5 May that is 24 hours: 24 x 6.5 = 156 nm. The
-//! game's sea route from Rabaul to Port Moresby is 652 nm and rounds the
-//! eastern tip of New Guinea; its fourth hex, (-8,-9), is 160 nm along
-//! it. The convoy starts in (-8,-9), stopped, with no route, so that a
-//! staff may take it as a lift as it stands.
+//! here, the game's opening. The convoy starts in Rabaul's hex, (-5,-13),
+//! stopped, with no route, so that a staff may take it as a lift as it
+//! stands and sail it on the first night. The game's sea route from
+//! Rabaul to Port Moresby is 652 nm and rounds the eastern tip of New
+//! Guinea.
 //!
 //! The placeholder transport of the other scenarios cruises at 10 kn.
 //! This convoy's transports are of a placeholder class of their own,
@@ -213,16 +216,16 @@
 //! and a top speed of 6.5 kn, which a row calls the convoy's cruising
 //! speed and another its most (troop_lift_facts 759).
 //!
-//! 13. Task force 5 starts at (-8,-9) with no route. Its transports
+//! 13. Task force 5 starts at (-5,-13) with no route. Its transports
 //!     cruise at 6.5 kn and can go no faster.
-//! 14. The game measures 652 nm by sea from (-5,-13) to (-17,-4), and
-//!     492 nm from (-8,-9) to (-17,-4).
-//! 15. At 6.5 kn, 492 nm takes 492 / 6.5 = 75.69 hours, 75 hours 42
-//!     minutes to the minute above. From 1800 on 5 May that is 2142 on 8
-//!     May: in the night pulse of day 4. The game's measure of the
-//!     passage for task force 5 gives that hour, to the minute it rounds
-//!     to. (At 10 kn it would be 49.2 hours, 1912 on 7 May, a day sooner;
-//!     the row's speed is why the class is its own.)
+//! 14. The game measures 652 nm by sea from (-5,-13) to (-17,-4).
+//! 15. At 6.5 kn, 652 nm takes 652 / 6.5 = 100.31 hours, 100 hours 18
+//!     minutes to the minute above. From 1800 on 4 May that is 2218 on 8
+//!     May: the night pulse of day 5. The game's measure of the passage
+//!     for task force 5 gives that hour, to the minute it rounds to. (At
+//!     10 kn it would be 65.2 hours, 1112 on 7 May, the morning pulse of
+//!     day 3, 35 hours sooner; the row's speed is why the class is its
+//!     own.)
 //!
 //! When the convoy lands in a game is the staff's doing and is not worked
 //! here: a staff may sail it later so as to arrive by night. It cannot
@@ -230,11 +233,13 @@
 //!
 //! # Distances that shape the game
 //!
-//! 16. From the Allied start (-3,5): 280 nm to the Striking Force's
-//!     start (4,-2); 589 nm to (-12,-3), the nearest hex of the convoy's
-//!     route; 803 nm to Port Moresby. Each by the game's measure. The
-//!     convoy's route from (-8,-9) passes (-12,-4), (-12,-3), (-13,-2)
-//!     and (-14,-2) in that order.
+//! 16. From the Allied start (-1,-1): 280 nm to the Striking Force's
+//!     start (2,-9) (40 x root 49); 485 nm to (-12,-3), the nearest hex of
+//!     the convoy's route (40 x root 147); 708 nm to Port Moresby (40 x
+//!     root 313). Each by the game's measure. The convoy's route, read
+//!     from Rabaul, passes (-12,-4), (-12,-3), (-13,-2) and (-14,-2) in
+//!     that order, and (-12,-3) is still its nearest hex at 485 (the next,
+//!     (-13,-2), is 501 and (-12,-4) 511).
 //! 17. Strike radii, from the list: SBD-3 200 nm, SBD-2 and TBD-1 180,
 //!     D3A1 252, B5N2 175, B5N1 196, G4M1 611, G3M2 709.
 //! 18. Rabaul to (-12,-3) is 40 x root(7 x 7 + 10 x 10 - 7 x 10) = 40 x
@@ -324,8 +329,8 @@
 //!     day 2 task force 2 has a route to (-13,-2) or has arrived there,
 //!     and each of the six Allied bomber groups has transports first on
 //!     its list and the deny's seven hexes as its waters to strike first.
-//! 20. From (-3,5), (-12,1) is 40 x root(9 x 9 + 4 x 4 + 9 x 4) = 40 x
-//!     root 133 = 461.3 nm by air; the game's sea measure is stated by
+//! 20. From (-1,-1), (-12,1) is 40 x root(11 x 11 + 2 x 2 - 11 x 2) = 40
+//!     x root 103 = 406.0 nm by air; the game's sea measure is stated by
 //!     the test from the game and is not below that.
 //!
 //! # The files
@@ -343,8 +348,9 @@
 //! # The objectives
 //!
 //! A scenario for play (decision 0187): `for_play = true`. Every figure
-//! is one the game already has. The horizon is 30 days: the next battle,
-//! Midway, was fought 30 days after the game begins, and a carrier out
+//! is one the game already has. The horizon is 31 days: the next battle,
+//! Midway, was fought 31 days after the game begins (1800 on 4 May to 4
+//! June 1942), and a carrier out
 //! for those days missed it, as two of these did. Each side's mission is
 //! the sentence under "What each side is to do" of decision 0188 (rules
 //! 11 and 12), and the history note says that Shoho was sunk and
@@ -373,7 +379,7 @@
 //! band (decision 0187, 15).
 //!
 //! 22. The objectives are that table, the levels 6, 18 and 36, the
-//!     horizon 30, and the file says it is for play.
+//!     horizon 31, and the file says it is for play.
 //! 23. Worked on made-up counts, through the game's own scoring: all
 //!     5,386 men landed and nothing else is 53.86 points to the Japanese
 //!     side, a margin of 53.86, a decisive victory. Three full
@@ -390,7 +396,7 @@
 //!
 //! # Properties
 //!
-//! - Each file loads and plays five days, and the same seed gives the
+//! - Each file loads and plays six days, and the same seed gives the
 //!   same daily hashes twice.
 //! - No real ship has a figure that is not the list's: every ship not
 //!   named "Placeholder" is of a class the list derives.
@@ -804,23 +810,23 @@ fn header_words(letter: char) -> String {
 
 // ------------------------------------------------------------ The clock (1)
 
-/// Statement 1: `days = 5`, and the header says the game begins at 1800 on 5 May 1942
-/// and that day 1 is 6 May.
+/// Statement 1: `days = 6`, and the header says the game begins at 1800 on 4 May 1942
+/// and that day 1 is 5 May.
 #[test]
-fn s01_five_days_from_1800_on_5_may_1942_with_day_1_the_6th() {
+fn s01_six_days_from_1800_on_4_may_1942_with_day_1_the_5th() {
     for letter in LETTERS {
-        assert_eq!(load(letter).days, 5, "file {letter}");
+        assert_eq!(load(letter).days, 6, "file {letter}");
         let t = text(letter);
         assert!(
-            t.lines().any(|l| l == "days = 5"),
-            "file {letter} says days = 5"
+            t.lines().any(|l| l == "days = 6"),
+            "file {letter} says days = 6"
         );
         let header = header_words(letter);
         assert!(
-            header.contains("The game begins at 1800 on 5 May 1942"),
+            header.contains("The game begins at 1800 on 4 May 1942"),
             "file {letter}: {header}"
         );
-        assert!(header.contains("day 1 is 6 May"), "file {letter}: {header}");
+        assert!(header.contains("day 1 is 5 May"), "file {letter}: {header}");
     }
 }
 
@@ -907,9 +913,9 @@ fn s03_port_moresbys_stock_is_450_t_and_rabaul_is_the_39_days() {
 // ------------------------------------------------------ The Allied forces
 
 /// Statement 4: Task force 1 has those 16 ships and task force 2 those 5, each of the
-/// class the list gives her, and both start at (-3,5).
+/// class the list gives her, and both start at (-1,-1).
 #[test]
-fn s04_task_forces_1_and_2_have_their_21_ships_of_the_lists_classes_at_minus_3_5() {
+fn s04_task_forces_1_and_2_have_their_21_ships_of_the_lists_classes_at_minus_1_minus_1() {
     for letter in LETTERS {
         let t = start(letter);
         for (raw, mission) in [(1, Mission::Carrier), (2, Mission::SurfaceCombat)] {
@@ -917,8 +923,8 @@ fn s04_task_forces_1_and_2_have_their_21_ships_of_the_lists_classes_at_minus_3_5
             assert_eq!((f.side, f.mission), (A, mission), "task force {raw}");
             assert_eq!(
                 f.position(),
-                hex(-3, 5),
-                "task force {raw} starts at (-3,5)"
+                hex(-1, -1),
+                "task force {raw} starts at (-1,-1)"
             );
         }
         let ships_of = |raw: u32| -> Vec<u32> {
@@ -1048,7 +1054,7 @@ fn s08_task_forces_3_and_4_have_their_ships_start_where_stated_and_task_force_3_
     for letter in LETTERS {
         let w = load(letter).world;
         let t = w.umpire();
-        for (raw, at, count) in [(3, (4, -2), 10), (4, (-2, -8), 6)] {
+        for (raw, at, count) in [(3, (2, -9), 10), (4, (-2, -8), 6)] {
             let f = &t.task_forces[&tf(raw)];
             assert_eq!(
                 (f.side, f.mission),
@@ -1282,15 +1288,15 @@ fn s12_each_transport_has_41_t_of_supply_aboard_410_t_in_all() {
     assert!(n(410) > n(5386) * daily * n(15));
 }
 
-/// Statement 13: Task force 5 starts at (-8,-9) with no route. Its transports cruise
+/// Statement 13: Task force 5 starts at (-5,-13) with no route. Its transports cruise
 /// at 6.5 kn and can go no faster.
 #[test]
-fn s13_task_force_5_starts_at_minus_8_minus_9_with_no_route_and_6_5_knot_transports() {
+fn s13_task_force_5_starts_at_rabaul_with_no_route_and_6_5_knot_transports() {
     for letter in LETTERS {
         let w = load(letter).world;
         let t = w.umpire();
         let f = &t.task_forces[&tf(5)];
-        assert_eq!(f.position(), hex(-8, -9), "file {letter}");
+        assert_eq!(f.position(), hex(-5, -13), "file {letter}");
         assert!(f.route.waypoints.is_empty(), "file {letter}: no route");
         assert_eq!(f.toward_hex, None);
         let class = &w.ref_data().ship_classes[&ShipClassId::new(14)];
@@ -1306,28 +1312,21 @@ fn s13_task_force_5_starts_at_minus_8_minus_9_with_no_route_and_6_5_knot_transpo
     }
 }
 
-/// Statement 14: The game measures 652 nm by sea from (-5,-13) to (-17,-4), and 492
-/// nm from (-8,-9) to (-17,-4).
+/// Statement 14: The game measures 652 nm by sea from (-5,-13) to (-17,-4).
 #[test]
-fn s14_the_games_sea_measure_is_652_and_492_nm() {
+fn s14_the_games_sea_measure_is_652_nm() {
     let mut s = session('d', &[J]);
-    let (whole, _) = sea_route(&mut s, J, (-5, -13), (-17, -4));
+    let (whole, route) = sea_route(&mut s, J, (-5, -13), (-17, -4));
     assert_eq!(whole, 652);
-    let (rest, route) = sea_route(&mut s, J, (-8, -9), (-17, -4));
-    assert_eq!(rest, 492);
-    // Its fourth hex is 160 nm along the route from Rabaul: the convoy's
-    // start is the fourth hex of the 652 nm route.
-    let (_, from_rabaul) = sea_route(&mut s, J, (-5, -13), (-17, -4));
-    assert_eq!(from_rabaul.get(3), Some(&(-8, -9)));
     assert_eq!(route.last(), Some(&(-17, -4)));
 }
 
-/// Statement 15: At 6.5 kn, 492 nm takes 492 / 6.5 = 75.69 hours, 75 hours 42 minutes
-/// to the minute. From 1800 on 5 May that is 2142 on 8 May: the night pulse
-/// of day 4. The game's measure of the passage for task force 5 gives that
-/// hour, to the minute it rounds to.
+/// Statement 15: At 6.5 kn, 652 nm takes 652 / 6.5 = 100.31 hours, 100 hours 18
+/// minutes to the minute. From 1800 on 4 May that is 2218 on 8 May: the
+/// night pulse of day 5. The game's measure of the passage for task force 5
+/// gives that hour, to the minute it rounds to.
 #[test]
-fn s15_the_passage_of_task_force_5_takes_75_hours_42_minutes_and_ends_at_2142_on_8_may() {
+fn s15_the_passage_of_task_force_5_takes_100_hours_18_minutes_and_ends_at_2218_on_8_may() {
     let mut s = session('d', &[J]);
     let convoy = handle(&mut s, J, "task_force", "Port Moresby invasion force");
     let a = measure(
@@ -1336,42 +1335,42 @@ fn s15_the_passage_of_task_force_5_takes_75_hours_42_minutes_and_ends_at_2142_on
         json!({"question": "passage", "task_force": convoy, "to": place(-17, -4)}),
     );
     assert_eq!(a["speed"]["knots"], json!("6.5"), "{a}");
-    assert_eq!(a["route_nm"], json!("492"), "{a}");
+    assert_eq!(a["route_nm"], json!("652"), "{a}");
     assert_eq!(a["outcome"], json!("arrives"), "{a}");
     let hours: f64 = a["steaming_hours"]
         .as_str()
         .expect("hours")
         .parse()
         .expect("a decimal");
-    // 492 / 6.5 = 75.69 hours.
-    assert!((hours - 492.0 / 6.5).abs() < 0.0001, "{hours}");
-    assert_eq!((hours * 60.0).round() as i64, 75 * 60 + 42, "{a}");
-    // 2142 on 8 May is in the night pulse of day 4, whose night begins at
+    // 652 / 6.5 = 100.31 hours.
+    assert!((hours - 652.0 / 6.5).abs() < 0.0001, "{hours}");
+    assert_eq!((hours * 60.0).round() as i64, 100 * 60 + 18, "{a}");
+    // 2218 on 8 May is in the night pulse of day 5, whose night begins at
     // 1800 on 8 May: the game's own moment of arrival.
-    assert_eq!(a["ends"]["day"], json!(4), "{a}");
+    assert_eq!(a["ends"]["day"], json!(5), "{a}");
     assert_eq!(a["ends"]["pulse"], json!("night"), "{a}");
-    assert_eq!(a["ends"]["clock"], json!("D4 21:42"), "{a}");
-    assert_eq!(a["ends"]["elapsed_hours"], json!("75.692307"), "{a}");
+    assert_eq!(a["ends"]["clock"], json!("D5 22:18"), "{a}");
+    assert_eq!(a["ends"]["elapsed_hours"], json!("100.307692"), "{a}");
 }
 
 // --------------------------------------------- Distances that shape the game
 
-/// Statement 16: From the Allied start (-3,5): 280 nm to the Striking Force's start
-/// (4,-2); 589 nm to (-12,-3), the nearest hex of the convoy's route; 803 nm
-/// to Port Moresby. Each by the game's measure. The convoy's route from
-/// (-8,-9) passes (-12,-4), (-12,-3), (-13,-2) and (-14,-2) in that order.
+/// Statement 16: From the Allied start (-1,-1): 280 nm to the Striking Force's start
+/// (2,-9); 485 nm to (-12,-3), the nearest hex of the convoy's route; 708 nm
+/// to Port Moresby. Each by the game's measure. The convoy's route, read from
+/// Rabaul, passes (-12,-4), (-12,-3), (-13,-2) and (-14,-2) in that order.
 #[test]
 fn s16_distances_from_the_allied_start_and_the_convoys_route() {
     let mut s = session('d', &[A]);
-    for (to, miles) in [((4, -2), 280), ((-12, -3), 589), ((-17, -4), 803)] {
-        assert_eq!(air_distance(&mut s, (-3, 5), to), miles, "to {to:?}");
+    for (to, miles) in [((2, -9), 280), ((-12, -3), 485), ((-17, -4), 708)] {
+        assert_eq!(air_distance(&mut s, (-1, -1), to), miles, "to {to:?}");
         // By the map's own arithmetic, to the mile.
-        let (dq, dr) = (to.0 + 3, to.1 - 5);
+        let (dq, dr) = (to.0 + 1, to.1 + 1);
         let worked = (40.0 * f64::from(dq * dq + dr * dr + dq * dr).sqrt()).round() as u32;
         assert_eq!(worked, miles, "to {to:?} worked");
     }
     let mut j = session('d', &[J]);
-    let (_, route) = sea_route(&mut j, J, (-8, -9), (-17, -4));
+    let (_, route) = sea_route(&mut j, J, (-5, -13), (-17, -4));
     let at = |h: (i32, i32)| {
         route
             .iter()
@@ -1386,10 +1385,10 @@ fn s16_distances_from_the_allied_start_and_the_convoys_route() {
     // (-12,-3) is the nearest hex of the route to the Allied start.
     let nearest = route
         .iter()
-        .min_by_key(|h| air_distance(&mut s, (-3, 5), **h))
+        .min_by_key(|h| air_distance(&mut s, (-1, -1), **h))
         .expect("a route");
     assert_eq!(*nearest, (-12, -3));
-    assert_eq!(air_distance(&mut s, (-3, 5), *nearest), 589);
+    assert_eq!(air_distance(&mut s, (-1, -1), *nearest), 485);
 }
 
 /// Statement 17: Strike radii, from the list: SBD-3 200 nm, SBD-2 and TBD-1 180, D3A1
@@ -1608,20 +1607,20 @@ fn s19_the_orders_of_file_a_on_day_1_and_what_stands_on_the_morning_of_day_2() {
     }
 }
 
-/// Statement 20: From (-3,5), (-12,1) is 40 x root(9 x 9 + 4 x 4 + 9 x 4) = 40 x root
-/// 133 = 461.3 nm by air; the game's sea measure is stated by the test from
-/// the game and is not below that.
+/// Statement 20: From (-1,-1), (-12,1) is 40 x root(11 x 11 + 2 x 2 - 11 x 2) = 40 x
+/// root 103 = 406.0 nm by air; the game's sea measure is stated by the test
+/// from the game and is not below that.
 #[test]
-fn s20_minus_12_1_is_461_nm_by_air_and_the_games_sea_measure_is_not_below_that() {
-    // 9 x 9 + 4 x 4 + 9 x 4 = 133; 40 x root 133 = 461.3.
-    let worked = 40.0 * f64::from(9 * 9 + 4 * 4 + 9 * 4).sqrt();
-    assert!((worked - 461.3).abs() < 0.05, "{worked}");
+fn s20_minus_12_1_is_406_nm_by_air_and_the_games_sea_measure_is_not_below_that() {
+    // 11 x 11 + 2 x 2 - 11 x 2 = 103; 40 x root 103 = 406.0.
+    let worked = 40.0 * f64::from(11 * 11 + 2 * 2 - 11 * 2).sqrt();
+    assert!((worked - 406.0).abs() < 0.05, "{worked}");
     let mut s = session('d', &[A]);
-    assert_eq!(air_distance(&mut s, (-3, 5), (-12, 1)), 461);
-    let (sea, _) = sea_route(&mut s, A, (-3, 5), (-12, 1));
-    assert!(sea >= 461, "the sea measure is {sea}");
-    // The game gives 461 nm by sea: open water the whole way.
-    assert_eq!(sea, 461, "the sea measure");
+    assert_eq!(air_distance(&mut s, (-1, -1), (-12, 1)), 406);
+    let (sea, _) = sea_route(&mut s, A, (-1, -1), (-12, 1));
+    assert!(sea >= 406, "the sea measure is {sea}");
+    // The game gives 406 nm by sea: open water the whole way.
+    assert_eq!(sea, 406, "the sea measure");
     // The station's reach, by the game's air measure: three hexes of the
     // convoy's route are inside 180 nm, and Deboyne is 105.8.
     for (to, miles) in [
@@ -1643,7 +1642,7 @@ fn s20_minus_12_1_is_461_nm_by_air_and_the_games_sea_measure_is_not_below_that()
 fn s21_the_four_files_load_and_differ_only_in_name_and_orders() {
     for letter in LETTERS {
         let s = load(letter);
-        assert_eq!(s.days, 5, "file {letter}");
+        assert_eq!(s.days, 6, "file {letter}");
     }
     assert!(
         !text('d')
@@ -1664,11 +1663,11 @@ fn s21_the_four_files_load_and_differ_only_in_name_and_orders() {
 // ---------------------------------------------------------- The objectives
 
 /// Statement 22: The objectives are that table, the levels 6, 18 and 36, the horizon
-/// 30, and the file says it is for play. The history note says that Shoho
+/// 31, and the file says it is for play. The history note says that Shoho
 /// was sunk and Lexington lost, that Yorktown and Shokaku were damaged, and
 /// that the convoy turned back on 7 May and landed no one.
 #[test]
-fn s22_the_objectives_are_the_table_over_30_days_for_play() {
+fn s22_the_objectives_are_the_table_over_31_days_for_play() {
     for letter in LETTERS {
         let w = load(letter).world;
         let o = w.objectives().expect("objectives");
@@ -1678,7 +1677,7 @@ fn s22_the_objectives_are_the_table_over_30_days_for_play() {
             (o.levels.minor, o.levels.major, o.levels.decisive),
             (n(6), n(18), n(36))
         );
-        assert_eq!(o.horizon_days, 30);
+        assert_eq!(o.horizon_days, 31);
         let history = o.history.as_deref().expect("a history note");
         for words in [
             "Shoho was sunk",
@@ -1863,13 +1862,13 @@ fn path_103() -> PathBuf {
 
 // ----------------------------------------------------------------- Properties
 
-/// Each file loads and plays five days, and the same seed gives the same
+/// Each file loads and plays six days, and the same seed gives the same
 /// daily hashes twice.
 #[test]
-fn each_file_plays_five_days_the_same_twice() {
+fn each_file_plays_six_days_the_same_twice() {
     for letter in LETTERS {
         let first = &played(letter).hashes;
-        assert_eq!(first.len(), 5, "file {letter} plays five days");
+        assert_eq!(first.len(), 6, "file {letter} plays six days");
         assert_eq!(&play(letter).hashes, first, "file {letter} again");
     }
 }
@@ -1924,9 +1923,9 @@ fn every_real_ship_is_of_a_class_the_list_derives() {
 fn where_the_japanese_side_is_given_no_orders_the_convoy_does_not_move_and_no_man_lands() {
     for letter in ['c', 'd'] {
         let p = played(letter);
-        assert_eq!(p.convoy.len(), 5);
+        assert_eq!(p.convoy.len(), 6);
         for (day, (at, ashore)) in p.convoy.iter().enumerate() {
-            assert_eq!(*at, hex(-8, -9), "file {letter} day {}", day + 1);
+            assert_eq!(*at, hex(-5, -13), "file {letter} day {}", day + 1);
             assert_eq!(*ashore, 0, "file {letter} day {}: no man ashore", day + 1);
         }
         assert!(

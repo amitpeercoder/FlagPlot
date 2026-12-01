@@ -881,6 +881,7 @@ fn replayed(save: &str) -> (String, Vec<(u32, String, String)>) {
 
 #[test]
 fn statement_10_scenario_5_and_the_39_days_first_week_give_the_hashes_they_gave() {
+    // (the second proof's week was remade after decision 0250 moved the Japanese carriers' start, and proves only that it replays; the other three saves carry the proof)
     // The pinned expectations are the daily hashes of the recorded games'
     // saved files (Eastern Solomons, two players; the full slice's first
     // five days; the second proof's week), written before decision 0196 and

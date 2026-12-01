@@ -411,7 +411,7 @@ impl Day<'_, '_> {
                 self.target(in_scope).no_orders.push(reason);
                 continue;
             };
-            let (speed, speed_text) = crate::carrier::passage_speed(self.view, id, risk, hex);
+            let (speed, speed_text) = crate::carrier::passage_speed();
             let passage = match hours_to(self.view, id, hex, speed) {
                 Some(h) => format!("the passage to {hex} is {h} hours at {speed_text}"),
                 None => format!("the engine's measure does not bring {id} to {hex}"),

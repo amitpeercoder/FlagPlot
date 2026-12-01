@@ -26,13 +26,30 @@
 //! 3. **Full where it is not.** X is 8 hexes: 320 nm, 21.3 hours at
 //!    cruise, 320 / 30 = 10.7 at full. G is ordered at full speed.
 //! 4. **It goes though the night is not enough.** X is 12 hexes: 480 nm,
-//!    32 hours at cruise and 16 at full. G is ordered at full speed and
-//!    goes; a force with a home port in the same case does not sortie
-//!    and hands in the notice that the intent cannot be met.
+//!    32 hours at cruise and 16 at full; neither makes the night. G is
+//!    given the route (12,0) and no order for speed (it is at cruise), and
+//!    the reason says that neither speed brings it there within the night
+//!    so it goes at cruise. Its fuel is weighed out and on to B, 480 + 280 =
+//!    760 nm at cruise: 228 t for a cruiser (760 x 0.25 x 1.2), 114 t for a
+//!    destroyer (760 x 0.125 x 1.2), at balanced. It is at (9,0) at the end
+//!    of day 1 (360 nm in 24 hours at 15 kn), is given no route on the
+//!    morning of day 2 ("under way to its station"), arrives after 32
+//!    hours, at D2 02:00 in the night of day 2, and lies stopped there.
+//!    With destroyer 4 at 113 t it does not go and the notice is handed in;
+//!    at 114 t it goes. A force with a home port in the same case does not
+//!    sortie and hands in the notice that the intent cannot be met (as
+//!    before).
 //! 5. **It arrives and stays.** G arrives at X and lies stopped there,
 //!    with no mark and no leg home. It is given no route on the morning
 //!    after or the next. On a morning it is under way to X it is given
-//!    no route either.
+//!    no route either. X is 20 hexes: 800 nm, 53.3 hours at cruise and 26.7
+//!    at full; neither makes the night, so G goes at cruise. B holds no
+//!    fuel, so its fuel is weighed out times 1.2 and a quarter of capacity
+//!    aboard: 740 t for a cruiser (800 x 0.25 x 1.2 + 500) and 245 t for a
+//!    destroyer (800 x 0.125 x 1.2 + 125), and G goes. It is at (9,0) after
+//!    day 1 and (18,0) after day 2, and on the mornings of days 2 and 3 it
+//!    is under way and is given no route. It arrives at hour 53.3, D3
+//!    23:20, in day 3's night, and lies stopped there on day 4.
 //! 6. **The threat sets its readiness, not whether it goes.** At
 //!    balanced, at X, with no contact of ships within 15 hexes of X, G is
 //!    at normal readiness. On the morning a contact of ships is held 10
@@ -48,9 +65,12 @@
 //!    B. At press, where the margin is one, the reason gives both and
 //!    the fuel aboard against the fuel needed; with one ship's fuel cut
 //!    below that need, G does not go.
-//! 7a. **No base that can fuel it.** With B's fuel stock at nothing, the
-//!    fuel is not weighed, G goes, and the reason says no base of the
-//!    side can fuel it. A nearer base, B2, that holds no fuel is passed
+//! 7a. **No base that can fuel it.** With B's fuel stock at nothing the
+//!    fuel is weighed for the passage out, 160 nm at cruise, times the
+//!    margin, and a quarter of each ship's capacity: at press 540 t for a
+//!    cruiser (160 x 0.25 + 500), 145 t for a destroyer (160 x 0.125 +
+//!    125); the reason says no base of the side can fuel it. G goes. With
+//!    destroyer 4 at 144 t it does not go and the notice names her. A nearer base, B2, that holds no fuel is passed
 //!    over for B when B holds fuel.
 //! 8. **Going in for fuel.** G is at X at balanced. A destroyer's fuel is
 //!    below the measure of the passage from X to B at cruise times the
@@ -470,16 +490,40 @@ fn statement_3_full_where_it_is_not() {
 }
 
 /// Statement 4. 12 hexes: 480 nm; 480 / 15 = 32 hours at cruise, 480 / 30 =
-/// 16 at full. G goes; H, with a home port 12 hexes from X, does not sortie.
+/// 16 at full; neither makes the night, so G goes at cruise, weighed out and
+/// on to B: 480 + 280 = 760 nm, 228 t and 114 t. H, with a home port 12
+/// hexes from X, does not sortie.
 #[test]
 fn statement_4_it_goes_though_the_night_is_not_enough_and_a_force_with_a_home_port_does_not() {
     let played = play(&station_at(&text(), 12));
-    assert_eq!(played.orders(1), vec![FULL, route(&[(12, 0)])]);
+    assert_eq!(played.orders(1), vec![route(&[(12, 0)])]);
     let said = played.said(1);
     assert!(said.contains("the station is 32 hours away at cruise and 16 at full"));
+    assert!(said.contains("Neither speed brings it there within the night, so it goes at cruise."));
+    assert!(
+        said.contains("ship:1 has 2000 t aboard against 228 t needed"),
+        "{said}"
+    );
+    assert!(
+        said.contains("ship:3 has 500 t aboard against 114 t needed"),
+        "{said}"
+    );
     assert!(!played.cannot_meet(1), "G's intent is met: it goes");
-    // 16 hours at full: it arrives within the day.
-    assert_eq!(played.position(1, 1), hex(12, 0));
+    // 360 nm in the first day; it is under way on the morning of day 2 and
+    // arrives at hour 32, in the night of day 2.
+    assert_eq!(played.position(1, 1), hex(9, 0));
+    assert!(played.route_of(2, 1).is_none());
+    assert!(played.said(2).contains("under way to its station"));
+    assert_eq!(played.position(2, 1), hex(12, 0));
+    // Destroyer 4 at 113 t does not go; at 114 t it goes.
+    let short = play(&ship4_fuel(&station_at(&text(), 12), 113));
+    assert!(short.route_of(1, 1).is_none());
+    assert!(short.cannot_meet(1));
+    assert!(short
+        .said(1)
+        .contains("ship:4 has 113 t aboard against 114 t needed"));
+    let exact = play(&ship4_fuel(&station_at(&text(), 12), 114));
+    assert_eq!(exact.route_of(1, 1), Some(route(&[(12, 0)])));
 
     // H, stopped at base 3 at (0,1), 12 hexes from X, with that home port,
     // at press: not even full speed brings it within the night.
@@ -526,9 +570,10 @@ fn statement_5_it_arrives_and_stays() {
     }
 }
 
-/// Statement 5, the morning it is under way. X is 20 hexes away (800 nm; 800
-/// / 30 = 26.7 hours at full speed, more than a day), B holds no fuel so
-/// that the fuel is not weighed and the force goes.
+/// Statement 5, the morning it is under way. X is 20 hexes away (800 nm; 53.3
+/// hours at cruise and 26.7 at full, neither within the night), B holds no
+/// fuel so that the fuel is weighed out and a quarter of capacity (740 t and
+/// 245 t) and the force goes, at cruise.
 #[test]
 fn statement_5_on_a_morning_it_is_under_way_to_x_it_is_given_no_route() {
     let t = b_fuel(&station_at(&text(), 20), 0);
@@ -542,10 +587,19 @@ fn statement_5_on_a_morning_it_is_under_way_to_x_it_is_given_no_route() {
     assert!(played.route_of(2, 1).is_none());
     assert!(played.orders(2).is_empty());
     assert!(played.said(2).contains("under way to its station"));
-    // It arrives on day 2 (26.7 hours in all) and then lies stopped.
-    assert_eq!(played.position(2, 1), hex(20, 0));
+    assert!(played
+        .said(1)
+        .contains("2000 t aboard against 740 t needed"));
+    assert!(played.said(1).contains("500 t aboard against 245 t needed"));
+    // 360 nm a day at 15 kn: (9,0) after day 1, (18,0) after day 2, under
+    // way on the mornings of days 2 and 3; it arrives at hour 53.3, D3 23:20,
+    // and lies stopped on day 4.
+    assert_eq!(played.position(1, 1), hex(9, 0));
+    assert_eq!(played.position(2, 1), hex(18, 0));
     assert!(played.route_of(3, 1).is_none());
-    assert!(played.said(3).contains("lies stopped at its station"));
+    assert!(played.said(3).contains("under way to its station"));
+    assert_eq!(played.position(3, 1), hex(20, 0));
+    assert!(played.said(4).contains("lies stopped at its station"));
 }
 
 /// Statement 6. At balanced, with no contact of ships within 15 hexes of X,
@@ -664,17 +718,36 @@ fn statement_7_fuel_is_weighed_to_a_base_that_can_fuel_it() {
     assert_eq!(exact.route_of(1, 1), Some(route(&[(4, 0)])));
 }
 
-/// Statement 7a. With B's fuel stock at nothing the fuel is not weighed and
-/// G goes; a nearer base B2, with no fuel, is passed over for B.
+/// Statement 7a. With B's fuel stock at nothing the fuel is weighed out and a
+/// quarter of capacity (540 t and 145 t at press) and G goes; a nearer base
+/// B2, with no fuel, is passed over for B.
 #[test]
 fn statement_7a_no_base_that_can_fuel_it() {
     let played = play(&b_fuel(&at_station_and_risk(4, "press"), 0));
     assert_eq!(played.route_of(1, 1), Some(route(&[(4, 0)])));
     let said = played.said(1);
     assert!(said.contains(
-        "no base of the side holds fuel above its reserve and can fuel it, so its fuel is not weighed"
+        "no base of the side holds fuel above its reserve and can fuel it, so its fuel is weighed for the passage to the station at cruise by the engine's measure, times the 1 of the press risk, and a quarter of each ship's capacity still aboard"
     ));
+    assert!(
+        said.contains("ship:1 has 2000 t aboard against 540 t needed"),
+        "{said}"
+    );
+    assert!(
+        said.contains("ship:3 has 500 t aboard against 145 t needed"),
+        "{said}"
+    );
     assert!(!said.contains("its fuel is weighed to"));
+    // Destroyer 4 at 144 t does not go, and the notice names her.
+    let short = play(&ship4_fuel(
+        &b_fuel(&at_station_and_risk(4, "press"), 0),
+        144,
+    ));
+    assert!(short.route_of(1, 1).is_none());
+    assert!(short.cannot_meet(1));
+    assert!(short
+        .said(1)
+        .contains("ship:4 has 144 t aboard against 145 t needed"));
 
     // B2, at (4,2), 2 hexes from X, holds no fuel: B is the base it is
     // weighed to, as without B2.
@@ -1079,10 +1152,11 @@ fn property_more_fuel_aboard_never_stops_a_force_going_at_cruise() {
     assert_eq!(turned, 2, "a no-go turns into a go once at each risk");
 }
 
-/// Property 4 across the station's distance. At 8 and 12 hexes cruise does
-/// not reach X within the night, so the speed is full whatever the fuel
-/// aboard, and the fuel is weighed at full speed: a ship turns from a no-go
-/// into a go once, as its fuel rises past the need at full speed.
+/// Property 4 across the station's distance. At 8 hexes cruise does not reach
+/// X within the night and full speed does: the force goes at full speed where
+/// its fuel covers the passage at full speed, and at cruise where it does not.
+/// At 12 hexes neither speed arrives within the night and it goes at cruise.
+/// Whatever the speed, more fuel aboard never turns a go into a no-go.
 #[test]
 fn property_more_fuel_aboard_never_stops_a_force_going() {
     for q in [4, 8, 12] {

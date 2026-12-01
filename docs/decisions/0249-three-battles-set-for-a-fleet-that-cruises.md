@@ -4,7 +4,7 @@ Status: a plan by the architect. A first draft (Nov 29, 2026) and a second (Nov 
 
 Summary: Decision 0247 has the staff cruise, and decision 0250 has a carrier force search for carriers. With both, Midway is a contest fought by both sides and is not changed. The Coral Sea is not: it was laid out for forces that sprint. It opens an evening earlier, at 1800 on 4 May, over six days, with each force where the rows put it; measured on a prototype of both rules it gives 415 to 585. The Eastern Solomons over five days stays as it is, at 693 to 307, outside the band as it is today at 827, and is named open work. The three decisions are built and merged as one pull request.
 
-Standing: A plan by the architect, Nov 30, 2026; the third draft, amended from two independent reviews; the designer's word given on Nov 29, 2026; nothing built
+Standing: A plan by the architect, Nov 30, 2026; the third draft, amended from two independent reviews; the designer's word given on Nov 29, 2026; built on Nov 30, 2026; `docs/decisions/as-built/0249-three-battles-set-for-a-fleet-that-cruises.md`
 
 ## Why
 

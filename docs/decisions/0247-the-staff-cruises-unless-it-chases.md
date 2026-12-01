@@ -4,7 +4,7 @@ Status: a plan by the architect, written on Nov 29, 2026 for decision 0246's rul
 
 Summary: Where a passage is too long for the night at cruising speed, the staff orders full speed whatever the fuel, so a force's destroyers run dry some 700 to 1,100 miles out. The staff will steam at cruising speed on every passage that is not a chase or a run that must be made inside one night. Its fuel is weighed by one measure, at cruise, on leaving as on arriving. A force whose fuel does not cover the passage does not go, and the staff says so. This undoes decision 0130's full-speed approach, and the finished proofs and the two battles' balance are expected to move; the architect reads what moves and rules.
 
-Standing: A plan by the architect, Nov 29, 2026; reviewed, and ruled on by the designer the same day (by purpose; a force that cannot afford the passage does not go; the architect rules on what moves); nothing built
+Standing: A plan by the architect, Nov 29, 2026; reviewed, and ruled on by the designer the same day (by purpose; a force that cannot afford the passage does not go; the architect rules on what moves); built on Nov 30, 2026 with the architect's rulings on the build; `docs/decisions/as-built/0247-the-staff-cruises-unless-it-chases.md`
 
 ## Why
 
@@ -36,11 +36,11 @@ Decision 0130 made the second step, because at cruise "the Japanese carriers cam
    - a carrier force serving a deny or a neutralise: the reading of each station (the station's item 9) and the way it takes;
    - a force going back to its station after fuelling from an oiler.
 2. **A chase is at full speed, or is not made:** a carrier force closing on a contact, a pursuit, and going to a find, as today (items 14 and 18 and the rest that close). The test of closing is a night at full speed, and a force that closes at cruise arrives where the enemy was. Its fuel is weighed as today, at full speed out and to its home port; short, it does not close.
-3. **A run that must be made inside one night chooses its speed as today:** cruise if cruise arrives within the night's 12 hours, else full speed if full speed does and the fuel covers it, else it is not made. These are a stand's sortie from its home port, a bombardment and a supply run by night, all unchanged. A force with no home port going to a station it is to keep by night (decision 0192) joins them, with one difference: where neither speed arrives within the night it still goes, at cruise, because it has no port to wait in. Today it goes at full speed.
-4. **One measure of fuel, at cruise, the same on leaving as on arriving.** Times the margin of the risk:
+3. **A run that must be made inside one night chooses its speed as today:** cruise if cruise arrives within the night's 12 hours, else full speed if full speed does and the fuel covers it at full speed, else it is not made. These are a stand's sortie from its home port, a bombardment and a supply run by night, all unchanged. A force with no home port going to a station it is to keep by night (decision 0192) joins them with one difference, because it has no port to wait in: where full speed does not arrive within the night, or the fuel does not cover full speed, it goes at cruise if the fuel covers cruise. Today it goes at full speed whatever the hours and the fuel.
+4. **One measure of fuel, the same on leaving as on arriving.** At cruise, but for the run of rule 3 that goes at full speed, which is weighed at full speed. Times the margin of the risk:
    - **a force with a home port:** the passage out and from there home;
    - **a force with no home port and a base that would fuel it:** the passage out and on to that base, as decision 0192 has it;
-   - **a force with neither:** the passage out, arriving with no ship below a quarter of her capacity, the mark the staff already warns at (decision 0201, rules 19 and 20).
+   - **a force with neither:** the passage out times the margin, and beyond that a quarter of each ship's capacity still aboard, the mark the staff already warns at (decision 0201, rules 19 and 20). A ship is short if her fuel is less than the passage's burn times the margin plus a quarter of her capacity.
    This is what the carrier doctrine already asks of a force each morning once it is there (item 7), so a force that passes on leaving is not sent home on arriving.
 5. **A force whose fuel does not cover the passage does not go, and the staff says it cannot** (the designer's ruling). At its home port it stays to fuel, as today. At sea with a home port it is routed home, as item 7 does today for a force short of the passage home. With no home port, whether or not there is a base, it stays where it is and the staff hands in the notice that the intent cannot be met for want of fuel, naming the ship that is short. Nothing is sent to stop in mid-ocean.
 6. **The way a carrier force takes is weighed by the same measure.** Today a force with no home port passes every way's fuel check.
@@ -68,7 +68,7 @@ It reads, through the side's view: the force's ships and their fuel and capacity
 
 ## The case and its test
 
-14. **A scenario of its own,** scenario 141, on placeholder ships with speeds and fuel chosen so that the hand calculation is short, in a folder of its own (decision 0072), and its test `tests/scenario_141_the_staff_cruises.rs`. The architect writes the statements and the hand calculation in the test's doc comment before any code: each ship's burn at cruise, the charged miles, and each passage traced day by day. The statements:
+14. **A scenario of its own,** scenario 143, on placeholder ships with speeds and fuel chosen so that the hand calculation is short, in a folder of its own (decision 0072), and its test `tests/scenario_143_the_staff_cruises.rs`. The architect writes the statements and the hand calculation in the test's doc comment before any code: each ship's burn at cruise, the charged miles, and each passage traced day by day. The statements:
    - A carrier force at its home port and a hex more than a night's cruise away: it sails at cruise and arrives on the day worked, with the fuel worked, where today it sails at full speed.
    - The morning after it arrives it is on its hex and is not sent home.
    - With fuel short of the passage out and home times the margin: it does not sail.

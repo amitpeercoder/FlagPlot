@@ -50,7 +50,8 @@
 //!   "As built". Nothing is asserted of them.
 //! - 24: every other staffed file: the same digest.
 //!
-//! What moved, and why, is in `MOVED` below.
+//! What moved, and why, is in `MOVED` below. (The rows were remade on Nov 30,
+//! 2026, for decisions 0247, 0249 and 0250: see `BEFORE`.)
 //!
 //! These tests play 95 games. Run them with `--release`.
 
@@ -216,9 +217,12 @@ pub mod digest {
     }
 }
 
-/// The digests taken at 284a7614 (see above), in file order.
+/// The digests taken at 284a7614 (see above), in file order. BEFORE is the
+/// state before decision 0222 as remade on Nov 30, 2026 for decisions 0247,
+/// 0249 and 0250: a row says what the game gives without the limit on
+/// today's rules.
 const BEFORE: &[(&str, u64)] = &[
-    ("125_a_force_asks_leave_to_pursue.toml", 0xf97d80e74fc0fdba),
+    ("125_a_force_asks_leave_to_pursue.toml", 0xf33f3e30b6340692),
     (
         "129_submarines_the_staff_and_the_patrol.toml",
         0x359e9d429e8749d5,
@@ -239,18 +243,18 @@ const BEFORE: &[(&str, u64)] = &[
     ("50_neutralise_a_base.toml", 0x4e9512a125f6894d),
     ("53_deny_an_area.toml", 0x1ddf42951d00fcfe),
     ("54_a_force_that_stands_by_night.toml", 0xd5aeb8b7f40d6286),
-    ("55_a_carrier_force_from_an_end.toml", 0xa2a2331c2000e91d),
+    ("55_a_carrier_force_from_an_end.toml", 0xb479f5941b8d1f4e),
     ("56_an_escorted_run.toml", 0xfcc486c5eb29499f),
     ("57_going_back_to_rearm.toml", 0x4fe928ccd1403f11),
-    ("58_a_carrier_force_closes.toml", 0xe20ff7647e820d43),
+    ("58_a_carrier_force_closes.toml", 0xa08a9e31d5c61471),
     ("59_a_search_kept_up.toml", 0x9779ce04e57c1461),
-    ("61_commands_and_their_pictures.toml", 0xe20ff7647e820d43),
-    ("62_reports_between_commands.toml", 0xeebfca8ff326978e),
-    ("63_a_superiors_knowledge.toml", 0x42f5db929b48d6aa),
-    ("64_commanders_and_initiative.toml", 0x7732b97507d3a784),
+    ("61_commands_and_their_pictures.toml", 0xa08a9e31d5c61471),
+    ("62_reports_between_commands.toml", 0x90928c62578fb308),
+    ("63_a_superiors_knowledge.toml", 0x4e5e79f35e752614),
+    ("64_commanders_and_initiative.toml", 0x4ba725518b86d886),
     (
         "65_a_day_from_which_a_force_may_be_used.toml",
-        0xe3ac1ba461a3a7b8,
+        0x4755bf70e096d691,
     ),
     ("66_units_made_ready.toml", 0xe09b972aea4c4d99),
     ("67_taking_a_place.toml", 0xfa44a1d1cc1f6272),
@@ -259,7 +263,7 @@ const BEFORE: &[(&str, u64)] = &[
     ("70_a_run_by_night.toml", 0x1da55ec6d0f529db),
     ("71_bombardment_from_the_sea.toml", 0x57563498ac3f08ea),
     ("72_reconnaissance.toml", 0x6c183057cc284d07),
-    ("73_carrier_cover.toml", 0xa9d8bf1615d4103f),
+    ("73_carrier_cover.toml", 0x7b66b6a2b30260ee),
     ("74_the_force_assembled.toml", 0x904bcc2adce81399),
     ("76_controlling_an_island.toml", 0x8ef21afffe9e6f7d),
     ("77_forces_with_men_aboard.toml", 0x3ea2d46764597d99),
@@ -267,7 +271,7 @@ const BEFORE: &[(&str, u64)] = &[
     ("80_a_take_that_waits.toml", 0x4d04d1c486494ac5),
     ("81_told_to_wait.toml", 0xc2b8d0659cf101fa),
     ("82_how_much_must_be_known.toml", 0xc531d09cd970a2c3),
-    ("83_a_force_moved_to_look.toml", 0xc1463ebb32857737),
+    ("83_a_force_moved_to_look.toml", 0xf7de09f8b44ecb60),
     ("85_a_nights_load_spread.toml", 0xacf1f2775d411fea),
     ("86_fed_with_the_lift.toml", 0xf5fa2a0e504c47ad),
     (
@@ -276,44 +280,44 @@ const BEFORE: &[(&str, u64)] = &[
     ),
     (
         "carriers-serve-an-end/116_carriers_serve_an_end.toml",
-        0x60728e019239c7f0,
+        0x8c237dccf58aa047,
     ),
-    ("coral-sea/01a_coral_sea.toml", 0x661d4c5c16082bc5),
-    ("coral-sea/01b_coral_sea.toml", 0x4544e7849882af2a),
-    ("coral-sea/01c_coral_sea.toml", 0x783ee3d37b15be08),
-    ("coral-sea/02a_coral_sea_oilers.toml", 0x661d4c5c16082bc5),
-    ("coral-sea/02b_coral_sea_oilers.toml", 0x4544e7849882af2a),
-    ("coral-sea/02c_coral_sea_oilers.toml", 0x783ee3d37b15be08),
+    ("coral-sea/01a_coral_sea.toml", 0xecd172db0fc9bd5c),
+    ("coral-sea/01b_coral_sea.toml", 0x031d689dfed366a4),
+    ("coral-sea/01c_coral_sea.toml", 0x28f14a67c121a05a),
+    ("coral-sea/02a_coral_sea_oilers.toml", 0xecd172db0fc9bd5c),
+    ("coral-sea/02b_coral_sea_oilers.toml", 0x031d689dfed366a4),
+    ("coral-sea/02c_coral_sea_oilers.toml", 0x28f14a67c121a05a),
     (
         "coral-sea/03a_coral_sea_both_oilers.toml",
-        0x661d4c5c16082bc5,
+        0xbc5a2cb027871086,
     ),
     (
         "coral-sea/03b_coral_sea_both_oilers.toml",
-        0x4544e7849882af2a,
+        0x031d689dfed366a4,
     ),
     (
         "coral-sea/03c_coral_sea_both_oilers.toml",
-        0x783ee3d37b15be08,
+        0x455105a1e85397b0,
     ),
-    ("five-days/01a_eastern_solomons.toml", 0xae1b70a84e669f81),
-    ("five-days/01b_eastern_solomons.toml", 0xd154c525fa803b8d),
-    ("five-days/01c_eastern_solomons.toml", 0x55b02ee573255e13),
+    ("five-days/01a_eastern_solomons.toml", 0x4afbb05b54cd8fa0),
+    ("five-days/01b_eastern_solomons.toml", 0xf44fecf2bf599128),
+    ("five-days/01c_eastern_solomons.toml", 0xf7e5e5752a2c61b8),
     (
         "five-days/02a_eastern_solomons_oilers.toml",
-        0xae1b70a84e669f81,
+        0x4afbb05b54cd8fa0,
     ),
     (
         "five-days/02b_eastern_solomons_oilers.toml",
-        0xd154c525fa803b8d,
+        0xf44fecf2bf599128,
     ),
     (
         "five-days/02c_eastern_solomons_oilers.toml",
-        0x55b02ee573255e13,
+        0xf7e5e5752a2c61b8,
     ),
     (
         "forces-that-arrive/111b_carrier_force_intent.toml",
-        0x1ec0899d34d36025,
+        0x8c1ed74cd347a59f,
     ),
     (
         "lift-turned-back/107_a_lift_turned_back.toml",
@@ -323,90 +327,85 @@ const BEFORE: &[(&str, u64)] = &[
         "men-ashore-no-more-coming/109_men_ashore_with_no_more_coming.toml",
         0x9a0d7acdb1a1d464,
     ),
-    ("midway/01a_midway.toml", 0x5f6de67090e3801a),
-    ("midway/01b_midway.toml", 0x747f2a173872fe49),
-    ("midway/01c_midway.toml", 0x79f2afc2f0dc4f81),
+    ("midway/01a_midway.toml", 0x940f66711b7adc1c),
+    ("midway/01b_midway.toml", 0x7f6f46ec6ed2dcbc),
+    ("midway/01c_midway.toml", 0x0a33bc5b80d94307),
     (
         "orders-inside-proof/36_one_convoy_on.toml",
         0x6e1422cadfbaf838,
     ),
-    ("second-proof/05a_eastern_solomons.toml", 0x72dc491607fd653b),
-    ("second-proof/05b_eastern_solomons.toml", 0xc17b097e78a8dc64),
-    ("second-proof/05d_eastern_solomons.toml", 0xaf615a412e4f96e1),
-    ("second-proof/07a_week.toml", 0xb8174bbd4b8d4333),
-    ("second-proof/07b_week.toml", 0x5d4f3b6557da90f9),
-    ("second-proof/07d_week.toml", 0xfbb86d23b04c6fa7),
-    ("second-proof/07m_model_week.toml", 0x01028c43b742c16b),
+    ("second-proof/05a_eastern_solomons.toml", 0xfe8ba85108d335ed),
+    ("second-proof/05b_eastern_solomons.toml", 0x9ee2f36d89cc54b9),
+    ("second-proof/05d_eastern_solomons.toml", 0x8987a53ceb2f9b02),
+    ("second-proof/07a_week.toml", 0x8df63d7617edc696),
+    ("second-proof/07b_week.toml", 0x55a9f170314bba85),
+    ("second-proof/07d_week.toml", 0xdd2388bab729cf50),
+    ("second-proof/07m_model_week.toml", 0xe7b00f78c9d0500c),
     (
         "stage-2b-proof/05a_eastern_solomons.toml",
-        0xe2396ee2ad84bb8e,
+        0x5fe52355fa8334b6,
     ),
     (
         "stage-2b-proof/05b_eastern_solomons_off.toml",
-        0x72dc491607fd653b,
+        0xaf75b6841ec50436,
     ),
     (
         "stage-2b-proof/05c_eastern_solomons_bold.toml",
-        0xe2396ee2ad84bb8e,
+        0x5fe52355fa8334b6,
     ),
     // Remade by decision 0239 (a base formed by a march is a command): the
     // week forms base 10 on day 16 with command levels and reports on. It was
     // 0x485071c7e65da537; no event before the `MarchBaseFormed` of base 10
     // moves.
-    ("stage-2b-proof/07a_week.toml", 0xe774a1c621dab10b),
+    ("stage-2b-proof/07a_week.toml", 0x822bd5d235df396d),
     // Remade for decision 0231 (the island's staff feeds the men beside a place): the one
     // game of the table with an island and a base beside a place holding men.
-    ("stage-3-proof/07a_slice.toml", 0xec95_4dc0_bcaf_d713),
-    ("stage-3-proof/07b_slice.toml", 0x65b57ae5bd373ab9),
-    ("stage-3-proof/07c_slice.toml", 0xeb154cd9f0856a51),
+    ("stage-3-proof/07a_slice.toml", 0x840207785e241ae2),
+    ("stage-3-proof/07b_slice.toml", 0x32a37decbce15772),
+    ("stage-3-proof/07c_slice.toml", 0xeca6e574946d6cd3),
     (
         "station-from-the-sea/108_a_station_kept_from_the_sea.toml",
         0x130a56e3fb23efd0,
     ),
-    ("table-hunger/01b_midway.toml", 0x5444e0b1bfe5d55f),
-    ("table-hunger/01c_midway.toml", 0x79f2afc2f0dc4f81),
+    ("table-hunger/01b_midway.toml", 0x170aaf04318925cc),
+    ("table-hunger/01c_midway.toml", 0x0a33bc5b80d94307),
     (
         "table-hunger/02b_eastern_solomons_oilers.toml",
-        0xb58016163247dfca,
+        0x8988a1b736b5aa73,
     ),
     (
         "table-hunger/02c_eastern_solomons_oilers.toml",
-        0xd62d809290e02ca3,
+        0x1fad91b585ff9c68,
     ),
     (
         "table-hunger/03b_coral_sea_both_oilers.toml",
-        0x2a1045306b879843,
+        0x3db48a1f8515bf54,
     ),
     (
         "table-hunger/03c_coral_sea_both_oilers.toml",
-        0x783ee3d37b15be08,
+        0x455105a1e85397b0,
     ),
-    ("table-hunger/07b_slice.toml", 0x8c82b9e0a37ea641),
-    ("table-hunger/07c_slice.toml", 0x5bf9105d4d7d4976),
+    ("table-hunger/07b_slice.toml", 0x87012c7f4b083410),
+    ("table-hunger/07c_slice.toml", 0x75ce60b1524fd7a8),
     (
         "the-way-a-force-takes/117_the_way_a_force_takes.toml",
-        0xba638023f17e38ef,
+        0xb2af5387988dc27c,
     ),
     (
         "what-to-strike-first/106_what_to_strike_first.toml",
-        0x9f4022d97eb6b46e,
+        0xf6725f54a8765e2a,
     ),
 ];
 
-/// The files whose games move under decision 0222. Since the architect's
-/// ruling I, one: `55_a_carrier_force_from_an_end.toml`, whose limit says
-/// `in_place` (its force works from where it lies, as before), moves only in
-/// the words of the deny's reason for its bases, since rule 2 leaves the air
-/// groups to the staff: "base:1 (Placeholder base 1) is 200 nm from the
-/// nearest hex of the waters and has no bomber and no group that can search
-/// that the intent may use" where it said "the side has no base it may
-/// use", and in the limit's own words ("from where they lie"). No order
-/// moves. The Japanese denies of `second-proof/07a_week.toml`,
-/// `07d_week.toml`, `07m_model_week.toml` and `stage-2b-proof/07a_week.toml`
-/// say `in_place` too and are as they were (before ruling I their named
-/// carrier forces were stationed by the carrier pass and they moved from
-/// day 15).
-pub const MOVED: &[&str] = &["55_a_carrier_force_from_an_end.toml"];
+/// The files whose games move under decision 0222: none. Since the architect's
+/// ruling I, 55 moved only in the words of the deny's reason for its bases
+/// (rule 2 leaves the air groups to the staff), and no order. On Nov 30, 2026
+/// every row of `BEFORE` that decisions 0247, 0249 and 0250 moved was remade
+/// (54 of 95, 55's among them: its day-2 search arc is now 060 to 240, the
+/// half circle of decision 0250), so no file moves against its row and
+/// nothing is named here. A change that moves a game on purpose remakes the
+/// row.
+pub const MOVED: &[&str] = &[];
 
 /// What a file's commands say: whether it has a take or an island order, and
 /// whether it has a forces limit on an order of another kind, or on a take

@@ -35,7 +35,12 @@
 //! 58's force does at balanced on a carrier: the first hex within reach
 //! is (6,0), full speed, there at hour 8. Everything else is balanced's:
 //! a break-off level of 0.5, a patrol share of 0.5, and two orders to
-//! group 3. Ten orders: the force, four (battle readiness, rules of
+//! group 3. Group 2 is given the search arc 000 to 180 at 300 nm: the
+//! contact is a cruiser, no carrier is in task force 1's picture, so the
+//! arc is the half circle about 090, the middle of the narrow arc 080 to
+//! 090 (w = 10, 10 + 60 = 70 < 180; middle 80 + ((5 + 5) div 10) x 10 =
+//! 90). With a carrier it would be 050 to 120, as scenario 58's. Ten
+//! orders: the force, four (battle readiness, rules of
 //! engagement, full speed, the route to (6,0)); group 1, two; group 2,
 //! two; group 3, two. She launches nothing: the contact is a pulse old in
 //! the morning against the figure of 0.
@@ -49,10 +54,13 @@
 //! kind he closes on: she stays. No order. The contact is dropped at the
 //! end of the morning, at 5 pulses.
 //!
-//! **Day 3.** She holds none and goes back: two orders, the route to
-//! (0,0) and group 2's arc, the whole circle. She arrives at hour 56.
+//! **Day 3.** She holds none and goes back: three orders, the speed to
+//! cruise, the route to (0,0) and group 2's arc, the whole circle. 240 nm
+//! at 16 kn is 15 hours from the start of the night (hour 48): she arrives
+//! at hour 63, in the morning of day 3 (D3 09:00), at (1,0) after the
+//! night.
 //!
-//! Ten orders, none and two: twelve.
+//! Ten orders, none and three: thirteen.
 //!
 //! ## The pictures
 //!
@@ -81,7 +89,8 @@
 //!   and the reason names no rating.
 //! - **Press stays press, preserve stays preserve.** With the bold
 //!   commander and intent 1 at press: the orders are scenario 58's twelve
-//!   on day 1. With a cautious commander and intent 1 at preserve the
+//!   on day 1 but for group 2's arc, 000 to 180, the contact being a
+//!   cruiser. With a cautious commander and intent 1 at preserve the
 //!   force: the orders are those of the same file with no commander.
 //! - **Bold at preserve the force.** With the bold commander, intent 1 at
 //!   preserve the force and the contact a carrier, his own: he weighs it
@@ -385,6 +394,22 @@ fn closing_day_1() -> Vec<Given> {
     ]
 }
 
+/// The orders of a day 1 with the contact a cruiser: no carrier is in task
+/// force 1's picture, so group 2's arc is the half circle about 090, 000 to
+/// 180, and not 050 to 120 (decision 0250).
+fn half(orders: Vec<Given>) -> Vec<Given> {
+    orders
+        .into_iter()
+        .map(|o| {
+            if o == Given::Air(2, arc(50, 120)) {
+                Given::Air(2, arc(0, 180))
+            } else {
+                o
+            }
+        })
+        .collect()
+}
+
 /// The eight orders of day 1 at balanced when she stays: the ten less the
 /// speed and the route.
 fn staying_day_1() -> Vec<Given> {
@@ -612,7 +637,7 @@ fn the_contact_is_in_task_force_1s_picture_alone_as_its_own_and_in_the_sides() {
 fn day_1_bold_weighs_his_own_cruiser_at_press_and_closes_with_ten_orders() {
     let played = play(&text());
     played.nothing_refused();
-    assert_eq!(played.orders(1), closing_day_1());
+    assert_eq!(played.orders(1), half(closing_day_1()));
     assert_eq!(played.launches(), 0);
     // The reason for the route names him, his rating, that the contact is
     // task force 1's own, and the level it was weighed at.
@@ -630,18 +655,22 @@ fn day_1_bold_weighs_his_own_cruiser_at_press_and_closes_with_ten_orders() {
 }
 
 #[test]
-fn day_2_she_stays_at_6_0_and_day_3_she_goes_back_twelve_orders_in_all() {
+fn day_2_she_stays_at_6_0_and_day_3_she_goes_back_thirteen_orders_in_all() {
     let played = play(&text());
     played.nothing_refused();
     assert!(played.orders(2).is_empty(), "{:?}", played.orders(2));
     assert_eq!(
         played.orders(3),
-        vec![Given::Force(1, route(&[(0, 0)])), Given::Air(2, arc(0, 0))]
+        vec![
+            Given::Force(1, TaskForceOrder::SetSpeed(SpeedSetting::Cruise)),
+            Given::Force(1, route(&[(0, 0)])),
+            Given::Air(2, arc(0, 0))
+        ]
     );
-    assert_eq!(played.order_count(), vec![10, 0, 2]);
+    assert_eq!(played.order_count(), vec![10, 0, 3]);
     assert_eq!(
         played.arrivals(),
-        vec![(hex(6, 0), n(8)), (hex(0, 0), n(56))]
+        vec![(hex(6, 0), n(8)), (hex(0, 0), n(63))]
     );
     // On day 2 the contact is 3 pulses old and 240 nm away, and weighed at
     // press is of a kind he closes on: she stays, and says why.
@@ -663,7 +692,7 @@ fn day_2_she_stays_at_6_0_and_day_3_she_goes_back_twelve_orders_in_all() {
 fn steady_with_no_commander_she_stays_and_the_reason_names_no_commander() {
     let played = play(&no_commander(&text()));
     played.nothing_refused();
-    assert_eq!(played.orders(1), staying_day_1());
+    assert_eq!(played.orders(1), half(staying_day_1()));
     assert!(played.orders(2).is_empty(), "{:?}", played.orders(2));
     assert_eq!(played.orders(3), vec![Given::Air(2, arc(0, 0))]);
     assert_eq!(played.order_count(), vec![8, 0, 1]);
@@ -720,7 +749,7 @@ fn cautious_on_his_own_carrier_she_stays_and_with_no_commander_she_closes() {
 fn a_contact_he_was_told_of_is_weighed_at_his_tasks_risk() {
     let played = play(&told(&text()));
     played.nothing_refused();
-    assert_eq!(played.orders(1), staying_day_1());
+    assert_eq!(played.orders(1), half(staying_day_1()));
     let world = load(&told(&text())).expect("loads").world;
     let view = world.side_view(Side::Allied);
     for c in [AREA, tf(1), BASE_1] {
@@ -743,7 +772,8 @@ fn a_contact_he_was_told_of_is_weighed_at_his_tasks_risk() {
 fn press_stays_press_for_a_bold_commander() {
     let bold = play(&at_risk(&text(), "press"));
     bold.nothing_refused();
-    // Scenario 58's twelve orders of day 1.
+    // Scenario 58's twelve orders of day 1, but for group 2's arc, 000 to
+    // 180, the contact being a cruiser.
     assert_eq!(
         bold.orders(1),
         vec![
@@ -754,7 +784,7 @@ fn press_stays_press_for_a_bold_commander() {
             Given::Air(1, mission(CAP)),
             Given::Air(1, share("0.25")),
             Given::Air(2, mission(SEARCH)),
-            Given::Air(2, arc(50, 120)),
+            Given::Air(2, arc(0, 180)),
             Given::Air(3, mission(STRIKE)),
             Given::Air(3, AirGroupOrder::SetStrikeContactAge { pulses: 2 }),
             Given::Air(
@@ -817,7 +847,7 @@ fn with_command_levels_off_the_commander_is_not_read() {
     );
     let played = play(&t);
     played.nothing_refused();
-    assert_eq!(played.orders(1), staying_day_1());
+    assert_eq!(played.orders(1), half(staying_day_1()));
     // With them off it plays as the same file with no commander and no
     // contact of its own.
     let plain = play(&off(&told(&no_commander(&text()))));
