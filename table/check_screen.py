@@ -2547,6 +2547,9 @@ def choosing_on_the_chart():
         (['A', 'B'], 3) is {said: 'A, B', more: 0}; (five labels, 3) is the first three and more 2; ([], 3) is {said: '', more: 0}.
 
     The chart under a pick.
+        (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: the slip's title says what is picked first and the order's heading after it, "Ships and
+        forces \u00b7 Hold Espiritu Santo", for every pick: at 400 px a long heading cut the title short of the word that says
+        what is being picked.)
     K8. `litPlaces(items, has)`, a new pure function, is what the chart draws and what a touch reads, from the same items the
         list draws: for each hex that holds an item with a `hex`, {q, r, n: how many items lie there, named: how many of them are
         named, items}, in the order each hex first comes in the list. `drawMarks`, while `picking === 'units'`, first lays a wash
@@ -2812,7 +2815,7 @@ function main() {
     check(s["picking"] == "units" and s["line"] == "ships" and "canvas+picking" in s["canvas"] and s["paperSlipped"] and s["slipHidden"] is False and s["done"] == 0,
           f"K4: startPick(id) sets picking to 'units' and pickLine, gives the canvas the class picking and the paper the class slipped, shows the slip and empties the undo list ({s})")
     sl = r["slip"]
-    check(sl["ids"] == ["slip-title", "slip-count", "slip-named", "slip-here", "slip-btns"] and sl["btns"] == ["slip-undo", "slip-all", "slip-done"] and sl["words"] == ["TAKE BACK THE LAST", "ALL IN VIEW", "DONE"] and sl["title"] == "Hold Espiritu Santo · Ships and forces" and sl["undoOff"] is True and sl["btnType"] == ["button"] * 3,
+    check(sl["ids"] == ["slip-title", "slip-count", "slip-named", "slip-here", "slip-btns"] and sl["btns"] == ["slip-undo", "slip-all", "slip-done"] and sl["words"] == ["TAKE BACK THE LAST", "ALL IN VIEW", "DONE"] and sl["title"] == "Ships and forces · Hold Espiritu Santo" and sl["undoOff"] is True and sl["btnType"] == ["button"] * 3,
           f"K7: the slip holds, in order, the title, the count, the names, what lies at the place last touched, and TAKE BACK THE LAST (disabled until something is done), ALL IN VIEW and DONE ({sl})")
     check(sl["count"] == "0 named of 6 offered", f"K7: the count is the paper's own words ({sl['count']})")
     t1 = r["t1"]
@@ -2999,12 +3002,18 @@ def one_way_to_pick():
         says: 'Touch open water on the chart for her station.'}; ('area', 0) is {line: 'Keep within', says: 'Touch the chart for the
         middle of the area.'}. The slip's `slip-title` is the paper's heading, " · " and `line`; `slip-count` holds `says`;
         `slip-named` is empty; ALL IN VIEW is not drawn; DONE is. TAKE BACK THE LAST is drawn for a course alone (J4).
+        (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: `slip-title` is `line`, " \u00b7 " and the paper's heading, in that order: "Course \u00b7
+        Task Force 16". K7's note of this day has the reason.)
     J4. A course. ADD ON THE CHART, on the paper, begins the pick. Each touch adds a waypoint as it did (`pickRoute`), and the slip
         is drawn again: `slip-here` lists the waypoints, "1. " and the place's name and so on, each with the button that takes it
         out (the "✕" of the paper's list, with its label "Take waypoint N out"), and `slip-count` says the second sentence
         once there is one. TAKE BACK THE LAST takes out the last waypoint of the course, and is disabled where there is none. The
         ticks "act there" and "stand the night" are on the paper's list, as they were, and not in the slip. DONE and Escape end the
         pick and keep the course. The paper's list of waypoints no longer has the sentence of what to touch nor DONE ON THE CHART.
+        (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: ticking "Set a course on the chart" begins the pick, as it did before this stage, and ADD ON
+        THE CHART begins it again for more. As first built the tick showed the button and waited, a press more than before for
+        a tick whose own words say where the course is set. A boat's paper does not begin its pick by opening: it opens with its
+        station not chosen and CHOOSE ON THE CHART, since a paper that is put by as it opens is a paper not seen.)
     J5. A boat's station and the middle of Keep within. CHOOSE ON THE CHART, CHOOSE AGAIN ON THE CHART and MOVE ON THE CHART begin the
         pick. One touch that the pick takes (open water for a station; any hex for the area) chooses and ends the pick
         (`endPick`), as each ended it before. A touch a station does not take says "Touch open water." in `slip-here`, and the
@@ -3036,6 +3045,9 @@ def one_way_to_pick():
     J11. The chart's view reaches its place sooner after a card or a paper opens or closes: in `easeView` each step moves the view
         0.35 of what is left, where it was 0.12, sideways and up and down alike, so that it is still within a third of a second
         and a touch made after that lands where it is aimed. Nothing else of the ease changes.
+
+        (Mended by the architect on reading the build of stage 5b, Dec 1, 2026: the step is 0.35 of what is left at each frame the page draws, which is a fifth of a second at
+        sixty frames a second and longer on a slow machine; "a third of a second" is of a machine that keeps its frames.)
 
     What does not change.
     J12. What a course, a march, a station and an area send, key for key; `pickRoute`, `pickMarch`, `pickStation` and `pickArea` but
@@ -3128,7 +3140,7 @@ function main() {
     r0 = r["route0"]
     check(r0["picking"] == "route" and "canvas+picking" in r0["canvas"] and r0["slipped"] and r0["body"] and r0["hidden"] is False and r0["base"] == 90 and r0["drawer"] == ["drawer:false"] and r0["other"] == 0 and r0["marks"] == 1,
           f"J2: startPlace sets picking, the canvas's class, the paper's class slipped, the body's class slipping, shuts the drawer, shows the slip and keeps slipBase, and draws the chart once, with no wash, no faint piece and no mark of its own ({r0})")
-    check(r0["title"] == "Task Force 16 · Course" and r0["count"] == "Touch the chart for the first waypoint." and r0["named"] == "" and r0["btns"] == ["slip-undo", "slip-done"] and r0["words"] == ["TAKE BACK THE LAST", "DONE"] and r0["undoOff"] is True and r0["here"] == 0 and set(r0["types"]) == {"button"},
+    check(r0["title"] == "Course · Task Force 16" and r0["count"] == "Touch the chart for the first waypoint." and r0["named"] == "" and r0["btns"] == ["slip-undo", "slip-done"] and r0["words"] == ["TAKE BACK THE LAST", "DONE"] and r0["undoOff"] is True and r0["here"] == 0 and set(r0["types"]) == {"button"},
           f"J3, J4: a course's slip has the paper's heading and \" · Course\", the sentence, no names, TAKE BACK THE LAST (off where there is no waypoint) and DONE, and no ALL IN VIEW ({r0})")
     check("focus:slip-done" in r0["focus"], "J2: the focus goes to DONE as for units")
     r2 = r["route2"]
@@ -3143,11 +3155,11 @@ function main() {
     check("wphint" not in text and "DONE ON THE CHART" not in show and "Touch the chart" not in show and "act there" in show and "stand the night" in show and "'ADD ON THE CHART'" in show and "ch.id = 'f-route-add'" in show and "routeOut(n)" in show
           and "act there" not in ps and "stand the night" not in ps and "checkbox" not in ps,
           "J4: the paper's list of waypoints has the ticks \"act there\" and \"stand the night\" and ADD ON THE CHART, and no sentence of what to touch and no DONE ON THE CHART; the slip has no ticks")
-    check("if ($('f-crs').checked) { var ch = el('button', 'wpchange', 'ADD ON THE CHART');" in show and "e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); }" in text,
+    check("if ($('f-crs').checked) { var ch = el('button', 'wpchange', 'ADD ON THE CHART');" in show and "e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); if ($('f-crs').checked) startRoute(); }" in text,
           "J4: ticking Course shows the list and ADD ON THE CHART and begins no pick")
     # J3, J5: a station
     s0 = r["station0"]
-    check(s0["picking"] == "station" and s0["slipped"] and s0["hidden"] is False and s0["title"] == "Task Force 16 · Station" and s0["count"] == "Touch open water on the chart for her station." and s0["named"] == "" and s0["btns"] == ["slip-done"] and s0["words"] == ["DONE"],
+    check(s0["picking"] == "station" and s0["slipped"] and s0["hidden"] is False and s0["title"] == "Station · Task Force 16" and s0["count"] == "Touch open water on the chart for her station." and s0["named"] == "" and s0["btns"] == ["slip-done"] and s0["words"] == ["DONE"],
           f"J3: a station's slip says the paper's heading, \" · Station\" and the sentence, and has DONE alone ({s0})")
     check(r["stationLand"] == {"picking": "station", "here": "Touch open water.", "place": None}, f"J5: a touch a station does not take says \"Touch open water.\" in slip-here and the pick goes on ({r['stationLand']})")
     w = r["stationWater"]
@@ -3158,7 +3170,7 @@ function main() {
           f"J5: DONE or Escape ends the pick with what was chosen before ({d})")
     # J3, J5: the middle of Keep within
     a0, a1, a2 = r["area0"], r["area1"], r["area2"]
-    check(a0["picking"] == "area" and a0["title"] == "Task Force 16 · Keep within" and a0["count"] == "Touch the chart for the middle of the area." and a0["btns"] == ["slip-done"],
+    check(a0["picking"] == "area" and a0["title"] == "Keep within · Task Force 16" and a0["count"] == "Touch the chart for the middle of the area." and a0["btns"] == ["slip-done"],
           f"J3: the slip of the middle of Keep within says the heading, \" · Keep within\", the sentence, and has DONE alone ({a0})")
     check(a1["picking"] is False and a1["hidden"] is True and a1["area"] == {"q": 2, "r": 0, "dist": 3} and a1["log"] == ["drawLimits:lim-area-move", "focus:lim-area-move", "limSet:lim-area-move"],
           f"J5, J7: one touch moves the middle and ends the pick: the paper's limits are drawn, the focus goes to MOVE ON THE CHART, and the change goes through limSet, which asks the staff once ({a1})")
@@ -3169,7 +3181,7 @@ function main() {
           "J7: endPick for a place asks the staff nothing: where the middle was moved the one call is pickArea's own limSet")
     # J6: a march
     m0 = r["march0"]
-    check(m0["picking"] == "march" and m0["slipped"] and m0["title"] == "Task Force 16 · March" and m0["count"] == "Touch a marked place on the chart." and m0["btns"] == ["slip-done"] and m0["turn"] == ["turn:1,0"],
+    check(m0["picking"] == "march" and m0["slipped"] and m0["title"] == "March · Task Force 16" and m0["count"] == "Touch a marked place on the chart." and m0["btns"] == ["slip-done"] and m0["turn"] == ["turn:1,0"],
           f"J3, J6: a march's slip says the heading, \" · March\" and the sentence; where no ringed place is in view the table turns to the nearest ({m0})")
     check(r["marchInView"] == {"turn": [], "picking": "march"}, f"J6: where a ringed place is in view the table does not turn ({r['marchInView']})")
     check(r["marchOff"] == {"picking": "march", "here": "Touch one of the marked places."}, f"J6: a touch elsewhere says \"Touch one of the marked places.\" in slip-here, and the pick goes on ({r['marchOff']})")

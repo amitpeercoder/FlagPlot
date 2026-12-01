@@ -5946,7 +5946,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         if (e.target.id === 'f-fuel') $('f-fuelfrom').hidden = !$('f-fuel').checked;
         if (e.target.id === 'f-base') $('f-basefrom').hidden = !$('f-base').checked;
         if (e.target.name === 'shp') { $('f-ships').hidden = fPick('shp') !== 'detach'; $('f-join').hidden = fPick('shp') !== 'join'; }
-        if (e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); }
+        if (e.target.id === 'f-crs') { if (!$('f-crs').checked) force.route = []; showRoute(); if ($('f-crs').checked) startRoute(); }
       }
     }
     if (paper.kind === 'staff' && e.type === 'input' && e.target.id === 'o-dist') showPatrol();
@@ -7142,7 +7142,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function slipBuild() {
     var s = $('slip'), L = picking === 'units' ? listLine[pickLine] : null, btns = el('div', ''), mk = function (id, words, fn) { var b = el('button', '', words); b.type = 'button'; b.id = id; b.addEventListener('click', fn); return b; }, c;
     s.textContent = ''; btns.id = 'slip-btns';
-    c = el('div', ''); c.id = 'slip-title'; c.textContent = $('p-title').textContent + ' · ' + (L ? L.name : placeSlip(picking, 0).line); s.appendChild(c);
+    c = el('div', ''); c.id = 'slip-title'; c.textContent = (L ? L.name : placeSlip(picking, 0).line) + ' · ' + $('p-title').textContent; s.appendChild(c);
     c = el('div', ''); c.id = 'slip-count'; s.appendChild(c);
     c = el('div', ''); c.id = 'slip-named'; s.appendChild(c);
     c = el('div', ''); c.id = 'slip-here'; s.appendChild(c);

@@ -581,3 +581,20 @@ The ease: a card opened and closed, two pictures 64 ms apart show the chart a fe
 - A pick begun from a change of Keep within over the plan's paper: not reached (no order in force of the kind has the line; the plan's change papers seen offer the forces lines, the source, Strike first and Risk).
 - A landing's Wait for under a signed order, and boats picked on a patrol: not reached.
 - The pick of units was not touched; K1 to K17 hold as before.
+
+### The architect's rulings on the build of stage 5b (Dec 1, 2026)
+
+Read at the manager's merge of `main`: the developer's three commits against J1 to J13, T7 and K15, each check's body against its statement, the documents, his pictures, and the page in a browser at 400 px. Where this section and anything above it on stage 5b differ, this section is what stands.
+
+1. **A course begins by its tick, as it did; a boat's station by its button.** As built both showed a button and waited, a press more than before. The tick's own words are "Set a course on the chart", so ticking it begins the pick, and ADD ON THE CHART begins it again for more; one line of the page, by the architect, and seen: the tick puts the paper by and the slip says "Course · Task Force 16". A boat's paper is left as built: before this stage it began its pick as it opened, beside a paper still on the screen; now that a pick puts the paper by, a paper that went as it opened would be a paper not seen. A boat's station takes one press more than it did.
+2. **`#paper.slipped` after the media blocks stands,** and so does K15's body, which holds what the note that ends K15 says: no rule of the style waits for a pick, and the rule that hides a slipped paper is later than the rules that size it.
+3. **A march's turn to the ringed place nearest the unit stands.**
+4. **The staff is asked once when the middle of Keep within is moved.** Read in the page: `pickArea` ends the pick, which draws the limits and asks nothing, and then makes the one change through `limSet`, which asks. The two calls the developer counted are what any one change of a limit makes.
+5. **The slip's title says what is picked first,** then the order's heading, for every pick: "Course · Task Force 16", "Ships and forces · Hold Espiritu Santo". At 400 px a long heading cut the title short of the word that matters. K7 and J3 say so; one line of the page, by the architect.
+6. **The view's step of 0.35 a frame stands.** It is a fifth of a second at sixty frames and longer on a slow machine; J11 says what it is. Nobody has made a touch at once after a card closes: the tools are slower than the ease.
+7. **The checks test what the statements say.** The bodies restated in quotation follow lines this stage rewrote; the architect changed the five that quote the slip's title and the one that quotes the course's tick.
+8. **Sound to merge** once CI reports success on the pushed commit. The check's result on the tip with every change in is in the line below.
+
+Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; a touch at once after a card closes; Escape from the keyboard itself (it was sent by script). Once, after a window was made narrow, the table lay right of the middle and was cut at the edge, and it was not seen again. These go to a tester with stage 6, which opens the same papers.
+
+`python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2127 checks)".
