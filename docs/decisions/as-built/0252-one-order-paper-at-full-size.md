@@ -506,3 +506,22 @@ Left for stage 5b's developer, who works the same pick: a landing's Wait for; bo
 The tester's other finds are in `docs/open-work.md`, "Small mends": what of an order's plan is still not drawn on the chart, a mark left with PLANS off, and the transports' day of arrival that slips a day each day, which is not the table's.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2087 checks)".
+
+## Stage 5b: one way to pick, as planned (Dec 1, 2026)
+
+Written by the architect with the statements, before any code: J1 to J13 in `one_way_to_pick` in `table/check_screen.py`, with notes of that day in `the_paper_at_three_sizes` (T7) and `choosing_on_the_chart` (K15). Class 2, the table alone. A check that quotes a line this stage rewrites (`the_submarines` for a station, `land_unit_orders` for a march, `the_limits_on_the_paper` for the area, the Escape order in `the_fold_and_the_keys`) is restated in its quotation only and listed here by the developer.
+
+What is settled:
+
+1. **Every pick of a place takes the slip,** and the paper is put by for it as for units. The slip says the paper's heading, what is picked and the sentence the pick has now; for a course it lists the waypoints, each with its way out, and has TAKE BACK THE LAST. A station, a march and the middle of Keep within end at the touch that chooses.
+2. **A direct order's small card is gone.** Stage 3 made the paper a card of 400 px while a place was picked so that the chart could be touched beside it; with the paper put by, the rule that did it goes, and the card that was cut off at 400 px with it.
+3. **A march's pick is begun by a button,** as every pick is, and not by choosing March. Today the pick is on for as long as March is chosen, so the paper would be put by for as long.
+4. **DONE ON THE CHART goes, everywhere:** the slip's DONE ends every pick. So does the button that still said it after Escape.
+5. **Escape ends any pick and keeps what was chosen;** in a march's pick it no longer puts the march away.
+6. **The chart's view settles in a third of a second** after a card or a paper opens or closes, where it took about two: a touch made while it moved landed beside what was aimed at.
+
+### What is judged by eye in stage 5b
+
+**First, before any code, on stage 5a as merged, each with a picture saved as a file; a fault is reported at once and not mended inside this stage:** the marks at 400 px, sat back and leaned in, and in 2D; a pick with a hold in force (its plan put by, and back after DONE); a landing's Wait for on the chart; boats picked on a patrol; ALL IN VIEW over a dozen ports in the trial, and TAKE BACK THE LAST; the time of a touch through the pointer's own path, in milliseconds.
+
+**Then, of this stage, at 1440, 1160, 760 and 400 px:** a course of three waypoints set, one taken out in the slip, TAKE BACK THE LAST, DONE, the ticks set on the paper, signed; a march chosen on the chart on the Eastern Solomons five days, and chosen on the paper with no pick; a boat's station chosen and chosen again; the middle of Keep within moved, with the staff asked once; Escape in each of the four; each of the four begun at 400 px (the chart whole, the slip's buttons in reach, the stop paper and the menus away and back); a card opened and closed and a touch made at once after (the view still); a pick begun from a direct order over nothing and from a change of Keep within over the plan's paper.

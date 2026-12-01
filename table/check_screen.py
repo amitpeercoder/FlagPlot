@@ -1543,6 +1543,9 @@ def the_paper_at_three_sizes():
         for it. (Stage 5 gives the pick its slip.)
 
     What lies with it.
+        (Amended Dec 1, 2026, decision 0252, stage 5b: the paper is not on the screen while any place is picked (J2 of `one_way_to_pick`), so the rules
+        of T3 and T6 that size the paper are no longer written under `body:not(:has(#scene.picking))`: each begins `#paper`. The
+        figures and the breakpoints stand. The page's style holds no `:has(#scene.picking)`.)
     T8. From 1160 px the prompt keeps the place it has with no paper (`right: 200px`, T3's fifth rule): it lies in the band above
         the paper, which begins 60 px down. Under 1160 px `body.papered #prompt` is as A14 has it.
     T9. A paper that is read, opened over the order paper, puts it by. The style holds, outside any `@media`:
@@ -2642,6 +2645,8 @@ def choosing_on_the_chart():
         paper a 400 px card while `#scene.picking` holds does not show for this pick; it stands for the four picks of a place
         until stage 5b.
 
+        (Amended Dec 1, 2026, decision 0252, stage 5b: K15 is ended: every pick puts the paper by, J2 of `one_way_to_pick`.)
+
     At size.
     K16. `litPlaces` over `trialModel`'s side, in node: for ships and forces, 80 lit places (the 60 ports and the 20 hexes of the
         forces at sea), 160 items in all and none twice; a port of the first 40 holds its force and its single ships; for air
@@ -2959,6 +2964,89 @@ function main() {
           and "route: pickRoute, station: pickStation, area: pickArea, units: pickUnits" in text and "pickMarch" in text and "var LIMITS_OFFERED" in text and "var LINES = " in text and "var FACE_ORDER" in text
           and "else if (!picking && !paper && !playing && downAt" in text,
           "K17: the four picks of a place and their prompts, what a line offers and its order, and a touch on the chart with no paper open are as they were")
+
+
+def one_way_to_pick():
+    """Decision 0252, stage 5b: there is one way to pick on the chart. The four picks of a place that the page had before stage 5a (a
+    course's points, a march's place, a boat's station, the middle of Keep within) take the slip that the pick of units has: the
+    paper is put by, the slip says what is being picked, and DONE or Escape brings the paper back. By the page's text and by the
+    page's own functions run in node. Written by the architect before the build; the words and figures here are his and are
+    changed by nobody else. What each pick sends is not changed by a key.
+
+    Every word a player reads, of those picks:
+    - Stand, and are said in the slip and no longer in the paper or at the chart's top: "Touch the chart for the first waypoint.",
+      "Touch the chart to add another.", "Touch open water on the chart for her station.", "Touch the chart for the middle of the
+      area.", "Touch one of the marked places.", "Touch open water."
+    - Stand, on the paper, as the buttons that begin a pick: ADD ON THE CHART (a course), CHOOSE ON THE CHART and CHOOSE AGAIN ON THE
+      CHART (a station), MOVE ON THE CHART (Keep within).
+    - New: CHOOSE ON THE CHART beside a march's places (J6), and "Touch a marked place on the chart." (J6).
+    - Go: DONE ON THE CHART, everywhere (the slip's DONE ends every pick), and "Touch a marked place on the chart, or choose it
+      from the list." (the list is on the paper, which is put by).
+
+    One slip.
+    J1. `picking` keeps its five values, 'route', 'march', 'station', 'area' and 'units', and `up` hands a touch to each pick's own
+        function as it did. Each pick of a place begins through one new function, `startPlace(kind)`, and ends through `endPick()`,
+        which serves every pick. `startRoute`, `startStation`, the click of MOVE ON THE CHART and the click of a march's CHOOSE ON THE
+        CHART each call `startPlace` and set nothing of the slip themselves.
+    J2. `startPlace(kind)` does for a place what `startPick` does for units, by the same lines (K4, K5, K6 as amended): `picking =
+        kind`, the canvas's class `picking`, the paper's class `slipped`, the body's class `slipping`, the stop paper's drawer shut,
+        the slip built and shown, `slipBase` kept for the view. It lays no wash, makes no piece faint and draws no mark of its own:
+        the chart draws what it drew for that pick before (a course's line and points, a march's ringed places, a boat's station,
+        the circle of Keep within). An order's plan stays on the chart for these four.
+    J3. `placeSlip(kind, n)`, a new pure function, gives what the slip says for a place, {line, says}: ('route', 0) is {line:
+        'Course', says: 'Touch the chart for the first waypoint.'}; ('route', 2) is {line: 'Course', says: 'Touch the chart to add
+        another.'}; ('march', 0) is {line: 'March', says: 'Touch a marked place on the chart.'}; ('station', 0) is {line: 'Station',
+        says: 'Touch open water on the chart for her station.'}; ('area', 0) is {line: 'Keep within', says: 'Touch the chart for the
+        middle of the area.'}. The slip's `slip-title` is the paper's heading, " · " and `line`; `slip-count` holds `says`;
+        `slip-named` is empty; ALL IN VIEW is not drawn; DONE is. TAKE BACK THE LAST is drawn for a course alone (J4).
+    J4. A course. ADD ON THE CHART, on the paper, begins the pick. Each touch adds a waypoint as it did (`pickRoute`), and the slip
+        is drawn again: `slip-here` lists the waypoints, "1. " and the place's name and so on, each with the button that takes it
+        out (the "✕" of the paper's list, with its label "Take waypoint N out"), and `slip-count` says the second sentence
+        once there is one. TAKE BACK THE LAST takes out the last waypoint of the course, and is disabled where there is none. The
+        ticks "act there" and "stand the night" are on the paper's list, as they were, and not in the slip. DONE and Escape end the
+        pick and keep the course. The paper's list of waypoints no longer has the sentence of what to touch nor DONE ON THE CHART.
+    J5. A boat's station and the middle of Keep within. CHOOSE ON THE CHART, CHOOSE AGAIN ON THE CHART and MOVE ON THE CHART begin the
+        pick. One touch that the pick takes (open water for a station; any hex for the area) chooses and ends the pick
+        (`endPick`), as each ended it before. A touch a station does not take says "Touch open water." in `slip-here`, and the
+        pick goes on. DONE and Escape end it with nothing chosen.
+    J6. A march. Choosing March on a land unit's paper no longer begins a pick: it shows the places the unit may march to, each a
+        choice on the paper, as now, and rings them on the chart, as now. Beside them is a button, CHOOSE ON THE CHART
+        (`l-march-chart`), which begins the pick. One touch on a ringed place chooses it, as the choice on the paper does, and
+        ends the pick; a touch elsewhere says "Touch one of the marked places." in `slip-here`, and the pick goes on. Where no
+        ringed place is in view when the pick begins, the table turns to the nearest, as K6's note has it for units. DONE and
+        Escape end it and leave the march and its place as the paper has them: Escape no longer puts the march itself away
+        (`endMarch` is called when the paper is put away or March is unchosen, and not by Escape in a pick).
+    J7. `endPick()` serves the five: it takes the classes off, hides and empties the slip, shows the paper, draws what the pick's
+        paper draws (for units as K4 has it; for a course `showRoute`; for a station and a march `paperShow`; for the area
+        `drawLimits`), brings the control that began the pick into view and gives it the focus, and for units asks the staff as
+        K12 has it. For the area it asks the staff once where the middle was moved, as moving it did. `stopRoute` and
+        `stopStation` are one call of it. Nothing of the page writes `say('picking'`: the page's text holds neither that nor "DONE
+        ON THE CHART".
+    J8. Escape: the one listener's first answer is `if (picking) endPick();`, for every pick, in place of the three it had; the
+        rest of its order is as it was.
+
+    The paper under a pick.
+    J9. While any pick is on the paper is `slipped` and is not on the screen, at every width, so the small card that the paper was
+        made during a pick is gone: the style's rules for the paper's sizes begin `#paper` and none holds `:has(#scene.picking)`
+        (T3 and T6 as amended). At 400 px nothing is cut off beside the chart, since nothing is beside it.
+    J10. Under 1100 px the stop paper and the menus are put by for these picks as for units, and a paper for reading under the
+        order paper at every width (`slipping`, K4's and K5's notes). Under 760 px the chart has the window but for the slip.
+
+    The view.
+    J11. The chart's view reaches its place sooner after a card or a paper opens or closes: in `easeView` each step moves the view
+        0.35 of what is left, where it was 0.12, sideways and up and down alike, so that it is still within a third of a second
+        and a touch made after that lands where it is aimed. Nothing else of the ease changes.
+
+    What does not change.
+    J12. What a course, a march, a station and an area send, key for key; `pickRoute`, `pickMarch`, `pickStation` and `pickArea` but
+        for where each says its words and how each ends; what the chart draws for each; the choices of a march's place on the
+        paper; the pick of units, whole; a touch on the chart when no paper is open.
+
+    At size.
+    J13. Nothing of this stage is at size: a place is one touch. The trial is used only to see that a pick of a place begins and
+        ends on a chart that is full."""
+    print("-- one way to pick: a course, a march, a station and Keep within take the slip; the paper is put by; Escape ends any pick", flush=True)
+    check(False, "one_way_to_pick: the statements are written by the architect; the body is the developer's and is not written yet")
 
 
 def the_readings_mends():
@@ -8792,6 +8880,7 @@ def main():
     every_line_that_names_a_unit()
     a_read_that_fails()
     choosing_on_the_chart()
+    one_way_to_pick()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
