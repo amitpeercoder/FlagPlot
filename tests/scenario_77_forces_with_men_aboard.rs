@@ -1606,6 +1606,9 @@ fn staff_digest(played: &Played) -> u64 {
 /// The digests of the orders and commands the Allied staff gave in each of
 /// scenarios 67 to 76 before decision 0152, by file stem. To be recorded from
 /// the code before the change (main at 4dec6155, recorded on Nov 18, 2026).
+/// Scenario 73's digest was remade on Nov 30, 2026: decision 0250 moved the
+/// carrier's day-2 search arc (050 to 120 became 000 to 180, the half circle),
+/// the one difference in the orders the Allied staff gives there.
 const EARLIER_STAFF_DIGESTS: &[(&str, u64)] = &[
     ("67_taking_a_place", 0xdea9_757f_ee2b_c26a),
     ("68_ashore", 0x8516_67b9_e76c_6a40),
@@ -1613,7 +1616,7 @@ const EARLIER_STAFF_DIGESTS: &[(&str, u64)] = &[
     ("70_a_run_by_night", 0xbd10_3628_2291_7359),
     ("71_bombardment_from_the_sea", 0xd2b5_e82d_1480_2860),
     ("72_reconnaissance", 0x163b_5e8b_e252_dc55),
-    ("73_carrier_cover", 0x9aad_9d81_144e_f297),
+    ("73_carrier_cover", 0xa6b0_23b2_720d_97e4),
     ("74_the_force_assembled", 0xf276_c8e9_4258_f593),
     ("76_controlling_an_island", 0xc126_875e_eb5b_934b),
 ];

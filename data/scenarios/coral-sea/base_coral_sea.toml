@@ -1,4 +1,4 @@
-# THE BASE of scenario 105, the Coral Sea, 6 to 10 May 1942 (decision 0188,
+# THE BASE of scenario 105, the Coral Sea, 5 to 10 May 1942 (decision 0188,
 # as amended on review and confirmed on Nov 20, 2026). It is not played
 # itself: the four files of data/scenarios/coral-sea/ are built on it
 # (`built_on`, decision 0234), each stating a name of its own and the
@@ -8,8 +8,8 @@
 # Two American carriers and a cruiser group against two Japanese fleet
 # carriers and a light carrier, with a Japanese convoy bound for Port
 # Moresby. No scripted order: each side is played by a commander or a staff.
-# The game begins at 1800 on 5 May 1942; day 1 is 6 May and day 5 is 10
-# May. Times are zone -11, the clock of the analysis of 1947. (A scenario
+# The game begins at 1800 on 4 May 1942 (decision 0249); day 1 is 5 May and
+# day 6 is 10 May. Times are zone -11, the clock of the analysis of 1947. (A scenario
 # file has no key for a date.)
 #
 # WHAT IT IS MADE OF, and where each piece comes from:
@@ -56,10 +56,10 @@
 # A port size: the map gives every hex none, and a scenario cannot set one,
 # so Port Moresby and Rabaul have none.
 
-name = "Scenario 105, the base: the Coral Sea, 6 to 10 May 1942"
+name = "Scenario 105, the base: the Coral Sea, 5 to 10 May 1942"
 placeholder = true
 seed = 1942
-days = 5
+days = 6
 map = "../../map/south_pacific.csv"
 land_links = "../../map/south_pacific_land_links.csv"
 # The Coral Sea list's classes; the placeholder destroyer of ship_classes.csv
@@ -125,43 +125,54 @@ aircraft_repairs_per_day = 4
 # ---------------------------------------------------------------------------
 
 # Task Force 17, the carriers with the attack group and the air group's
-# screen. PLACEHOLDER start (-3,5): the hex of 15 00 S, 160 00 E, where two
-# sources have the forces join on the morning of 5 May (engagement_positions
-# 562, 566, 567), some ten hours before the game begins.
+# screen. Start (-1,-1) (decision 0249, 2): engagement position 565 (0700 on
+# 4 May by a zone -10 clock, off Guadalcanal); the force stayed there through
+# the strikes on Tulagi, the last aircraft landing at 1702 by that clock
+# (engagement event 2477), which is 1802 here. Lexington is with Yorktown from
+# the opening, though she joined on the morning of 5 May: the game has one
+# Task Force 17 (decision 0249, 3).
 [[task_force]]
 id = 1
 name = "Task Force 17"
 side = "allied"
-q = -3
-r = 5
+q = -1
+r = -1
 mission = "carrier"
 
 # The support group (Crace), a force of its own from the start. PLACEHOLDER
-# start (-3,5): the same rows.
+# start (-1,-1), with Task Force 17 (decision 0249, 2): no one hex fits its
+# five ships. Perkins and Walke screened Yorktown on 4 May (ship facts 3350
+# and 3375); Chicago "covered the 4 May Tulagi strike" (ship fact 994);
+# Australia and Hobart joined only on the morning of 5 May (engagement
+# position 567).
 [[task_force]]
 id = 2
 name = "Support group"
 side = "allied"
-q = -3
-r = 5
+q = -1
+r = -1
 mission = "surface_combat"
 
 # The Striking Force (Takagi; Hara's 5th Carrier Division). PLACEHOLDER
-# start (4,-2): engagement_events 2480 has it round the south-east tip of
-# San Cristobal at 1900 on 5 May and gives no position; (4,-2) is the hex of
-# that point on the map.
+# start (2,-9) (decision 0249, 2), drawn between engagement position 17280
+# (0820 on 3 May, some 630 to 650 miles north-west of Tulagi; not settled, and
+# either figure gives this hex) and engagement event 2480 (1900 on 5 May,
+# round the south-east tip of San Cristobal). Ship fact 3503 has it fuelling
+# from 0500 on 4 May and event 2472 ferrying fighters that morning, so the
+# track was not straight.
 [[task_force]]
 id = 3
 name = "Striking Force"
 side = "japanese"
-q = 4
-r = -2
+q = 2
+r = -9
 mission = "carrier"
 
 # The Main Force (Goto): Shoho and the four cruisers of Cruiser Division 6,
 # with Sazanami. PLACEHOLDER start (-2,-8): the hex of Shortland, where
-# ship_facts 3496 has the cruisers and Shoho fuel on 5 May. The hour is not
-# given.
+# ship_facts 3496 has the cruisers and Shoho fuel from 4 May and engagement
+# event 2479 has Shoho heading south on 5 May (decision 0249, 2). The hour is
+# not given.
 [[task_force]]
 id = 4
 name = "Main Force"
@@ -171,18 +182,17 @@ r = -8
 mission = "carrier"
 
 # The Port Moresby invasion force (Kajioka's escort and Abe's transports), on
-# the transport mission. PLACEHOLDER start (-8,-9), stopped, with no route,
-# so that a staff may take it as a lift as it stands. It left Rabaul at 1600
-# on 4 May on the Japanese clock (zone -9), 1800 on 4 May here, at 6.5 kn
-# (engagement_events 2478; troop_lift_facts 759, 760): by 1800 on 5 May that
-# is 24 x 6.5 = 156 nm, and (-8,-9) is the fourth hex of the game's sea route
-# from Rabaul to Port Moresby, 160 nm along it.
+# the transport mission. Start (-5,-13), the hex of Rabaul, stopped, with no
+# route, so that a staff may take it as a lift as it stands and sail it on
+# the first night (decision 0249, 2). It sailed from Rabaul at 1600 on 4 May
+# on the Japanese clock (zone -9), 1800 on 4 May here (engagement event 2478;
+# troop_lift_facts 759, 760), which is the game's opening.
 [[task_force]]
 id = 5
 name = "Port Moresby invasion force"
 side = "japanese"
-q = -8
-r = -9
+q = -5
+r = -13
 mission = "transport"
 
 # ---------------------------------------------------------------------------
@@ -1077,15 +1087,15 @@ places = [{ base = 1 }]
 # (decision 0187): its scale is its own, and its results are not laid beside
 # the record or another scenario's. Every figure is one the game already has
 # (scenarios 5, 7 and 103). Every point value is a PLACEHOLDER. No objective
-# for a base open or held: the mission inside five days is the landing.
+# for a base open or held: the mission inside six days is the landing.
 #
 # The levels are set for this scenario's size, in the convoy, before any game
 # is played (decision 0187, 15): one transport's 600 men landed are 6 points
 # (minor); a third of the convoy's 5,386 men, 17.95, is 18 (major); two
 # thirds, 35.91, is 36 (decisive).
 #
-# The horizon is 30 days: the next battle, Midway, was fought 30 days after
-# the game begins, and a carrier out for those days missed it, as two of
+# The horizon is 31 days: the next battle, Midway, was fought 31 days after
+# the game begins (4 May 1800 to 4 June 1942), and a carrier out for those days missed it, as two of
 # these did (decision 0088).
 # ---------------------------------------------------------------------------
 
@@ -1094,7 +1104,7 @@ for_play = true
 minor = 6
 major = 18
 decisive = 36
-horizon_days = 30
+horizon_days = 31
 history = "Shoho was sunk and Lexington was lost; Yorktown and Shokaku were damaged. The convoy turned back on 7 May and landed no one at Port Moresby."
 
 [objectives.allied]

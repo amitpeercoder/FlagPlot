@@ -43,14 +43,20 @@
 //! The new Coral Sea file is the Coral Sea's own with one force more.
 //!
 //! 7. **The fuelling group.** Neosho and Sims are one force of the Allied
-//!    side, of the mission transport, with no home port, in the hex of
-//!    Task Force 17, (-3,5), at the start. Neosho has 2,274 tons of her
+//!    side, of the mission transport, with no home port, in hex (-5,5),
+//!    212 nm from Task Force 17's start, (-1,-1), at the start (a
+//!    placeholder start: Neosho was sent to the rendezvous of 4 May,
+//!    decision 0249). Neosho has 2,274 tons of her
 //!    own fuel and 15,408.3208 tons of cargo fuel. Sims is full, as her
 //!    sisters are, with 453 tons. No order is given to the force by the
 //!    scenario.
 //! 8. **A destroyer fuels.** With Anderson set to 153 tons, 300 short of
 //!    her 453, Task Force 17 lying still, and Task Force 17 given the
-//!    order to fuel from Neosho's force before the first night: in that
+//!    order to fuel from Neosho's force before the first night (the test
+//!    sets Neosho's force in Task Force 17's hex, (-1,-1), the file having
+//!    it at (-5,5): with the two forces in one hex the force lies still and
+//!    the fuelling is the hand calculation's, where the file as it stands
+//!    has Task Force 17 steam 212 nm to her first): in that
 //!    night Anderson is alongside for one hour and then takes 300 tons on
 //!    one line at 250 tons an hour. She has 453 tons, Neosho's cargo is
 //!    15,108.3208 tons, and the order ends because every ship is full.
@@ -748,13 +754,13 @@ fn nobody_orders_the_group(coral: bool, group_ships: [i64; 2]) {
 #[test]
 fn statement_7_the_fuelling_group_of_the_coral_sea() {
     let scenario = load(&file(true, 'd'));
-    // In the hex of Task Force 17 (task force 1), (-3,5).
+    // In hex (-5,5), 212 nm from Task Force 17's start (task force 1), (-1,-1).
     let task_force_17 = &scenario.world.umpire().task_forces[&force(1)];
     assert_eq!(task_force_17.name, "Task Force 17");
-    assert_eq!(task_force_17.position(), Hex::new(-3, 5));
+    assert_eq!(task_force_17.position(), Hex::new(-1, -1));
     the_group(
         &scenario,
-        Hex::new(-3, 5),
+        Hex::new(-5, 5),
         &[(54, 4030, "2274", "15408.3208"), (55, 4031, "453", "0")],
     );
     // Sims is full, as her sisters, the ships of class 4008, are.
@@ -898,13 +904,19 @@ fn ended(log: &[Event]) -> Vec<(u32, Option<Pulse>, FuelOrderEnd)> {
 #[test]
 fn statement_8_a_destroyer_fuels_in_the_first_night() {
     let path = file(true, 'd');
-    let text = anderson_at(&resolved(&path), 153) + FUEL_FROM_6;
+    // The test sets Neosho's force in Task Force 17's hex, (-1,-1): the file
+    // has it at (-5,5), and Task Force 17 would steam to her first.
+    let text = changed(
+        &anderson_at(&resolved(&path), 153),
+        "id = 6\nmission = \"transport\"\nname = \"Fuelling group\"\nq = -5\nr = 5\n",
+        "id = 6\nmission = \"transport\"\nname = \"Fuelling group\"\nq = -1\nr = -1\n",
+    ) + FUEL_FROM_6;
     let mut scenario = load_text(&text, &path);
     // Task Force 17 lies still: no route, and none given by the file.
     {
         let tf = &scenario.world.umpire().task_forces[&force(1)];
         assert!(tf.route.waypoints.is_empty(), "no route at the start");
-        assert_eq!(tf.position(), Hex::new(-3, 5));
+        assert_eq!(tf.position(), Hex::new(-1, -1));
     }
     assert_eq!(fuel(&scenario, 14), t(153), "300 short of her 453");
     scenario.next_day().expect("day 1 resolves");
@@ -913,7 +925,7 @@ fn statement_8_a_destroyer_fuels_in_the_first_night() {
     {
         let tf = &scenario.world.umpire().task_forces[&force(1)];
         assert!(tf.route.waypoints.is_empty(), "no route after day 1");
-        assert_eq!(tf.position(), Hex::new(-3, 5), "lying still");
+        assert_eq!(tf.position(), Hex::new(-1, -1), "lying still");
     }
     let night: Vec<_> = fuelled(&log)
         .into_iter()

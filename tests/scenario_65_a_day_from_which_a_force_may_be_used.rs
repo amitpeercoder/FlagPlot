@@ -21,7 +21,8 @@
 //!
 //! "The same file without the day" is this scenario with task force 1's
 //! day taken out. By scenario 58's property "speed alone", at balanced
-//! she is ordered to full speed on day 1 and arrives at (6,0) at hour 8.
+//! she is routed to (6,0) at cruise, with no speed order: eight orders on
+//! day 1, and she arrives at (6,0) at hour 15.
 //! Call the orders the staff gives on its days 1, 2 and 3 the first,
 //! second and third days' orders.
 //!
@@ -31,8 +32,9 @@
 //!   her or to groups 1, 2 and 3, and hands in one reason: that intent 1
 //!   is to be served by task force 1, which may be used from day 2. She
 //!   lies stopped at (0,0) through day 1 and burns no fuel under way.
-//! - **Day 2.** The staff gives the first day's orders. She arrives at
-//!   (6,0) at hour 32: hour 8 and a day.
+//! - **Day 2.** The staff gives the first day's orders, eight. She arrives
+//!   at (6,0) at hour 39: hour 15 and a day. At the start of the morning of
+//!   day 2 she is at (5,0).
 //! - **Day 3.** The second day's orders.
 //! - **Day 4.** The third day's orders.
 //!
@@ -53,7 +55,8 @@
 //!   refused with the day, 3.
 //! - **The later of two days.** With task force 1 from day 2 and ship 1
 //!   from day 3: nothing is ordered before day 3, and the reason names
-//!   day 3. With task force 1 from day 3 and group 3 from day 2: group 3
+//!   day 3. From day 3 it is the game without the day, two days late: she
+//!   arrives at hour 63. With task force 1 from day 3 and group 3 from day 2: group 3
 //!   is given no order before day 3.
 //! - **A land unit.** In a variant with a land unit ashore at base 1,
 //!   available from day 3: a commander's `set_posture` on day 2 is refused
@@ -558,41 +561,41 @@ fn days_2_3_and_4_are_the_orders_of_days_1_2_and_3_of_the_game_without_the_day()
     without.nothing_refused();
     // The orders of the game without the day: day 1 the force's orders and
     // the groups', day 2 her readiness, day 3 none.
-    assert_eq!(without.orders(1).len(), 9, "{:?}", without.orders(1));
+    assert_eq!(without.orders(1).len(), 8, "{:?}", without.orders(1));
     assert_eq!(without.orders(2).len(), 1, "{:?}", without.orders(2));
     assert_eq!(without.orders(3).len(), 0, "{:?}", without.orders(3));
     // The count on each day is the count a day earlier in the game without
     // the day.
-    assert_eq!(without.order_count()[..3], [9, 1, 0]);
-    assert_eq!(with.order_count(), vec![0, 9, 1, 0]);
-    assert_eq!(with.all_orders().len(), 10);
+    assert_eq!(without.order_count()[..3], [8, 1, 0]);
+    assert_eq!(with.order_count(), vec![0, 8, 1, 0]);
+    assert_eq!(with.all_orders().len(), 9);
     for day in 2..=4 {
         assert_same_day(&without, day - 1, &with, day);
         // The orders themselves, exactly.
         assert_eq!(with.orders(day), without.orders(day - 1), "day {day}");
     }
     // And the day-1 orders are the speed-alone orders of scenario 58:
-    // full speed and a route to (6,0).
-    assert!(with.orders(2).contains(&full()));
+    // a route to (6,0) at cruise, with no speed order.
+    assert!(!with.orders(2).contains(&full()));
     assert!(with.orders(2).contains(&Given::Force(1, route(&[(6, 0)]))));
     with.every_chain_ends_with_the_commander();
 }
 
 #[test]
-fn she_arrives_at_6_0_at_hour_32_with_the_day_and_at_hour_8_without() {
+fn she_arrives_at_6_0_at_hour_39_with_the_day_and_at_hour_15_without() {
     let with = play(&text());
     let without = play(&without_day(&text()));
-    assert_eq!(arrivals(&with), vec![(hex(6, 0), n(32))]);
-    assert_eq!(arrivals(&without), vec![(hex(6, 0), n(8))]);
+    assert_eq!(arrivals(&with), vec![(hex(6, 0), n(39))]);
+    assert_eq!(arrivals(&without), vec![(hex(6, 0), n(15))]);
     assert_eq!(with.force_at_end().position(), hex(6, 0));
     assert_eq!(without.force_at_end().position(), hex(6, 0));
-    // Hour 32 is hour 8 and a day.
-    assert_eq!(n(32), n(8) + n(24));
+    // Hour 39 is hour 15 and a day.
+    assert_eq!(n(39), n(15) + n(24));
     let at = force_by_moment(&text());
     assert_eq!(at["1 Night"], hex(0, 0));
     assert_eq!(at["1 Afternoon"], hex(0, 0));
     assert_eq!(at["2 Night"], hex(0, 0));
-    assert_eq!(at["2 Morning"], hex(6, 0));
+    assert_eq!(at["2 Morning"], hex(5, 0));
     assert_eq!(at["3 Night"], hex(6, 0));
 }
 
@@ -773,7 +776,7 @@ fn the_later_of_two_days_task_force_from_2_and_ship_1_from_3() {
     assert_eq!(played.orders(4), without.orders(2));
     assert_eq!(played.force_at_end().position(), hex(6, 0));
     assert_eq!(arrivals(&played)[0].0, hex(6, 0));
-    assert_eq!(arrivals(&played)[0].1, n(8) + n(48));
+    assert_eq!(arrivals(&played)[0].1, n(15) + n(48));
 }
 
 #[test]

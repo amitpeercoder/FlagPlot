@@ -67,7 +67,7 @@
 //!
 //! 14. **The Japanese fuelling group.** Toho Maru is a force of the
 //!     Japanese side by herself, of the mission transport, with no home
-//!     port, in the hex of the Striking Force, (4,-2), at the start. She
+//!     port, in the hex of the Striking Force, (2,-9), at the start. She
 //!     has 1,100 tons of her own fuel and 12,487 tons of cargo fuel, full,
 //!     as every ship in that file starts full. No order is given to her
 //!     by the scenario. The file's header says her light displacement and
@@ -767,12 +767,12 @@ fn statement_14_the_japanese_fuelling_group() {
     let truth = scenario.world.umpire();
     let striking = &truth.task_forces[&force(STRIKING_FORCE)];
     assert_eq!(striking.name, "Striking Force");
-    assert_eq!(striking.position(), Hex::new(4, -2));
+    assert_eq!(striking.position(), Hex::new(2, -9));
     let group = &truth.task_forces[&force(GROUP)];
     assert_eq!(group.side, Side::Japanese);
     assert_eq!(group.mission, Mission::Transport);
     assert_eq!(group.home_port, None, "no home port");
-    assert_eq!(group.position(), Hex::new(4, -2));
+    assert_eq!(group.position(), Hex::new(2, -9));
     assert!(group.route.waypoints.is_empty(), "no route");
     assert_eq!(group.ships, BTreeSet::from([ship(TOHO)]), "by herself");
     let toho = &truth.ships[&ship(TOHO)];

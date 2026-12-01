@@ -38,7 +38,7 @@
 # folder (decision 0072).
 
 built_on = "base_coral_sea_both_oilers.toml"
-name = "Scenario 105 with both oilers, file a: the Coral Sea, 6 to 10 May 1942; both sides given their orders"
+name = "Scenario 105 with both oilers, file a: the Coral Sea, 5 to 10 May 1942; both sides given their orders"
 
 [[command]]
 day = 1

@@ -152,6 +152,31 @@ pub(crate) fn arc_for(base: Hex, threats: &[Hex]) -> Arc {
     Arc::WHOLE
 }
 
+/// The half circle of decision 0250, rule 1, about the middle of today's
+/// narrow arc, and that middle's bearing; `None` where today's arc stands
+/// (rule 2): no narrow arc (no threat, or threats spanning 300 degrees or
+/// more), or an arc that widened by 30 degrees at each end is already 180
+/// degrees or more. The narrow arc runs from s to e clockwise on the
+/// ten-degree lines, its width w is (e - s) mod 360 and the middle is s plus
+/// half of w rounded to the lines, a half of five rounding up; the half
+/// circle is 90 degrees before the middle to 90 degrees after it.
+pub(crate) fn half_circle(arc: &Arc) -> Option<(Arc, u32)> {
+    let (start, end) = arc.narrow?;
+    let width = (end + 360 - start) % 360;
+    if width + 60 >= 180 {
+        return None;
+    }
+    let middle = (start + ((width / 2 + 5) / 10) * 10) % 360;
+    Some((
+        Arc {
+            narrow: arc.narrow,
+            from: (middle + 270) % 360,
+            to: (middle + 90) % 360,
+        },
+        middle,
+    ))
+}
+
 pub(crate) fn arc_words(arc: &Arc) -> String {
     if arc.whole() {
         "the whole circle".to_string()
@@ -1792,6 +1817,63 @@ mod tests {
         let one = arc_for(base, &[Hex { q: 5, r: 0 }]);
         assert_eq!(one.narrow, Some((80, 90)));
         assert_eq!((one.from, one.to), (50, 120));
+    }
+
+    /// The architect's hand calculation (decision 0250, rules 1 and 2), of
+    /// `half_circle`. Given today's narrow arc s..e clockwise on the
+    /// ten-degree lines (before the 30 degrees are added): w = (e - s) mod
+    /// 360; if w + 60 >= 180 (the widened arc is a half circle or more),
+    /// today's widened arc stands; else middle = s + ((w/2 + 5) div 10) * 10
+    /// and the arc is middle - 90 .. middle + 90, mod 360.
+    ///  A1. 140..150: w 10, half 5 rounds up to 10, middle 150: 060..240.
+    ///  A2. 100..170: w 70, half 35 rounds to 40, middle 140: 050..230.
+    ///  A3. 350..010: w 20, half 10, middle 000: 270..090.
+    ///  A4. 200..200: w 0, middle 200: 110..290.
+    ///  A5. 100..210: w 110, widened 170: half 55 rounds to 60, middle 160:
+    ///      070..250.
+    ///  A6. 100..220: w 120, widened 070..250 is 180: it stands.
+    ///  A7. 090..250: widened 060..280 is 220: it stands.
+    ///  A8. No narrow arc (no threat, or threats spanning 300 or more: the
+    ///      whole circle): it stands.
+    /// (A4's narrow arc of width 0 is never one `arc_for` gives, whose
+    /// narrowest is 10 wide; the function is given it directly.)
+    #[test]
+    fn the_half_circle_of_decision_0250() {
+        let narrow = |s: u32, e: u32| Arc {
+            narrow: Some((s, e)),
+            from: (s + 330) % 360,
+            to: (e + 30) % 360,
+        };
+        let half = |s: u32, e: u32| half_circle(&narrow(s, e)).map(|(a, m)| (a.from, a.to, m));
+        assert_eq!(half(140, 150), Some((60, 240, 150)));
+        assert_eq!(half(100, 170), Some((50, 230, 140)));
+        assert_eq!(half(350, 10), Some((270, 90, 0)));
+        assert_eq!(half(200, 200), Some((110, 290, 200)));
+        assert_eq!(half(100, 210), Some((70, 250, 160)));
+        assert_eq!(half(100, 220), None);
+        assert_eq!(half(90, 250), None);
+        assert_eq!(half_circle(&Arc::WHOLE), None);
+        // Threats spanning 300 or more: the narrow arc is there, the widened
+        // arc is the whole circle.
+        let base = Hex { q: 0, r: 0 };
+        let all = arc_for(
+            base,
+            &[
+                Hex { q: 5, r: 0 },
+                Hex { q: -5, r: 0 },
+                Hex { q: 0, r: 5 },
+                Hex { q: 0, r: -5 },
+                Hex { q: 5, r: -5 },
+                Hex { q: -5, r: 5 },
+            ],
+        );
+        assert_eq!(half_circle(&all), None);
+        // The middle of a one-threat arc through `arc_for`: 80..90, w 10.
+        let one = arc_for(base, &[Hex { q: 5, r: 0 }]);
+        assert_eq!(
+            half_circle(&one).map(|(a, m)| (a.from, a.to, m)),
+            Some((0, 180, 90))
+        );
     }
 
     #[test]

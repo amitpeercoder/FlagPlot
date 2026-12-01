@@ -1,4 +1,4 @@
-# THE CORAL SEA, 6 TO 10 MAY 1942, WITH SUBMARINES (decision 0227, as amended
+# THE CORAL SEA, 5 TO 10 MAY 1942, WITH SUBMARINES (decision 0227, as amended
 # on review).
 #
 # This file is the table's file d, neither side given orders, with boats. The
@@ -44,8 +44,8 @@
 #     the start. A boat with one start stands there for the game unless
 #     ordered.
 #   - S-42'S POSITION is of the day after the game's last: the rows have her
-#     off Cape St George the day before the game and at that position the day
-#     after it, and nothing on file has her leave between. She is read as in
+#     off Cape St George on the game's first day and at that position the day
+#     after its last, and nothing on file has her leave between. She is read as in
 #     those waters through the days, the one use of a position outside a
 #     game's days, the architect's judgement.
 #   - NO SUSPECTED WATERS. The rows of what each side believed of the other's
@@ -104,7 +104,7 @@ staff_chooses_supply_sources = true
 
 # USS S-42 (ships.csv 17203; class 6010, S-42 group, by ship_facts 17206).
 # PLACEHOLDER start (-3,-12): engagement_events 16103 (off Cape St George on 5
-# May, the day before the game) and engagement_positions 16005, the position
+# May, the game's first day) and engagement_positions 16005, the position
 # of Okinoshima's sinking on 11 May, 5-06 S 153-48 E (the day after the game's
 # last), read as hers since it is her target's: the point lies 4.2 nm from the
 # centre of (-3,-12) and 36.2 nm from that of (-4,-12). No row has her leave
@@ -145,7 +145,7 @@ home = 2
 # RO-33 (ships.csv 17238; class 6007, RO-33 group, by ship_facts 17277).
 # PLACEHOLDER start (-17,-4), the hex of Port Moresby (rule 2, third reading:
 # at or off a place with no distance): engagement_positions 17205, off Port
-# Moresby from 5 May. Her leave day is 5, 10 May, on which the same row has
+# Moresby from 5 May. Her leave day is 6, 10 May, on which the same row has
 # her depart her patrol area. She is in the hex of a base the enemy holds.
 # Home: Rabaul (base 2), a stand-in (the rows have the boats of the first
 # weeks sail from Rabaul and return to it).
@@ -157,7 +157,7 @@ class = 6007
 q = -17
 r = -4
 home = 2
-leave_day = 5
+leave_day = 6
 
 # RO-34 (ships.csv 17239; class 6007, RO-33 group, by ship_facts 17279).
 # PLACEHOLDER start (-17,-4), the hex of Port Moresby (rule 2, third reading):

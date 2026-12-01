@@ -94,14 +94,20 @@
 //!     objective taken out, not from a number written here.
 //! 18. **The count.** 350 + 350 + 600 + 152 + 48 = 1,500 men, at 1 point
 //!     for each 100: 15 points.
-//! 19. **The result.** Without the objective the Japanese side has 2.67
-//!     points and the Allied side 42.59, an Allied margin of 39.92, a
-//!     decisive victory. With it the Japanese side has 2.67 + 15 = 17.67,
-//!     the Allied side 42.59 still: an Allied margin of 42.59 - 17.67 =
-//!     24.92, a decisive victory. (Restated by the architect on Nov 22,
-//!     2026. Before decisions 0211 and 0212 the game on this seed gave 8.87
-//!     and 22.69, a margin of 13.82 without the objective and -1.18, a
-//!     stalemate, with it.)
+//! 19. **The result.** Without the objective the Japanese side has 24.57
+//!     points and the Allied side 38.44, an Allied margin of 13.87, a
+//!     major victory. With it the Japanese side has 24.57 + 15 = 39.57,
+//!     the Allied side 38.44 still: an Allied margin of 38.44 - 39.57 =
+//!     -1.13, a stalemate. The Allied 38.44 is 10 (ships sunk) + 12 (ships
+//!     out of action) + 6.35 (aircraft) + 0.09 (men lost) + 10 (the base
+//!     open); the Japanese 24.57 is 10 + 9 + 4.65 + 0.47 + 0.45, and 15
+//!     for the men landed. (Restated by the architect on Nov 22, 2026.
+//!     Before decisions 0211 and 0212 the game on this seed gave 8.87 and
+//!     22.69, a margin of 13.82 without the objective and -1.18, a
+//!     stalemate, with it. Restated by the architect on Nov 30, 2026, for
+//!     decisions 0247 and 0250: the half circle (Task Force 1 searches 210
+//!     to 030 where it searched 260 to 330; the Japanese carriers 090 to
+//!     270 where 140 to 210) changes who is found.)
 //! 20. **What the Japanese side knows** at the end of day 1: 0 men, exact.
 //!     At the end of day 2 and after: 1,500 men, 15 points, exact.
 //! 21. **The words.** The Japanese briefing has the line "Objective: men
@@ -948,16 +954,16 @@ fn statement_18_the_count() {
 #[test]
 fn statement_19_the_result() {
     let without = &game_a_without_the_objective().result;
-    assert_eq!(without.japanese.total, fx("2.67"));
-    assert_eq!(without.allied.total, fx("42.59"));
-    assert_eq!(without.allied.margin, fx("39.92"));
-    assert_eq!(without.allied.outcome, Outcome::Victory(Level::Decisive));
+    assert_eq!(without.japanese.total, fx("24.57"));
+    assert_eq!(without.allied.total, fx("38.44"));
+    assert_eq!(without.allied.margin, fx("13.87"));
+    assert_eq!(without.allied.outcome, Outcome::Victory(Level::Major));
     let with = &game_a().result;
-    assert_eq!(with.japanese.total, fx("17.67"));
-    assert_eq!(with.allied.total, fx("42.59"));
-    assert_eq!(with.allied.margin, fx("24.92"));
-    assert_eq!(with.allied.outcome, Outcome::Victory(Level::Decisive));
-    assert_eq!(with.japanese.outcome, Outcome::Defeat(Level::Decisive));
+    assert_eq!(with.japanese.total, fx("39.57"));
+    assert_eq!(with.allied.total, fx("38.44"));
+    assert_eq!(with.allied.margin, fx("-1.13"));
+    assert_eq!(with.allied.outcome, Outcome::Stalemate);
+    assert_eq!(with.japanese.outcome, Outcome::Stalemate);
 }
 
 // --- The briefing's reading of file a (statements 20 and 21)

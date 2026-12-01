@@ -1,0 +1,215 @@
+# Scenario 143: the staff cruises unless it chases.
+#
+# Decision 0247. Side A, the Allied side, has two forces.
+#
+# Task force 1, C: one placeholder carrier (class 4, 16 knots at cruise and
+# 30 at full speed) with three air groups, and two placeholder destroyers
+# (class 16), stopped at base B, (0,0), its home port, on the carrier mission,
+# with full tanks. The commander states "operate task force 1 from (12,0)", the
+# hex H, 12 hexes (480 nm) from B, at the balanced risk by default.
+#
+# Task force 2, G: two placeholder cruisers (class 15) and two placeholder
+# destroyers (class 16), stopped at sea at (0,10) with no home port, on the
+# surface combat mission, with full tanks. The commander states "stand task
+# force 2 at (4,10)", the station X, 4 hexes from G. Base B2 (base 2), at
+# (4,5), 5 hexes from X, holds 5,000 t of fuel above its reserve.
+#
+# Both leaves are given. There is no enemy and the side holds no contact: a
+# variant of the test gives it one. The hand calculation is in
+# tests/scenario_143_the_staff_cruises.rs.
+#
+# The test builds its variants from the text of this file, at the marked
+# lines below: H at 30 hexes, C beginning at sea at (6,0), a destroyer's fuel
+# cut, the risk, a contact, the station at 8, 12 or 20 hexes with B2 moved
+# with it, B2's fuel at nothing, a plan to oil, and a deny. The test runs this
+# file on the frozen step 1 figures, with the fuelling figures of
+# data/reference/port_sizes_placeholder_fuelling.csv and the classes of
+# data/reference/ship_classes_placeholder_scenario_108.csv. The map is
+# data/map/placeholder_the_staff_cruises.toml.
+#
+# Kept out of the loops that walk data/scenarios/*.toml by being in this
+# folder (decision 0072).
+#
+# PLACEHOLDER DATA. The bases, ships, figures and map are invented. Every
+# name below says "Placeholder".
+
+name = "Placeholder scenario 143: The staff cruises unless it chases"
+placeholder = true
+seed = 1942
+days = 6
+map = "../../map/placeholder_the_staff_cruises.toml"
+ship_classes = [
+    "../../reference/ship_classes.csv",
+    "../../reference/ship_classes_placeholder_scenario_108.csv",
+]
+port_sizes = "../../reference/port_sizes_placeholder_fuelling.csv"
+aircraft_types = "../../reference/aircraft_types.csv"
+search = "../../reference/search.toml"
+surface_combat = "../../reference/surface_combat.toml"
+air_combat = "../../reference/air_combat.toml"
+
+# Allied base 1, B: fuel above its reserve.
+[[base]]
+id = 1
+name = "Placeholder base B"
+side = "allied"
+q = 0
+r = 0
+supply_t = 1000
+fuel_t = 5000
+
+# Allied base 2, B2.
+[[base]]
+id = 2
+name = "Placeholder base B2"
+side = "allied"
+q = 4
+r = 5
+supply_t = 500
+fuel_t = 5000
+
+# MARK: bases
+
+# Task force 1, C: a placeholder carrier and two placeholder destroyers,
+# stopped at base B, with B its home port.
+[[task_force]]
+id = 1
+name = "Placeholder carrier force C"
+side = "allied"
+q = 0
+r = 0
+mission = "carrier"
+home_port = 1
+
+[[ship]]
+id = 1
+name = "Placeholder carrier 1"
+class = 4
+side = "allied"
+fuel_t = 3000
+task_force = 1
+
+[[ship]]
+id = 2
+name = "Placeholder destroyer 2"
+class = 16
+side = "allied"
+fuel_t = 500
+task_force = 1
+
+[[ship]]
+id = 3
+name = "Placeholder destroyer 3"
+class = 16
+side = "allied"
+fuel_t = 500
+task_force = 1
+
+# The groups aboard the carrier.
+[[air_group]]
+id = 1
+name = "Placeholder fighters 1"
+side = "allied"
+ship = 1
+aircraft_type = 4
+ready = 12
+
+[[air_group]]
+id = 2
+name = "Placeholder carrier scouts 2"
+side = "allied"
+ship = 1
+aircraft_type = 2
+ready = 6
+
+[[air_group]]
+id = 3
+name = "Placeholder dive bombers 3"
+side = "allied"
+ship = 1
+aircraft_type = 3
+ready = 10
+
+# Task force 2, G: two placeholder cruisers and two placeholder destroyers,
+# stopped at sea at (0,10), with no home port.
+[[task_force]]
+id = 2
+name = "Placeholder force G"
+side = "allied"
+q = 0
+r = 10
+mission = "surface_combat"
+stance = "avoid"
+
+[[ship]]
+id = 4
+name = "Placeholder cruiser 4"
+class = 15
+side = "allied"
+fuel_t = 2000
+task_force = 2
+
+[[ship]]
+id = 5
+name = "Placeholder cruiser 5"
+class = 15
+side = "allied"
+fuel_t = 2000
+task_force = 2
+
+[[ship]]
+id = 6
+name = "Placeholder destroyer 6"
+class = 16
+side = "allied"
+fuel_t = 500
+task_force = 2
+
+[[ship]]
+id = 7
+name = "Placeholder destroyer 7"
+class = 16
+side = "allied"
+fuel_t = 500
+task_force = 2
+
+# MARK: forces
+
+# MARK: contacts
+
+# The Allied commander's commands.
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 1
+intent_kind = "operate_carriers"
+task_force = 1
+hex = [12, 0]
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_intent"
+intent = 2
+intent_kind = "stand_at"
+task_force = 2
+hex = [4, 10]
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "prepare"
+given = true
+
+[[command]]
+day = 1
+side = "allied"
+kind = "set_leave"
+leave = "launch"
+given = true
+
+# MARK: commands
+
+# MARK: orders

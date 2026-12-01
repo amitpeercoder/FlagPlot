@@ -3,7 +3,7 @@ PLACEHOLDER DATA: some or all of the units, figures and geography are invented, 
 seed 1942
 
 day   1  hash ----------------  49 events
-day   2  hash ----------------  12 events
+day   2  hash ----------------  16 events
 day   3  hash ----------------  5 events
 
 #1 D0 -         Allied report: 1 ship, carrier, at (12,0), held at the start: new contact:1
@@ -18,7 +18,7 @@ day   3  hash ----------------  5 events
 #10 D1 -         Allied the staff's command taken: approve plan:1
 #11 D1 -         Allied plan:1 went from preparing to released  <- #10
 #12 D1 -         Allied staff's reason for the command to approve plan:1 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: plan:1, the plan to operate the carrier force task_force:1 from (0,0), is ready and leave to launch is given: the staff releases it.  <- #10
-#13 D1 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure, times the 1 of the press risk, for the ship with least against its need: ship:1 has 3000 t aboard against 66.666666 t needed: every ship has what it needs, so task_force:1 stays on its task.
+#13 D1 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure at cruise, times the 1 of the press risk, for the ship with least against its need: ship:1 has 3000 t aboard against 66.666666 t needed: every ship has what it needs, so task_force:1 stays on its task.
 #14 D1 -         order:1 accepted for task_force:1  <- order:1  [issued by the staff]
 #15 D1 -         Allied staff's reason for order:1 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): task_force:1 is at (0,0), so it is set to battle readiness.  <- order:1, #14
 #16 D1 -         order:2 accepted for task_force:1  <- order:2  [issued by the staff]
@@ -56,29 +56,33 @@ day   3  hash ----------------  5 events
 #48 D1 morning   Allied the area command sends the report of #45: down to base:1, on time  <- #45, #47
 #49 D1 afternoon air_group:2 searched 050-120 out to 300 nm from ship:1 at (6,0) with 6 aircraft  <- order:7, order:8
 #50 D1 -         base:1 at the end of the day: 1000 t of supply, 0 aircraft ready: not open
-#51 D2 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure, times the 1 of the press risk, for the ship with least against its need: ship:1 has 2718.75 t aboard against 74.333333 t needed: every ship has what it needs, so task_force:1 stays on its task. task_force:1 does not close: the side holds no contact of ships 3 pulses old or less.
+#51 D2 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure at cruise, times the 1 of the press risk, for the ship with least against its need: ship:1 has 2718.75 t aboard against 74.333333 t needed: every ship has what it needs, so task_force:1 stays on its task. task_force:1 does not close: the side holds no contact of ships 3 pulses old or less.
 #52 D2 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: No order is given for these groups for intent:1, operating the carrier force task_force:1 from (0,0) this morning: air_group:1, a fighter group, has fatigue 0 not above the 60 of the press risk: it flies the patrol at a share of 0.25 (0.25 at press, the force not attacked from the air on the three days before); the rest are escorts; air_group:3, a bomber group, has fatigue 0 not above the 60 of the press risk: it strikes ships by the table of the press risk, with its strikes sized.
 #53 D2 -         order:13 accepted for task_force:1  <- order:13  [issued by the staff]
-#54 D2 -         Allied staff's reason for order:13 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): task_force:1 is at (6,0), not in the task's hex and not on its way home, it left the hex to close and holds nothing in reach and nothing to close on, so it is routed to (0,0) at full speed, cruise taking 15 hours, more than the night's 12.  <- order:13, #53
-#55 D2 -         order:14 accepted for air_group:2  <- order:14  [issued by the staff]
-#56 D2 -         Allied staff's reason for order:14 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: air_group:2, a group that can search and cannot attack a ship, searches, has fatigue 0 not above the 60 of the press risk: it searches the whole circle out to 300 nm from (6,0) (no enemy base on the map and no contact: the arc is the whole circle); at press risk a carrier force searches in both daylight pulses.  <- order:14, #55
-#57 D2 night     task_force:1 steamed 240 nm at 30 kn from (6,0) to (0,0)  <- order:13, order:3
-#58 D2 night     ship:1 burned 281.25 t, 2437.5 t remaining  <- #57
-#59 D2 night     task_force:1 arrived at (0,0) at D2 02:00  <- #57
-#60 D2 morning   air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:14
-#61 D2 afternoon air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:14
-#62 D2 -         base:1 at the end of the day: 1000 t of supply, 0 aircraft ready: not open
-#63 D3 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure, times the 1 of the press risk, for the ship with least against its need: ship:1 has 2437.5 t aboard against 66.666666 t needed: every ship has what it needs, so task_force:1 stays on its task. task_force:1 does not close: the side holds no contact of ships 3 pulses old or less.
-#64 D3 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: No order is given for these groups for intent:1, operating the carrier force task_force:1 from (0,0) this morning: air_group:1, a fighter group, has fatigue 0 not above the 60 of the press risk: it flies the patrol at a share of 0.25 (0.25 at press, the force not attacked from the air on the three days before); the rest are escorts; air_group:2, a group that can search and cannot attack a ship, searches, has fatigue 0 not above the 60 of the press risk: it searches the whole circle out to 300 nm from (0,0) (no enemy base on the map and no contact: the arc is the whole circle); at press risk a carrier force searches in both daylight pulses; air_group:3, a bomber group, has fatigue 0 not above the 60 of the press risk: it strikes ships by the table of the press risk, with its strikes sized.
-#65 D3 morning   air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:14
-#66 D3 afternoon air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:14
-#67 D3 -         base:1 at the end of the day: 1000 t of supply, 0 aircraft ready: not open
+#54 D2 -         Allied staff's reason for order:13 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: task_force:1: it slows to cruise for the passage. intent:1, operating the carrier force task_force:1 from (0,0): task_force:1 is at (6,0), not in the task's hex and not on its way home, it left the hex to close and holds nothing in reach and nothing to close on, so it is routed to (0,0) at cruise.  <- order:13, #53
+#55 D2 -         order:14 accepted for task_force:1  <- order:14  [issued by the staff]
+#56 D2 -         Allied staff's reason for order:14 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): task_force:1 is at (6,0), not in the task's hex and not on its way home, it left the hex to close and holds nothing in reach and nothing to close on, so it is routed to (0,0) at cruise.  <- order:14, #55
+#57 D2 -         order:15 accepted for air_group:2  <- order:15  [issued by the staff]
+#58 D2 -         Allied staff's reason for order:15 [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: air_group:2, a group that can search and cannot attack a ship, searches, has fatigue 0 not above the 60 of the press risk: it searches the whole circle out to 300 nm from (6,0) (no enemy base on the map and no contact: the arc is the whole circle); at press risk a carrier force searches in both daylight pulses.  <- order:15, #57
+#59 D2 night     task_force:1 steamed 192 nm at 16 kn from (6,0) to (1,0)  <- order:14, order:13
+#60 D2 night     ship:1 burned 64 t, 2654.75 t remaining  <- #59
+#61 D2 morning   air_group:2 searched 000-000 out to 300 nm from ship:1 at (1,0) with 6 aircraft  <- order:7, order:15
+#62 D2 morning   task_force:1 steamed 48 nm at 16 kn from (1,0) to (0,0)  <- order:14, order:13
+#63 D2 morning   ship:1 burned 16 t, 2638.75 t remaining  <- #62
+#64 D2 morning   task_force:1 arrived at (0,0) at D2 09:00  <- #62
+#65 D2 afternoon air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:15
+#66 D2 -         base:1 at the end of the day: 1000 t of supply, 0 aircraft ready: not open
+#67 D3 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: intent:1, operating the carrier force task_force:1 from (0,0): the passage home to base:1 (Placeholder base 1), by the engine's measure at cruise, times the 1 of the press risk, for the ship with least against its need: ship:1 has 2638.75 t aboard against 66.666666 t needed: every ship has what it needs, so task_force:1 stays on its task. task_force:1 does not close: the side holds no contact of ships 3 pulses old or less.
+#68 D3 -         Allied staff's reason for giving no order [serves intent 1: operate the carrier force task_force:1 from (0,0); plan 1; decided at the level of task_force:1]: No order is given for these groups for intent:1, operating the carrier force task_force:1 from (0,0) this morning: air_group:1, a fighter group, has fatigue 0 not above the 60 of the press risk: it flies the patrol at a share of 0.25 (0.25 at press, the force not attacked from the air on the three days before); the rest are escorts; air_group:2, a group that can search and cannot attack a ship, searches, has fatigue 0 not above the 60 of the press risk: it searches the whole circle out to 300 nm from (0,0) (no enemy base on the map and no contact: the arc is the whole circle); at press risk a carrier force searches in both daylight pulses; air_group:3, a bomber group, has fatigue 0 not above the 60 of the press risk: it strikes ships by the table of the press risk, with its strikes sized.
+#69 D3 morning   air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:15
+#70 D3 afternoon air_group:2 searched 000-000 out to 300 nm from ship:1 at (0,0) with 6 aircraft  <- order:7, order:15
+#71 D3 -         base:1 at the end of the day: 1000 t of supply, 0 aircraft ready: not open
 
 task_force:1 "Placeholder carrier force 1" (Allied): Arrived at (0,0); readiness battle, alert, rules of engagement: avoid, break off at 0.75, stragglers: keep, keep 0; home port base:1
 air_group:1 "Placeholder fighters 1" (Allied) aboard ship:1: 12 ready, mission CombatAirPatrol, patrol share 0.25, no arc
 air_group:2 "Placeholder carrier scouts 2" (Allied) aboard ship:1: 6 ready, mission Search, arc 000-000 to 300 nm
 air_group:3 "Placeholder dive bombers 3" (Allied) aboard ship:1: 10 ready, mission NavalStrike, extended reach, no arc
-ship:1 "Placeholder carrier 1": afloat in task_force:1; damage flotation 0, fire 0; all systems working; 0 gun rounds, torpedoes gone; 2437.5 t of fuel, 0 t of supply
+ship:1 "Placeholder carrier 1": afloat in task_force:1; damage flotation 0, fire 0; all systems working; 0 gun rounds, torpedoes gone; 2638.75 t of fuel, 0 t of supply
 base:1 "Placeholder base 1" (Allied) at (0,5): 1000 t of supply in stock, 5000 t of fuel in stock
 Allied: no contacts
 Allied: no battle claims

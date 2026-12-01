@@ -767,6 +767,7 @@ fn replayed(save: &str) -> Vec<(u32, String, String)> {
 
 #[test]
 fn statement_11_the_39_days_first_week_gives_the_hashes_it_gave() {
+    // (the second proof's week was remade after decision 0250 moved the Japanese carriers' start, and proves only that it replays; the other three saves carry the proof)
     for save in [
         "eastern_solomons_haiku/save.json",
         "full_slice_five_days_sonnet/save.json",

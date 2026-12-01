@@ -229,6 +229,16 @@ mod record {
 /// five days gains the evidence that Tulagi could be the source and its new
 /// words; nothing else moved in it, and the other four games did not move
 /// (each text against 37fc8eea, line for line).
+/// Remade for decision 0247 (the staff cruises) and its rulings, decision
+/// 0250 (a carrier force searches the half circle while its picture holds no
+/// carrier) and the start of the second proof's Japanese carrier forces at
+/// (9,-13): of the four moved games, the five-day file a moved by 0247 and
+/// 0250, the 39 days' first week (seven days) by 0250 alone, the second
+/// proof's Eastern Solomons by 0247, 0250 and the new start, its week by
+/// 0250 (from day 15) and the new start; scenario 5 did not move. The
+/// digests were taken again on Nov 30, 2026 after the build's wording
+/// mends (the speed order on a return, the fuel words), which are in the
+/// reasons' text.
 #[test]
 fn s12_no_game_without_the_limit_changes() {
     let games: [(&str, Option<u32>, u64); 5] = [
@@ -236,19 +246,19 @@ fn s12_no_game_without_the_limit_changes() {
         (
             "five-days/01a_eastern_solomons.toml",
             None,
-            0x5789_7532_39be_59bf,
+            0x2f65_9387_8dc9_2978,
         ),
         (
             "stage-3-proof/07a_slice.toml",
             Some(7),
-            0xba4e_2324_4d22_f95f,
+            0x6e06_80b4_c594_a621,
         ),
         (
             "second-proof/05a_eastern_solomons.toml",
             None,
-            0x72dc_4916_07fd_653b,
+            0xfe8b_a851_08d3_35ed,
         ),
-        ("second-proof/07a_week.toml", None, 0xca38_0b3b_7a22_3459),
+        ("second-proof/07a_week.toml", None, 0x541e_4790_984c_c71e),
     ];
     let write_to = std::env::var("FLAGPILOT_106_RECORD").ok();
     let mut moved = Vec::new();
