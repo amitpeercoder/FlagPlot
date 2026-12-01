@@ -199,6 +199,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 #o-force button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
 #p-limits .sval, #p-plan .sval, #p-face .sval { font-variant-numeric: tabular-nums; }
 #o-force .sval { font-variant-numeric: tabular-nums; }
+/* The By the end of row, which stands in THE ORDER of a landing's own paper under its sentence (decision 0252, stage 7b): the rules of the other rows of its paper. */
+#p-landing-the { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+#p-landing-the .limline { display: flex; flex-direction: column; gap: 2px; padding-left: 8px; border-left: 2px solid #cfc6a8; }
+#p-landing-the .limline.notsent { border-left-color: var(--enemy); }
+#p-landing-the .limline.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
+#p-landing-the .limhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+#p-landing-the .limhead .fl { flex: 0 0 100%; font-size: 12px; color: var(--paper-dim); letter-spacing: 0.08em; }
+#p-landing-the select { min-height: 34px; font: inherit; max-width: 100%; }
+#p-landing-the button.quiet { align-self: flex-start; min-height: 26px; padding: 2px 0; border: 0; background: none; color: var(--own); font-size: 12px; letter-spacing: 0.1em; text-decoration: underline; text-underline-offset: 3px; }
 #p-plan .planrow { display: flex; flex-direction: column; gap: 6px; padding-left: 8px; border-left: 2px solid #8d8672; }
 #p-plan .planrow.notsent { border-left-color: var(--enemy); }
 #p-plan .planrow.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
@@ -389,9 +398,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .sheet .doc .limrow .limsaid { flex: 1 1 100%; }
 .sheet .doc .node .who .whose { margin-right: auto; font-family: var(--f-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); white-space: nowrap; }
 .order .pv .node .who .whose { margin-right: auto; font-family: var(--f-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); white-space: nowrap; }
-.sheet .doc .his { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
-.sheet .doc .his .hisgive { align-self: flex-start; min-height: 30px; padding: 0 10px; }
-.sheet .doc .his details.hisl { margin-top: 2px; }
+.sheet .doc .planrow { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 2px 8px; border-left: 2px solid #8d8672; }
+.sheet .doc .planrow.focus { border-left-color: #f0c36a; outline: 2px solid #f0c36a; outline-offset: 2px; }
+.sheet .doc .planhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 14px; }
+.sheet .doc .planhead .whose { font-family: var(--f-ui); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--paper-dim); white-space: nowrap; }
+.sheet .doc .planlines { display: flex; flex-direction: column; gap: 4px; }
+.sheet .doc .planrow .hisgive { align-self: flex-start; min-height: 30px; padding: 0 10px; }
+.sheet .doc .planrow .work { font-size: 13px; color: var(--paper-dim); }
 .sheet .doc .ordl { position: relative; display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dotted #8d8672; }
 .sheet .doc .ordl .rk { grid-column: 1; font-weight: 700; white-space: nowrap; }
 .sheet .doc .ordl .grip { display: inline-block; width: 1.3em; margin-right: 0.2em; text-align: center; font-size: 17px; line-height: 1; font-weight: 400; color: var(--paper-ink); opacity: 0.6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -4121,8 +4134,6 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     who.appendChild(taskWords('strong', t.label)); var mark = whoseLine(t); if (mark) who.appendChild(el('span', 'whose', mark)); if (t.word) { var tag = el('span', 'state', t.word); if (t.word === 'WAITS FOR YOU' || t.word === 'CANNOT BE MET') tag.style.color = 'var(--enemy)'; who.appendChild(tag); } if (!bare) n.appendChild(who);
     if (t.arcs.length && !bare) { who.addEventListener('mouseenter', function () { paperHover = t.arcs.map(paperArc).filter(Boolean); paperArcsDraw(); }); who.addEventListener('mouseleave', function () { paperHover = null; paperArcsDraw(); }); }
     if (t.dim) n.style.opacity = 0.6;
-    if (t.his && !bare) n.appendChild(hisBlock(t));
-    if (t.write && !bare) n.appendChild(writeBlock(t));
     if (t.setBy && !t.his) n.appendChild(el('div', 'work', t.setBy));
     [true, false].forEach(function (mine) {
       var ps = (t.fromAbove || []).filter(function (x) { return x.mine === mine; }); if (!ps.length) return;
@@ -4161,8 +4172,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   }
   // What a line offers: null where the line is not a landing of his in force (the staff's take, an order, a task of the staff's).
   function hisLine(i, entries, can) {
-    if (!i || i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || i.in_force === false) return null;
-    var held = giveBackQueued(i.number, entries);
+    // A landing whose give-back is signed is out of force in the state at once, with what is signed taken in: its row stands until 1800 and says so.
+    var held = giveBackQueued(i && i.number, entries);
+    if (!i || i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || (i.in_force === false && !held)) return null;
     return { mark: whoseLine(i), rows: hisLineRows(i, entries, can), giveBack: !!can && !held, held: held };
   }
   // What THE ORDER says on the paper that gives a landing back.
@@ -4284,7 +4296,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
           if (i !== top) {
             var ok = p && signed('approve', 'plan', p.number), off = p && signed('cancel_plan', 'plan', p.number), waits = p && !ok && !off && ((p.state === 'preparing' && !st.leaves.launch) || (p.state === 'draft' && !st.leaves.prepare));
             var acts = w.some(function (x) { return x.verdict !== 'No order today'; }), cannot = w.some(function (x) { return /cannot (meet|be met)/i.test(x.r.worked || ''); });
-            t.word = !i.in_force ? 'ENDED' : (p && p.state === 'complete') ? 'DONE' : off ? 'CANCELLED FROM 1800' : ok ? 'APPROVED' : waits ? 'WAITS FOR YOU' : acts ? 'ORDERS TODAY' : cannot ? 'CANNOT BE MET' : (p && (p.state === 'preparing' || p.state === 'draft')) ? 'PREPARING' : 'STANDING';
+            t.word = (!i.in_force && t.his && t.his.held) ? 'GIVEN BACK FROM 1800' : !i.in_force ? 'ENDED' : (p && p.state === 'complete') ? 'DONE' : off ? 'CANCELLED FROM 1800' : ok ? 'APPROVED' : waits ? 'WAITS FOR YOU' : acts ? 'ORDERS TODAY' : cannot ? 'CANNOT BE MET' : (p && (p.state === 'preparing' || p.state === 'draft')) ? 'PREPARING' : 'STANDING';
             t.dim = t.word === 'ENDED' || t.word === 'DONE'; if (p) planTasks.push({ p: p, label: t.label });
           }
           st.intents.filter(function (c) { return c.parent === i.number; }).forEach(function (c) { t.kids.push(make(c, depth + 1)); });
@@ -4297,6 +4309,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         all.forEach(function (x, n) { var w = texts[n]; if (!w || once[w] || texts.some(function (o) { return o.length > w.length && o.indexOf(w) === 0; })) return; once[w] = true; if (!working) working = fold('THE STAFF\'S WORKING IN FULL'); workedView(working, '', { worked: paperPre(w) }, root, true); });
       }
       PAPER_ROOT = root; var shown = paperNode(tree, true); PAPER_TASKS = null; PAPER_ROOT = null;
+      var yours = yourPlan(tree); if (yours) doc.insertBefore(yours, lims.limits || staff);
       // The plan's own line, and the commander's word on it, given here and nowhere else: each plan once, with its APPROVE and CANCEL under it.
       var pressed = {};
       function planNode(p, label) {
@@ -4368,7 +4381,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       // No caption that explains how a plan is changed (agreed Nov 19, 2026); inside a day the paper says only when it was worked.
       if (!WATCH && a[2].inside_day) doc.appendChild(el('div', 'foot', 'Worked now, inside the day; the staff works it again at 1800.'));
       sheetAs('THE PLAN');
-      if (paperFocus != null) { var fn = doc.querySelector('[data-task="' + paperFocus + '"]'); paperFocus = null; if (fn) { fn.scrollIntoView({ block: 'center' }); fn.classList.add('focus'); } }
+      if (paperFocus != null) { var fn = doc.querySelector('.planrow[data-his="' + paperFocus + '"]') || doc.querySelector('[data-task="' + paperFocus + '"]'); paperFocus = null; if (fn) { fn.scrollIntoView({ block: 'center' }); fn.classList.add('focus'); } }
       // The plans of the orders in force are paged through from one another.
       var roots = st.intents.filter(function (i) { return i.parent == null && i.in_force; }).map(function (i) { return i.number; }).sort(function (x, y) { return x - y; }), at = roots.indexOf(root);
       if (at >= 0 && roots.length > 1) { $('sheet-step').hidden = false; $('sheet-step-n').textContent = (at + 1) + ' of ' + roots.length; $('sheet-prev').onclick = function () { readPlan(roots[(at - 1 + roots.length) % roots.length]); }; $('sheet-next').onclick = function () { readPlan(roots[(at + 1) % roots.length]); }; }
@@ -4472,22 +4485,39 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     }
     return box;
   }
-  // The lines of a landing of his on the plan's paper: his limits, each with CHANGE and, but a risk and the day, LEAVE TO THE STAFF,
-  // and GIVE IT BACK TO THE STAFF. While a give-back is queued the line says so and offers none of them (decision 0232, rule 30).
-  function hisBlock(t) {
-    var h = t.his, i = t.intent, box = el('div', 'his'), d = document.createElement('details'), sm = document.createElement('summary'), set = h.rows.filter(function (r) { return r.set; }).map(function (r) { return r.said; });
-    sm.textContent = 'LIMITS · ' + (set.length ? set.join(' · ') : ABOVE); d.className = 'fold hisl'; d.appendChild(sm);
-    h.rows.forEach(function (r) {
-      var row = el('div', 'limrow'), nm_ = r.name + ', ' + landingWords(i.hex); row.dataset.key = r.key; row.dataset.his = String(i.number); row.id = 'hl-' + i.number + '-' + r.key; row.setAttribute('role', 'group'); row.setAttribute('aria-label', nm_);
-      row.appendChild(el('span', 'limsaid', r.said));
-      if (r.change) { var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = row.id + '-change'; ch.setAttribute('aria-label', 'Change: ' + nm_); ch.addEventListener('click', function () { openLimitPaper(i.number, r.key, false); }); row.appendChild(ch); }
-      if (r.back) { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = row.id + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + nm_); bk.addEventListener('click', function () { openLimitPaper(i.number, r.key, true); }); row.appendChild(bk); }
-      d.appendChild(row);
+  // YOUR PLAN on the plan's paper (decision 0252, stage 7b), between FORCES and LIMITS: a row for each landing of his under the order and for each take
+  // WRITE IT is offered for, in the tree's order, found in the tree by `t.his` and `t.write`. A landing of his has its lines open under its head in the
+  // order they are shown in, each with CHANGE and, but a risk and the day, LEAVE TO THE STAFF, and GIVE IT BACK TO THE STAFF. While a give-back is queued the
+  // row says so and offers none of them (decision 0232, rule 30). A take of the staff's has "left to the staff" and WRITE IT.
+  function yourPlan(tree) {
+    var rows = [];
+    (function walk(t) {
+      if (t.his && t.intent) rows.push(hisRow(t)); else if (t.write) rows.push(writeRow(t));
+      t.kids.forEach(walk);
+    })(tree);
+    return planPart('plan-yours', 'YOUR PLAN', rows);
+  }
+  function hisRow(t) {
+    var h = t.his, i = t.intent, row = el('div', 'planrow'), head = el('div', 'planhead'), mark = el('span', 'whose', h.mark || 'YOURS'), lines = el('div', 'planlines');
+    row.dataset.hex = i.hex[0] + ',' + i.hex[1]; row.dataset.his = String(i.number); head.appendChild(el('b', '', landingCap(i.hex))); head.appendChild(mark); row.appendChild(head);
+    h.rows.slice().sort(function (x, y) { return LANDING_SHOWN.indexOf(x.key) - LANDING_SHOWN.indexOf(y.key); }).forEach(function (r) {
+      var line = el('div', 'limrow'), nm_ = r.name + ', ' + landingWords(i.hex); line.dataset.key = r.key; line.dataset.his = String(i.number); line.id = 'hl-' + i.number + '-' + r.key; line.setAttribute('role', 'group'); line.setAttribute('aria-label', nm_);
+      line.appendChild(el('span', 'limsaid', r.said));
+      if (r.change) { var ch = el('button', 'quiet', 'CHANGE'); ch.type = 'button'; ch.id = line.id + '-change'; ch.setAttribute('aria-label', 'Change: ' + nm_); ch.addEventListener('click', function () { openLimitPaper(i.number, r.key, false); }); line.appendChild(ch); }
+      if (r.back) { var bk = el('button', 'quiet', 'LEAVE TO THE STAFF'); bk.type = 'button'; bk.id = line.id + '-back'; bk.setAttribute('aria-label', 'Leave to the staff: ' + nm_); bk.addEventListener('click', function () { openLimitPaper(i.number, r.key, true); }); line.appendChild(bk); }
+      lines.appendChild(line);
     });
-    box.appendChild(d);
-    if (h.held) box.appendChild(el('div', 'work', 'Given back to the staff from 1800.'));
-    if (h.giveBack) { var gb = el('button', 'hisgive', 'GIVE IT BACK TO THE STAFF'); gb.type = 'button'; gb.id = 'hl-' + i.number + '-giveback'; gb.setAttribute('aria-label', 'Give ' + landingWords(i.hex) + ' back to the staff'); gb.addEventListener('click', function () { openGiveBack(i); }); box.appendChild(gb); }
-    return box;
+    row.appendChild(lines);
+    if (h.held) row.appendChild(el('div', 'work', 'Given back to the staff from 1800.'));
+    if (h.giveBack) { var gb = el('button', 'hisgive', 'GIVE IT BACK TO THE STAFF'); gb.type = 'button'; gb.id = 'hl-' + i.number + '-giveback'; gb.setAttribute('aria-label', 'Give ' + landingWords(i.hex) + ' back to the staff'); gb.addEventListener('click', function () { openGiveBack(i); }); row.appendChild(gb); }
+    return row;
+  }
+  // A take the staff has yet to form, in a plan that waits: "left to the staff" and WRITE IT, where the seat may sign.
+  function writeRow(t) {
+    var w = t.write, row = el('div', 'planrow'), head = el('div', 'planhead'), b = el('button', 'hisgive', 'WRITE IT');
+    row.dataset.hex = w.hex[0] + ',' + w.hex[1]; head.appendChild(el('b', '', landingCap(w.hex))); head.appendChild(el('span', '', 'left to the staff'));
+    b.type = 'button'; b.id = 'wl-' + hexId(w.hex) + '-write'; b.setAttribute('aria-label', 'Write ' + landingWords(w.hex) + ' under your order');
+    b.addEventListener('click', function () { openLanding(w.order, w.hex); }); head.appendChild(b); row.appendChild(head); return row;
   }
   // The paper that gives a landing back to the staff (item 25): the staff reads the withdrawal before it is signed, the dry run is of the
   // landing given back, and signing is one approve of the reading.
@@ -4530,11 +4560,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     });
   }
   // ---- a landing written alone, under an order already in force (decision 0232, step 3, pull request C) ----
-  // WRITE IT, on the line of a take the staff has yet to form in a plan that waits: it opens the paper of that one landing.
-  function writeBlock(t) {
-    var w = t.write, box = el('div', 'his'), b = el('button', 'hisgive', 'WRITE IT'); b.type = 'button'; b.id = 'wl-' + hexId(w.hex) + '-write'; b.setAttribute('aria-label', 'Write ' + landingWords(w.hex) + ' under your order');
-    b.addEventListener('click', function () { openLanding(w.order, w.hex); }); box.appendChild(b); return box;
-  }
+  // WRITE IT, in YOUR PLAN on the row of a take the staff has yet to form in a plan that waits (`writeRow`): it opens the paper of that one landing.
   // The paper of one landing: its nine lines, the staff's reading of the order with it in, a dry run beside the order without it, and one
   // signature. Tearing it up leaves the place to the staff, as it was.
   function openLanding(order, hex) {
@@ -4543,34 +4569,35 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     openPaper('landing', { unit: null, build: function (box) {
       var d = el('div', ''), found = orderFound(order), said = orderWordsOf(order, found), text = writeWords(hex, said), at = text.indexOf(said);
       if (found && at >= 0) { d.appendChild(document.createTextNode(text.slice(0, at))); d.appendChild(orderLink(order)); d.appendChild(document.createTextNode(text.slice(at + said.length))); } else d.textContent = text;
-      box.appendChild(d);
+      box.appendChild(d); var by = el('div'); by.id = 'p-landing-the'; box.appendChild(by);
       return { draft: function () { return { orders: [], words: [] }; }, update: function () { return ''; } };
     } });
     if (!paper || paper.kind !== 'landing') return; $('p-title').appendChild(orderLink(order)); $('paper').classList.add('abovesheet');
     paper.landing = { hex: hex, order: order, l: newLanding(hex) }; paper.write = null; planMarked = null;
-    $('p-plan').hidden = false; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
+    $('p-limits').hidden = false; $('o-pv').hidden = false; $('p-dry').hidden = !OFFERED.trial;
     drawLandingPaper(); askLanding(); drawStrip();
   }
-  function landingHead() {
-    var c = paper && paper.landing; if (!c) return;
-    var said = limitsLine('written_landing', limFromBodies(landingBodies(c.l, function () { return null; }).map(function (x) { return x.body; })));
-    $('p-plan-sum').textContent = 'THE LANDING · ' + (said === STAFF_ALL ? ABOVE : said) + (c.l.by_day != null ? ' · ' + landingLineName('by_day') + ': ' + (dateOf(c.l.by_day - 1) || 'day ' + c.l.by_day) : '');
-  }
+  // The paper's three places for a landing's lines (decision 0252, stage 7b): By the end of under the sentence in THE ORDER, three lines in FORCES, five in LIMITS.
+  function landingBoxes() { return [$('p-landing-the'), $('p-face'), $('p-limits-body')]; }
   function drawLandingPaper(focusId) {
     var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return;
-    var box = $('p-plan-body'), keep = focusId || (box.contains(document.activeElement) ? document.activeElement.id : null), row = el('div', 'planrow'), lines = el('div', 'planlines');
-    box.textContent = ''; row.dataset.hex = c.hex[0] + ',' + c.hex[1]; forgetLines(true);
-    if (planMarked && hexSame(planMarked.hex, c.hex) && !planMarked.key) row.classList.add('notsent');
-    landingRows(c.l).forEach(function (r) { lines.appendChild(r); }); row.appendChild(lines); box.appendChild(row); landingHead();
+    var boxes = landingBoxes(), at = document.activeElement, keep = focusId || (at && at.id && boxes.some(function (b) { return b && b.contains(at); }) ? at.id : null);
+    boxes.forEach(function (b) { b.textContent = ''; }); forgetLines(true);
+    var parts = landingParts(c.l), the = $('p-landing-the');
+    the.parentNode.firstChild.classList.toggle('notsent', !!(planMarked && hexSame(planMarked.hex, c.hex) && !planMarked.key));
+    the.appendChild(parts.the); parts.forces.forEach(function (r) { $('p-face').appendChild(r); }); parts.limits.forEach(function (r) { $('p-limits-body').appendChild(r); });
+    $('p-limits').hidden = false; showParts();
     if (listKey && !listLine[listKey]) shutList();
     var f = keep && $(keep); if (f && !f.disabled) f.focus({ preventScroll: true });
   }
+  // The row of one line of the landing's paper, in whichever of its three places the line is drawn.
+  function landingRow(key) { var found = null; landingBoxes().some(function (b) { found = b && b.querySelector('[data-key="' + key + '"]'); return !!found; }); return found; }
   // The paper's own lines, opened and in view; where a limit of the landing is named, at that limit's line.
   function landingFocus(kind) {
     var c = paper && paper.kind === 'landing' && paper.landing; if (!c) return; drawLandingPaper();
-    var box = $('p-plan-body'), keys = kind === 'forces' ? ['ships', 'land_units', 'source'] : kind ? [kind] : [], row = null;
-    keys.some(function (k) { row = box.querySelector('[data-key="' + k + '"]'); return !!row; }); if (!row) row = box.querySelector('.planrow');
-    if (row) { Array.prototype.forEach.call(box.querySelectorAll('.focus'), function (x) { x.classList.remove('focus'); }); row.classList.add('focus'); if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' }); }
+    var keys = kind === 'forces' ? ['ships', 'land_units', 'source'] : kind ? [kind] : [], row = null;
+    keys.some(function (k) { row = landingRow(k); return !!row; }); if (!row) row = $('p-landing-the').firstChild;
+    if (row) { landingBoxes().forEach(function (b) { Array.prototype.forEach.call(b.querySelectorAll('.focus'), function (x) { x.classList.remove('focus'); }); }); row.classList.add('focus'); if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' }); }
   }
   // Every intent under an order that the page knows, from the command state and from what is queued, for the reading of the landing.
   function knownLandings() {
@@ -4589,7 +4616,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
         var said = refusedAlone(c.l, r.of_batch && r.of_batch.position, refusalWords(reasonOf(r)));
         sayReading('The staff refuses it.', true); out.textContent = 'The staff refuses it: ' + said.words; $('o-pv-sum').textContent = 'THE STAFF REFUSES IT'; $('o-pv').open = true;
         planMarked = { hex: c.hex, key: said.key }; drawLandingPaper();
-        var rw = $('p-plan-body').querySelector(said.key ? '[data-key="' + said.key + '"]' : '.planrow') || $('p-plan-body').querySelector('.planrow'); if (rw && rw.scrollIntoView) rw.scrollIntoView({ block: 'nearest' });
+        var rw = said.key ? landingRow(said.key) : $('p-landing-the').parentNode.firstChild; if (rw && rw.scrollIntoView) rw.scrollIntoView({ block: 'nearest' });
         return;
       }
       p.write = { number: r.intent, hex: c.hex }; out.textContent = ''; sayReading('');
@@ -6576,6 +6603,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // `lim` as the limits model has it, with its risk null where it is left to the staff, and its `after` a number (another order of his) or
   // { landing: [q, r] } (another landing of this draft). `written` is the list of them in the order of the lines of YOUR PLAN.
   var LANDING_LINES = ['ships', 'land_units', 'source', 'not_before', 'wait_for', 'after', 'knowledge', 'risk', 'by_day'];
+  // The order the lines are shown in, which is not the order they are sent in: By the end of, what it is given with, then its limits in LIMITS' order (decision 0252, stage 7b).
+  var LANDING_SHOWN = ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge'];
   var LANDING_NAME = { by_day: 'By the end of' };
   var LANDING_RISKS = ['preserve', 'balanced', 'press'];
   function landingLineName(key) { return LANDING_NAME[key] || LINE_NAME[key]; }
@@ -6762,7 +6791,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var lim = null, limCtx = null, limTimer = 0, limDraw = 0, limSeq = 0, limEnt = {}, limMarked = null, previewLimits = { count: 0, keys: [] };
   var LINES = ['ships', 'in_place', 'air_groups', 'land_units', 'submarines', 'source', 'area', 'targets', 'protected', 'not_before', 'wait_for', 'after', 'knowledge'];
   // The place the order is about: the waters touched, or the base.
-  function draftPlace() { if (limCtx) { var h = taskHex(limCtx.top); return h ? { q: h[0], r: h[1] } : { q: 0, r: 0 }; } return draft.q != null ? { q: draft.q, r: draft.r } : (draft.base && draft.base.place) || { q: 0, r: 0 }; }
+  function draftPlace() { if (paper && paper.kind === 'landing' && paper.landing) return { q: paper.landing.hex[0], r: paper.landing.hex[1] }; if (!limCtx && !draft) return { q: 0, r: 0 }; if (limCtx) { var h = taskHex(limCtx.top); return h ? { q: h[0], r: h[1] } : { q: 0, r: 0 }; } return draft.q != null ? { q: draft.q, r: draft.r } : (draft.base && draft.base.place) || { q: 0, r: 0 }; }
   function limKind() { if (limCtx) return limCtx.kind; var e = draft && draft.ends && draft.ends[draft.end]; return e ? e[1].intent_kind : null; }
   // An entity of the game, read once for the draft; null while it is being read, and the part is drawn again when it comes.
   var LIM_TRIES = 3;
@@ -7501,7 +7530,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     var e = draft.ends[draft.end]; return e && e[1].intent_kind === 'control_island' ? e[1] : null;
   }
   function planDates() { var days = [], from = clock.at === 'dusk' ? M.day : M.day + 1, last = M.lastDay || from + 30; for (var d = from; d <= last; d++) days.push([String(d), dateOf(d - 1) || 'Day ' + d]); return days; }
-  function planHead() { if (paper && paper.kind === 'landing') return landingHead(); var w = planSummary(planState.lines, planState.written); $('p-plan-sum').textContent = w ? 'YOUR PLAN · ' + w : 'YOUR PLAN'; }
+  function planHead() { if (paper && paper.kind === 'landing') return; var w = planSummary(planState.lines, planState.written); $('p-plan-sum').textContent = w ? 'YOUR PLAN · ' + w : 'YOUR PLAN'; }
   // A change: what the player did, then the part drawn again and the staff asked to read the whole draft again.
   function planSet(change, focusId) { draftSet('plan', change, focusId, picking === 'units'); }
   function planRow(l, key) {
@@ -7531,8 +7560,9 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (any) p.row.appendChild(planBack(l, key, p.name, p.id + '-list', reset));
     return p.row;
   }
-  // The lines of one written landing, in the order the model gives them, each as the order above until it is set (decision 0245, rule 6a).
-  function landingRows(l) {
+  // The lines of one written landing, each as the order above until it is set (decision 0245, rule 6a), in the three places of the paper: `the` is the row of
+  // By the end of, `forces` the rows of what it is given with, `limits` its limits' rows (decision 0252, stage 7b). The rows are made in the order the model gives the lines.
+  function landingParts(l) {
     var o = l.lim, rows = [], dates = planDates();
     var sh = o.ships, lu = o.land_units;
     rows.push(planNamed(l, 'ships', 'landing_ships', sh.task_forces.length > 0, function (h) { return sh.task_forces.indexOf(num(h)) >= 0; },
@@ -7561,8 +7591,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     rows.push(planChoose(l, 'knowledge', [['none', 'Nothing need be known'], ['count', 'A count of the enemy'], ['recent_count', 'A count no older than']], kn ? kn.knowledge : '', function (v) { o.knowledge = v === '' ? null : { knowledge: v, within_days: v === 'recent_count' ? (kn && kn.within_days) || 3 : null }; }, function () { o.knowledge = null; }, more));
     rows.push(planChoose(l, 'risk', LANDING_RISKS.map(function (r) { return [r, r.charAt(0).toUpperCase() + r.slice(1)]; }), o.risk || '', function (v) { o.risk = v === '' ? null : v; }, function () { o.risk = null; }));
     rows.push(planChoose(l, 'by_day', dates, l.by_day == null ? '' : String(l.by_day), function (v) { l.by_day = v === '' ? null : parseInt(v, 10); }, function () { l.by_day = null; }, null, NOT_SET));
-    return rows;
+    var made = {}; rows.forEach(function (r) { made[r.dataset.key] = r; });
+    function pick(keys) { return keys.map(function (k) { return made[k]; }); }
+    return { the: made[LANDING_SHOWN[0]], forces: pick(LANDING_SHOWN.slice(1, 4)), limits: pick(LANDING_SHOWN.slice(4)) };
   }
+  // The nine rows in the order they are shown in.
+  function landingRows(l) { var p = landingParts(l); return [p.the].concat(p.forces, p.limits); }
   function planPlace(hex) {
     var l = landingAt(planState.written, hex), row = el('div', 'planrow'), head = el('div', 'planhead'), id = hexId(hex); row.dataset.hex = hex[0] + ',' + hex[1];
     if (planMarked && hexSame(planMarked.hex, hex) && !planMarked.key) row.classList.add('notsent');
@@ -7805,7 +7839,8 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       if (!ctx && got !== sent.count) say('refused', 'Limits: ' + got + ' of ' + sent.count + ' went.');
       // Each landing he wrote went with its own limits: what the engine queued for it is checked against what was sent.
       if (!ctx) (sent.under || []).forEach(function (n, k) { var u = (a.under_queued || [])[k], went = u ? u.limits_queued || 0 : 0; if (went !== n) say('refused', 'Of ' + landingWords(sent.landings[k].l.hex) + ', ' + went + ' of ' + n + ' limits went.'); });
-      return signedRefresh().then(function () { if (ctx && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') readPlan(ctx.root); });
+      // The paper read again is the order's own: a change to a landing of his is read at that landing's row of YOUR PLAN, on its order's paper.
+      return signedRefresh().then(function () { if (ctx && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') { var f = orderFound(ctx.root), top = f && f.root != null ? f.root : ctx.root; readPlan(top, top !== ctx.root ? ctx.root : null); } });
     }).catch(function (err) {
       p.busy = false; if (paper !== p) return;
       var said = err && err.said ? err.said : { key: null, words: refusalWords(err && err.message) };

@@ -900,8 +900,9 @@ let limKindName = null;
     e8 = r["e8"]
     check(e8["fresh"] == [["staff"] * 4, "staff"] and e8["missing"] == [] and e8["sent"] == [0] and e8["oddMissing"] == [] and "none_of" not in e8["odd"],
           f"E8: a landing's lines start as the order above, nothing is missing, nothing is sent for a line left so, and landingLim never sends none_of ({e8})")
-    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {") + cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {")
-    check("if (!any) p.head.appendChild(el('span', 'limsaid', ABOVE));" in rows and "Use only these" not in text and "blank || ABOVE" in rows and "leftWords()" in cut_function(text, "  function kindLine(") and "ABOVE" in cut_function(text, "  function hisLineRows(") and "ABOVE" in cut_function(text, "  function landingHead("),
+    rows = cut_function(text, "  function landingParts(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {") + cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {")
+    # (Restated Dec 1, 2026, stage 7b: the landing's own paper has no summary line, `landingHead` is gone (YP4), and the rows are made by `landingParts`.)
+    check("if (!any) p.head.appendChild(el('span', 'limsaid', ABOVE));" in rows and "Use only these" not in text and "blank || ABOVE" in rows and "leftWords()" in cut_function(text, "  function kindLine(") and "ABOVE" in cut_function(text, "  function hisLineRows(") and "function landingHead(" not in text,
           "E8: every line of a paper under an order above it starts As the order above (the landing's lines, his landing's, and the change paper of an order with a parent)")
     # E9
     e9 = r["e9"]
@@ -954,6 +955,9 @@ def limits_stand_open():
     L2. `p-limits-sum` says "LIMITS" and nothing more on every paper: no function writes to it. (`limSummary` wrote the closed line
         there.) `p-plan-sum` is written as before: "YOUR PLAN \u00b7 " and the model's words on an order to seize and hold an
         island, "THE LANDING \u00b7 " and its words on the paper of a written landing.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: nothing writes "THE LANDING" there: a written landing's paper has no part YOUR PLAN,
+        and its lines stand in THE ORDER, FORCES and LIMITS (YP4 of `the_landings_of_his_read_as_the_paper`). On an order to seize and hold
+        an island `p-plan-sum` is written as before.)
     L3. On a new order to the staff LIMITS is shown for every kind: `endChanged` sets `$('p-limits').hidden = false` with no test of
         the kind. The page's text holds no `hasFold`. On the papers `limit`, `giveback`, `landing` and the four direct orders
         `p-limits` stays hidden, as now (B12 for the change of limits).
@@ -1041,8 +1045,8 @@ def limits_stand_open():
     at = [form.find(p) for p in parts]
     check(all(a >= 0 for a in at) and at == sorted(at), "L1: the order of the paper's parts is Q1's: YOUR PLAN before LIMITS, and both above the reading")
     # L2
-    check("$('p-limits-sum')" not in text and "'YOUR PLAN · '" in cut_function(text, "  function planHead() {") and "'THE LANDING · '" in cut_function(text, "  function landingHead() {"),
-          "L2: no function writes to the label LIMITS, and YOUR PLAN and THE LANDING are written as before")
+    check("$('p-limits-sum')" not in text and "'YOUR PLAN · '" in cut_function(text, "  function planHead() {") and "THE LANDING" not in text and "function landingHead(" not in text,
+          "L2: no function writes to the label LIMITS, YOUR PLAN is written as before, and nothing writes THE LANDING (YP4 of the_landings_of_his_read_as_the_paper)")
     # L3
     end = cut_function(text, "  function endChanged() {")
     check("$('p-limits').hidden = false" in end and "hasFold" not in text,
@@ -1250,6 +1254,8 @@ def one_paper_for_every_order():
         `p-limits-body`, as L4 has them; nothing of it changes but that `p-face` is in `p-forces`.
     Q8. YOUR PLAN is shown when it was (P1) and stands between FORCES and LIMITS. The landing's paper shows `p-plan` with its
         nine lines, as now, and neither `p-forces` nor `p-limits`.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the landing's paper shows `p-forces` and `p-limits` with its lines, By the end of
+        under its sentence in THE ORDER, and not `p-plan` (YP4 of `the_landings_of_his_read_as_the_paper`).)
     Q9. On the change-of-limits paper `drawLimits` draws a key of `FORCES_LINES` into `p-face` and any other key into
         `p-limits-body`; `openLimitPaper` shows LIMITS where the line changed is not a forces line; no row of rank is drawn, and
         `p-limits-line` stays hidden. On opening, the focus goes to the first control of the line, wherever it is drawn.
@@ -1454,8 +1460,8 @@ function main() {
           "Q9: openLimitPaper shows LIMITS where the line changed is not a forces line, draws no foot line and no rank, and puts the focus on the first control of the line wherever it is drawn")
     # Q8
     land = cut_function(text, "  function openLanding(order, hex) {")
-    check("$('p-plan').hidden = false" in land and "p-limits" not in land and "p-forces" not in land and form.index('id="p-forces"') < form.index('id="p-plan"') < form.index('id="p-limits"'),
-          "Q8: YOUR PLAN stands between FORCES and LIMITS; a written landing's paper shows YOUR PLAN with its nine lines, and neither FORCES nor LIMITS")
+    check("$('p-plan')" not in land and "$('p-limits').hidden = false" in land and "$('p-plan')" not in cut_function(text, "  function drawLandingPaper(focusId) {") and "$('p-face')" in cut_function(text, "  function drawLandingPaper(focusId) {") and form.index('id="p-forces"') < form.index('id="p-plan"') < form.index('id="p-limits"'),
+          "Q8: YOUR PLAN stands between FORCES and LIMITS; a written landing's paper shows FORCES (through p-face) and LIMITS with its lines and not YOUR PLAN (stage 7b, YP4)")
     # Q10
     check('<button type="button" class="quiet" id="p-reading-line" hidden></button>' in foot and re.search(r"#p-foot #p-reading-line\.bad \{[^}]*color: var\(--enemy\)", css) is not None and css.count("#p-reading-line.bad") == 1,
           "Q10: the foot's first child is the quiet button p-reading-line, hidden, drawn in the warning ink by one rule where it is bad")
@@ -1549,6 +1555,8 @@ def the_paper_at_three_sizes():
         paper can have nothing there.)
         (Amended Dec 1, 2026, decision 0252, stage 6: a station order has its force in its left column and is no longer `single`: V9 of
         `every_order_has_a_paper`.)
+        (Amended Dec 1, 2026, decision 0252, stage 7b: a written landing has its limits in the right column and is no longer `single`
+        (YP4 of `the_landings_of_his_read_as_the_paper`). A give-back and a change of the forces are, as before.)
     T5. Between 760 px and 1159 px, and for a `single` paper, nothing of this stage applies: the paper is 400 px in one column by
         `.order`'s own rule, as A14 has it.
 
@@ -2080,12 +2088,16 @@ def every_line_that_names_a_unit():
         'only' and taking the last off sets it 'staff'. The units offered are what `landingRows` offers now (the task forces not
         away at the yard, by name; the land units, by name), each with the facts `itemFacts` gives a force or a land unit. Their
         lists are grouped as the forces lines' are (F10).
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the two lines are as they were, with their ids. On the landing's own paper they
+        stand in FORCES, and in YOUR PLAN after By the end of (YP2 to YP4 of `the_landings_of_his_read_as_the_paper`).)
     G5. A landing's Supplied from and its Wait for (`pl-HEX-source`, `pl-HEX-wait_for`), and Wait for in LIMITS (`lim-wait_for`): each
         takes one. Nothing named, the row says "As the order above" on a landing and "Not set" in LIMITS, the count and CHOOSE FROM
         THE LIST; with one named, its row with its tick, the count, the buttons and the way back the line has now. The units
         offered are what each offers now: the side's bases; and the task forces and then the land units, by name. No list of these
         three has a way to group. The lists that drop down for these lines are gone from the page: `planChoose` and `chooseLine`
         draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: as G4's note of that day: Supplied from stands in FORCES and a landing's Wait for in
+        LIMITS on its own paper.)
     G6. Each of those lines shows no row until a unit is named, but where it offers three or fewer, which it shows (`lineRows`
         with least 0, and F3's rule of three as mended), to six rows and "and N more", as F3 has
         it; the list of each opens in the paper's body, as F8 has it, from YOUR PLAN and from the landing's paper as from FORCES and
@@ -2201,14 +2213,14 @@ def every_line_that_names_a_unit():
           and "limfoot" not in cut_function(text, "  function planLimits(top) {"),
           "G13: LIMITS_OFFERED and LANDING_LINES are as they were, and the plan's paper of an order in force draws none of the new form")
     # G5: which lines drop down
-    land = cut_function(text, "  function landingRows(l) {"); lim_line = cut_function(text, "  function limLine(key, kind) {")
+    land = cut_function(text, "  function landingParts(l) {"); lim_line = cut_function(text, "  function limLine(key, kind) {")
     check(sorted(re.findall(r"planChoose\(l, '(\w+)'", land)) == sorted(["not_before", "after", "knowledge", "risk", "by_day"]) and sorted(re.findall(r"chooseLine\('(\w+)'", lim_line)) == sorted(["not_before", "after", "knowledge"])
           and sorted(re.findall(r"planNamed\(l, '(\w+)'", land)) == sorted(["ships", "land_units", "source", "wait_for"]),
           "G5: planChoose and chooseLine draw a list that drops down only for Not before, After, Knowledge, Risk and By the end of; the four lines that name a unit are planNamed")
     # ---- the page's own functions, run in node
     heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear",
              "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
-             "planRow", "planBack", "planNamed", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer"]
+             "planRow", "planBack", "planNamed", "landingParts", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer"]
     code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
 Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
 Node.prototype.focus = function () {}; Node.prototype.scrollIntoView = function () {}; Node.prototype.querySelector = function () { return null; }; Node.prototype.querySelectorAll = function () { return []; };
@@ -2270,7 +2282,7 @@ async function main() {
   byId(row, 'lim-wait_for-back').onclick(); wf.cleared = lim.wait_for; out.wf = wf; listKey = null;
   // G4 and G5: a landing's lines
   const land = {}; listLine = {}; lim = newLim(); const l = newLanding([3, 3]); calls.length = 0;
-  const rows = () => { listLine = {}; const r = landingRows(l); return { ships: r[0], land_units: r[1], source: r[2], wait_for: r[4], all: r }; };
+  const rows = () => { listLine = {}; const p = landingParts(l), r = landingRows(l); return { ships: p.forces[0], land_units: p.forces[1], source: p.forces[2], wait_for: p.limits[2], all: r }; };  // restated Dec 1, 2026, stage 7b (G4): the rows are in LANDING_SHOWN's order, the three lines by landingParts
   let r = rows(); land.start = { ships: said(r.ships), land_units: said(r.land_units), source: said(r.source), wait_for: said(r.wait_for), shipsIds: ids(r.ships), srcIds: ids(r.source), waitIds: ids(r.wait_for), ticks: ticks(r.ships).length + ticks(r.land_units).length + ticks(r.source).length + ticks(r.wait_for).length,
     kinds: r.all.map(x => x.dataset.key), sentStart: limitPlan('written_landing', landingLim(l)).length, keys: keys(listLine), foot: r.ships.kids.map(k => k.className) };
   land.items = { ships: listLine['pl-3_3-ships'].items().map(i => [i.h, i.label, i.facts]), land_units: listLine['pl-3_3-land_units'].items().map(i => [i.h, i.label, i.facts]), source: listLine['pl-3_3-source'].items().map(i => [i.h, i.label, i.facts]),
@@ -2288,10 +2300,10 @@ async function main() {
   out.land = land;
   // G6: more than six named
   const many = []; for (let i = 0; i < 8; i++) { M.names['task_force:' + (10 + i)] = 'Force ' + i; M.forces.push({ task_force: { handle: 'task_force:' + (10 + i) }, place: { q: i, r: 1 }, ships_afloat: 1, status: 'ready' }); }
-  listLine = {}; const l2 = newLanding([4, 4]); const nine = landingRows(l2)[0]; for (let i = 0; i < 8; i++) listLine['pl-4_4-ships'].apply('task_force:' + (10 + i), true);
-  listLine = {}; const rr = landingRows(l2)[0]; out.more = { ticks: ticks(rr).length, ids: ids(rr).filter(i => /more|count|list|chart/.test(i)), said: said(rr), offered: listLine['pl-4_4-ships'].items().length };
+  listLine = {}; const l2 = newLanding([4, 4]); const nine = landingParts(l2).forces[0]; for (let i = 0; i < 8; i++) listLine['pl-4_4-ships'].apply('task_force:' + (10 + i), true);
+  listLine = {}; const rr = landingParts(l2).forces[0]; out.more = { ticks: ticks(rr).length, ids: ids(rr).filter(i => /more|count|list|chart/.test(i)), said: said(rr), offered: listLine['pl-4_4-ships'].items().length };
   // lists open from the landing's line as from a limit's
-  listLine = {}; paper = { kind: 'landing' }; landingRows(l2); listKey = null; openList('pl-4_4-ships'); out.open = { key: listKey, by: listBy, head: $('p-list').kids[0].kids.map(k => k.id || k.className), buttons: all($('p-list').kids[0], n => n.tag === 'button').length, foot: $('p-list-foot').hidden, listing: $('paper').classList.contains('listing'),
+  listLine = {}; paper = { kind: 'landing' }; landingParts(l2); listKey = null; openList('pl-4_4-ships'); out.open = { key: listKey, by: listBy, head: $('p-list').kids[0].kids.map(k => k.id || k.className), buttons: all($('p-list').kids[0], n => n.tag === 'button').length, foot: $('p-list-foot').hidden, listing: $('paper').classList.contains('listing'),
     count: [$('p-list-count').textContent, $('p-list-count-foot').textContent], bys: all($('p-list'), n => n.type === 'radio').map(n => n.id) };
   listLine['pl-4_4-ships'].apply('task_force:10', false); listSync(); out.open.count2 = [$('p-list-count').textContent, $('p-list-count-foot').textContent];
   calls.length = 0; closeList(); out.open.closed = { key: listKey, foot: $('p-list-foot').hidden, listing: $('paper').classList.contains('listing'), calls: calls.slice() };
@@ -2349,7 +2361,7 @@ async function main() {
     st = n["start"]
     check(all(st[k].startswith(x) and "0 named of" in st[k] and st[k].endswith("CHOOSE FROM THE LIST CHOOSE ON THE CHART") for k, x in (("ships", "Ships and forces As the order above"), ("land_units", "Land units As the order above"), ("source", "Supplied from As the order above"), ("wait_for", "Wait for As the order above")))
           and st["ticks"] == 7 and st["shipsIds"] == ["pl-3_3-ships-task_force-3", "pl-3_3-ships-task_force-1", "pl-3_3-ships-count", "pl-3_3-ships-list", "pl-3_3-ships-chart"] and st["srcIds"] == ["pl-3_3-source-base-1", "pl-3_3-source-base-2", "pl-3_3-source-base-3", "pl-3_3-source-count", "pl-3_3-source-list", "pl-3_3-source-chart"] and st["waitIds"] == ["pl-3_3-wait_for-count", "pl-3_3-wait_for-list", "pl-3_3-wait_for-chart"]
-          and st["kinds"][:3] == ["ships", "land_units", "source"] and st["sentStart"] == 0 and st["keys"] == ["pl-3_3-land_units", "pl-3_3-ships", "pl-3_3-source", "pl-3_3-wait_for"] and st["foot"] == ["limhead", "limlist lnrows", "limfoot"],
+          and st["kinds"][:4] == ["by_day", "ships", "land_units", "source"] and st["sentStart"] == 0 and st["keys"] == ["pl-3_3-land_units", "pl-3_3-ships", "pl-3_3-source", "pl-3_3-wait_for"] and st["foot"] == ["limhead", "limlist lnrows", "limfoot"],
           f"G4, G5: on a written landing Ships and forces, Land units, Supplied from and Wait for each say As the order above, the count and CHOOSE FROM THE LIST until a unit is named, with the units offered as unticked rows where they are three or fewer (the two forces, the two units, the three bases; not Wait for's five), and nothing is sent for a line left so ({st})")
     it = n["items"]
     check(it["ships"] == [["task_force:3", "Bravo", ["2 ships", "(9, 9)"]], ["task_force:1", "Landing force", ["3 ships", "at Saltmere"]]] and it["land_units"] == [["land_unit:2", "Alpha company", ["90 men", "aboard ship"]], ["land_unit:1", "Saltmere battalion", ["600 men", "at Saltmere"]]]
@@ -3784,6 +3796,8 @@ def an_order_in_force_reads_as_its_paper():
          finds the row by its `data-key` in `sheet-doc`, in FORCES for the forces (the first of `FORCES_LINES` drawn) and in LIMITS
          for any other, brings it into view, marks it and puts the focus on its CHANGE. There is no fold to open for it. A limit
          of a landing of his is still found at that landing's line (`data-his`), until 7b.
+         (Amended Dec 1, 2026, decision 0252, stage 7b: a limit of a landing of his is found at that landing's row of YOUR PLAN, still by
+         `data-his`: YP11 of `the_landings_of_his_read_as_the_paper`.)
 
     What does not change.
     IF12. What CHANGE, LEAVE TO THE STAFF, a pursuit's choice, APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT
@@ -3792,7 +3806,10 @@ def an_order_in_force_reads_as_its_paper():
          its mark YOURS or THE STAFF’S, its state, its WHY, YOUR LIMITS and YOUR PLAN in a WHY and where each link leads;
          `planAgain`; the plans paged from one to the next; SHOW ON CHART; how the paper is opened (YOUR ORDERS, THE ORDERS, a
          slip, a card, a link); the order paper, `#paper`, of which this stage changes nothing; no tool is asked anything new but
-         the strip's one `measure` (IF4), and no crate changes."""
+         the strip's one `measure` (IF4), and no crate changes.
+         (Amended Dec 1, 2026, decision 0252, stage 7b: IF1's order gains the part YOUR PLAN between FORCES and LIMITS, and `hisBlock` and
+         `writeBlock` no longer draw under a line of the tree: a landing's lines, GIVE IT BACK TO THE STAFF and WRITE IT stand in
+         YOUR PLAN (YP7 to YP10 of `the_landings_of_his_read_as_the_paper`).)"""
     print("-- an order in force reads as its paper", flush=True)
     import re
     text = page_text()
@@ -3975,12 +3992,311 @@ async function main() {
     check(r["if11"] == [True, "focus", False, True, True, False] and "data-his" in cut_function(text, "  function limitJump("), f"IF11: limitJump finds the row by its data-key, in FORCES for the forces, brings it into view and marks it, and still finds a landing's row by data-his ({r['if11']})")
     check("function limitJump(kind) {" in text and "limitJump(x.group === 'forces' ? 'forces' : x.group)" in text and "limitJump(limitFocus.kind, focus)" in plan, "IF11: readPlan and \"From your order: \" still lead to the limit's row")
     # IF12
-    his = "".join(cut_function(text, f"  function {h}(") for h in ("hisBlock", "hisLine", "hisLineRows", "writeBlock"))
-    check("'GIVE IT BACK TO THE STAFF'" in his and "'LIMITS · '" in his and "openGiveBack(i)" in his and "WRITE IT" in his and "'LEAVE TO THE STAFF'" in his, "IF12: a landing of his keeps its fold, its give-back and its WRITE IT where they were, until stage 7b")
+    his = "".join(cut_function(text, f"  function {h}(") for h in ("yourPlan", "hisRow", "writeRow", "hisLine", "hisLineRows"))  # restated Dec 1, 2026, stage 7b: the rows of YOUR PLAN are made where `hisBlock` and `writeBlock` were
+    check("'GIVE IT BACK TO THE STAFF'" in his and "'LIMITS · '" not in text and "openGiveBack(i)" in his and "WRITE IT" in his and "'LEAVE TO THE STAFF'" in his, "IF12 (as amended in stage 7b): a landing of his keeps its give-back and its WRITE IT, now in its row of YOUR PLAN, and no fold")
     check("function planAgain() { if (planRead != null && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') readPlan(planRead); }" in text and "sheetAs('THE PLAN')" in plan, "IF12: the sheet's title is THE PLAN, and planAgain reads the plan again as it did")
     check("act(tool, { plan: p.number }, done, row)" in plan and "act('withdraw_intent', { intent: root }, 'The order is withdrawn from 1800.', wl)" in plan and "whatIf(root, { limit: 'risk', risk: r }" in plan and "dryBox(dryFold, root)" in plan,
           "IF12: APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT FIRST send what they sent")
     check("showPlanOnChart(root)" in plan and "$('sheet-step').hidden = false" in plan and "roots[(at + 1) % roots.length]" in plan, "IF12: SHOW ON CHART and the paging between plans are as they were")
+
+
+def the_landings_of_his_read_as_the_paper():
+    """Decision 0252, stage 7b: the landings a commander writes read as the paper, on every paper that has them. The plan's paper of
+    an order in force gains the part YOUR PLAN, between FORCES and LIMITS, with a row for each landing; and a written landing's
+    nine lines stand in the paper's order wherever they are drawn, under the paper's own labels THE ORDER, FORCES and LIMITS on
+    the landing's own paper. By the page's text and by the page's own functions run in node. Written by the architect before the
+    build; the words and figures here are his and are changed by nobody else. What any command sends is what it sent, and in the
+    order it was sent.
+
+    Settled for it. The nine lines keep their names, their ids, their controls, what each offers and what each sends: only where
+    a line stands changes. On the landing's own paper they are divided among the paper's parts. Inside YOUR PLAN, on a draft and
+    on the plan's paper, they stand under the landing's own row in the same order with no label between them: THE ORDER, FORCES
+    and LIMITS said again inside YOUR PLAN would read as the paper's own parts. The order they are shown in is a list of its own,
+    `LANDING_SHOWN`; `LANDING_LINES` is the model's and is not reordered. Nothing a landing sends is behind a fold on any paper.
+    Decision 0248, which reached main beside stage 7a, gives a supply order three waits and changes nothing of a landing.
+
+    Every word a player reads that this stage adds: none. The label YOUR PLAN is the order paper's, and "left to the staff",
+    WRITE IT, GIVE IT BACK TO THE STAFF, CHANGE, LEAVE TO THE STAFF and "Given back to the staff from 1800." are where the tree
+    had them. Words that go: "THE LANDING · " and the line after it at the head of a landing's paper; and "LIMITS · "
+    with the line after it, the closed fold of a landing of his on the plan's paper.
+
+    The order the lines are shown in.
+    YP1. `LANDING_SHOWN` is ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge']: By
+         the end of, which is the landing's own blank; then what it is given with, Ships and forces, Land units, Supplied from;
+         then its limits in LIMITS' order, Risk, Not before, Wait for, After, Knowledge. `LANDING_LINES` is as it was, and so is
+         every function of the model that sends (`landingBodies`, `landingsSent`, `writtenUnder`, `writtenAlone`,
+         `refusedAlone`): a landing with every line set sends the bodies it sent, in the places it sent them, and a refusal at
+         a place in what was sent names the line it named.
+    YP2. A new function `landingParts(l)` gives the rows of one written landing as {the, forces, limits}: `the` the one row of By
+         the end of; `forces` the rows of Ships and forces, Land units and Supplied from; `limits` the rows of Risk, Not before,
+         Wait for, After and Knowledge, each in that order. Each row is the row `landingRows` made for that line, element for
+         element: its id (`pl-HEX-KEY` and the ids under it), its name, its control, what it offers, its way back AS THE ORDER
+         ABOVE, its registration for the list and the chart (G4, G5, K1), and the change it makes through `planSet`.
+         `landingRows(l)` is `the`, then `forces`, then `limits`: nine rows in `LANDING_SHOWN`'s order.
+
+    A draft's YOUR PLAN.
+    YP3. On a new order to seize and hold an island, a landing he has written shows its nine lines under its own row in
+         `LANDING_SHOWN`'s order (`planPlace` draws `landingRows(l)`), and nothing else of YOUR PLAN changes: the row's head, WRITE
+         IT, LEAVE IT TO THE STAFF, "left to the staff", `planHead`'s "YOUR PLAN · " and the model's words, what is marked
+         when a landing or a line of one is refused, and what the order sends with its landings under it.
+
+    The landing's own paper.
+    YP4. The paper of a landing written under an order in force (`openLanding`) has the paper's parts and no part YOUR PLAN:
+         THE ORDER holds the paper's sentence, as U6 has it, and under it the row of By the end of; FORCES (`p-face`, so `p-forces`
+         is shown) holds the three rows of `landingParts(l).forces`; LIMITS (`p-limits-body`, with `p-limits` shown) holds the
+         five rows of `landingParts(l).limits`, the risk first. `p-plan` stays hidden on it, and nothing writes "THE LANDING" to
+         `p-plan-sum`: the page's text holds no 'THE LANDING'. It draws no row of rank, and the foot's line of the limits stays
+         hidden, as on a change of limits (Q9). With a part in each column the paper is not `single`: at a wide window it is
+         two columns, THE ORDER and FORCES at the left, LIMITS at the right, and the staff's reading under both.
+    YP5. `drawLandingPaper` draws all three places from `landingParts`, forgets the landing's lines for the list first
+         (`forgetLines(true)`) and keeps the focus, as now. A line of the landing the staff refuses is marked `notsent` and
+         brought into view where it is drawn, in FORCES or in LIMITS or under THE ORDER; where the landing itself is refused the
+         paper's sentence is marked. `landingFocus(kind)` finds the line in the same three places ('forces' the first of ships,
+         land_units and source), marks it and brings it into view. The list and the pick on the chart open from a line of this
+         paper as they did (G6, K1), and DONE or a touch draws the line again where it stands.
+    YP6. What the paper asks and sends is U2's and U4's, unchanged: `preview` with the body `writtenAlone` gives, one `approve`,
+         `trial` with `preview` and `size`. Its heading, its head line "A LANDING OF YOUR PLAN · DRAFT", its strip (the
+         landing's place) and its foot's other lines are as they were.
+
+    YOUR PLAN on the plan's paper.
+    YP7. `readPlan` puts the part YOUR PLAN, `<div class="pp" id="plan-yours">`, its first child `<span class="pl">YOUR
+         PLAN</span>`, between `plan-forces` and `plan-limits` (IF1's order with this one part added), where the tree has a
+         landing of his (a task with `his`, as `hisLine` gives it) or a take the staff has yet to form for which WRITE IT is
+         offered (a task with `write`, as `writeLines` gives it for a plan that waits, where the seat may sign). It has a row
+         for each such task, in the tree's order; with none there is no part. It is drawn for a plan in force and for a plan
+         that waits, and in a game that is watched with no button in it.
+    YP8. A row is `<div class="planrow" data-hex="q,r">`, and for a landing of his it has `data-his="N"`, N the landing's number.
+         Its head, `<div class="planhead">`, holds the landing's name in bold (`landingCap(hex)`: "The landing at Lunga"), then
+         for a landing of his the mark `<span class="whose">YOURS</span>`, and for a take of the staff's the words "left to the
+         staff" and the button WRITE IT, with the id (`wl-HEX-write`), the label and the call (`openLanding(order, hex)`) it had
+         on the tree.
+    YP9. Under the head of a landing of his stand its lines, open, with no `<details>` and no `<summary>`: the rows `hisLineRows`
+         gives, in `LANDING_SHOWN`'s order (By the end of first and only where he gave a day), each the row it was: `<div
+         class="limrow" id="hl-N-KEY">` with its `data-key`, its `data-his`, its words, CHANGE (`hl-N-KEY-change`,
+         `openLimitPaper(N, key, false)`) and LEAVE TO THE STAFF (`hl-N-KEY-back`, `openLimitPaper(N, key, true)`), offered as W6
+         has them: the risk with CHANGE alone, the day with neither. Then "Given back to the staff from 1800." where a give-back
+         is queued, and GIVE IT BACK TO THE STAFF (`hl-N-giveback`, `openGiveBack`) where it was offered. W9 and W10 stand, read
+         of the row: while a give-back is queued the row offers none of them.
+    YP10. In the tree a landing of his keeps its line, its mark YOURS, its state, its WHY and the tasks under it, and has no
+         lines, no fold and no button of its own: `paperNode` appends neither `hisBlock` nor `writeBlock`. A take the staff has
+         yet to form keeps its line and has no WRITE IT there. The page's text holds no 'fold hisl' and no "'LIMITS · '".
+    YP11. A link that leads to a landing of his leads to its row of YOUR PLAN. `readPlan(root, N)`, N a landing of his in force
+         under the order, brings the row `.planrow[data-his="N"]` into view, in the middle, and marks it with the class `focus`;
+         for any other task it brings that task's line of the tree into view and marks it, as now (R5). `limitJump(kind, N)`
+         finds the limit's row of that landing by `data-his` and `data-key`, in YOUR PLAN, marks it and puts the focus on its
+         CHANGE (R3); with no such row it finds the order's own, as IF11 has it. A YOUR PLAN link in a WHY, "your landing at
+         Lunga" in a reason's words and a YOUR LIMITS link "on your landing at Lunga" read as they did and call what they
+         called (`goToHis`, `openLimit`).
+
+    What does not change.
+    YP12. `hisLine`, `giveBackQueued` and what makes a line his (the field `maker` and nothing else: W1, W3); the paper that
+         gives a landing back, and the change of a landing's limit, each opened over the plan's paper and signed as now, with
+         the plan's paper read again after; every other part of the plan's paper as IF1 to IF12 have it; the order paper for
+         every kind of order but in where a landing's lines stand; `LIMITS_OFFERED`; SIGNED's words for a landing; no tool is
+         asked anything new, and no crate changes.
+         (Amended Dec 1, 2026, by the architect on reading the build of stage 7b: three faults older than the stage, which its YOUR PLAN made plain, are mended
+         with it. YP13. A change to a line of a landing of his, once signed, reads the paper of the order the landing is under,
+         at the landing's row of YOUR PLAN, marked: `signStaff` reads `readPlan(top, N)`, `top` the root `orderFound` gives for
+         the landing N, and for a change to the order itself `readPlan` of the order as before. YP14. A landing given back keeps
+         its row until 1800, as W10's note of this day has it. YP15. `draftPlace()` gives the landing's own hex on the paper of
+         a written landing, and (0, 0) where there is neither a draft nor an order whose limits are changed, so that CHOOSE ON
+         THE CHART from a line of that paper turns to the nearest lit place and throws nothing; before, it read a draft that
+         paper does not have.)"""
+    print("-- the landings of his read as the paper: YOUR PLAN on the plan's paper, and a landing's nine lines in the paper's order", flush=True)
+    _t = page_text()
+    check("var f = orderFound(ctx.root), top = f && f.root != null ? f.root : ctx.root; readPlan(top, top !== ctx.root ? ctx.root : null);" in cut_function(_t, "  function signStaff() {"),
+          "YP13: a change to a landing's line, once signed, reads the paper of the order above it, at the landing's row")
+    check("var held = giveBackQueued(i && i.number, entries);" in cut_function(_t, "  function hisLine(") and "(i.in_force === false && !held)) return null;" in cut_function(_t, "  function hisLine(")
+          and "(!i.in_force && t.his && t.his.held) ? 'GIVEN BACK FROM 1800' : !i.in_force ? 'ENDED'" in _t,
+          "YP14: a landing given back keeps its row while its give-back is queued, and its line of the tree says GIVEN BACK FROM 1800")
+    check("function draftPlace() { if (paper && paper.kind === 'landing' && paper.landing) return { q: paper.landing.hex[0], r: paper.landing.hex[1] }; if (!limCtx && !draft) return { q: 0, r: 0 };" in _t,
+          "YP15: the landing's own paper has a place for a pick to turn to, and draftPlace throws nothing where there is no draft")
+    import re
+    text = page_text()
+    css = text[:text.index("</style>")]
+    form = text[text.index('<form class="order gives"'):text.index("</form>")]
+    # ---- YP1: the order the lines are shown in, and what is sent, from the page's text and the model run in node ----
+    check("var LANDING_SHOWN = ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge'];" in text
+          and "var LANDING_LINES = ['ships', 'land_units', 'source', 'not_before', 'wait_for', 'after', 'knowledge', 'risk', 'by_day'];" in text and text.count("LANDING_SHOWN =") == 1,
+          "YP1: LANDING_SHOWN is By the end of, Ships and forces, Land units, Supplied from, Risk, Not before, Wait for, After, Knowledge; LANDING_LINES is as it was")
+    sent_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "hexDist", "hexWords", "limPart", "limitPlan", "readLim", "newLim")) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" \
+        + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
+async function main() {
+  const l = newLanding([3, 3]); l.lim.ships.mode = 'only'; l.lim.ships.task_forces = [1, 3]; l.lim.land_units.mode = 'only'; l.lim.land_units.list = [2]; l.lim.source = 3; l.lim.not_before = 5; l.lim.wait_for = { task_force: 3 }; l.lim.after = 7; l.lim.knowledge = { knowledge: 'recent_count', within_days: 3 }; l.lim.risk = 'press'; l.by_day = 9;
+  const m = newLanding([4, 4]); m.lim.after = { landing: [3, 3] }; m.lim.risk = 'preserve';
+  return { under: writtenUnder(1, [m, l]), alone: writtenAlone(1, l), bodies: landingBodies(l, () => 2).map(x => x.key) };
+}
+"""
+    sent = run_in_node(sent_code, None)
+    # What was sent for these choices before this stage, from the page as it stood at stage 7a (read once, kept here): the same bodies in the same places.
+    alone = {"command": "set_intent", "parent": 1, "intent_kind": "take_place", "hex": [3, 3], "by_day": 9, "limits": [{"limit": "forces", "task_forces": [1, 3], "ships": [], "land_units": [2], "source": 3}, {"limit": "not_before", "from_day": 5}, {"limit": "wait_for", "task_force": 3}, {"limit": "after", "other_intent": 7}, {"limit": "knowledge", "knowledge": "recent_count", "within_days": 3}, {"limit": "risk", "risk": "press"}]}
+    check(sent["alone"] == alone and sent["under"][0] == {k: v for k, v in alone.items() if k not in ("command", "parent")} | {"intent": 2} and sent["under"][1]["limits"] == [{"limit": "after", "other_intent": 2}, {"limit": "risk", "risk": "preserve"}] and sent["bodies"] == ["ships", "not_before", "wait_for", "after", "knowledge", "risk"],
+          f"YP1: a landing with every line set sends the bodies it sent, in the places it sent them: the forces (key ships), not before, wait for, after, knowledge and risk, and none of By the end of, which is no limit ({sent['bodies']})")
+    check(all(cut_function(text, f"  function {h}(") for h in ("landingBodies", "landingsSent", "writtenUnder", "writtenAlone", "refusedAlone"))
+          and "plan.push({ body: { limit: 'risk', risk: l.lim.risk }, key: 'risk' })" in cut_function(text, "  function landingBodies(") and "LANDING_SHOWN" not in "".join(cut_function(text, f"  function {h}(") for h in ("landingBodies", "landingsSent", "writtenUnder", "writtenAlone", "refusedAlone", "landingLim", "batchAt", "batchWords", "sentOrder")),
+          "YP1: the model's functions that send and that read a refusal back (landingBodies, landingsSent, writtenUnder, writtenAlone, refusedAlone) do not use LANDING_SHOWN")
+    # ---- the page's own functions, run in node: the nine rows in three parts, the landing's own paper drawn, a refusal marked, the focus found ----
+    heads = ["cleanName", "num", "limRow", "limHead", "limRadio", "limCheck", "limBack", "toggled", "needLine", "sourceLine", "kindLine", "protectedLine", "limLine", "lineBody", "itemCheck", "handleId", "lineId", "listBys", "lineItems", "itemHex", "aboardHex", "baseAt", "byName", "byNear",
+             "farFrom", "hexDist", "leftWords", "staffOffered", "itemFacts", "lineRows", "countWords", "limReading", "limFailed", "countSays", "lineSays", "commas", "shortType", "listFilter", "listGroups", "listHandles", "listBody", "listCount", "listSync", "openList", "shutList", "closeList", "forgetLines",
+             "planRow", "planBack", "planChoose", "planNamed", "landingParts", "landingRows", "sourceChoices", "limPart", "draftSet", "limSet", "planSet", "trialModel", "trialAnswer", "landingBoxes", "drawLandingPaper", "landingRow", "landingFocus"]
+    code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in heads) + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")] + r"""
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { this['on' + t] = f; }; Object.defineProperty(Node.prototype, 'firstChild', { get() { return this.kids[0]; } });
+Node.prototype.focus = function () { this.focused = true; }; Node.prototype.scrollIntoView = function () { this.scrolled = true; };
+Node.prototype.appendChild = function (k) { k.parentNode = this; this.kids.push(k); return k; };
+Node.prototype.contains = function (n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; };
+const matches = (n, sel) => { const m = /^\[data-key="(.+)"\]$/.exec(sel); if (m) return n.dataset.key === m[1]; if (sel === '.focus') return n.classList.contains('focus'); return false; };
+Node.prototype.querySelector = function (sel) { for (const k of this.kids) { if (matches(k, sel)) return k; const f = k.querySelector(sel); if (f) return f; } return null; };
+Node.prototype.querySelectorAll = function (sel) { const o = []; for (const k of this.kids) { if (matches(k, sel)) o.push(k); k.querySelectorAll(sel).forEach(x => o.push(x)); } return o; };
+Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, remove: c => { if (s.cls) s.cls.delete(c); }, contains: c => !!(s.cls && s.cls.has(c)), toggle: (c, on) => { s.cls = s.cls || new Set(); if (on) s.cls.add(c); else s.cls.delete(c); } }; } });
+let lim, limCtx = null, draft = null, picking = false, here = { q: 0, r: 0 }, calls = [], limKindName = 'take_place', listLine = {}, planMarked = null, paper = { kind: 'staff' }, trialHeld = null, limMarked = null;
+let listKey = null, listBy = 'none', listText = '', listSig = ''; const limEnt = {}; const hexes = []; const clock = { at: 'dusk' };
+function limKind() { return limKindName; } function supplyFloor() { return 30; } function draftForce() { return undefined; } function draftPlace() { return here; } function dateOf(n) { return 'Aug ' + (n + 1); } function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; } function airPlace() { return null; }
+function limShips() { return [{ h: 'task_force:1', label: 'Landing force', far: 0 }]; } function limSupplyShips() { return limShips(); }
+function limAir() { return []; } function limUnits() { return [{ h: 'land_unit:1', label: 'Saltmere battalion', far: 0 }]; } function limBoats() { return []; }
+function limTransportShips() { return []; }
+function areaLine() { return limRow('area', 'area'); } function targetsLine() { return limRow('targets', 'targets'); } function chooseLine(key) { return limRow(key, key); } function limSummary() {} function drawStrip() {} function limAsk() {}
+function drawLimits(f) {} function drawPlan(f) {} function planDates() { return [['5', 'Aug 5']]; } function afterOptions() { return []; } function hisOtherLandings() { return []; } function sayIntent() { return ''; } function planHead() {} function stopSource() {} function say() {} const canvas = { classList: { add() {} } };
+const planState = { lines: [], written: [] }; function listSyncReal() {} function showParts() { calls.push('showParts'); } function landingHead() { calls.push('landingHead'); }
+const find = (n, f, o = []) => { if (f(n)) o.push(n); n.kids.forEach(k => find(k, f, o)); return o; };
+const keysOf = box => box.kids.map(k => k.dataset.key); const marked = () => find($('p-unit'), n => n.classList.contains('notsent')).concat(find($('p-face'), n => n.classList.contains('notsent')), find($('p-limits-body'), n => n.classList.contains('notsent'))).map(n => n.dataset.key || 'sentence');
+const focused = () => ['p-landing-the', 'p-face', 'p-limits-body'].map(i => find($(i), n => n.classList.contains('focus')).map(n => n.dataset.key)).flat(), scrolled = () => ['p-landing-the', 'p-face', 'p-limits-body'].map(i => find($(i), n => n.scrolled === true).map(n => n.dataset.key)).flat();
+async function main() {
+  M.names['task_force:1'] = 'Landing force'; M.names['land_unit:1'] = 'Saltmere battalion'; M.names['base:1'] = 'Saltmere'; M.forces = []; M.units = []; M.bases = []; M.air = []; M.boats = [];
+  lim = newLim(); const out = {}, l = newLanding([3, 3]);
+  const p = landingParts(l); out.parts = { the: p.the.dataset.key, theIsRow: !Array.isArray(p.the), forces: p.forces.map(r => r.dataset.key), limits: p.limits.map(r => r.dataset.key), rows: landingRows(l).map(r => r.dataset.key) };
+  out.ids = landingRows(l).map(r => find(r, n => !!n.id).map(n => n.id).filter(i => /^pl-3_3-/.test(i)).length > 0);
+  const unit = $('p-unit'), sentence = el('div', '', 'The sentence'); unit.appendChild(sentence); unit.appendChild($('p-landing-the'));
+  paper = { kind: 'landing', landing: { hex: [3, 3], order: 1, l } }; $('p-limits').hidden = true; drawLandingPaper();
+  out.drawn = { the: keysOf($('p-landing-the')), forces: keysOf($('p-face')), limits: keysOf($('p-limits-body')), limitsHidden: $('p-limits').hidden, planMade: 'p-plan' in made || 'p-plan-body' in made || 'p-plan-sum' in made, parts: calls.filter(c => c === 'showParts').length, heads: calls.filter(c => c === 'landingHead').length, again: (() => { drawLandingPaper(); return [keysOf($('p-landing-the')).length, keysOf($('p-face')).length, keysOf($('p-limits-body')).length]; })() };
+  out.refused = {}; ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge', null].forEach(k => { planMarked = { hex: [3, 3], key: k }; drawLandingPaper(); out.refused[k] = marked(); });
+  planMarked = { hex: [4, 4], key: 'risk' }; drawLandingPaper(); out.otherPlace = marked(); planMarked = null; drawLandingPaper(); out.none = marked();
+  out.focus = {}; ['forces', 'wait_for', 'by_day', 'risk', 'knowledge', undefined].forEach(k => { landingFocus(k); out.focus[k] = [focused(), scrolled()]; });
+  return out;
+}
+"""
+    r = run_in_node(code, None)
+    five = ["risk", "not_before", "wait_for", "after", "knowledge"]
+    check(r["parts"]["the"] == "by_day" and r["parts"]["theIsRow"] and r["parts"]["forces"] == ["ships", "land_units", "source"] and r["parts"]["limits"] == five and r["parts"]["rows"] == ["by_day", "ships", "land_units", "source"] + five and all(r["ids"]),
+          f"YP2: landingParts(l) gives the row of By the end of, the three rows of FORCES and the five of LIMITS, each with the ids pl-HEX-KEY under it, and landingRows(l) is the nine in LANDING_SHOWN's order ({r['parts']})")
+    rows_fn = cut_function(text, "  function landingParts(l) {")
+    check("function landingRows(l) { var p = landingParts(l); return [p.the].concat(p.forces, p.limits); }" in text and rows_fn.count("rows.push(") == 9 and "planNamed(l, 'ships', 'landing_ships'" in rows_fn and "planNamed(l, 'wait_for', 'wait_for'" in rows_fn and "planChoose(l, 'by_day', dates" in rows_fn
+          and "limits: pick(LANDING_SHOWN.slice(4))" in rows_fn and "forces: pick(LANDING_SHOWN.slice(1, 4))" in rows_fn,
+          "YP2: landingRows is the three parts put in one list, and every row is made by the function that made it (planNamed for the four that name a unit, planChoose for the rest), with its way back and its registration")
+    # YP3: a draft's YOUR PLAN
+    check("landingRows(l).forEach(function (r) { lines.appendChild(r); })" in cut_function(text, "  function planPlace(hex) {") and "left to the staff" in cut_function(text, "  function planPlace(hex) {") and "'WRITE IT'" in cut_function(text, "  function planPlace(hex) {") and "'LEAVE IT TO THE STAFF'" in cut_function(text, "  function planPlace(hex) {")
+          and "'YOUR PLAN · ' + w : 'YOUR PLAN'" in cut_function(text, "  function planHead() {"),
+          "YP3: on a draft planPlace draws landingRows(l) under the landing's own row, with the row's head, WRITE IT, LEAVE IT TO THE STAFF, 'left to the staff' and planHead's words as before")
+    # YP4, YP5, YP6: the landing's own paper
+    land = cut_function(text, "  function openLanding(order, hex) {"); draw = cut_function(text, "  function drawLandingPaper(focusId) {"); askl = cut_function(text, "  function askLanding() {")
+    check(r["drawn"]["the"] == ["by_day"] and r["drawn"]["forces"] == ["ships", "land_units", "source"] and r["drawn"]["limits"] == five and r["drawn"]["limitsHidden"] is False and not r["drawn"]["planMade"] and r["drawn"]["parts"] == 1 and r["drawn"]["again"] == [1, 3, 5],
+          f"YP4: the landing's own paper holds By the end of under its sentence (p-landing-the, in THE ORDER), three rows in p-face and five in p-limits-body, the risk first, with LIMITS shown and no part YOUR PLAN, and is drawn again as many ({r['drawn']})")
+    check("THE LANDING" not in text and "landingHead" not in text and "'p-plan-sum'" not in land + draw and "$('p-plan')" not in land + draw + askl and "$('p-limits').hidden = false" in land and "$('p-limits-line')" not in land + draw
+          and "limRankLine" not in land + draw and "single" not in land + draw and "A LANDING OF YOUR PLAN \\u00b7 DRAFT" in cut_function(text, "  function headLine(kind) {") and r["drawn"]["heads"] == 0,
+          "YP4: nothing writes THE LANDING, the paper draws no part YOUR PLAN, no row of rank and no line of the limits in the foot, and it is not set to single by anything of its own")
+    check(re.search(r"\$\('paper'\)\.classList\.toggle\('single', \(\$\('p-the'\)\.hidden && \$\('p-forces'\)\.hidden && \$\('p-plan'\)\.hidden\) \|\| \(\$\('p-limits'\)\.hidden && \$\('p-does'\)\.hidden && \$\('p-hands'\)\.hidden\)\)", cut_function(text, "  function showParts() {")) is not None and "showParts();" in draw
+          and "$('p-forces').hidden = !$('p-face').firstChild;" in cut_function(text, "  function showParts() {") and re.search(r"#paper:not\(\.single\) > #p-col-a \{ grid-column: 1; \}", css) and re.search(r"#paper:not\(\.single\) > #p-col-b \{ grid-column: 2; \}", css)
+          and form.index('id="p-col-a"') < form.index('id="p-the"') < form.index('id="p-forces"') < form.index('id="p-col-b"') < form.index('id="p-limits"'),
+          "YP4: with FORCES and LIMITS both shown the rule of `single` does not hold, so the paper is two columns at a wide window, THE ORDER and FORCES in the left and LIMITS in the right")
+    check("forgetLines(true)" in draw and draw.index("forgetLines(true)") < draw.index("landingParts(c.l)") and "focus({ preventScroll: true })" in draw and "keep" in draw and "p-limits-body" in cut_function(text, "  function landingBoxes() {") and "p-landing-the" in cut_function(text, "  function landingBoxes() {") and "p-face" in cut_function(text, "  function landingBoxes() {")
+          and "landingParts(c.l)" in draw and "parts.the" in draw and "parts.forces" in draw and "parts.limits" in draw and "if (paper && paper.kind === 'landing') drawLandingPaper(focusId); else drawPlan(focusId);" in text,
+          "YP5: drawLandingPaper forgets the landing's lines for the list first, draws the three places from landingParts, and keeps the focus; every change draws it again")
+    mark = lambda k: r["refused"][k]
+    check(all(mark(k) == [k] for k in ["by_day", "ships", "land_units", "source", "risk", "not_before", "wait_for", "after", "knowledge"]) and mark("null") == ["sentence"] and r["otherPlace"] == [] and r["none"] == [],
+          f"YP5: a line the staff refuses is marked notsent where it is drawn, in FORCES, in LIMITS or under THE ORDER, and where the landing itself is refused the paper's sentence is marked; another landing's refusal and none mark nothing ({r['refused']})")
+    check("var rw = said.key ? landingRow(said.key) : $('p-landing-the').parentNode.firstChild; if (rw && rw.scrollIntoView) rw.scrollIntoView({ block: 'nearest' });" in askl and "planMarked = { hex: c.hex, key: said.key }; drawLandingPaper();" in askl,
+          "YP5: a refusal brings the marked line, or the sentence, into view")
+    fo = r["focus"]
+    check(fo["forces"] == [["ships"], ["ships"]] and fo["wait_for"] == [["wait_for"], ["wait_for"]] and fo["by_day"] == [["by_day"], ["by_day"]] and fo["risk"] == [["risk"], ["risk"]] and fo["knowledge"] == [["knowledge"], ["knowledge"]] and fo["undefined"] == [["by_day"], ["by_day"]],
+          f"YP5: landingFocus finds the line in the three places, 'forces' the first of ships, land units and source, marks it and brings it into view, leaving one mark ({fo})")
+    check("scrollIntoView({ block: 'nearest' })" in cut_function(text, "  function landingFocus(kind) {") and "goToHis" in text and "landingFocus();" in cut_function(text, "  function goToHis(n) {") and "landingFocus(l.kind === 'priority' ? null : l.kind)" in cut_function(text, "  function openLimit(l) {"),
+          "YP5: a link to the landing's own lines, YOUR PLAN in a WHY and YOUR LIMITS, lands on landingFocus, as it did")
+    check("body = writtenAlone(c.order, c.l)" in askl and askl.count("api('preview', body)") == 1 and askl.count("api(") == 1 and "api('approve', { preview: no })" in cut_function(text, "  function signLanding() {") and "playDry({ preview: previewNo, size: drySize }" in cut_function(text, "  function landingDry() {")
+          and "$('p-title').appendChild(orderLink(order))" in land and "drawStrip()" in land and "paper.landing = { hex: hex, order: order, l: newLanding(hex) }" in land and "A LANDING OF YOUR PLAN" in text,
+          "YP6: the paper asks preview with the body writtenAlone gives, signs with one approve and runs a dry run with preview and size; its heading, its head line and its strip are as they were")
+    # ---- YP7 to YP11: YOUR PLAN on the plan's paper ----
+    plan = cut_function(text, "  function readPlan(")
+    check("var yours = yourPlan(tree); if (yours) doc.insertBefore(yours, lims.limits || staff);" in plan and plan.index("var yours = yourPlan(tree)") > plan.index("var shown = paperNode(tree, true)") and "planPart('plan-yours', 'YOUR PLAN', rows)" in cut_function(text, "  function yourPlan(tree) {")
+          and "if (t.his && t.intent) rows.push(hisRow(t)); else if (t.write) rows.push(writeRow(t));" in cut_function(text, "  function yourPlan(tree) {") and "t.kids.forEach(walk)" in cut_function(text, "  function yourPlan(tree) {")
+          and "doc.appendChild(lims.forces); if (lims.limits) doc.appendChild(lims.limits);" in plan.replace("if (lims.forces) doc.appendChild(lims.forces);", "doc.appendChild(lims.forces);") and "writeLines(pr.tree, root)" in plan and "if (canSign() && top.in_force !== false && top.parent == null)" in plan,
+          "YP7: readPlan puts the part plan-yours between FORCES and LIMITS, after the tree is made, with a row for each task with `his` and each with `write` in the tree's order, for a plan in force and for one that waits; WRITE IT is made only where the seat may sign")
+    yours_code = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "yourPlan", "hisRow", "writeRow", "planPart", "landingCap", "landingWords", "hexId", "limitJump")) \
+        + "var LANDING_SHOWN = ['by_day', 'ships', 'land_units', 'source', 'risk', 'not_before', 'wait_for', 'after', 'knowledge']; var LANDING_LINES = ['ships', 'land_units', 'source', 'not_before', 'wait_for', 'after', 'knowledge', 'risk', 'by_day']; var FORCES_LINES = ['ships', 'air_groups', 'land_units', 'submarines', 'source'];\n" + r"""
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { (this._h = this._h || {})[t] = f; };
+Node.prototype.appendChild = function (k) { k.parentNode = this; this.kids.push(k); return k; };
+Node.prototype.focus = function () { this.focused = true; }; Node.prototype.scrollIntoView = function (o) { this.scrolled = o; }; Node.prototype.closest = function () { return null; };
+const simple = (n, sel) => /^[a-z]+$/.test(sel) ? n.tag === sel : sel.match(/\.[\w-]+|\[[\w-]+="[^"]*"\]/g).every(p => p[0] === '.' ? n.className.split(' ').indexOf(p.slice(1)) >= 0 || n.classList.contains(p.slice(1)) : n.dataset[p.slice(1).split('=')[0].replace('data-', '')] === p.split('"')[1]);
+Node.prototype.querySelector = function (sel) { for (const k of this.kids) { if (simple(k, sel)) return k; const f = k.querySelector(sel); if (f) return f; } return null; };
+Object.defineProperty(Node.prototype, 'classList', { get() { const s = this; return { add: c => { s.cls = (s.cls || new Set()).add(c); }, contains: c => !!(s.cls && s.cls.has(c)) }; } });
+function hexWords(pl) { return '(' + pl.q + ', ' + pl.r + ')'; }
+const calls = []; function openLimitPaper(...a) { calls.push(['limit', ...a]); } function openGiveBack(i) { calls.push(['giveback', i.number]); } function openLanding(o, h) { calls.push(['write', o, h]); } function dateOf() { return null; }
+const find = (n, f, o = []) => { if (f(n)) o.push(n); n.kids.forEach(k => find(k, f, o)); return o; }; const btns = n => find(n, x => x.tag === 'button');
+const row = (key, name, said, set, change, back) => ({ key, name, said, set, change, back });
+const LINES = free => [row('ships', 'Ships and forces', 'Ships and forces: Landing force', true, free, free), row('not_before', 'Not before', 'Not before: day 5', true, free, free), row('wait_for', 'Wait for', 'Wait for: Convoy', true, free, free), row('after', 'After', 'After: As the order above', false, free, false),
+  row('risk', 'Risk', 'Risk: press', true, free, false), row('by_day', 'By the end of', 'By the end of: Aug 8', true, false, false)];
+const intent = (n, hex) => ({ number: n, hex, parent: 1, maker: 'commander', kind: 'take_place' });
+const task = (n, extra) => Object.assign({ n, label: 'x', kids: [], his: null, write: null, intent: null }, extra || {});
+async function main() {
+  const out = {};
+  const A = task(2, { his: { mark: 'YOURS', rows: LINES(true), giveBack: true, held: false }, intent: intent(2, [3, 4]) }), B = task(3, { write: { hex: [5, 5], order: 1 } }), C = task(4), D = task(5, { his: { mark: 'YOURS', rows: LINES(false), giveBack: false, held: true }, intent: intent(5, [6, 6]) });
+  const root = task(1, { kids: [A, task(9, { kids: [B] }), C, D] });
+  const part = yourPlan(root);
+  out.part = { id: part.id, cls: part.className, first: part.kids[0].className + '|' + part.kids[0].textContent, rows: part.kids.slice(1).map(r => [r.className, r.dataset.hex, r.dataset.his || null]) };
+  const a = part.kids[1], d = part.kids[3], w = part.kids[2];
+  out.head = [a, d].map(r => { const h = r.kids[0]; return [h.className, h.kids.map(k => k.tag + '|' + k.className + '|' + k.textContent)]; });
+  out.write = { head: w.kids[0].kids.map(k => k.tag + '|' + k.className + '|' + k.textContent), button: btns(w).map(b => [b.id, b.textContent, b.attrs['aria-label']]) };
+  out.lines = [a, d].map(r => find(r, x => x.className === 'limrow').map(x => [x.id, x.dataset.key, x.dataset.his, x.attrs.role, x.attrs['aria-label'], x.kids[0].textContent, btns(x).map(b => b.id + '|' + b.textContent)]));
+  out.folds = find(part, x => x.tag === 'details' || x.tag === 'summary').length;
+  out.under = [a, d, w].map(r => r.kids.map(k => k.className));
+  out.give = [a, d].map(r => [btns(r).filter(b => b.textContent === 'GIVE IT BACK TO THE STAFF').map(b => b.id + '|' + b.attrs['aria-label']), find(r, x => x.textContent === 'Given back to the staff from 1800.').length]);
+  btns(a).forEach(b => b._h.click()); btns(w).forEach(b => b._h.click()); out.calls = calls.splice(0);
+  out.none = [yourPlan(task(1, { kids: [task(2), task(3, { kids: [task(4)] })] })), yourPlan(task(1))];
+  // a link to a limit of his landing: its row of YOUR PLAN, found by data-his and data-key, marked, with the focus on its CHANGE
+  const doc = $('sheet-doc'); doc.appendChild(part);
+  const jump = (k, n) => { find(part, x => { x.focused = false; x.scrolled = null; x.cls = null; return false; }); const ok = limitJump(k, n); return [ok, find(part, x => x.focused).map(x => x.id), find(part, x => x.classList.contains('focus')).map(x => x.id), find(part, x => x.scrolled).map(x => x.scrolled.block)]; };
+  out.jump = { risk: jump('risk', 2), not_before: jump('not_before', 2), forces: jump('forces', 2), knowledge: jump('knowledge', 2), other: jump('risk', 5), plain: jump('risk', null) };
+  return out;
+}
+"""
+    y = run_in_node(yours_code, None)
+    keys = ["by_day", "ships", "risk", "not_before", "wait_for", "after"]
+    check(y["part"]["id"] == "plan-yours" and y["part"]["cls"] == "pp" and y["part"]["first"] == "pl|YOUR PLAN" and y["part"]["rows"] == [["planrow", "3,4", "2"], ["planrow", "5,5", None], ["planrow", "6,6", "5"]] and y["none"] == [None, None],
+          f"YP7 and YP8: YOUR PLAN is a part with id plan-yours and its label first, with a row for each landing of his and each take WRITE IT is offered for, in the tree's order, and none where there is none ({y['part']}, {y['none']})")
+    check(y["head"] == [["planhead", ["b||The landing at (3, 4)", "span|whose|YOURS"]], ["planhead", ["b||The landing at (6, 6)", "span|whose|YOURS"]]] and y["write"]["head"] == ["b||The landing at (5, 5)", "span||left to the staff", "button|hisgive|WRITE IT"]
+          and y["write"]["button"] == [["wl-5_5-write", "WRITE IT", "Write the landing at (5, 5) under your order"]],
+          f"YP8: a row's head holds the landing's name in bold and YOURS, or the name, 'left to the staff' and WRITE IT with its id, label and call ({y['head']}, {y['write']})")
+    La, Ld = y["lines"]
+    check([x[1] for x in La] == keys and [x[0] for x in La] == ["hl-2-" + k for k in keys] and all(x[2] == "2" and x[3] == "group" and x[4].endswith(", the landing at (3, 4)") for x in La) and y["folds"] == 0 and [x[5] for x in La][0] == "By the end of: Aug 8",
+          f"YP9: a landing of his has its lines open, with no details and no summary, in LANDING_SHOWN's order with By the end of first, each the row hl-N-KEY with its data-key and data-his ({[x[0] for x in La]}, {y['folds']})")
+    check([x[6] for x in La] == [[], ["hl-2-ships-change|CHANGE", "hl-2-ships-back|LEAVE TO THE STAFF"], ["hl-2-risk-change|CHANGE"], ["hl-2-not_before-change|CHANGE", "hl-2-not_before-back|LEAVE TO THE STAFF"], ["hl-2-wait_for-change|CHANGE", "hl-2-wait_for-back|LEAVE TO THE STAFF"], ["hl-2-after-change|CHANGE"]]
+          and [x[6] for x in Ld] == [[]] * 6 and y["under"] == [["planhead", "planlines", "hisgive"], ["planhead", "planlines", "work"], ["planhead"]]
+          and y["give"] == [[["hl-2-giveback|Give the landing at (3, 4) back to the staff"], 0], [[], 1]]
+          and y["calls"] == [["limit", 2, "ships", False], ["limit", 2, "ships", True], ["limit", 2, "risk", False], ["limit", 2, "not_before", False], ["limit", 2, "not_before", True], ["limit", 2, "wait_for", False], ["limit", 2, "wait_for", True], ["limit", 2, "after", False], ["giveback", 2], ["write", 1, [5, 5]]],
+          f"YP9: CHANGE and LEAVE TO THE STAFF are offered as W6 has them (the risk with CHANGE alone, the day with neither), with the calls they made; GIVE IT BACK TO THE STAFF (hl-N-giveback) where it was offered; while a give-back is queued the row says 'Given back to the staff from 1800.' and offers none ({y['lines']}, {y['give']}, {y['calls']})")
+    hl = cut_function(text, "  function hisRow(t) {")
+    check("openLimitPaper(i.number, r.key, false)" in hl and "openLimitPaper(i.number, r.key, true)" in hl and "openGiveBack(i)" in hl and "'Given back to the staff from 1800.'" in hl and "if (h.held)" in hl and "if (h.giveBack)" in hl and "details" not in hl and "summary" not in hl and "'LIMITS · '" not in text,
+          "YP9: the buttons of a landing of his open the papers they opened, over the plan's paper, and sign as before; nothing of it is in a fold")
+    pn = cut_function(text, "  function paperNode(t, bare) {")
+    check("hisBlock" not in text and "writeBlock" not in text and "t.his &&" not in pn and "Row(" not in pn and "t.write" not in pn and "fold hisl" not in text and "'LIMITS · '" not in text and "if (!bare) n.appendChild(who);" in pn and "whoseLine(t)" in pn and "t.word" in pn and "whyView(t)" in pn and "t.kids.forEach(function (k) { n.appendChild(paperNode(k)); });" in pn
+          and "t.setBy && !t.his" in pn,
+          "YP10: in the tree a landing of his keeps its line, its mark, its state, its WHY and the tasks under it, and has no lines, no fold and no button; a take the staff has yet to form has no WRITE IT there; the page holds no hisBlock, no writeBlock, no 'fold hisl' and no 'LIMITS · '")
+    jp = y["jump"]
+    check(jp["risk"] == [True, ["hl-2-risk-change"], ["hl-2-risk"], ["center"]] and jp["not_before"] == [True, ["hl-2-not_before-change"], ["hl-2-not_before"], ["center"]] and jp["forces"] == [True, ["hl-2-ships-change"], ["hl-2-ships"], ["center"]]
+          and jp["knowledge"] == [False, [], [], []] and jp["other"] == [True, [], ["hl-5-risk"], ["center"]] and jp["plain"] == [True, ["hl-2-risk-change"], ["hl-2-risk"], ["center"]],
+          f"YP11: limitJump(kind, N) finds the limit's row of that landing by data-his and data-key in YOUR PLAN, brings it into view in the middle, marks it and puts the focus on its CHANGE ({jp})")
+    check("var fn = doc.querySelector('.planrow[data-his=\"' + paperFocus + '\"]') || doc.querySelector('[data-task=\"' + paperFocus + '\"]'); paperFocus = null; if (fn) { fn.scrollIntoView({ block: 'center' }); fn.classList.add('focus'); }" in plan
+          and "if (limitFocus && limitFocus.kind) limitJump(limitFocus.kind, focus);" in plan and "readPlan(found.root, found.task !== found.root ? found.task : null)" in cut_function(text, "  function openOrder(n) {")
+          and "goToHis(n)" in cut_function(text, "  function hisLink(n, cap) {") and "goToHis(n)" in cut_function(text, "  function planLinks(reasons, own) {") and "limitJump(x.group === 'forces' ? 'forces' : x.group)" in pn,
+          "YP11: readPlan(root, N) for a landing of his brings its row .planrow[data-his=N] into view in the middle and marks it focus, and for any other task its line of the tree; the links in a reason, in a WHY and in YOUR LIMITS call what they called")
+    check(re.search(r"\.sheet \.doc \.planrow \{[^}]*flex-direction: column", css) is not None and re.search(r"\.sheet \.doc \.planrow\.focus \{[^}]*outline: 2px solid #f0c36a", css) is not None and re.search(r"\.sheet \.doc \.planhead \{[^}]*flex-wrap: wrap", css) is not None and re.search(r"\.sheet \.doc \.planlines \{[^}]*flex-direction: column", css) is not None,
+          "YP7: the style of a row of YOUR PLAN, its head and its lines is inside .sheet .doc, and a row marked focus has the page's outline")
+    # YP12: what does not change
+    hs = cut_function(text, "  function hisLine(i, entries, can) {")
+    check("i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || (i.in_force === false && !held)" in hs and "var held = giveBackQueued(i && i.number, entries);" in hs and "return { mark: whoseLine(i), rows: hisLineRows(i, entries, can), giveBack: !!can && !held, held: held };" in hs
+          and "e.command.kind === 'withdraw_intent' && e.command.intent === n" in cut_function(text, "  function giveBackQueued(n, entries) {") and "t.maker === 'commander' ? 'YOURS'" in cut_function(text, "  function whoseLine(t) {")
+          and "LANDING_LINES.forEach(function (key) {" in cut_function(text, "  function hisLineRows(i, entries, can) {") and "free = !!can && !giveBackQueued(i.number, entries)" in cut_function(text, "  function hisLineRows(i, entries, can) {")
+          and "function openGiveBack(i) {" in text and "function signGiveBack() {" in text and "api('preview', { command: 'withdraw_intent', intent: g_.number })" in text and "function openLimitPaper(root, key, back) {" in text
+          and "{ ships: 'forces_from'" in text and "written_landing: ['ships', 'land_units', 'source', 'landing', 'risk']" in text,
+          "YP12: hisLine (but for YP14: a landing out of force whose give-back is queued), giveBackQueued and what makes a line his (the field maker), the paper that gives a landing back, the change of a landing's limit, LIMITS_OFFERED and SIGNED's words for a landing are as they were; no tool is asked anything new")
 
 
 def the_readings_mends():
@@ -6645,6 +6961,9 @@ def your_plan_on_the_order_paper(bridge):
         Wait for, After, Knowledge, Risk, By the end of. It offers no single ship, no air group, no area, no targets, no protected ships
         and no "none of" for its ships or its land units, and a draft that has any of those set on a landing sends none of them (no
         `none_of` among them). Risk offers four choices: as the order above, preserve, balanced, press.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: what it offers and what is sent are as P6 has them. The order the lines are shown
+        in is `LANDING_SHOWN`'s: By the end of, Ships and forces, Land units, Supplied from, Risk, Not before, Wait for, After,
+        Knowledge (YP1 of `the_landings_of_his_read_as_the_paper`). `LANDING_LINES` is as it was.)
     P7. With Lunga after Tulagi, the "After" of Tulagi does not offer the landing at Lunga; it offers it again once Lunga's is put back.
     P8. No words the model gives hold a handle or a number of the engine's (no "intent", no "task_force:", no number of an intent).
 
@@ -6760,7 +7079,7 @@ function main(x) {
           f"P6: single ships, air groups, boats, an area, targets, protected ships, from where they lie and \"none of\" set on a landing are not sent ({odd})")
     check(said["odd2"][0]["limits"] == [{"limit": "forces", "task_forces": [10], "ships": [], "source": 1, "land_units": [4]}],
           f"P6: a forces limit of a landing carries task forces, land units and a base, and no single ship ({said['odd2']})")
-    rows = cut_function(text, "  function landingRows(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {")
+    rows = cut_function(text, "  function landingParts(l) {") + cut_function(text, "  function planNamed(l, key, itemKey, any, has, apply, reset, one) {")  # restated Dec 1, 2026, stage 7b (P6's note): the rows are made by landingParts
     check(not any(k in rows for k in ("'air_groups'", "'submarines'", "'area'", "'targets'", "'protected'", "'in_place'", "'None'", "none_of", "limShips", "limAir", "M.air")) and "'landing_ships'" in rows and "'landing_land_units'" in rows and "Use only these" not in text and "LANDING_RISKS.map" in rows,
           "P6 (restated in stage 4b): the lines drawn offer no single ship, no air group, no area, no targets, no protected ships and no \"none of\": a line is as the order above or names a unit from the list")
     check(said["risks"] == ["preserve", "balanced", "press"] and "[['', blank || ABOVE]].concat(options)" in cut_function(text, "  function planChoose(l, key, options, value, change, reset, more, blank) {"),
@@ -7164,6 +7483,9 @@ def the_plan_paper_marks_whose_line(bridge):
         (`preview` of a `set_limit` `not_before` on N + 2) is not refused and is approved; what LEAVE TO THE STAFF sends for
         its "Not before" is not refused; what CHANGE sends for "Risk: balanced" (`preview` of a `set_limit` `risk` on N + 2) is not
         refused.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the lines stand open in the landing's row of YOUR PLAN on the plan's paper, with no
+        fold, and what each offers and sends is as W6 has it (YP9 of `the_landings_of_his_read_as_the_paper`). W9 and W10 are read of that
+        row: the tree's line of a landing or a take has no button.)
     W7. Before W8, nothing being queued: `trial` with `intent` N + 2 at the size small (a size the table offers there: D11) is answered with `beside.of`
         "given_back_to_the_staff" and `beside.order` N, and `twoPlans` of it and "Lunga", the name the page gives from the hex of
         intent N + 2 in `command_state`, says "the landing at Lunga given back to the staff from 1800".
@@ -7182,6 +7504,12 @@ def the_plan_paper_marks_whose_line(bridge):
         marked YOURS and offers no GIVE IT BACK TO THE STAFF, no CHANGE and no LEAVE TO THE STAFF; the line of his landing at
         Tulagi offers them as W6 has it. After the `take_back` Lunga's line offers them again. The page learns that a give-back is
         queued from `queued` alone: an entry whose command is a `withdraw_intent` of that landing's number.
+        (Amended Dec 1, 2026, by the architect on reading the build of stage 7b: in a live game the state has a landing out of force as soon as its give-back is
+        signed, since `command_state` is read with what is signed taken in, so the line W10 describes was never drawn: the landing
+        left the paper at once. `hisLine` now gives a line for a landing of his that is out of force while its give-back is
+        queued, and for no other landing out of force; its row of YOUR PLAN says "Given back to the staff from 1800." and
+        offers nothing, and its line of the tree says GIVEN BACK FROM 1800 where it said ENDED. After a `take_back` it is in
+        force again and offers what it did.)
     The game is put away."""
     import re
     print("-- the plan's paper marks whose line: whoseLine in node, the lines of his, the give-back, and the engine's plan before and after", flush=True)
@@ -7197,13 +7525,13 @@ def the_plan_paper_marks_whose_line(bridge):
     ask, dry, sign, openg = (cut_function(text, f"  function {h}(") for h in ("askGiveBack", "giveBackDry", "signGiveBack", "openGiveBack"))
     check("api('preview', { command: 'withdraw_intent', intent: g_.number })" in ask and "api('approve', { preview: no })" in sign and sign.count("api('") == 1,
           "W4: GIVE IT BACK TO THE STAFF asks the staff's reading, preview of withdraw_intent with the landing's number, and SIGN AND SEND is one approve of it")
-    check(not any(re.search(r"api\('(withdraw_intent|set_intent|set_limit|form_intent)'|act\('withdraw_intent'", f) for f in (ask, dry, sign, openg, cut_function(text, "  function hisBlock("))),
+    check(not any(re.search(r"api\('(withdraw_intent|set_intent|set_limit|form_intent)'|act\('withdraw_intent'", f) for f in (ask, dry, sign, openg, cut_function(text, "  function yourPlan("), cut_function(text, "  function hisRow("))),
           "W4: the page's give-back calls the tool withdraw_intent nowhere, and sends no set_intent, set_limit or form_intent")
     check("playDry({ intent: g_.number, size: drySize }" in dry and "preview" not in dry and "compare" not in dry,
           "W4: its DRY RUN sends trial with the landing's number, and never the reading's preview")
     check("giveBackWords(hex)" in openg and "paper.kind === 'giveback'" in cut_function(text, "  function askPreview(") and "signGiveBack()" in text[text.index("$('paper').addEventListener('submit'"):][:300],
           "W4: the order paper opens as a give-back whose ORDER is giveBackWords, is asked again where the draft is, and is signed by signGiveBack")
-    nodes = "".join(cut_function(text, f"  function {h}(") for h in ("hisBlock", "hisLine", "hisLineRows"))
+    nodes = "".join(cut_function(text, f"  function {h}(") for h in ("hisRow", "hisLine", "hisLineRows"))  # restated Dec 1, 2026, stage 7b: a landing of his is made by `hisRow`
     check("WRITE IT" not in nodes and "LEAVE IT TO THE STAFF" not in nodes and "LEAVE IT TO THE STAFF" not in cut_function(text, "  function paperNode("),
           "W9: a line of his on the plan's paper holds no WRITE IT, and no line of it LEAVE IT TO THE STAFF, which is the order paper's")
     # The page's own functions in node
@@ -7372,6 +7700,8 @@ def a_reason_leads_to_his_line(bridge):
         a link.
     R3. The second, shown under his own landing's line: no YOUR PLAN link to the line it stands under; its limit is under YOUR LIMITS as
         today, and that link leads to the Risk line of his landing.
+        (Amended Dec 1, 2026, decision 0252, stage 7b: the Risk line of his landing is in its row of YOUR PLAN, found by `limitJump` as before
+        (YP11 of `the_landings_of_his_read_as_the_paper`).)
     R4. The fourth has no YOUR PLAN.
 
     In the page's text:
@@ -7380,6 +7710,9 @@ def a_reason_leads_to_his_line(bridge):
         (Amended Nov 30, 2026, decision 0252, stage 1: in the reading of a draft it brings that landing's row of YOUR PLAN into view and marks it:
         `planFocus` draws the plan, gives the row the class `focus` and calls `scrollIntoView`, and sets no `.open`.)
 
+        (Amended Dec 1, 2026, decision 0252, stage 7b: in a plan's paper his node's line is its row of YOUR PLAN: `readPlan` with the node as
+        its focus brings that row into view and marks it; the reading of a draft is as the note above has it (YP11 of
+        `the_landings_of_his_read_as_the_paper`).)
     Through the bridge: the worked draft signed, leave to launch given, one day resolved:
     R6. Among the reasons `staff_orders` gives, at least one serves the order N and carries the handle of N + 2 in its words, and at
         least one serves N + 2 itself. For every reason given, `hisNodesIn(reason, [N + 1, N + 2])` is what the three tests of item 27
@@ -7660,17 +7993,17 @@ def a_landing_written_under_an_order_in_force(bridge):
           "U1: the page holds writeLines, writtenAlone, hisOtherLandings and readingOfLanding, and a paper of the kind 'landing'")
     plan = cut_function(text, "  function readPlan(")
     waits = plan[plan.index("if (proposed) {"):plan.index("PAPER_TASKS = {};\n        var make")]
-    nodes = "".join(cut_function(text, f"  function {h}(") for h in ("hisBlock", "hisLine", "hisLineRows"))
+    nodes = "".join(cut_function(text, f"  function {h}(") for h in ("hisRow", "hisLine", "hisLineRows"))  # restated Dec 1, 2026, stage 7b: `hisBlock` is `hisRow`, `writeBlock` is `writeRow`, drawn in YOUR PLAN
     check("writeLines(pr.tree, root)" in waits and "canSign()" in waits and "t.write = {" in waits and plan.count("t.write = {") == 1 and "WRITE IT" not in nodes
-          and "t.write && !bare" in cut_function(text, "  function paperNode(") and "WRITE IT" in cut_function(text, "  function writeBlock(") and "WRITE IT" not in cut_function(text, "  function paperNode("),
-          "U1: WRITE IT is put on a line only for a line writeLines gives of the tree propose gave (a plan that waits), only where canSign(), and the bodies of hisBlock, hisLine and hisLineRows hold none")
+          and "t.write" in cut_function(text, "  function yourPlan(") and "t.write" not in cut_function(text, "  function paperNode(") and "WRITE IT" in cut_function(text, "  function writeRow(") and "WRITE IT" not in cut_function(text, "  function paperNode("),
+          "U1: WRITE IT is put on a line only for a line writeLines gives of the tree propose gave (a plan that waits), only where canSign(), and the bodies of hisRow, hisLine and hisLineRows hold none (stage 7b: in YOUR PLAN, by writeRow)")
     ask, dry, sign = (cut_function(text, f"  function {h}(") for h in ("askLanding", "landingDry", "signLanding"))
     check("body = writtenAlone(c.order, c.l)" in ask and ask.count("api('preview', body)") == 1 and ask.count("api(") == 1, "U2: the paper's reading is preview with the body writtenAlone gives, and nothing added")
     check(sign.count("api('approve', { preview: no })") == 1 and sign.count("api(") == 1 and "askLanding" in cut_function(text, "  function askPreview(") and "signLanding()" in text[text.index("$('paper').addEventListener('submit'"):][:400],
           "U2: SIGN AND SEND is one approve of that preview, and the function that signs makes no other call")
     check("playDry({ preview: previewNo, size: drySize }" in dry and not any(w in dry for w in ("compare", "dates", "intent:", "intent =", "{ intent")) and "landingDry()" in text[text.index("$('p-dry').addEventListener('click'"):][:400],
           "U2: its DRY RUN sends trial with preview and size, and holds no compare, dates or intent")
-    own = "".join(cut_function(text, f"  function {h}(") for h in ("writeBlock", "openLanding", "landingHead", "drawLandingPaper", "landingFocus", "knownLandings", "askLanding", "landingDry", "signLanding"))
+    own = "".join(cut_function(text, f"  function {h}(") for h in ("writeRow", "openLanding", "drawLandingPaper", "landingFocus", "knownLandings", "askLanding", "landingDry", "signLanding"))
     check(not re.search(tool_calls, own), "U2: the functions of this paper call the tools set_intent, set_limit, form_intent and withdraw_intent nowhere")
     # The page's own functions, in node
     helpers = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "hexDist", "hexWords", "nm", "unitNo", "nameText", "sayIntent", "signedWith", "signedOwnLimits", "signedPlanWords", "signedLine",
@@ -9905,6 +10238,7 @@ def main():
     one_way_to_pick()
     every_order_has_a_paper()
     an_order_in_force_reads_as_its_paper()
+    the_landings_of_his_read_as_the_paper()
     the_readings_mends()
     the_empty_floor()
     stops_speak_as_the_staff()
