@@ -3776,7 +3776,193 @@ def an_order_in_force_reads_as_its_paper():
          slip, a card, a link); the order paper, `#paper`, of which this stage changes nothing; no tool is asked anything new but
          the strip's one `measure` (IF4), and no crate changes."""
     print("-- an order in force reads as its paper", flush=True)
-    check(False, "IF1 to IF12 are stated and not yet built: the developer replaces this one check with theirs (decision 0252, stage 7a)")
+    import re
+    text = page_text()
+    plan = cut_function(text, "  function readPlan(")
+    # ---- IF1, IF2, IF10: the paper's parts, in the paper's order, from the page's text ----
+    marks = ["head = el('p', 'lead')", "'Order ' + top.number + ' · given day ' + top.set_day", "el('h3', 'ptitle', sayIntent(top, {}))", "ptitle.id = 'plan-title'", "followPaper(top)", "planStrip(top)", "orderPart(top)", "planLimits(top)",
+             "planPart('plan-staff', 'THE STAFF\\u2019S PLAN')", "staff.appendChild(shown)", "fold('DRY RUN')", "fold('RISK AND TIMING')", "doc.appendChild(working)", "'WITHDRAW THIS ORDER'", "'Worked now, inside the day; the staff works it again at 1800.'", "sheetAs('THE PLAN')"]
+    at = [plan.find(m) for m in marks]
+    check(all(a >= 0 for a in at) and at == sorted(at), f"IF1: readPlan puts the line, the heading, the strip, THE ORDER, FORCES, LIMITS, THE STAFF'S PLAN, then the folds, the withdrawal, the foot and the title, in that order ({[m for m, a in zip(marks, at) if a < 0]})")
+    check("lims.forces" in plan and "lims.limits" in plan and plan.index("doc.appendChild(lims.forces)") < plan.index("doc.appendChild(lims.limits)") and "planPart('plan-the', 'THE ORDER'" in cut_function(text, "  function orderPart(top) {")
+          and "planPart('plan-forces', 'FORCES', forces)" in cut_function(text, "  function planLimits(top) {") and "planPart('plan-limits', 'LIMITS', limits)" in cut_function(text, "  function planLimits(top) {"),
+          "IF1: the parts have the ids plan-the, plan-forces, plan-limits and plan-staff, and a part's first child is its label")
+    check(re.search(r"doc\.appendChild\((topNeed|first|shown|box|n)\)", plan) is None and all(w in plan for w in ("staff.appendChild(topNeed)", "staff.appendChild(first)", "staff.appendChild(n)", "staff.appendChild(box)", "staff.appendChild(shown)"))
+          and "staff.appendChild(el('div', 'work', 'The staff has made nothing of it yet. It plans at 1800.'))" in plan,
+          "IF10: THE STAFF'S PLAN holds the need-to-know line, each plan with APPROVE and CANCEL, the plan as ordered, the tree and the line of nothing made yet; none of them is put into the sheet outside it")
+    check("PAPER_ROOT = root; var shown = paperNode(tree, true); PAPER_TASKS = null;" in plan and "said" not in plan[plan.index("el('h3', 'ptitle'"):plan.index("el('h3', 'ptitle'") + 60] and "limitFocus.kind" in plan,
+          "IF2: the heading is sayIntent(top, {}) and never the staff's statement, and the tree's root is drawn bare, for a plan in force and for a plan that waits")
+    check("if (!bare) n.appendChild(who);" in cut_function(text, "  function paperNode(") and "t.n != null) n.setAttribute('data-task'" in cut_function(text, "  function paperNode("),
+          "IF2: a bare root has no line of its own and keeps its data-task, so what stood under that line stands as it did")
+    css = text[:text.index("</style>")]
+    check(re.search(r"\.sheet \.doc \.pp \{[^}]*flex-direction: column", css) is not None and re.search(r"\.sheet \.doc \.pp \.pl \{[^}]*letter-spacing: 0\.14em", css) is not None and "h3.ptitle" in css and "#plan-strip" in css,
+          "IF1: the style of a part and its label, the heading and the strip is inside .sheet .doc")
+    # ---- the pure pieces, in node ----
+    helpers = "".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "num", "hexDist", "hexWords", "nameText", "sayIntent", "dayCount", "commas", "round", "sameHex", "taskHex", "aboutTons", "daysOld", "pulsesOld",
+                                                                              "stripWords", "planPart", "orderPart", "planLimitRow", "planLimits", "pursuitRow", "rankRow", "planStripFacts", "drawPlanStrip", "planStrip", "limitJump"))
+    word = re.search(r"^  var WORD = \{.*?\};$", text, re.M).group(0)
+    model = text[text.index("  var LIMITS_OFFERED"):text.index("  // ---- end of the written plan model ----")]
+    code = helpers + word + "\n" + model + re.search(r"^  var FROM_ABOVE = \{.*?\};$", text, re.M).group(0) + "\n" + re.search(r"^  var planNmKept = \{\};$", text, re.M).group(0) + "\n" + r"""
+let WATCH = false, hexRaw = false, planRead = 1; const config = { islands: [] }, calls = []; function canSign() { return !WATCH; } function destroyOrderWords() { return 'DESTROY'; } function heldContact() { return null; }
+Object.defineProperty(Node.prototype, 'dataset', { get() { return this._ds || (this._ds = {}); } }); Node.prototype.addEventListener = function (t, f) { (this._h = this._h || {})[t] = f; };
+function openLimitPaper(...a) { calls.push(['limit', ...a]); } function readOrders(x) { calls.push(['orders', x]); } function readPlan(n) { calls.push(['plan', n]); }
+function act(tool, body, words) { calls.push(['act', tool, body, words]); return Promise.resolve(true); } function orderLink(n) { return el('a', '', 'order ' + n); } function placeLink(pl) { return el('span', '', 'LINK(' + pl.q + ',' + pl.r + ')'); }
+function api(tool, args) { calls.push(['api', tool, args]); return Promise.resolve({ route_found: true, distance_nm: 243 }); }
+document.body = { contains: () => true }; made['sheet'] = { hidden: false }; made['sheet-title'] = { textContent: 'THE PLAN' };
+const find = (n, f, out = []) => { if (f(n)) out.push(n); n.kids.forEach(k => find(k, f, out)); return out; };
+const rowsOf = n => find(n, x => x.className === 'limrow'), idsOf = n => n ? rowsOf(n).map(x => x.id) : null, said = r => find(r, x => x.className === 'limsaid')[0].textContent, buttons = r => find(r, x => x.tag === 'button');
+const tick = () => new Promise(r => setTimeout(r, 0));
+async function main() {
+  M.names['task_force:17'] = 'Task Force 17'; M.names['task_force:4'] = 'Placeholder night force B'; M.names['base:2'] = 'Thornwick'; M.names['base:1'] = 'Lunga'; M.hexNames['3,4'] = 'Lunga Roads'; M.forces = [{ task_force: { handle: 'task_force:4', name: 'Placeholder night force B' } }];
+  const out = { calls };
+  // IF3
+  out.if3 = [sayIntent({ kind: 'deny', hex: [3, 4], distance: 2, number: 1 }, {}), sayIntent({ kind: 'deny', hex: [3, 4], number: 1 }, {}), sayIntent({ kind: 'deny', hex: [3, 4], distance: 2, number: 1 }, { 1: 'deny the sea' }),
+             sayIntent({ kind: 'patrol', hex: [3, 4], distance: 2, number: 2 }, {}), sayIntent({ kind: 'keep_supplied', base: { name: 'Lunga' }, number: 3 }, {}), sayIntent({ kind: 'stand_at', hex: [3, 4], task_force: 4, number: 4 }, {})];
+  // IF5
+  const rows = top => orderRows(top).map(r => [r.key, r.said]);
+  out.if5 = [rows({ kind: 'keep_supplied', floor_days: 5, interval_days: 10 }), rows({ kind: 'keep_supplied', floor_days: 1, interval_days: 1 }), rows({ kind: 'keep_supplied', floor_days: 5, interval_days: null }), rows({ kind: 'keep_supplied', floor_days: null, interval_days: 10 }),
+             rows({ kind: 'patrol', distance: 2 }), rows({ kind: 'patrol', distance: null }), rows({ kind: 'destroy_force', distance: 4 }), rows({ kind: 'destroy_force', distance: 4, search_only: true }),
+             rows({ kind: 'operate_carriers', task_force: 17 }), rows({ kind: 'stand_at', task_force: { handle: 'task_force:17' } }), rows({ kind: 'stand_at', task_force: 4 }),
+             rows({ kind: 'deny', distance: 2 }), ['hold', 'cover', 'neutralise', 'take_place', 'control_island'].map(k => rows({ kind: k, distance: 2 }))];
+  out.if5rows = (() => { const n = orderPart({ kind: 'keep_supplied', floor_days: 5, interval_days: 10 }); return { ids: find(n, x => !!x.id).map(x => x.id), keys: find(n, x => x.className === 'limrow').map(x => x.dataset.key), first: n.kids[0].className + '|' + n.kids[0].textContent,
+        tags: find(n, () => true).map(x => x.tag).filter((t, i, a) => a.indexOf(t) === i).sort(), none: orderPart({ kind: 'deny', distance: 2 }) === null && orderPart({ kind: 'hold' }) === null }; })();
+  // IF6
+  out.if6 = {}; Object.keys(LIMITS_OFFERED).filter(k => k !== 'written_landing').forEach(k => { out.if6[k] = planKeys(k); });
+  const ships = { task_forces: [17], ships: [], air_groups: [], land_units: [], submarines: [], none_of: ['air_groups'], in_place: true };
+  const hold = (extra) => Object.assign({ number: 1, kind: 'hold', in_force: true, parent: null, maker: 'commander', limits: { forces: ships, priority: 1 }, limits_read_up: {} }, extra || {});
+  const d = planLimits(hold({ pursue: { leave: 'ask' } }));
+  out.if6hold = { forces: idsOf(d.forces), limits: idsOf(d.limits), labels: [d.forces.kids[0].className + '|' + d.forces.kids[0].textContent, d.limits.kids[0].className + '|' + d.limits.kids[0].textContent], ids: [d.forces.id, d.limits.id],
+    ships: { said: said(rowsOf(d.forces)[0]), group: rowsOf(d.forces)[0].dataset.group, role: rowsOf(d.forces)[0].attrs.role, label: rowsOf(d.forces)[0].attrs['aria-label'], buttons: buttons(rowsOf(d.forces)[0]).map(b => b.id + '|' + b.textContent) },
+    air: buttons(rowsOf(d.forces)[1]).map(b => b.id + '|' + b.textContent), risk: buttons(rowsOf(d.limits)[0]).map(b => b.id + '|' + b.textContent), noDetails: find(d.forces, x => x.tag === 'details' || x.tag === 'summary').length + find(d.limits, x => x.tag === 'details' || x.tag === 'summary').length };
+  out.if6said = rowsOf(d.forces).concat(rowsOf(d.limits)).slice(0, 5).map(said); out.if6deny = said(rowsOf(planLimits(hold({ kind: 'deny' })).forces)[0]);
+  out.if6source = said(rowsOf(planLimits(hold({ supplied_from: { base: 2, chosen_by: 'staff' }, limits: { forces: { task_forces: [17], ships: [], air_groups: [], land_units: [], submarines: [], none_of: [] } } })).forces).slice(-1)[0]);
+  out.if6from = (() => { const t = planLimits(hold({ kind: 'take_place', limits: { priority: null }, limits_read_up: { forces: { task_forces: [17], ships: [], air_groups: [], land_units: [], submarines: [], none_of: [] }, forces_from: 9 } })); const r = rowsOf(t.forces)[0]; return [said(r), find(r, x => x.tag === 'a').length]; })();
+  buttons(rowsOf(d.forces)[0]).forEach(b => b._h.click()); buttons(rowsOf(d.forces)[1]).forEach(b => b._h.click()); buttons(rowsOf(d.limits)[0]).forEach(b => b._h.click());
+  out.if6calls = calls.splice(0).filter(c => c[0] === 'limit');
+  // a part with no row is not put in; "Nothing to set." is nowhere
+  const ended = planLimits({ number: 5, kind: 'patrol', in_force: false, parent: null, maker: 'commander', limits: null, limits_read_up: {} }), live = planLimits({ number: 5, kind: 'patrol', in_force: true, parent: null, maker: 'commander', limits: null, limits_read_up: {} });
+  out.if7 = { endedLimits: ended.limits, endedForces: idsOf(ended.forces), liveLimits: idsOf(live.limits), nothing: JSON.stringify([ended, live]).includes('Nothing to set') };
+  const carriers = planLimits({ number: 6, kind: 'operate_carriers', in_force: true, parent: null, maker: 'commander', limits: null, limits_read_up: {} }), station = planLimits({ number: 7, kind: 'stand_at', in_force: true, parent: null, maker: 'commander', limits: null, limits_read_up: {}, pursue: { leave: 'go' } });
+  out.if7kinds = { carriersForces: carriers.forces, carriersLimits: idsOf(carriers.limits), stationForces: station.forces, stationLimits: idsOf(station.limits) };
+  // IF8
+  out.if8 = [1, 3, 10, 11, null].map(rankSaid);
+  const ranked = rowsOf(planLimits(hold()).limits).slice(-1)[0], unranked = rowsOf(planLimits(hold({ limits: { forces: ships } })).limits).slice(-1)[0], nolimits = rowsOf(planLimits(hold({ limits: null })).limits).slice(-1)[0];
+  out.if8rows = [ranked, unranked, nolimits].map(r => ({ id: r.id, key: r.dataset.key, role: r.attrs.role, label: r.attrs['aria-label'], said: said(r), buttons: buttons(r).map(b => [b.id, b.textContent, b.className]), tags: find(r, () => true).map(x => x.tag) }));
+  buttons(ranked)[0]._h.click(); out.if8call = calls.splice(0);
+  const listed = (o) => rowsOf(planLimits(hold(o)).limits).map(r => r.id).filter(i => i === 'plim-rank').length;
+  out.if8listed = [listed({}), listed({ maker: null }), listed({ maker: 'staff' }), listed({ parent: 2 }), listed({ in_force: false })];
+  WATCH = true; const watched = planLimits(hold({ pursue: { leave: 'ask' } })); out.if8watched = { rank: buttons(rowsOf(watched.limits).slice(-1)[0]).length, said: said(rowsOf(watched.limits).slice(-1)[0]), ids: idsOf(watched.limits), changes: [].concat(...rowsOf(watched.forces).concat(rowsOf(watched.limits)).map(r => buttons(r))).length }; WATCH = false;
+  // IF9
+  const pu = find(planLimits(hold({ pursue: { leave: 'go' } })).limits, x => x.id === 'plim-pursuit')[0];
+  out.if9 = { id: pu.id, key: pu.dataset.key, said: said(pu), seg: pu.kids[1].className + '|' + pu.kids[1].attrs.role + '|' + pu.kids[1].attrs['aria-label'], buttons: buttons(pu).map(b => [b.textContent, b.attrs['aria-pressed']]), none: find(planLimits(hold()).limits, x => x.id === 'plim-pursuit').length };
+  buttons(pu).forEach(b => { if (b._h) b._h.click(); }); await tick(); await tick(); out.if9calls = calls.splice(0);
+  // IF4
+  const strips = {}, ph = (b, r) => ({ base: { handle: 'base:' + b }, place: { q: r[0], r: r[1] } });
+  M.bases = [Object.assign(ph(1, [0, 0]), { supply_t: '1500', days_of_supply: { days: '6', planned_use_t: '250' } }), Object.assign(ph(2, [5, 0]), { supply_t: '1200', days_of_supply: { days: '5', planned_use_t: '240' } })]; M.enemyBases = []; M.units = [{ men_ashore: '800', place: { q: 5, r: 0 } }, { men_ashore: '90', place: { q: 0, r: 0 } }];
+  M.estimates = [{ place: { q: 9, r: 9 }, men: 300, day: 3, age_days: 2 }];
+  const A = { number: 1, kind: 'hold', base: { handle: 'base:2' }, limits: { forces: { source: 1 } } }, W = { number: 2, kind: 'deny', hex: [1, 0], distance: 2 }, E = { number: 3, kind: 'neutralise', hex: [9, 9], supplied_from: { base: 1 } };
+  const box = planStrip(A); strips.first = box.textContent; strips.id = box.id; await tick(); await tick(); strips.drawn = box.textContent; strips.calls = calls.splice(0);
+  const again = planStrip(A); strips.again = again.textContent; await tick(); strips.againCalls = calls.splice(0);
+  planRead = 2; const wbox = planStrip(W); await tick(); await tick(); strips.waters = wbox.textContent; planRead = 3; const ebox = planStrip(E); await tick(); await tick(); strips.enemy = ebox.textContent; strips.afterCalls = calls.splice(0);
+  strips.none = [planStrip({ number: 4, kind: 'control_island', island: 1 }), planStrip({ number: 5, kind: 'destroy_force', following: {}, hex: [3, 4] })];
+  planRead = 99; const E2 = { number: 6, kind: 'neutralise', hex: [9, 9], supplied_from: { base: 2 } }; const late = planStrip(E2); await tick(); await tick(); strips.late = late.textContent; planRead = 6; strips.lateAgain = planStrip(E2).textContent; planRead = 1; calls.splice(0);
+  out.strips = strips;
+  // IF11
+  const doc = { _rows: {}, querySelector(sel) { const m = /data-key="(\w+)"/.exec(sel); return /data-his/.test(sel) ? null : this._rows[m[1]] || null; } }; made['sheet-doc'] = doc;
+  const mk = k => ({ key: k, cls: [], focused: false, classList: { add(c) { this.owner.cls.push(c); } }, scrollIntoView() { this.seen = true; }, closest: () => null, querySelector() { const o = this; return { focus() { o.focused = true; } }; } });
+  ['air_groups', 'source', 'risk'].forEach(k => { const r = mk(k); r.classList.owner = r; doc._rows[k] = r; });
+  out.if11 = [limitJump('forces'), doc._rows.air_groups.focused && doc._rows.air_groups.cls[0], !!doc._rows.source.focused, limitJump('risk'), doc._rows.risk.focused && doc._rows.risk.seen, limitJump('targets')];
+  return out;
+}
+"""
+    r = run_in_node(code, None)
+    # IF3
+    check(r["if3"][:3] == ["Deny the waters round Lunga Roads, within 80 miles", "Deny the waters round Lunga Roads", "Deny the sea"],
+          f"IF3: sayIntent says a deny with its distance, none where there is none, and the staff's statement where it is given ({r['if3'][:3]})")
+    check(r["if3"][3:] == ["Patrol the waters within 2 hexes of Lunga Roads with submarines", "Keep Lunga supplied", "Station Night force B at Lunga Roads"],
+          f"IF3: nothing else of sayIntent changes, and a station order's force is said without \"Placeholder\" ({r['if3'][3:]})")
+    hx = run_in_node("".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "nameText", "sayIntent")) + cut_function(text, "  function round(").replace("showHexes ?", "true ?") + "\n" + word
+                     + "\nlet hexRaw = false; const config = { islands: [] }; function destroyOrderWords() { return ''; }\nfunction main() { M.hexNames['3,4'] = 'Lunga Roads'; return sayIntent({ kind: 'deny', hex: [3, 4], distance: 2, number: 1 }, {}); }", None)
+    check(hx == "Deny the waters round Lunga Roads, 2 hexes round", f"IF3: where the hexes are shown the deny says them ({hx!r})")
+    check("(i.distance != null ? ', ' + round(i.distance) : '')" in cut_function(text, "  function sayIntent(") and "i.kind === 'deny'" in cut_function(text, "  function sayIntent(") and "round(i.distance)" in cut_function(text, "  function sayIntent("),
+          "IF3: the distance is said by round(i.distance), which says hexes where the hexes are shown and miles where they are not")
+    check(cut_function(text, "  function destroyOrderWords(").count("round(i.distance)") == 1 and "(i.search_only ? 'Shadow' : 'Destroy') + ' the enemy force reported at '" not in text, "IF3: destroyOrderWords is as it was")
+    # IF5
+    f5 = r["if5"]
+    check(f5[0] == [["floor", "Never below 5 days of supply"], ["interval", "Each run brings 10 days more"]] and f5[1] == [["floor", "Never below 1 day of supply"], ["interval", "Each run brings 1 day more"]]
+          and f5[2] == [["floor", "Never below 5 days of supply"], ["interval", "Each run brings: Left to the staff"]] and f5[3][0] == ["interval", "Each run brings 10 days more"] and len(f5[3]) == 1,
+          f"IF5: a supply order says its two numbers as sent, with \"Left to the staff\" for an interval not given, and no row of a floor not given ({f5[:4]})")
+    check(f5[4] == [["distance", "Patrol these waters, within 80 miles"]] and f5[5] == [] and f5[6] == [["distance", "Round the force: within 160 miles"]] and f5[7] == f5[6],
+          f"IF5: a patrol says its waters and a destroy or shadow its distance round the force, in miles ({f5[4:8]})")
+    check(f5[8] == [["force", "The force: Task Force 17"]] and f5[9] == f5[8] and f5[10] == [["force", "The force: Night force B"]], f"IF5: a carrier's and a station order say the force by its name, never \"Placeholder\" ({f5[8:11]})")
+    check(f5[11] == [] and f5[12] == [[]] * 5, f"IF5: a deny, a hold, a cover, a neutralise, a take and an island give no row ({f5[11:]})")
+    ro = r["if5rows"]
+    check(ro["ids"] == ["plan-the", "pord-floor", "pord-interval"] and ro["keys"] == ["floor", "interval"] and ro["first"] == "pl|THE ORDER" and ro["tags"] == ["div", "span"] and ro["none"],
+          f"IF5: THE ORDER is a part whose first child is its label, each row a limrow pord-KEY with its words and nothing to press, and a deny has none ({ro})")
+    odd = cut_function(text, "  function orderRows(") + cut_function(text, "  function orderPart(")
+    check(not any(w in odd for w in ("openLimitPaper", "act(", "api(", "button", "<a", "orderLink", "placeLink")), "IF5: orderRows and the function that draws its rows name no openLimitPaper, act( or api(, and make no button or link")
+    # IF6
+    want = {"hold": (["ships", "air_groups", "land_units", "source"], ["risk", "targets"]), "keep_supplied": (["ships", "source"], ["risk", "area", "protected"]), "cover": (["air_groups"], ["risk"]),
+            "take_place": (["ships", "air_groups", "land_units", "source"], ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge"]), "control_island": (["ships", "air_groups", "land_units", "source"], ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge"]),
+            "neutralise": (["ships", "air_groups"], ["risk", "targets"]), "deny": (["ships", "air_groups"], ["risk", "targets"]), "patrol": (["submarines"], []), "operate_carriers": ([], ["risk", "targets"]), "stand_at": ([], ["risk"]), "destroy_force": (["ships", "air_groups"], ["risk"])}
+    check(all(r["if6"].get(k) == {"forces": v[0], "limits": v[1]} for k, v in want.items()), f"IF6: planKeys divides each kind's lines into FORCES and LIMITS, the risk first ({ {k: r['if6'].get(k) for k, v in want.items() if r['if6'].get(k) != {'forces': v[0], 'limits': v[1]}} })")
+    h6 = r["if6hold"]
+    check(h6["ids"] == ["plan-forces", "plan-limits"] and h6["labels"] == ["pl|FORCES", "pl|LIMITS"] and h6["forces"] == ["plim-ships", "plim-air_groups", "plim-land_units", "plim-source"] and h6["limits"] == ["plim-risk", "plim-targets", "plim-pursuit", "plim-rank"],
+          f"IF6: a hold's FORCES and LIMITS are the rows it had, each with its id, the risk first, the pursuit and the rank last ({h6['forces']}; {h6['limits']})")
+    check(h6["ships"]["said"] == "Ships and forces: Task Force 17" and r["if6deny"] == "Ships and forces: Task Force 17, from where they lie" and r["if6said"] == ["Ships and forces: Task Force 17", "Air groups: None", "Land units: Left to the staff", "Supplied from: None named", "Risk: balanced"] and r["if6source"] == "Supplied from: Thornwick, our choice" and r["if6from"] == ["Ships and forces: Task Force 17, from order 9", 1] and h6["ships"]["group"] == "forces" and h6["ships"]["role"] == "group" and h6["ships"]["label"] == "Ships and forces"
+          and h6["ships"]["buttons"] == ["plim-ships-change|CHANGE", "plim-ships-back|LEAVE TO THE STAFF"] and h6["air"] == ["plim-air_groups-change|CHANGE", "plim-air_groups-back|LEAVE TO THE STAFF"] and h6["risk"] == ["plim-risk-change|CHANGE"],
+          f"IF6: a row keeps its words, its group, its role and label and its buttons: CHANGE, and LEAVE TO THE STAFF where it is set on the order and is not the risk ({h6['ships']}; {h6['air']}; {h6['risk']}; {r['if6said']}; {r['if6deny']}; {r['if6source']}; {r['if6from']})")
+    check(r["if6calls"] == [["limit", 1, "ships", False], ["limit", 1, "ships", True], ["limit", 1, "air_groups", False], ["limit", 1, "air_groups", True], ["limit", 1, "risk", False]],
+          f"IF6: CHANGE opens the paper of a change of limits and LEAVE TO THE STAFF the give-back's, with what they were ({r['if6calls']})")
+    pl = cut_function(text, "  function planLimits(top) {") + cut_function(text, "  function planLimitRow(") + cut_function(text, "  function planPart(")
+    # IF7
+    i7 = r["if7"]
+    check(h6["noDetails"] == 0 and "details" not in pl and "summary" not in pl and "fold limits" not in text and "'fold limits'" not in text, "IF7: FORCES and LIMITS are parts and not folds: no details and no summary is made for them, and the class fold limits is gone")
+    check(i7["endedLimits"] is None and i7["endedForces"] == ["plim-submarines"] and i7["liveLimits"] == ["plim-rank"] and not i7["nothing"] and "Nothing to set." not in pl and "Nothing to set." not in plan,
+          f"IF7: a part with no row is not put in and \"Nothing to set.\" is drawn nowhere on the plan's paper: an ended patrol has no LIMITS ({i7})")
+    k7 = r["if7kinds"]
+    check(k7["carriersForces"] is None and k7["carriersLimits"] == ["plim-risk", "plim-targets", "plim-rank"] and k7["stationForces"] is None and k7["stationLimits"] == ["plim-risk", "plim-pursuit", "plim-rank"],
+          f"IF7: a carrier's and a station order have no FORCES and their LIMITS in the order the keys give ({k7})")
+    # IF8
+    check(r["if8"] == ["Rank: first", "Rank: third", "Rank: tenth", "Rank: 11th", "Rank: Not ranked"], f"IF8: rankSaid says a rank in the words of ORDINAL and Not ranked ({r['if8']})")
+    rk = r["if8rows"]
+    check(rk[0]["id"] == "plim-rank" and rk[0]["key"] == "rank" and rk[0]["role"] == "group" and rk[0]["label"] == "Rank" and rk[0]["said"] == "Rank: first" and rk[0]["buttons"] == [["plim-rank-orders", "THE ORDERS", "quiet"]]
+          and rk[1]["said"] == "Rank: Not ranked" and rk[2]["said"] == "Rank: Not ranked", f"IF8: the row of rank is plim-rank, with the rank said and the button THE ORDERS, and \"Not ranked\" where there is none or no limits ({rk})")
+    check(r["if8call"] == [["orders", {"n": 1, "at": "line", "mark": True}]], f"IF8: THE ORDERS opens at this order's line, marked ({r['if8call']})")
+    check(r["if8listed"] == [1, 1, 0, 0, 0], f"IF8: the row is drawn for an order THE ORDERS lists, one in force with no parent whose maker is null or commander ({r['if8listed']})")
+    rank_fn = cut_function(text, "  function rankRow(") + cut_function(text, "  function rankSaid(")
+    check(not any(w in rank_fn for w in ("set_limit", "act(", "openLimitPaper", "api(")) and "readOrders({ n: top.number, at: 'line', mark: true })" in rank_fn, "IF8: the function that draws the row of rank names no set_limit, act( or openLimitPaper: it sends nothing")
+    w8 = r["if8watched"]
+    check(w8 == {"rank": 0, "said": "Rank: first", "ids": ["plim-risk", "plim-targets", "plim-rank"], "changes": 0}, f"IF8, IF9: in a game that is watched the rank is said and has no button, the pursuit has no row, and no row has a CHANGE ({w8})")
+    # IF9
+    p9 = r["if9"]
+    check(p9["id"] == "plim-pursuit" and p9["key"] == "pursuit" and p9["said"] == "Pursuit" and p9["seg"] == "seg|group|Pursuit" and p9["buttons"] == [["ASK ME", "false"], ["GO AND REPORT", "true"], ["STAY", "false"]] and p9["none"] == 0,
+          f"IF9: the pursuit is a row of LIMITS with its group and three buttons, the one that stands pressed marked, and no row where the order has none ({p9})")
+    check(r["if9calls"] == [["act", "set_pursuit", {"intent": 1, "leave": "ask"}, "Pursuit: ask me."], ["act", "set_pursuit", {"intent": 1, "leave": "stay"}, "Pursuit: stay."], ["plan", 1], ["plan", 1]],
+          f"IF9: each other choice sends set_pursuit with the leave it names and reads the plan again; the one pressed sends nothing ({r['if9calls']})")
+    check("'Pursuit'" not in plan[plan.index("fold('RISK AND TIMING')"):] and "'TRY IT FIRST'" in plan and "'Not before day'" in plan and "'The risk is ' + riskNow + '.'" in plan, "IF9: the fold RISK AND TIMING keeps the risk's line, TRY IT FIRST and the not-before what-if, and no pursuit")
+    # IF4
+    s = r["strips"]
+    check(s["id"] == "plan-strip" and s["first"] == "LINK(5,0) · 800 men · 1,200 t of supply · 5 days at 240 t a day" and s["drawn"] == s["first"] + " · 243 miles by sea from Lunga",
+          f"IF4: the strip is the place as a link and the pieces of a base of ours, then the miles by sea from the order's source, drawn when the answer comes ({s['first']!r}; {s['drawn']!r})")
+    check(s["calls"] == [["api", "measure", {"question": "sea_route", "from": "base:1", "to": {"q": 5, "r": 0}}]] and s["again"] == s["drawn"] and s["againCalls"] == [],
+          f"IF4: one measure of sea_route from the source to the place, kept for that pair so that the paper read again asks nothing ({s['calls']}; {s['againCalls']})")
+    check(s["waters"] == "LINK(1,0) · 243 miles by sea from Lunga" and s["enemy"] == "LINK(9,9) · About 300 men · Report 2 days old · 243 miles by sea from Lunga" and len(s["afterCalls"]) == 2,
+          f"IF4: waters have the miles from the nearest base of ours and an enemy place what the side holds of it ({s['waters']!r}; {s['enemy']!r})")
+    check(s["none"] == [None, None], "IF4: an island's order and an order against a force have no strip: followPaper's box is there for the one that follows")
+    check(s["late"] == "LINK(9,9) · About 300 men · Report 2 days old" and s["lateAgain"].endswith("243 miles by sea from Thornwick"), f"IF4: an answer is drawn only if the paper still shows that order, and is kept ({s['late']!r}; {s['lateAgain']!r})")
+    strip_text = cut_function(text, "  function planStrip(") + cut_function(text, "  function planStripFacts(") + cut_function(text, "  function drawPlanStrip(")
+    check(strip_text.count("api('") == 1 and "api('measure', { question: 'sea_route'" in strip_text, "IF4: no other call is made for the strip")
+    # IF11
+    check(r["if11"] == [True, "focus", False, True, True, False] and "data-his" in cut_function(text, "  function limitJump("), f"IF11: limitJump finds the row by its data-key, in FORCES for the forces, brings it into view and marks it, and still finds a landing's row by data-his ({r['if11']})")
+    check("function limitJump(kind) {" in text and "limitJump(x.group === 'forces' ? 'forces' : x.group)" in text and "limitJump(limitFocus.kind, focus)" in plan, "IF11: readPlan and \"From your order: \" still lead to the limit's row")
+    # IF12
+    his = "".join(cut_function(text, f"  function {h}(") for h in ("hisBlock", "hisLine", "hisLineRows", "writeBlock"))
+    check("'GIVE IT BACK TO THE STAFF'" in his and "'LIMITS · '" in his and "openGiveBack(i)" in his and "WRITE IT" in his and "'LEAVE TO THE STAFF'" in his, "IF12: a landing of his keeps its fold, its give-back and its WRITE IT where they were, until stage 7b")
+    check("function planAgain() { if (planRead != null && !$('sheet').hidden && $('sheet-title').textContent === 'THE PLAN') readPlan(planRead); }" in text and "sheetAs('THE PLAN')" in plan, "IF12: the sheet's title is THE PLAN, and planAgain reads the plan again as it did")
+    check("act(tool, { plan: p.number }, done, row)" in plan and "act('withdraw_intent', { intent: root }, 'The order is withdrawn from 1800.', wl)" in plan and "whatIf(root, { limit: 'risk', risk: r }" in plan and "dryBox(dryFold, root)" in plan,
+          "IF12: APPROVE PLAN, CANCEL PLAN, WITHDRAW THIS ORDER, DRY RUN and TRY IT FIRST send what they sent")
+    check("showPlanOnChart(root)" in plan and "$('sheet-step').hidden = false" in plan and "roots[(at + 1) % roots.length]" in plan, "IF12: SHOW ON CHART and the paging between plans are as they were")
 
 
 def the_readings_mends():
