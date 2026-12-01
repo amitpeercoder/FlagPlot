@@ -1357,7 +1357,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     key = Object.keys(named).sort().join('|'); if (key !== namedKey) { namedKey = key; namedByBase = named; paintBase(); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(baseCanvas, 0, 0); orderHits = [];
     // While units are chosen the chart is washed with the paper's colour, and the places the line offers are ringed over it (decision 0252, stage 5a).
-    if (picking === 'units') { g.fillStyle = 'rgba(232, 226, 205, 0.45)'; g.fillRect(0, 0, baseCanvas.width, baseCanvas.height); }
+    if (picking === 'units') { g.fillStyle = 'rgba(232, 226, 205, 0.6)'; g.fillRect(0, 0, baseCanvas.width, baseCanvas.height); }
     var u = PX / 100;
     function ring(v, r, colour, alpha, dash, width) { var c = cpx(v); g.save(); g.globalAlpha = alpha; g.strokeStyle = colour; g.lineWidth = (width || 2.4) * u; g.setLineDash(dash ? [6 * u, 5 * u] : []); g.beginPath(); g.arc(c[0], c[1], r * u, 0.15, 6.5); g.stroke(); g.restore(); return c; }
     // What an air group's card is drafting, and, fainter, what the groups of an open card are set to do.
@@ -1418,14 +1418,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     M.bases.concat(M.enemyBases).forEach(function (b) { if (/^Landing at/.test(b.base.name)) return; var c = cpx(placeOf(b.place)), mine = M.bases.indexOf(b) >= 0, t = b.base.name.toUpperCase(); g.strokeStyle = 'rgba(232,238,230,0.85)'; g.lineWidth = 4 * bu; g.strokeText(t, c[0] + 12 * u, c[1] - 12 * u); g.fillStyle = mine ? '#12335c' : '#8a2019'; g.fillText(t, c[0] + 12 * u, c[1] - 12 * u); });
     g.restore();
     if (planMarks) drawPlanMarks(u, ring);
-    // The places the line offers: a dashed ring where nothing there is named, a whole one where some are, with a disc where all are; a count beside where more than one lies there.
+    // The count beside each place of several things the line offers, painted on the chart past its mark (the marks themselves are meshes over the pieces: drawPickMarks).
     if (picking === 'units' && listLine[pickLine]) {
-      var LP = listLine[pickLine], rd = Math.min(10, 0.42 * HEXR * 100), rw = Math.min(12, 0.48 * HEXR * 100); g.save(); g.font = '700 ' + Math.round(13 * u) + "px 'Courier Prime', monospace"; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      var LP = listLine[pickLine], off = 0.75 * HEXR * PX; g.save(); g.font = '700 ' + Math.round(13 * u) + "px 'Courier Prime', monospace"; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.lineJoin = 'round';
       litPlaces(LP.items(), LP.has).forEach(function (pl) {
-        var v = placeOf(pl), some = pl.named > 0, c, words; if (!v) return;
-        c = ring(v, some ? rw : rd, '#1f4e8c', 1, !some, some ? 3.4 : 2.4);
-        if (pl.named === pl.n) { g.save(); g.beginPath(); g.arc(c[0], c[1], rw * u, 0, 7); g.fillStyle = 'rgba(31,78,140,0.25)'; g.fill(); g.restore(); }
-        if (pl.n > 1) { words = (some ? pl.named + '/' : '') + pl.n; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(251,243,220,0.9)'; g.strokeText(words, c[0] + 16 * u, c[1] + 2 * u); g.fillStyle = '#12335c'; g.fillText(words, c[0] + 16 * u, c[1] + 2 * u); }
+        var v = placeOf(pl), c, words; if (!v || pl.n < 2) return;
+        c = cpx(v); words = (pl.named > 0 ? pl.named + '/' : '') + pl.n; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(251,243,220,0.9)'; g.strokeText(words, c[0] + off, c[1] - off); g.fillStyle = '#12335c'; g.fillText(words, c[0] + off, c[1] - off);
       });
       g.restore();
     }
@@ -7169,7 +7167,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     });
     if (keep) { f = $(keep); if (f) f.focus({ preventScroll: true }); }
   }
-  function pickSync() { slipSync(); if (g) drawMarks(); }
+  function pickSync() { slipSync(); drawPickMarks(); if (g) drawMarks(); }
   // Names or takes off `handles` as one thing done in this pick; a line that takes one first takes off any other, and its pick ends at the one named.
   function pickName(handles, on) {
     var L = listLine[pickLine]; if (!L) return;
@@ -7226,13 +7224,13 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (picking) { picking = false; showPrompt('', ''); }
     picking = 'units'; pickLine = id; pickDone = []; pickAt = null; pickDid = false;
     canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;
-    slipBuild(); slipSync(); slipBase = $('slip').offsetHeight; fadePieces(); turnToLit(); if (g) drawMarks();
+    slipBuild(); slipSync(); slipBase = $('slip').offsetHeight; fadePieces(); drawPickMarks(); turnToLit(); if (g) drawMarks();
     $('slip-done').focus({ preventScroll: true });
   }
   // The pick undone, with nothing drawn again: the classes off, the slip hidden and emptied, the pieces as they were.
   function leavePick() {
     picking = false; pickLine = null; pickDone = []; pickAt = null; pickDid = false;
-    canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = ''; unfadePieces();
+    canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = ''; unfadePieces(); dropPickMarks();
   }
   // The pick ended, as DONE and Escape end it: what was named stays named, the paper is back at the line, and the staff is asked once where anything was done.
   function endPick() {
@@ -7243,10 +7241,32 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     b = $(id); if (b) { if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
     if (g) drawMarks();
   }
+  // The marks (decision 0252, stage 5a, K8): each lit place is a flat ring laid level over its hex, above the pieces and drawn over them, in the side's blue; open where the line offers it,
+  // thicker with a disc where what lies there is named. pickMarkOf gives the figures, in parts of the hex's radius, for a lit place.
+  var pickMarks = null;
+  function pickMarkOf(pl) {
+    if (pl.named === 0) return { inner: 0.50, outer: 0.64, ring: 0.9, disc: 0 };
+    return { inner: 0.40, outer: 0.68, ring: 1, disc: pl.named === pl.n ? 0.45 : 0 };
+  }
+  function dropPickMarks() { if (!pickMarks) return; scene.remove(pickMarks); pickMarks.children.forEach(function (m) { m.geometry.dispose(); m.material.dispose(); }); pickMarks = null; }
+  function drawPickMarks() {
+    dropPickMarks(); var L = picking === 'units' ? listLine[pickLine] : null; if (!L) return;
+    pickMarks = new THREE.Group();
+    litPlaces(L.items(), L.has).forEach(function (pl) {
+      var v = placeOf(pl), k = pickMarkOf(pl), mk = function (geo, opacity) {
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1f4e8c, transparent: true, opacity: opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2; m.position.set(v.x, 0.2, v.z); m.renderOrder = 5; pickMarks.add(m);
+      };
+      if (!v) return;
+      mk(new THREE.RingGeometry(k.inner * HEXR, k.outer * HEXR, 40), k.ring);
+      if (k.disc) mk(new THREE.CircleGeometry(0.40 * HEXR, 32), k.disc);
+    });
+    scene.add(pickMarks);
+  }
   // The side's own pieces that the line does not offer are drawn faint while its units are chosen, and as they were after.
   function pieceFaint(grp, faint) {
     var mats = grp.children[0].material, base = grp.userData.alpha == null ? 1 : grp.userData.alpha;
-    (mats.length ? mats : [mats]).forEach(function (mt) { mt.transparent = faint || ghosted || base < 1; mt.opacity = faint ? 0.35 : ghosted ? base * 0.3 : base; mt.needsUpdate = true; });
+    (mats.length ? mats : [mats]).forEach(function (mt) { mt.transparent = faint || ghosted || base < 1; mt.opacity = faint ? 0.25 : ghosted ? base * 0.3 : base; mt.needsUpdate = true; });
   }
   function fadePieces() {
     var L = picking === 'units' ? listLine[pickLine] : null; if (!L) return;
