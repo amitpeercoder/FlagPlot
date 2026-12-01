@@ -21,7 +21,8 @@
     "pursuits",
     "pursuit_refusals",
     "queued",
-    "staff_decisions_yesterday"
+    "staff_decisions_yesterday",
+    "operation_name_offered"
   ],
   "additionalProperties": false,
   "properties": {
@@ -33,7 +34,11 @@
       "const": "flagplot-agent"
     },
     "version": {
-      "const": 60
+      "const": 61
+    },
+    "operation_name_offered": {
+      "type": "string",
+      "description": "Decision 0248, rule 12a: the name the staff offers for the next operation you state: the first on the side's own list that no operation of yours has used, else \"Operation N\", N the number the next intent would take. Drawn from nothing; it is yours to change."
     },
     "kind": {
       "const": "command_state"
@@ -137,8 +142,13 @@
               "build_up",
               "take_place",
               "control_island",
-              "bombard"
+              "bombard",
+              "operation"
             ]
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "Decision 0248, rule 12a: an operation's name as the side stated it (1 to 24 letters, digits and spaces); left out for every other kind."
           },
           "base": {
             "oneOf": [

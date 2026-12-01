@@ -616,6 +616,7 @@ impl Context {
             IntentKind::ControlIsland { island, by_day } => {
                 TaskShown::ControlIsland { island, by_day }
             }
+            IntentKind::Operation => TaskShown::Operation,
         }
     }
 
@@ -865,6 +866,7 @@ fn enemy_intent(kind: IntentKind) -> (&'static str, Option<Hex>, Option<BaseId>)
         // Decision 0220: an enemy's order is never shown by a force of his.
         IntentKind::DestroyForce { .. } => ("destroy a force", None, None),
         IntentKind::ControlIsland { .. } => ("control an island", None, None),
+        IntentKind::Operation => ("run an operation", None, None),
         IntentKind::Bombard { target, .. } => ("bombard", None, Some(target)),
         IntentKind::StandAt { hex, .. } | IntentKind::OperateCarriers { hex, .. } => {
             ("put ships at sea", Some(hex), None)

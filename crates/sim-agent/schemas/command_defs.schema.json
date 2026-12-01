@@ -871,7 +871,8 @@
                     "build_up",
                     "take_place",
                     "control_island",
-                    "bombard"
+                    "bombard",
+                    "operation"
                   ]
                 }
               }

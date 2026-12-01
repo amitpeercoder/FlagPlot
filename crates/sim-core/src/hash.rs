@@ -292,7 +292,11 @@ const fn speed_code(speed: SpeedSetting) -> u8 {
 /// its number, the contact followed, the hex, the day, the pulse's code, whether
 /// taken for a carrier and whether lost), the order to destroy a force as an
 /// intent kind (code 17: the contact, the distance, search only) and the
-/// notice kinds codes 13 to 15 (decision 0220).
+/// notice kinds codes 13 to 15 (decision 0220); version 61 adds after it each
+/// operation's name (the count, then for each its number, the length of the
+/// name and its bytes) and the intent kind `operation` (code 18, no field),
+/// whose code is written only where an intent of it exists (decision 0248,
+/// rule 12a).
 ///
 /// What is held apart until its day (decision 0195, 23) does not raise the
 /// version: it is hashed last, after the domain, and only where something is
@@ -303,7 +307,7 @@ const fn speed_code(speed: SpeedSetting) -> u8 {
 /// replacement men and each land unit's strength (decision 0197, 21), after
 /// the supply lines, only where a scenario gives a stream or an
 /// establishment.
-pub const STATE_VERSION: &[u8] = b"flagplot-state-v60";
+pub const STATE_VERSION: &[u8] = b"flagplot-state-v61";
 
 /// Names every field of the state, with no `..` in any pattern. It does
 /// nothing when it runs. It is here so that a field added to the state does
@@ -389,6 +393,9 @@ fn name_every_field(world: &World) {
         // setting of the world the dry run builds, set once there and never
         // changed by play (decision 0209, 12).
         supplied_in_full: _,
+        // Not hashed: the names the tools offer, data from the scenario,
+        // read by no rule (decision 0248, rule 12a).
+        operation_names: _,
         // Not state: the trace of choices, how to record, never what
         // happens (decision 0100, 7).
         choice_trace: _,
@@ -802,6 +809,7 @@ fn name_every_field(world: &World) {
                 },
             staff_chooses_sources: _,
             followed,
+            operation_names,
         } = state;
         if let Some(Intent {
             id: _,
@@ -956,6 +964,8 @@ fn name_every_field(world: &World) {
             },
         )) = followed.iter().next()
         {}
+        // Decision 0248, rule 12a: the operations' names, by operation.
+        if let Some((_intent, _name)) = operation_names.iter().next() {}
     }
     // Each command's post (decisions 0134 to 0137), hashed after the command
     // states.
@@ -1088,7 +1098,8 @@ fn name_intent_kind(kind: IntentKind) {
             contact: _,
             distance: _,
             search_only: _,
-        } => {}
+        }
+        | IntentKind::Operation => {}
     }
 }
 
@@ -1208,6 +1219,9 @@ fn hash_intent_kind(h: &mut StateHasher, kind: IntentKind) {
             h.u32(distance);
             h.u8(u8::from(search_only));
         }
+        // Decision 0248, rule 12: no field; the name is the side's, hashed
+        // after the rest of its command state.
+        IntentKind::Operation => {}
     }
 }
 
@@ -1794,6 +1808,14 @@ fn hash_command_state(h: &mut StateHasher, state: &CommandState) {
         h.u8(kept.kind.code());
         h.u8(u8::from(kept.carrier));
         h.u8(u8::from(kept.lost));
+    }
+    // Decision 0248, rule 12a: each operation's name, after that, by
+    // operation. Version 61.
+    h.count(state.operation_names.len());
+    for (intent, name) in &state.operation_names {
+        h.u32(intent.raw());
+        h.count(name.len());
+        h.bytes(name.as_bytes());
     }
 }
 

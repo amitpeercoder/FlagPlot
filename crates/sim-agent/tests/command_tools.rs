@@ -491,13 +491,18 @@ fn an_enemy_base_and_a_base_that_does_not_exist_are_refused_alike() {
         .raw();
     let (mut session, _) = support::play::session_of(scenario, &[Side::Allied]);
     session = session.with_staffs(sim_staff::staffs());
+    // Restated by the architect on Nov 30, 2026 (decision 0248, rule 7): a
+    // commander's supply of an enemy base on the side's map is taken in, so
+    // the kind asked here is one the rule does not open, a cover. What the
+    // test is for is as it was: a refusal says the same of an enemy's base
+    // and of a base that does not exist, and nothing of the enemy.
     let mut reasons = Vec::new();
     for base in [enemy, 99_999] {
         let a = session
             .call(
                 Side::Allied,
                 "set_intent",
-                &json!({"base": base, "floor_days": 10}),
+                &json!({"intent_kind": "cover", "base": base}),
             )
             .expect("answered");
         assert_eq!(a["status"], "refused", "{a}");
@@ -513,6 +518,30 @@ fn an_enemy_base_and_a_base_that_does_not_exist_are_refused_alike() {
     }
     assert_eq!(reasons[0], reasons[1]);
     assert_eq!(reasons[0], "base:N is not one of the side's bases");
+    // A supply of a base that does not exist is refused in the same words,
+    // and a supply of the enemy's base on the side's map is queued.
+    let none = session
+        .call(
+            Side::Allied,
+            "set_intent",
+            &json!({"base": 99_999, "floor_days": 10}),
+        )
+        .expect("answered");
+    assert_eq!(none["status"], "refused", "{none}");
+    assert_eq!(none["queued"], 0);
+    assert_eq!(
+        none["reason"], "base:99999 is not one of the side's bases",
+        "{none}"
+    );
+    let taken = session
+        .call(
+            Side::Allied,
+            "set_intent",
+            &json!({"base": enemy, "floor_days": 10}),
+        )
+        .expect("answered");
+    assert_eq!(taken["status"], "queued", "{taken}");
+    assert_eq!(taken["queued"], 1);
 }
 
 #[test]

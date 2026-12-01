@@ -797,6 +797,11 @@ fn intent_kind_to_json(body: &mut Value, kind: IntentKind) {
                 body["by_day"] = json!(day);
             }
         }
+        // Decision 0248, rule 12: no field of its own; the name is written
+        // beside it by `command_to_json`.
+        IntentKind::Operation => {
+            body["intent_kind"] = json!(kind.name());
+        }
         // Decision 0146: the force and the enemy base it bombards.
         IntentKind::Bombard { force, target } => {
             body["intent_kind"] = json!(kind.name());
@@ -923,8 +928,9 @@ fn intent_kind_from_json(value: &Value) -> Result<IntentKind, String> {
                 force: TaskForceId::new(small(value, "task_force")?),
                 target: target()?,
             }),
+            "operation" => Ok(IntentKind::Operation),
             other => Err(format!(
-                "unknown intent kind \"{other}\" (keep_supplied, cover, hold, neutralise, raid, deny, strike_ships, search_waters, stand_at, operate_carriers, ready_landing, build_up, take_place, control_island, bombard or patrol)"
+                "unknown intent kind \"{other}\" (keep_supplied, cover, hold, neutralise, raid, deny, strike_ships, search_waters, stand_at, operate_carriers, ready_landing, build_up, take_place, control_island, bombard, patrol or operation)"
             )),
         },
     }
@@ -945,9 +951,14 @@ pub fn command_to_json(command: &CommandKind) -> Value {
             intent,
             kind,
             parent,
+            name,
         } => {
             let mut body = json!({ "kind": "set_intent", "intent": intent.raw() });
             intent_kind_to_json(&mut body, *kind);
+            // Written only where given (decision 0248, rule 12a).
+            if let Some(name) = name {
+                body["name"] = json!(name);
+            }
             // Written only where given, so a command without one reads as it
             // always did (decision 0232, 1).
             if let Some(parent) = parent {
@@ -1117,6 +1128,10 @@ pub fn command_from_json(value: &Value) -> Result<CommandKind, String> {
             // Left out it is sent as none and the engine reads it (decision
             // 0232, rule 3): no tool fills it in.
             parent: small_opt(value, "parent")?.map(IntentId::new),
+            name: match value.get("name") {
+                None | Some(Value::Null) => None,
+                Some(_) => Some(text(value, "name")?.to_string()),
+            },
             intent: IntentId::new(small(value, "intent")?),
             kind: intent_kind_from_json(value)?,
         }),
@@ -1728,6 +1743,7 @@ mod tests {
         };
         vec![
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::KeepSupplied {
@@ -1737,6 +1753,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::KeepSupplied {
@@ -1746,6 +1763,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Cover {
@@ -1753,6 +1771,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Hold {
@@ -1766,6 +1785,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Neutralise {
@@ -1773,6 +1793,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Raid {
@@ -1788,6 +1809,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Deny {
@@ -1796,6 +1818,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::StrikeShips {
@@ -1817,6 +1840,7 @@ mod tests {
             },
             // Decision 0141: the two tasks, a hold of a land unit.
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::ReadyLanding {
@@ -1834,6 +1858,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::BuildUp {
@@ -1850,6 +1875,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::TakePlace {
@@ -1858,6 +1884,7 @@ mod tests {
                 },
             },
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::TakePlace {
@@ -1874,6 +1901,7 @@ mod tests {
             // Decision 0218, stage 3: the patrol, a hold on a boat and a
             // forces limit naming boats.
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Patrol {
@@ -2226,6 +2254,7 @@ mod tests {
         // Keeping supplied has no `intent_kind` key, as before the kinds.
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::KeepSupplied {
@@ -2238,6 +2267,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Hold {
@@ -2287,6 +2317,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::ReadyLanding {
@@ -2299,6 +2330,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::BuildUp {
@@ -2310,6 +2342,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::TakePlace {
@@ -2321,6 +2354,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::TakePlace {
@@ -2333,6 +2367,7 @@ mod tests {
         // Decision 0146: a force and the base it bombards, set or formed.
         for command in [
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Bombard {
@@ -2368,6 +2403,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Neutralise {
@@ -2388,6 +2424,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::Deny {
@@ -2399,6 +2436,7 @@ mod tests {
         );
         assert_eq!(
             command_to_json(&CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent,
                 kind: IntentKind::StrikeShips {
@@ -2414,6 +2452,7 @@ mod tests {
                 &json!({ "kind": "set_intent", "intent": 1, "base": 2, "floor_days": 9 })
             ),
             Ok(CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent: IntentId::new(1),
                 kind: IntentKind::KeepSupplied {

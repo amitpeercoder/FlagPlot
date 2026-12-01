@@ -271,6 +271,10 @@ The manager asked whether rung 3 may be built before rung 2, since it does not w
 | F | Balanced | None: no man is ever ashore there | The enemy's at the end; the men are aboard at S |
 | G | Balanced, then press on day 17; no supply | None; landed on day 18 and fed by the rations on the nights of days 19 to 21 | Ours from day 18 |
 
+**The directives changed on Dec 1, 2026, by the designer's ruling of Nov 30, 2026, "Teach the waiting order"** (decision 0248's as-built page, ruling 37): the first directive's fourth paragraph of guidance and the second's first are as written below, and what they were is in that ruling. No figure, measure or expected number moved.
+
+**Case D changed on Nov 30, 2026, by decision 0248, rule 7.** A supply order for a base that is not yet the side's is no longer refused: it is taken in, waits for the base and is served from the morning the base is the side's. Case D is now case A in everything carried (runs of 15 t on days 13 and 18, nobody unfed), its pin `scenario_140_d` moved, and what it was is kept as "press with no supply order". Wherever this page says below that the order is refused before the place is his, read this; the ruling and what it means for the rung are in `docs/decisions/as-built/0248-an-operation-in-phases.md`, "The architect's rulings on step 1's build".
+
 ### Three things found while writing it
 
 1. **A ship is charged 208 nm from S to E, not 240.** The map's comment and the record count six hex steps of 40 nm. On open water a step is charged the miles it brings the force closer in a straight line (chapter 2), so the passage is 40 times the square root of 27: 208 nm, 13 hours at 16 kn. Nothing of the rung turns on it: a passage is one day either way. The map file is not changed, since its bytes are in rung 1's pins; the scenario file and the test give the 208.
@@ -412,7 +416,7 @@ Second in `table/scenarios.json`, after rung 1's and before the Eastern Solomons
       "Two things are yours to decide: the risk of the landing, and the food that follows it.",
       "Order your staff to capture Emberholt. Under LIMITS name the Landing force, the Saltmere battalion, and Saltmere as its source, and set the risk. At a balanced risk the staff rehearses the landing for longer, and wants a count of the enemy before it goes; pressed, it goes sooner and on what it knows. Once a day has been fought the order's plan, under YOUR ORDERS, says when it expects the men ashore, and you may change the risk there.",
       "Then tell the staff that plans launch when ready, under YOUR ORDERS, and carry on: it sails nothing without that leave, neither the men nor the food.",
-      "The staff lands the men with their rations and sends no food after them unless you order it, and it takes no order to supply a place that is still the enemy's. You will have word from me when Emberholt is ours.",
+      "The staff lands the men with their rations and sends no food after them unless you order it. Plan the food now, with the landing: order Emberholt kept supplied from its card on the chart, name Merrowdale, and Saltmere as her source, and set the days of food it is never to fall below and the days more that each run brings. Tell that order to wait, After the capture: it lies ready and acts when Emberholt is ours. You will have word from me then.",
       "When day 21 is fought you are told whether the mission was met and, if it was not, why. If it goes badly, begin again. Good luck."
      ]
     }
@@ -442,7 +446,7 @@ Second in `table/scenarios.json`, after rung 1's and before the Eastern Solomons
     {
      "heading": "3. Guidance",
      "text": [
-      "Order Emberholt kept supplied: name Merrowdale, and Saltmere as her source, and set the two numbers, the days of food it is never to fall below and the days more that each run brings. The card of Emberholt and the card of the landing place both take the order, and it feeds the same men.",
+      "Your order to keep Emberholt supplied, if you gave it to wait for this, acts from now: read it under YOUR ORDERS, and see that Merrowdale, Saltmere as her source and the two numbers, the days of food it is never to fall below and the days more that each run brings, are as you mean them. If you gave none, give it now. The card of Emberholt and the card of the landing place both take the order, and it feeds the same men.",
       "A run ordered this evening is loaded tomorrow and lands the morning after, when that night's meal is already eaten. Count the rations, and do not leave it late.",
       "An order only to hold Emberholt sends no food, unless its limits name a ship and a source."
      ]

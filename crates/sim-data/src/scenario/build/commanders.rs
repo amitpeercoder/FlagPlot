@@ -34,6 +34,27 @@ pub(super) fn set_doctrines(
             }
         }
     }
+    // The names each side's tools offer for its operations (decision 0248,
+    // rule 12a): data, kept beside the world and read by no rule.
+    if let Some(names) = &file.operation_names {
+        for (side, list) in [
+            (Side::Allied, names.allied.as_ref()),
+            (Side::Japanese, names.japanese.as_ref()),
+        ] {
+            if let Some(list) = list {
+                if let Some(bad) = list
+                    .iter()
+                    .find(|name| !sim_core::command::is_operation_name(name))
+                {
+                    return Err(fail(format!(
+                        "the {} side's operation name \"{bad}\" is not 1 to 24 letters, digits and spaces with no space at either end",
+                        side.name()
+                    )));
+                }
+                world.set_operation_names(side, list.clone());
+            }
+        }
+    }
     Ok(())
 }
 

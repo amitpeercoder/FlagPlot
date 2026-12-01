@@ -257,12 +257,12 @@ impl Day<'_, '_> {
     /// Item 5: what the intents served before `end` name.
     pub(crate) fn others_above(&self, end: &Intent) -> Others {
         let mut others = Others::default();
-        let root = self.state.root_of(end.id);
+        let root = self.state.tree_of(end.id);
         for id in self.in_priority_order(|_| true) {
             if id == end.id {
                 break;
             }
-            if self.state.root_of(id) == root {
+            if self.state.tree_of(id) == root {
                 continue;
             }
             let Some(intent) = self.state.intents.get(&id) else {

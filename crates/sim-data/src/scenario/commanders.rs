@@ -14,6 +14,15 @@ pub(super) struct SidesSpec {
     pub(super) japanese: Option<SideDoctrineSpec>,
 }
 
+/// The `[operation_names]` table (decision 0248, rule 12a): the names the
+/// tools of each side offer for its operations, in order.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct OperationNamesSpec {
+    pub(super) allied: Option<Vec<String>>,
+    pub(super) japanese: Option<Vec<String>>,
+}
+
 /// How a side's staff uses its boats (decision 0223, stage 0):
 /// `submarine_pattern` (`off_bases` or `lines`) and
 /// `expects_boats_off_own_bases` (true or false), each optional. A side

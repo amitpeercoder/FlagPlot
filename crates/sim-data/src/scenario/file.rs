@@ -6,7 +6,7 @@ use super::bases::BaseSpec;
 use super::beliefs::{
     BelievedForceSpec, BelievedMenSpec, ContactSpec, EstimateSpec, SuspectedWatersSpec,
 };
-use super::commanders::{CommanderSpec, SidesSpec};
+use super::commanders::{CommanderSpec, OperationNamesSpec, SidesSpec};
 use super::islands::IslandSpec;
 use super::land::{FormationSpec, LandUnitSpec};
 use super::objectives::ObjectivesSpec;
@@ -174,4 +174,8 @@ pub(super) struct ScenarioFile {
     /// (decision 0223, stage 0): `[side.allied]` and `[side.japanese]`, each
     /// optional.
     pub(super) side: Option<SidesSpec>,
+    /// The names each side's tools offer for its operations, in order
+    /// (decision 0248, rule 12a): `[operation_names]` with `allied` and
+    /// `japanese`, each a list, either or both left out.
+    pub(super) operation_names: Option<OperationNamesSpec>,
 }

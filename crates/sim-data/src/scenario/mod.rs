@@ -372,6 +372,7 @@ impl Scenario {
             if state.staff_chooses_sources {
                 world.set_staff_chooses_sources(side)?;
             }
+            world.set_operation_names(side, self.world.operation_names(side).to_vec());
         }
         Ok(Scenario {
             name: self.name.clone(),
