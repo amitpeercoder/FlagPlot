@@ -598,3 +598,7 @@ Read at the manager's merge of `main`: the developer's three commits against J1 
 Not seen by anyone: a march and a station at 1160 and 760; a pick begun from a change of Keep within over the plan's paper; a landing's Wait for under a signed order; boats picked on a patrol; a touch at once after a card closes; Escape from the keyboard itself (it was sent by script). Once, after a window was made narrow, the table lay right of the middle and was cut at the edge, and it was not seen again. These go to a tester with stage 6, which opens the same papers.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with every change in: "all held (2127 checks)".
+
+### The check's two bounds of time, loosened on the architect's word (Dec 1, 2026)
+
+`main`'s own run on the merge of stage 5a failed at K16, "each call returns in under 50 ms (the slowest took 98.89 ms)", on a shared runner, the same check having held on the pull request's run and on every run before; the deploy was skipped for it. F14 has the same bound. Both now make each call five times and hold its best time to 250 ms, by a note of this day in each statement. A bound of time in this check is to catch a list or a pick grown slow enough for a player to feel, and not to measure the machine it runs on; no other check of `table/check_screen.py` holds a time.
