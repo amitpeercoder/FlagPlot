@@ -199,6 +199,15 @@ with the sub-intent withdrawn on the coming morning. The withdrawal of an order 
 `under` given with a withdrawal, are errors of the call; `trial` of such a preview is an error of the call. `approve` and
 `take_back` are as they were. Every other answer differs only in the version.
 
+Version 61 (decision 0248, step 2) adds the intent kind `operation` (`set_intent` with `intent_kind` "operation" and a
+`name` of 1 to 24 letters, digits and spaces, no space at either end; a bad name, or a `name` on another kind, is refused
+as "Bad name"), the intent's `name` in `command_state` (given for an operation, left out for every other kind), the top-level
+`operation_name_offered` of `command_state` (the first name on the side's list that no operation of its own has used, else
+"Operation N", N the number the next intent would take), and `orders` in the `plan_order` of an operation (each order under
+it in the order they begin: `intent`, `kind`, `plan`, `plan_state`, `waits_for` and `expected_end`; null for any other
+intent). A supply's and a hold's `plan_order` list the three waits as a take's does, and the words of "Not an order that can
+be told to wait" and "Not an end to wait for" are decision 0248's. Every other answer differs only in the version.
+
 Version 60 (decision 0243) puts what a trial's answer says of what the plan needs on three lines of its words, when it
 could go, what it needs and lacks and what it needs and has, the third left out where it is empty. No field changes; the
 lines are in `text`, for a trial and for each date of a window. Every answer differs only in the version.

@@ -374,92 +374,92 @@
       "hash": "edf695ac46e02951"
     }
   ],
-  "doctrine_version": "supply-63",
+  "doctrine_version": "supply-64",
   "format": "flagplot-saved-game",
   "hashes": [
     {
       "day": 1,
-      "hash": "2c7d63ba3a2b7818"
+      "hash": "658e9f0e7e5a4e41"
     },
     {
       "day": 2,
-      "hash": "418fc10f1222aa48"
+      "hash": "498bd6d2a73b5251"
     },
     {
       "day": 3,
-      "hash": "f3955a610aada663"
+      "hash": "7b22052ed9e96f86"
     },
     {
       "day": 4,
-      "hash": "e55f2871eb76ecd4"
+      "hash": "0e855dc4f70b0c45"
     },
     {
       "day": 5,
-      "hash": "8a0d219970b2bdf7"
+      "hash": "570dab548129f432"
     },
     {
       "day": 6,
-      "hash": "ccccf3bebf152fda"
+      "hash": "b642a02c8ad1fd5f"
     },
     {
       "day": 7,
-      "hash": "7a2373e66d3e1518"
+      "hash": "604f7418ac593895"
     },
     {
       "day": 8,
-      "hash": "6417f662447681ca"
+      "hash": "67610df8a90acfa9"
     },
     {
       "day": 9,
-      "hash": "fcd6c03aa8368a92"
+      "hash": "f9f2a1dacb204907"
     },
     {
       "day": 10,
-      "hash": "1e971e9266f2a70b"
+      "hash": "cb0f28472a2690e6"
     },
     {
       "day": 11,
-      "hash": "8444c8bd3f6c4eda"
+      "hash": "8fcaf4e57e4ddecb"
     },
     {
       "day": 12,
-      "hash": "5d03565529f2af0d"
+      "hash": "edcab89113409536"
     },
     {
       "day": 13,
-      "hash": "36d8015e975962b2"
+      "hash": "de40094eb633e34b"
     },
     {
       "day": 14,
-      "hash": "fada513f7177054d"
+      "hash": "7f4673eb31c87d74"
     },
     {
       "day": 15,
-      "hash": "551bb20b4be33356"
+      "hash": "2a6629a033203715"
     },
     {
       "day": 16,
-      "hash": "ea3fa4fd6a8e5f0f"
+      "hash": "a7585175e4417906"
     },
     {
       "day": 17,
-      "hash": "d8180774910d45e4"
+      "hash": "88366e4e5472e98f"
     },
     {
       "day": 18,
-      "hash": "52865e79361cc07c"
+      "hash": "db4b595c30268d1d"
     },
     {
       "day": 19,
-      "hash": "630cf3d09f6fc072"
+      "hash": "b259c9107964636d"
     },
     {
       "day": 20,
-      "hash": "3c4c7f64e382033a"
+      "hash": "167c5fb86cd13ac3"
     },
     {
       "day": 21,
-      "hash": "a5b1be1d1c3b359a"
+      "hash": "b2ddf07b361f84bf"
     }
   ],
   "orders": [
@@ -982,7 +982,7 @@
       "unit": "land_unit:17"
     }
   ],
-  "rules_version": 36,
+  "rules_version": 37,
   "scenario": {
     "file": "data/scenarios/second-proof/07m_model_week.toml",
     "hash": "d88d85d1b304bed6"
@@ -12813,6 +12813,6 @@
       "side": "japanese"
     }
   ],
-  "state_version": "flagplot-state-v60",
-  "version": 29
+  "state_version": "flagplot-state-v61",
+  "version": 30
 }

@@ -30,12 +30,12 @@
       "hash": "7f707c95bf06dce0"
     }
   ],
-  "doctrine_version": "supply-63",
+  "doctrine_version": "supply-64",
   "format": "flagplot-saved-game",
   "hashes": [
     {
       "day": 1,
-      "hash": "99fb43c14bb126c4"
+      "hash": "e5008b1f714cb723"
     }
   ],
   "orders": [
@@ -589,7 +589,7 @@
       "unit": "air_group:19"
     }
   ],
-  "rules_version": 36,
+  "rules_version": 37,
   "scenario": {
     "file": "data/scenarios/05_eastern_solomons.toml",
     "hash": "a9443b066a393e0b"
@@ -600,6 +600,6 @@
   },
   "seed": 1942,
   "staff": [],
-  "state_version": "flagplot-state-v60",
-  "version": 29
+  "state_version": "flagplot-state-v61",
+  "version": 30
 }

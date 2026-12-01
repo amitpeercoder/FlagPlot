@@ -38,9 +38,11 @@ The chapter is split by subject into the files below, in this order. The text of
    Sections: Readying a landing, and building up a base; Taking a place; The plan order.
 12. [Controlling an island](island.md): The doctrine that controls an island and the takes formed under it (island.rs).
    Sections: Controlling an island.
-13. [The staff chooses a source of supply](source.md): How the staff chooses a source of supply (source.rs).
+13. [Operations and orders told to wait](operation.md): The operation, its orders and its go; the ends an "after" may wait for (operation.rs, told.rs).
+   Sections: Operations and orders told to wait.
+14. [The staff chooses a source of supply](source.md): How the staff chooses a source of supply (source.rs).
    Sections: The staff chooses a source of supply.
-14. [The tools, a scenario's commands and the day's order](tools.md): The tools a seat commands with; the commands a scenario gives; the day's order.
+15. [The tools, a scenario's commands and the day's order](tools.md): The tools a seat commands with; the commands a scenario gives; the day's order.
    Sections: The tools; A scenario's commands; The day's order.
-15. [What is saved, what is not built](saved.md): What a saved game keeps of command state and the staff, and replay --check-staff; what is not built; what is not in this chapter.
+16. [What is saved, what is not built](saved.md): What a saved game keeps of command state and the staff, and replay --check-staff; what is not built; what is not in this chapter.
    Sections: What is saved; Not built; Not in this chapter.

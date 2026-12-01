@@ -119,6 +119,11 @@ pub(crate) fn aim(view: &SideView<'_>, intent: &Intent) -> String {
         IntentKind::Deny { hex, distance } => waters_words(hex, distance),
         // Decision 0218, 11.
         IntentKind::Patrol { hex, distance } => sim_core::command::patrol_words(hex, distance),
+        // Decision 0248, rule 12: by its name where it has one.
+        IntentKind::Operation => match view.command_state().operation_names.get(&intent.id) {
+            Some(name) => format!("the operation {name}"),
+            None => "an operation".to_string(),
+        },
         // Decision 0220, 1.
         IntentKind::DestroyForce {
             contact,

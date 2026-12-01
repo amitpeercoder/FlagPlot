@@ -33,6 +33,7 @@ use sim_core::command::{
     Awaited, CommandState, Intent, IntentKind, LimitKind, Maker, NoticeKind, Plan, PlanId,
     PlanState, WaitedFor,
 };
+use sim_core::fixed::Fixed;
 use sim_core::hex::Hex;
 use sim_core::ids::{EntityRef, IntentId};
 use sim_core::view::SideView;
@@ -40,7 +41,7 @@ use sim_core::view::SideView;
 use crate::air::Day;
 use crate::available;
 use crate::fleet::force_stopped_at;
-use crate::reasons::{serving, ReasonBuilder};
+use crate::reasons::{base_words, serving, ReasonBuilder};
 
 /// One limit that tells a take to wait, as the morning reads it: what it
 /// waits for, whether it is met, whether it can never be met as it stands,
@@ -104,7 +105,9 @@ pub(crate) fn told_limits(
     }
     let applies = match end.kind {
         IntentKind::TakePlace { .. } => true,
-        IntentKind::KeepSupplied { .. } => end.maker == Maker::Commander,
+        // Decision 0248, rules 1 and 17: a supply and a hold the commander
+        // made.
+        IntentKind::KeepSupplied { .. } | IntentKind::Hold { .. } => end.maker == Maker::Commander,
         _ => false,
     };
     if !applies {
@@ -254,7 +257,60 @@ pub(crate) fn told_limits(
                 .unwrap_or_default(),
             _ => Vec::new(),
         };
-        let met = !places.is_empty() && places.iter().all(|hex| place_is_ours(view, *hex));
+        // Decision 0248, rule 17: the end of each kind, read from the side's
+        // own view. A hold's is its base the side's; a supply's is its base
+        // the side's with the morning's days of supply at or above its floor
+        // (ruling 10: no figure, where the hex has no planned use, is met).
+        let (met, not_yet) = match named.as_ref().map(|i| i.kind) {
+            Some(IntentKind::Hold { base }) => {
+                let ours = view.bases().any(|b| b.id == base);
+                (
+                    ours,
+                    format!(
+                        "the base {} of {other} is not yet the side's",
+                        base_words(view, base)
+                    ),
+                )
+            }
+            Some(IntentKind::KeepSupplied {
+                base, floor_days, ..
+            }) => match view.bases().find(|b| b.id == base) {
+                None => (
+                    false,
+                    format!(
+                        "the base {} of {other} is not yet the side's",
+                        base_words(view, base)
+                    ),
+                ),
+                Some(found) => {
+                    let days = view.days_of_supply(found.hex).and_then(|d| d.days);
+                    let floor = Fixed::from_int(i64::from(floor_days));
+                    (
+                        days.is_none_or(|days| days >= floor),
+                        format!(
+                            "the supply of {other} at {} has {} days of supply against its floor of {floor_days}",
+                            base_words(view, base),
+                            days.map_or_else(|| "no figure for".to_string(), |d| d.to_string())
+                        ),
+                    )
+                }
+            },
+            _ => {
+                let met = !places.is_empty() && places.iter().all(|hex| place_is_ours(view, *hex));
+                let words: Vec<String> = places
+                    .iter()
+                    .filter(|hex| !place_is_ours(view, **hex))
+                    .map(ToString::to_string)
+                    .collect();
+                (
+                    met,
+                    format!(
+                        "the place of {other} at {} is not yet the side's",
+                        words.join(" and ")
+                    ),
+                )
+            }
+        };
         if met {
             found.push(waiting(thing, None, None, false, limit));
             continue;
@@ -282,17 +338,9 @@ pub(crate) fn told_limits(
                     ));
             }
             Some(found_intent) if found_intent.in_force() => {
-                let not_yet: Vec<String> = places
-                    .iter()
-                    .filter(|hex| !place_is_ours(view, **hex))
-                    .map(ToString::to_string)
-                    .collect();
                 found.push(waiting(
                     thing,
-                    Some(format!(
-                        "{limit_words}: the place of {other} at {} is not yet the side's",
-                        not_yet.join(" and ")
-                    )),
+                    Some(format!("{limit_words}: {not_yet}")),
                     None,
                     false,
                     limit,
@@ -490,7 +538,7 @@ fn awaited_words(
                 parts.push(format!("{awaited} {lies} the source, {base} at {hex}"))
             }
             None => parts.push(format!(
-                "the take's forces limit names no source of the side for {awaited} to lie at"
+                "the order's forces limit names no source of the side for {awaited} to lie at"
             )),
         }
     }

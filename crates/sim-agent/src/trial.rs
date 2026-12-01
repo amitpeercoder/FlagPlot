@@ -418,6 +418,9 @@ pub enum TaskShown {
         island: u32,
         by_day: Option<u32>,
     },
+    /// Decision 0248, rule 12: an operation, which has no place, base or
+    /// force of its own.
+    Operation,
 }
 
 /// A task of the plan and the phase it serves.
@@ -980,6 +983,7 @@ impl<'a> Naming<'a> {
                 Some(day) => format!("control island {island} by the end of day {day}"),
                 None => format!("control island {island}"),
             },
+            TaskShown::Operation => "an operation".to_string(),
         }
     }
 
@@ -1019,6 +1023,7 @@ impl<'a> Naming<'a> {
             TaskShown::ControlIsland { by_day, .. } => {
                 ("control_island", None, *by_day, None, vec![])
             }
+            TaskShown::Operation => ("operation", None, None, None, vec![]),
         };
         json!({
             "kind": kind,

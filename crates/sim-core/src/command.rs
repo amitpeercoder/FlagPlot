@@ -201,6 +201,12 @@ pub enum IntentKind {
         distance: u32,
         search_only: bool,
     },
+    /// An operation (decision 0248, rule 12): an order that holds others,
+    /// the commander's alone, a root, addressed to the area. It has no field:
+    /// its name is kept in the command state
+    /// ([`CommandState::operation_names`]). The staff forms nothing directly
+    /// under it. Added at the end.
+    Operation,
 }
 
 /// One thing a "build up a base" task wants (decision 0141, 8 and 10).
@@ -318,6 +324,17 @@ impl core::fmt::Display for Wants {
     }
 }
 
+/// Whether `name` is a good name for an operation (decision 0248, rule 12a):
+/// 1 to 24 characters, each a letter, a digit or a space, and not beginning
+/// or ending with a space.
+pub fn is_operation_name(name: &str) -> bool {
+    let count = name.chars().count();
+    (1..=24).contains(&count)
+        && name.chars().all(|c| c.is_alphanumeric() || c == ' ')
+        && !name.starts_with(' ')
+        && !name.ends_with(' ')
+}
+
 impl IntentKind {
     /// A stable number for the kind. Part of the state hash. Never renumber.
     pub const fn code(self) -> u8 {
@@ -339,6 +356,7 @@ impl IntentKind {
             IntentKind::ControlIsland { .. } => 15,
             IntentKind::Patrol { .. } => 16,
             IntentKind::DestroyForce { .. } => 17,
+            IntentKind::Operation => 18,
         }
     }
 
@@ -362,6 +380,7 @@ impl IntentKind {
             IntentKind::ControlIsland { .. } => "control_island",
             IntentKind::Patrol { .. } => "patrol",
             IntentKind::DestroyForce { .. } => "destroy_force",
+            IntentKind::Operation => "operation",
         }
     }
 
@@ -381,6 +400,7 @@ impl IntentKind {
             IntentKind::Deny { .. }
             | IntentKind::Patrol { .. }
             | IntentKind::DestroyForce { .. }
+            | IntentKind::Operation
             | IntentKind::StandAt { .. }
             | IntentKind::OperateCarriers { .. }
             | IntentKind::ReadyLanding { .. }
@@ -397,6 +417,7 @@ impl IntentKind {
             | IntentKind::Deny { .. }
             | IntentKind::Patrol { .. }
             | IntentKind::DestroyForce { .. }
+            | IntentKind::Operation
             | IntentKind::StandAt { .. }
             | IntentKind::OperateCarriers { .. }
             | IntentKind::ReadyLanding { .. }
@@ -525,6 +546,7 @@ impl IntentKind {
             | IntentKind::Deny { .. }
             | IntentKind::Patrol { .. }
             | IntentKind::DestroyForce { .. }
+            | IntentKind::Operation
             | IntentKind::TakePlace { .. }
             | IntentKind::ControlIsland { .. } => Addressee::Area,
             IntentKind::Cover { base }
@@ -624,6 +646,14 @@ impl IntentKind {
             (
                 IntentKind::TakePlace { .. },
                 IntentKind::ControlIsland { .. }
+            )
+            // Decision 0248, rule 13: the four orders of an operation.
+            | (
+                IntentKind::TakePlace { .. }
+                    | IntentKind::ControlIsland { .. }
+                    | IntentKind::Hold { .. }
+                    | IntentKind::KeepSupplied { .. },
+                IntentKind::Operation
             )
         )
     }
@@ -1796,6 +1826,10 @@ pub struct CommandState {
     /// a notice by the engine; removed when the order is withdrawn. Added at
     /// the end.
     pub followed: BTreeMap<IntentId, Followed>,
+    /// Each operation's name, by its number (decision 0248, rule 12a): 1 to
+    /// 24 letters, digits and spaces. Written by `set_intent`, hashed after
+    /// the rest of the state, read by no rule. Added at the end.
+    pub operation_names: BTreeMap<IntentId, String>,
 }
 
 /// What an order to destroy a force keeps of the force it follows (decision
@@ -2036,6 +2070,46 @@ impl CommandState {
         self.ancestors(intent).last().map_or(intent, |root| root.id)
     }
 
+    /// The tree of `intent` (decision 0248, rule 15): the root's, but that
+    /// the tree of an order under an operation is the order's own and not
+    /// the operation's. For every intent that stands under no operation it
+    /// is [`CommandState::root_of`].
+    pub fn tree_of(&self, intent: IntentId) -> IntentId {
+        let mut current = intent;
+        for above in self.ancestors(intent) {
+            if matches!(above.kind, IntentKind::Operation) {
+                return current;
+            }
+            current = above.id;
+        }
+        current
+    }
+
+    /// The operation `intent` stands under, if it stands under one (decision
+    /// 0248, rule 13): the nearest above it.
+    pub fn operation_of(&self, intent: IntentId) -> Option<&Intent> {
+        self.ancestors(intent)
+            .into_iter()
+            .find(|above| matches!(above.kind, IntentKind::Operation))
+    }
+
+    /// The leaves `intent` is served by (decision 0248, rule 18): the side's,
+    /// but for an intent under an operation the operation's plan's: leave to
+    /// prepare while it is preparing or released, leave to launch while it is
+    /// released. An operation's own plan is served by the side's.
+    pub fn leaves_for(&self, intent: IntentId) -> Leaves {
+        match self.operation_of(intent) {
+            None => self.leaves,
+            Some(operation) => {
+                let state = self.plans.get(&operation.plan).map(|plan| plan.state);
+                Leaves {
+                    prepare: matches!(state, Some(PlanState::Preparing | PlanState::Released)),
+                    launch: matches!(state, Some(PlanState::Released)),
+                }
+            }
+        }
+    }
+
     /// `intent` and the intents above it, nearest first.
     fn up_the_tree(&self, intent: IntentId) -> impl Iterator<Item = &Intent> + '_ {
         self.intents
@@ -2215,6 +2289,15 @@ impl CommandState {
         };
         match (kind, above.kind) {
             (IntentKind::TakePlace { .. }, IntentKind::ControlIsland { .. }) => true,
+            // Decision 0248, rule 13: each order of an operation has a plan
+            // of its own, as a root of its kind has.
+            (
+                IntentKind::TakePlace { .. }
+                | IntentKind::ControlIsland { .. }
+                | IntentKind::Hold { .. }
+                | IntentKind::KeepSupplied { .. },
+                IntentKind::Operation,
+            ) => true,
             // Decision 0231, amended 1: the supply of a base beside a place.
             (IntentKind::KeepSupplied { .. }, IntentKind::ControlIsland { .. }) => true,
             (IntentKind::KeepSupplied { .. }, IntentKind::Hold { .. }) => above
@@ -2591,6 +2674,7 @@ impl CommandState {
             && self.pursuits.is_empty()
             && self.pursuit_refusals.is_empty()
             && self.followed.is_empty()
+            && self.operation_names.is_empty()
             && self.leaves == Leaves::default()
             && self.next_plan == 1
             && self.submarine_doctrine == SubmarineDoctrine::default()
@@ -2642,6 +2726,10 @@ pub enum CommandKind {
         intent: IntentId,
         kind: IntentKind,
         parent: Option<IntentId>,
+        /// An operation's name (decision 0248, rule 12a): given for an
+        /// operation and for no other kind. The loader takes any text; the
+        /// game refuses a bad one.
+        name: Option<String>,
     },
     /// Withdraw an intent in force. Its plan ends: complete if released,
     /// else cancelled.
@@ -2725,11 +2813,15 @@ impl core::fmt::Debug for CommandKind {
                 intent,
                 kind,
                 parent,
+                name,
             } => {
                 let mut shown = f.debug_struct("SetIntent");
                 shown.field("intent", intent).field("kind", kind);
                 if parent.is_some() {
                     shown.field("parent", parent);
+                }
+                if name.is_some() {
+                    shown.field("name", name);
                 }
                 shown.finish()
             }
@@ -3046,6 +3138,10 @@ pub enum CommandRefusal {
     /// (decision 0232, 3): the intent that does, and the hex. Added at the
     /// end.
     AlreadyPlanned(IntentId, Hex),
+    /// An operation's name is bad, or a name is given with another kind
+    /// (decision 0248, rule 12a): 1 to 24 characters, each a letter, a digit
+    /// or a space, not beginning or ending with a space. Added at the end.
+    BadName,
 }
 
 impl core::fmt::Display for CommandRefusal {
@@ -3066,6 +3162,9 @@ impl core::fmt::Display for CommandRefusal {
             CommandRefusal::AlreadyPlanned(id, hex) => {
                 write!(f, "{id} already plans the place at {hex}")
             }
+            CommandRefusal::BadName => f.write_str(
+                "an operation's name is 1 to 24 letters, digits and spaces, with no space at either end",
+            ),
             CommandRefusal::NotYourBase(base) => write!(f, "{base} is not one of the side's bases"),
             CommandRefusal::NotYourShip(ship) => write!(f, "{ship} is not one of the side's ships"),
             CommandRefusal::NotYourForce(force) => {
@@ -3159,7 +3258,7 @@ impl core::fmt::Display for CommandRefusal {
             ),
             CommandRefusal::NotAnEndToWaitFor(id) => write!(
                 f,
-                "{id} is not another take_place or control_island of the commander's to wait for"
+                "{id} is not an order of the commander's whose end can be waited for"
             ),
             CommandRefusal::NoKnowledgeLimitOn(id) => write!(
                 f,
@@ -3212,9 +3311,13 @@ impl core::fmt::Display for CommandKind {
                 intent,
                 kind,
                 parent,
+                name,
             } => {
                 write!(f, "set {intent} to ")?;
                 write_intent_kind(f, *kind)?;
+                if let Some(name) = name {
+                    write!(f, " named {name}")?;
+                }
                 if let Some(parent) = parent {
                     write!(f, " under {parent}")?;
                 }
@@ -3440,6 +3543,7 @@ fn write_intent_kind(f: &mut core::fmt::Formatter<'_>, kind: IntentKind) -> core
             write!(f, "deny the waters within {distance} hexes of {hex}")
         }
         IntentKind::Patrol { hex, distance } => f.write_str(&patrol_words(hex, distance)),
+        IntentKind::Operation => f.write_str("an operation"),
         IntentKind::DestroyForce {
             contact,
             distance,

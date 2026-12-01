@@ -90,6 +90,9 @@ pub(crate) fn decide(view: SideView<'_>) -> StaffDecisions {
     let fleet = Fleet::of(&view);
     let mut out = Out::default();
     let mut morning = Morning::begin(&view, &fleet);
+    // Decision 0248, ruling 11: the operations' plans are let go before any
+    // order under one is served, and so are the first commands handed in.
+    crate::operation::hand_in(&view, state, &mut out);
     morning.hand_in_aside(&view, &mut out, None);
     // The ships of an ended plan are freed before any intent is served: the
     // doctrine reads them as free, so an intent served this morning may
@@ -413,8 +416,32 @@ pub(crate) fn serve(
         return Served::default();
     }
 
+    // Decision 0248, rule 19: stopped, an order whose plan is a draft or
+    // preparing forms nothing new from that morning.
+    if mode == Mode::Live
+        && matches!(plan.state, PlanState::Draft | PlanState::Preparing)
+        && crate::operation::stopped(state, intent.id)
+    {
+        let said = crate::operation::words(state, intent.id).unwrap_or_default();
+        out.no_order(
+            serving(intent, plan)
+                .evidence(said.clone(), today)
+                .binding(said.clone())
+                .worked(format!(
+                    "{} is {}, but {said}: the staff forms nothing new for it.",
+                    plan_for(view, intent, plan),
+                    plan.state.name()
+                ))
+                .would_change("the operation set again, and let go again")
+                .done(),
+        );
+        return Served::default();
+    }
+
     // 2. The leaves.
-    let leaves = state.leaves;
+    let leaves = state.leaves_for(intent.id);
+    let operation = crate::operation::of(state, intent.id).map(|(_, op_plan)| op_plan.id);
+    let mut go_keeps_it = false;
     let mut eff = if mode == Mode::AsReleased {
         PlanState::Released
     } else {
@@ -432,6 +459,24 @@ pub(crate) fn serve(
         };
     if eff == PlanState::Draft {
         if !leaves.prepare {
+            // Decision 0248, rule 18: an order under an operation waits for
+            // the operation's plan, and hands in no notice of its own.
+            if let Some(said) = crate::operation::words(state, intent.id) {
+                out.no_order(
+                    serving(intent, plan)
+                        .evidence(format!("{} is a draft", plan.id), today)
+                        .binding(said.clone())
+                        .worked(format!(
+                            "{} is a draft and {said}, so the staff makes nothing ready for it.",
+                            plan_for(view, intent, plan)
+                        ))
+                        .would_change(
+                            "the operation's plan made ready, or the commander approving the plan",
+                        )
+                        .done(),
+                );
+                return Served::default();
+            }
             let waits = out.no_order(
                 serving(intent, plan)
                     .evidence(format!("{} is a draft", plan.id), today)
@@ -480,6 +525,16 @@ pub(crate) fn serve(
                 .done(),
         );
         eff = PlanState::Released;
+    } else if eff == PlanState::Preparing
+        && !leaves.launch
+        && mode == Mode::Live
+        && !told.holds()
+        && !waits_for_base
+        && operation.is_some()
+    {
+        // Decision 0248, ruling 12: ready, every wait met, and nothing but
+        // the operation's go keeps it.
+        go_keeps_it = true;
     }
 
     // Decision 0248, rule 8: a supply the commander made for a base that is not
@@ -710,12 +765,38 @@ pub(crate) fn serve(
                 NoticeBasis::NoOrder(idle_index),
             );
         }
-        if waiting_for_launch {
+        if waiting_for_launch && operation.is_none() {
             out.notice(
                 NoticeKind::WaitsForLeave(Leave::Launch),
                 plan.id,
                 None,
                 NoticeBasis::NoOrder(idle_index),
+            );
+        }
+    }
+    // Decision 0248, rule 18 and ruling 12: no order's plan hands in the
+    // notice that it waits for leave to launch; the operation's plan does,
+    // once, on the first morning an order under it is ready and nothing but
+    // the go keeps it.
+    if let Some(op_plan) = operation {
+        if (go_keeps_it || waiting_for_launch) && !crate::operation::go_noticed(view, op_plan) {
+            let said = crate::operation::words(state, intent.id).unwrap_or_default();
+            let index = out.no_order(
+                serving(intent, plan)
+                    .evidence(format!("{} is preparing", plan.id), today)
+                    .binding(said.clone())
+                    .worked(format!(
+                        "{} is ready and waits for nothing but the go: {said}.",
+                        plan_for(view, intent, plan)
+                    ))
+                    .would_change("the operation's plan released")
+                    .done(),
+            );
+            out.notice(
+                NoticeKind::WaitsForLeave(Leave::Launch),
+                op_plan,
+                None,
+                NoticeBasis::NoOrder(index),
             );
         }
     }

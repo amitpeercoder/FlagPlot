@@ -18,12 +18,12 @@ use std::collections::BTreeMap;
 
 use crate::belief::Contact;
 use crate::command::{
-    report_pulse, Addressee, Amendment, AmendmentChange, Awaited, Baseline, Command, CommandKind,
-    CommandRefusal, CommandState, Commitment, FollowNotice, Followed, ForcesLimit, Hold, HoldMaker,
-    HoldTarget, Intent, IntentKind, IntentLimits, InterruptCondition, InterruptRef,
-    InterruptSetting, InterruptStatus, Knowledge, Leave, Limit, Maker, NoticeBasis, NoticeKind,
-    Plan, PlanId, PlanOutcome, PlanState, Pursuit, PursuitBy, Reason, Run, SetInterrupt,
-    StaffDecisions, StaffNotice, Staffs, StandingSubject,
+    is_operation_name, report_pulse, Addressee, Amendment, AmendmentChange, Awaited, Baseline,
+    Command, CommandKind, CommandRefusal, CommandState, Commitment, FollowNotice, Followed,
+    ForcesLimit, Hold, HoldMaker, HoldTarget, Intent, IntentKind, IntentLimits, InterruptCondition,
+    InterruptRef, InterruptSetting, InterruptStatus, Knowledge, Leave, Limit, Maker, NoticeBasis,
+    NoticeKind, Plan, PlanId, PlanOutcome, PlanState, Pursuit, PursuitBy, Reason, Run,
+    SetInterrupt, StaffDecisions, StaffNotice, Staffs, StandingSubject,
 };
 use crate::events::{Cause, EventKind};
 use crate::fixed::Fixed;
@@ -416,37 +416,45 @@ impl World {
             .collect();
         let names_forces =
             |forces: &ForcesLimit| !(forces.task_forces.is_empty() && forces.ships.is_empty());
+        let under_operation = matches!(
+            state.intents.get(&parent).map(|found| found.kind),
+            Some(IntentKind::Operation)
+        );
         limit.submarines.iter().all(|boat| {
             state
                 .submarines_on_chain(parent)
                 .is_none_or(|allowed| allowed.contains(boat))
-        }) && limit
-            .air_groups
-            .iter()
-            .all(|group| self.may_use_group(side, parent, *group))
-            && limit.land_units.iter().all(|unit| {
-                above
-                    .iter()
-                    .filter(|forces| !forces.land_units.is_empty())
-                    .all(|forces| forces.land_units.contains(unit))
-            })
-            && limit.ships.iter().all(|ship| {
-                above
-                    .iter()
-                    .filter(|forces| names_forces(forces))
-                    .all(|forces| self.in_pool(forces, *ship))
-            })
-            && limit.task_forces.iter().all(|force| {
-                above
-                    .iter()
-                    .filter(|forces| names_forces(forces))
-                    .all(|forces| self.force_in_forces_limit(side, forces, *force))
-            })
-            && limit.source.is_none_or(|source| {
-                above
-                    .iter()
-                    .all(|forces| forces.source.is_none_or(|s| s == source))
-            })
+        }) && limit.air_groups.iter().all(|group| {
+            if under_operation {
+                // As a root's: a group of the side, inside every limit above
+                // that names groups.
+                self.own_group(side, *group).is_some()
+                    && state
+                        .groups_on_chain(parent)
+                        .is_none_or(|allowed| allowed.contains(group))
+            } else {
+                self.may_use_group(side, parent, *group)
+            }
+        }) && limit.land_units.iter().all(|unit| {
+            above
+                .iter()
+                .filter(|forces| !forces.land_units.is_empty())
+                .all(|forces| forces.land_units.contains(unit))
+        }) && limit.ships.iter().all(|ship| {
+            above
+                .iter()
+                .filter(|forces| names_forces(forces))
+                .all(|forces| self.in_pool(forces, *ship))
+        }) && limit.task_forces.iter().all(|force| {
+            above
+                .iter()
+                .filter(|forces| names_forces(forces))
+                .all(|forces| self.force_in_forces_limit(side, forces, *force))
+        }) && limit.source.is_none_or(|source| {
+            above
+                .iter()
+                .all(|forces| forces.source.is_none_or(|s| s == source))
+        })
     }
 
     /// Whether a forces limit set on `intent`, which has a parent, names
@@ -481,6 +489,14 @@ impl World {
             if supply_under_hold {
                 return self.forces_narrow_under_take(side, parent, limit);
             }
+        }
+        // Under an operation, an order's limit is checked as a root's is
+        // where no limit above binds a kind (decision 0248, rule 16).
+        if matches!(
+            state.intents.get(&parent).map(|found| found.kind),
+            Some(IntentKind::Operation)
+        ) {
+            return self.forces_narrow_under_take(side, parent, limit);
         }
         // Under "control an island" too, each limit above binds only what it
         // names, kind by kind (decision 0151, 4).
@@ -589,6 +605,7 @@ impl World {
                 intent,
                 kind,
                 parent,
+                name,
             } => {
                 if intent.raw() == 0
                     || state
@@ -649,6 +666,9 @@ impl World {
                     if plan_state.ended() {
                         return Err(CommandRefusal::WrongPlanState(plan_state));
                     }
+                    // Under an island the place is one of its named places;
+                    // under an operation, whose four kinds are open to the
+                    // commander (decision 0248, rule 13), no more is asked.
                     let place_of_island = match (kind, found.kind) {
                         (
                             IntentKind::TakePlace { hex, .. },
@@ -657,12 +677,17 @@ impl World {
                             .map
                             .island(island)
                             .is_some_and(|named| named.places.iter().any(|p| p.hex == *hex)),
+                        (_, IntentKind::Operation) => true,
                         _ => false,
                     };
                     if !kind.may_be_written_under(found.kind) || !place_of_island {
                         return Err(CommandRefusal::CannotStandUnder(parent_id));
                     }
-                    if let IntentKind::TakePlace { hex, .. } = kind {
+                    // "Already planned" is the island's: two orders for one
+                    // place are taken in under an operation, as two roots are.
+                    if let (IntentKind::TakePlace { hex, .. }, IntentKind::ControlIsland { .. }) =
+                        (kind, found.kind)
+                    {
                         let planned = state.intents_in_force().find(|other| {
                             other.id != *intent
                                 && matches!(other.kind, IntentKind::TakePlace { hex: h, .. } if h == *hex)
@@ -682,6 +707,15 @@ impl World {
                     // "Search waters" stands under "deny an area" only
                     // (decision 0123, 11); then the kind itself.
                     self.check_root_intent_by(side, kind, issuer)?;
+                }
+                // An operation carries a good name, and no other kind a name
+                // (decision 0248, rule 12a).
+                match (kind, name) {
+                    (IntentKind::Operation, Some(given)) if is_operation_name(given) => {}
+                    (IntentKind::Operation, _) | (_, Some(_)) => {
+                        return Err(CommandRefusal::BadName);
+                    }
+                    (_, None) => {}
                 }
                 // An order to destroy a force names a contact the
                 // commander's picture holds (decision 0220, R12); one the
@@ -821,7 +855,8 @@ impl World {
                     // Decision 0159, 9: the limits that tell a plan to wait
                     // stand only on a "take a place" or a "control an
                     // island" of the commander's, and, since decision 0248,
-                    // rule 1, on a "keep supplied" of his.
+                    // rules 1 and 17, on a "keep supplied", a "hold a place"
+                    // and an operation of his.
                     if limit.is_wait()
                         && (found.maker != Maker::Commander
                             || !matches!(
@@ -829,6 +864,8 @@ impl World {
                                 IntentKind::TakePlace { .. }
                                     | IntentKind::ControlIsland { .. }
                                     | IntentKind::KeepSupplied { .. }
+                                    | IntentKind::Hold { .. }
+                                    | IntentKind::Operation
                             ))
                     {
                         return Err(CommandRefusal::NoWaitLimitOn(intent));
@@ -961,7 +998,10 @@ impl World {
                                 && named.maker == Maker::Commander
                                 && matches!(
                                     named.kind,
-                                    IntentKind::TakePlace { .. } | IntentKind::ControlIsland { .. }
+                                    IntentKind::TakePlace { .. }
+                                        | IntentKind::ControlIsland { .. }
+                                        | IntentKind::Hold { .. }
+                                        | IntentKind::KeepSupplied { .. }
                                 );
                             // No ring of waits (the architect's ruling on
                             // decision 0159, step 3): walking the "after"
@@ -1045,9 +1085,12 @@ impl World {
                     PlanState::Preparing => Leave::Launch,
                     other => return Err(CommandRefusal::WrongPlanState(other)),
                 };
+                // The leaves an order under an operation is served by are
+                // the operation's plan's (decision 0248, rule 18).
+                let leaves = state.leaves_for(found.intent);
                 let given = match leave {
-                    Leave::Prepare => state.leaves.prepare,
-                    Leave::Launch => state.leaves.launch,
+                    Leave::Prepare => leaves.prepare,
+                    Leave::Launch => leaves.launch,
                 };
                 if issuer == Issuer::Staff && !given {
                     return Err(CommandRefusal::NoLeave(leave));
@@ -1466,6 +1509,7 @@ impl World {
                 intent,
                 kind,
                 parent,
+                name,
             } => {
                 // An order to destroy a force keeps its report from the
                 // commander's picture at the giving, or where the contact
@@ -1484,6 +1528,11 @@ impl World {
                 let state = self.command.get_mut(&side).expect("side has command state");
                 if let Some(kept) = kept {
                     state.followed.insert(*intent, kept);
+                }
+                // An operation's name, set again as often as he likes: it is
+                // no amendment of the plan (decision 0248, rule 12a).
+                if let (IntentKind::Operation, Some(given)) = (kind, name) {
+                    state.operation_names.insert(*intent, given.clone());
                 }
                 // The plan the change falls on, if the intent exists.
                 let existing_plan = state.intents.get(intent).map(|existing| existing.plan);
@@ -1515,7 +1564,10 @@ impl World {
                         found.kind = *kind;
                         found.addressee = kind.addressee();
                         let plan_state = state.plans[&plan_id].state;
-                        if plan_state.approved() {
+                        if plan_state.approved() && matches!(kind, IntentKind::Operation) {
+                            // Only its name can change, and that amends
+                            // nothing (decision 0248, rule 12a).
+                        } else if plan_state.approved() {
                             let plan = state.plans.get_mut(&plan_id).expect("plan exists");
                             let number = amend(plan, day, AmendmentChange::Intent(*kind));
                             follow_ups.push(EventKind::PlanAmended {

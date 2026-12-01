@@ -680,7 +680,7 @@ fn landings(view: &SideView<'_>) -> Vec<Landing> {
                 .unwrap_or_default();
             Some(Landing {
                 intent: intent.id,
-                root: state.root_of(intent.id),
+                root: state.tree_of(intent.id),
                 force,
                 hex,
                 units,

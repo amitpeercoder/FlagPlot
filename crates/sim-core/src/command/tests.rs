@@ -214,6 +214,7 @@ fn keep_supplied(base_id: u32) -> IntentKind {
 
 fn set_intent(n: u32) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: keep_supplied(1),
@@ -378,6 +379,7 @@ fn a_new_intent_is_taken_in_and_its_plan_drafted_citing_the_command() {
 fn an_intent_is_refused_for_a_bad_number_base_or_days_and_nothing_changes() {
     let mut world = world();
     let bad = |n: u32, base_id: u32, floor: u32, interval: Option<u32>| CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: IntentKind::KeepSupplied {
@@ -410,6 +412,7 @@ fn an_intent_is_refused_for_a_bad_number_base_or_days_and_nothing_changes() {
             &mut world,
             Issuer::Player,
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent: intent(1),
                 kind: IntentKind::Cover {
@@ -470,6 +473,7 @@ fn a_commanders_supply_may_name_a_base_not_the_sides_and_a_staffs_may_not() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: keep_supplied(9),
@@ -484,6 +488,7 @@ fn a_commanders_supply_may_name_a_base_not_the_sides_and_a_staffs_may_not() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(2),
             kind: IntentKind::Hold { base: base(9) },
@@ -509,6 +514,7 @@ fn setting_an_intent_again_amends_an_approved_plan_and_not_a_draft() {
     let mut world = world();
     player(&mut world, set_intent(1)).unwrap();
     let again = |floor: u32| CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(1),
         kind: IntentKind::KeepSupplied {
@@ -1087,6 +1093,7 @@ fn taking_a_place_is_taken_in_and_its_landing_formed_while_preparing() {
         },
     );
     let take = |hex: Hex| CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(1),
         kind: IntentKind::TakePlace { hex, by_day: None },
@@ -1180,6 +1187,7 @@ fn a_carrier_task_under_a_take_is_formed_while_preparing() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::TakePlace {
@@ -1229,6 +1237,7 @@ fn taking_a_place_needs_no_source_and_the_staff_names_what_is_left_out() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::TakePlace {
@@ -2266,6 +2275,7 @@ fn two_worlds_differing_in_the_other_side(other: Side) -> (World, World) {
     give_other(
         &mut busy,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::KeepSupplied {
@@ -2689,6 +2699,7 @@ fn a_run_ends_once_by_the_staff_on_an_approved_plan_and_nothing_else_changes() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(2),
             kind: keep_supplied(1),
@@ -4165,6 +4176,7 @@ fn world_with_island() -> World {
 
 fn island_intent(n: u32, island: u32) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: IntentKind::ControlIsland {
@@ -4434,6 +4446,7 @@ fn a_floor_of_no_days_is_taken_under_an_island_and_refused_alone() {
         &mut world,
         Issuer::Player,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(9),
             kind: no_floor,
@@ -4506,6 +4519,7 @@ fn world_holding(held: u32) -> World {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::Hold { base: base(held) },
@@ -4618,6 +4632,7 @@ fn three_takes() -> World {
         player(
             &mut world,
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent: intent(n),
                 kind: IntentKind::TakePlace { hex, by_day: None },
@@ -4701,6 +4716,7 @@ fn targets(n: u32, kinds: &[ShipKind], waters_first: bool) -> CommandKind {
 
 fn deny_intent(n: u32) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: IntentKind::Deny {
@@ -5035,6 +5051,7 @@ fn pursue_read_up_takes_the_nearest_setting_and_has_two_defaults() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::TakePlace {
@@ -5370,6 +5387,7 @@ fn patrol_kind() -> IntentKind {
 
 fn set_patrol(n: u32) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: patrol_kind(),
@@ -5425,6 +5443,7 @@ fn a_patrol_is_a_root_the_commander_states_and_it_is_refused_off_the_map() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::Patrol {
@@ -5438,6 +5457,7 @@ fn a_patrol_is_a_root_the_commander_states_and_it_is_refused_off_the_map() {
         &mut world,
         Issuer::Player,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: keep_supplied(1),
@@ -5451,6 +5471,7 @@ fn a_patrol_is_a_root_the_commander_states_and_it_is_refused_off_the_map() {
         &mut world,
         Issuer::Player,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::Patrol {
@@ -5753,6 +5774,7 @@ fn a_forces_limit_with_no_boat_hashes_as_it_did_and_one_with_a_boat_does_not() {
         player(
             &mut world,
             CommandKind::SetIntent {
+                name: None,
                 parent: None,
                 intent: intent(1),
                 kind,
@@ -5803,6 +5825,7 @@ fn world_with_a_hold_and_its_supply(keyed: bool) -> World {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::Hold { base: base(1) },
@@ -5947,6 +5970,7 @@ fn hold_contact(world: &mut World, hex: Hex, kind: ShipKind, age: u32) -> u32 {
 
 fn destroy(n: u32, contact: u32) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         parent: None,
         intent: intent(n),
         kind: IntentKind::DestroyForce {
@@ -6136,6 +6160,7 @@ fn an_order_to_destroy_a_force_keeps_the_report_it_follows_at_the_giving() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::DestroyForce {
@@ -6152,6 +6177,7 @@ fn an_order_to_destroy_a_force_keeps_the_report_it_follows_at_the_giving() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(1),
             kind: IntentKind::DestroyForce {
@@ -6214,6 +6240,7 @@ fn a_destroy_force_order_with_no_leave_set_reads_go_and_search_only_reads_stay()
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: intent(2),
             kind: IntentKind::DestroyForce {
@@ -6566,6 +6593,7 @@ fn world_with_two_places() -> World {
 /// The commander's take of `hex`, numbered `n`, under `parent` if given.
 fn written_take(n: u32, hex: Hex, parent: Option<u32>) -> CommandKind {
     CommandKind::SetIntent {
+        name: None,
         intent: intent(n),
         kind: IntentKind::TakePlace { hex, by_day: None },
         parent: parent.map(intent),
@@ -6647,6 +6675,7 @@ fn a_written_take_set_again_keeps_its_parent_and_its_place_is_checked_again() {
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             intent: intent(2),
             kind: IntentKind::TakePlace {
                 hex: PLACE_C,
@@ -6680,6 +6709,7 @@ fn a_parent_cannot_change_on_an_intent_in_force() {
         &mut world,
         Issuer::Player,
         CommandKind::SetIntent {
+            name: None,
             intent: intent(1),
             kind: IntentKind::ControlIsland {
                 island: 1,
@@ -6735,6 +6765,7 @@ fn a_written_take_is_refused_for_its_parent_its_number_its_pair_and_its_place() 
         &mut world,
         Issuer::Player,
         CommandKind::SetIntent {
+            name: None,
             intent: intent(20),
             kind: island_hold(1),
             parent: Some(intent(1)),
@@ -6744,6 +6775,7 @@ fn a_written_take_is_refused_for_its_parent_its_number_its_pair_and_its_place() 
     player(
         &mut world,
         CommandKind::SetIntent {
+            name: None,
             intent: intent(8),
             kind: island_hold(1),
             parent: None,

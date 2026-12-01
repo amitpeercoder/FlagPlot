@@ -214,6 +214,7 @@ fn scenario() -> Scenario {
 fn commands() -> Vec<CommandKind> {
     vec![
         CommandKind::SetIntent {
+            name: None,
             parent: None,
             intent: IntentId::new(1),
             kind: IntentKind::ControlIsland {

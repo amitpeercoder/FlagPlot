@@ -2501,7 +2501,7 @@ impl Day<'_, '_> {
             if self.told_to_wait(end, plan, &reading.words) {
                 return;
             }
-            if !self.state.leaves.launch {
+            if !self.state.leaves_for(end.id).launch {
                 let days = self.days(&force, &units, &supply, place, source_hex, end);
                 let when = match days {
                     Ok(d) => {
@@ -2523,6 +2523,23 @@ impl Day<'_, '_> {
                     }
                     Err(_) => String::new(),
                 };
+                // Decision 0248, rule 18: under an operation the plan waits for
+                // the operation's go, and the notice is the operation's.
+                if let Some(said) = crate::operation::words(&self.state, end.id) {
+                    let reason = serving(end, plan)
+                        .evidence(reading.words.clone(), today)
+                        .binding(said.clone())
+                        .worked(format!(
+                            "The landing at {place} is ready ({}), but {said}.{when}{check_words}",
+                            reading.words
+                        ))
+                        .would_change(
+                            "the operation's plan released, or the commander releasing the plan",
+                        )
+                        .done();
+                    self.waits_for_go(in_scope, reason, end.id);
+                    return;
+                }
                 let reason = serving(end, plan)
                     .evidence(reading.words.clone(), today)
                     .binding("leave to launch is withheld")
