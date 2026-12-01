@@ -558,6 +558,7 @@ body.watched .gives { display: none !important; }
 /* A narrow window (under 1100): the stop paper is a drawer. Closed, only its head shows, at the top left; open, it is the full
    column and covers the chart. The cards and forms keep the right, and the papers for reading are centred in the whole window. */
 @media (max-width: 1099px) {
+  body.slipping .stoppaper, body.slipping .menus { display: none; }
   :root { --sp-w: 0px; }
   .stoppaper { left: 16px; top: 12px; bottom: auto; width: min(360px, calc(100% - 32px)); }
   /* Closed, the head shows and the two controls that run time hang under it as a strip: the same buttons as the foot's. */
@@ -631,6 +632,7 @@ body.papered #prompt { right: calc(min(400px, 100% - var(--sp-w) - 48px) + 32px)
 #slip button#slip-more { min-height: 28px; padding: 0 8px; font-size: 12px; }
 #slip label { display: flex; align-items: baseline; gap: 6px; }
 #paper.slipped { display: none; }
+body.slipping #sheet { visibility: hidden; }
 @media (min-width: 1100px) {
   #slip { top: 12px; left: calc(var(--sp-w) + 16px); right: 200px; }
   #slip { border-bottom: 0; border-left: 4px solid var(--own); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title title btns" "count named btns" "here here here"; }
@@ -1282,7 +1284,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   var planDrawnAt = 0;
   function planZoom() { return Math.max(0.28, Math.min(1, camDist / 11)); }
   function showPlanOnChart(root) { planShown = root; return buildPlan(root); }
-  function drawPlan(u, ring) {
+  function drawPlanMarks(u, ring) {
     // Tags and arrows keep much the same size to the eye as you lean in.
     var navy = '#12335c', tags = [], spots = {}, order = [], z = planZoom(); planDrawnAt = camDist; var u0 = u; u = u * z;
     function tag(x, y, lines, order) {
@@ -1415,14 +1417,14 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     var bz = planZoom(), bu = u * bz; planDrawnAt = camDist; g.save(); g.font = '700 ' + Math.round(15 * bu) + "px 'Libre Caslon Text', Georgia, serif"; g.textBaseline = 'middle'; g.lineJoin = 'round'; try { g.letterSpacing = Math.round(1.5 * bu) + 'px'; } catch (e) {}
     M.bases.concat(M.enemyBases).forEach(function (b) { if (/^Landing at/.test(b.base.name)) return; var c = cpx(placeOf(b.place)), mine = M.bases.indexOf(b) >= 0, t = b.base.name.toUpperCase(); g.strokeStyle = 'rgba(232,238,230,0.85)'; g.lineWidth = 4 * bu; g.strokeText(t, c[0] + 12 * u, c[1] - 12 * u); g.fillStyle = mine ? '#12335c' : '#8a2019'; g.fillText(t, c[0] + 12 * u, c[1] - 12 * u); });
     g.restore();
-    if (planMarks) drawPlan(u, ring);
+    if (planMarks) drawPlanMarks(u, ring);
     // The places the line offers: a dashed ring where nothing there is named, a whole one where some are, with a disc where all are; a count beside where more than one lies there.
     if (picking === 'units' && listLine[pickLine]) {
-      var LP = listLine[pickLine]; g.save(); g.font = '700 ' + Math.round(13 * u) + "px 'Courier Prime', monospace"; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      var LP = listLine[pickLine], rd = Math.min(10, 0.42 * HEXR * 100), rw = Math.min(12, 0.48 * HEXR * 100); g.save(); g.font = '700 ' + Math.round(13 * u) + "px 'Courier Prime', monospace"; g.textBaseline = 'middle'; g.lineJoin = 'round';
       litPlaces(LP.items(), LP.has).forEach(function (pl) {
         var v = placeOf(pl), some = pl.named > 0, c, words; if (!v) return;
-        c = ring(v, some ? 12 : 10, '#1f4e8c', 1, !some, some ? 3.4 : 2.4);
-        if (pl.named === pl.n) { g.save(); g.beginPath(); g.arc(c[0], c[1], 12 * u, 0, 7); g.fillStyle = 'rgba(31,78,140,0.25)'; g.fill(); g.restore(); }
+        c = ring(v, some ? rw : rd, '#1f4e8c', 1, !some, some ? 3.4 : 2.4);
+        if (pl.named === pl.n) { g.save(); g.beginPath(); g.arc(c[0], c[1], rw * u, 0, 7); g.fillStyle = 'rgba(31,78,140,0.25)'; g.fill(); g.restore(); }
         if (pl.n > 1) { words = (some ? pl.named + '/' : '') + pl.n; g.lineWidth = 4 * u; g.strokeStyle = 'rgba(251,243,220,0.9)'; g.strokeText(words, c[0] + 16 * u, c[1] + 2 * u); g.fillStyle = '#12335c'; g.fillText(words, c[0] + 16 * u, c[1] + 2 * u); }
       });
       g.restore();
@@ -6736,6 +6738,12 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // An air group lies where its base is; one aboard a ship has no place of its own here and is listed after those with one.
   // Where an item lies on the chart (decision 0252, stage 5a, K1): its hex, {q, r}, or none where it has no place of its own.
   function itemHex(pl) { return pl && pl.q != null ? { q: pl.q, r: pl.r } : null; }
+  // A land unit aboard ship lies where the force, or the port, that holds her first ship lies, as far as the page holds the ships read of them; no tool is asked.
+  function aboardHex(u) {
+    var s = u.aboard && u.aboard[0] && u.aboard[0].ship && u.aboard[0].ship.handle, f, b; if (!s) return null;
+    f = M.forces.filter(function (x) { var a = limEnt[x.task_force.handle]; return a && (a.ships || []).some(function (y) { return y.ship && y.ship.handle === s; }); })[0]; if (f) return itemHex(f.place);
+    b = M.bases.filter(function (x) { var a = limEnt[x.base.handle]; return a && (a.ships_in_port || []).some(function (y) { return y.handle === s; }); })[0]; return b ? itemHex(b.place) : null;
+  }
   function airPlace(x) { var b = x.location && M.bases.filter(function (y) { return y.base.handle === x.location.handle; })[0]; return x.place || (b && b.place) || null; }
   function limAir(kind) {
     return M.air.filter(function (x) { return !x.lost_with_base; }).map(function (x) { return { h: x.air_group.handle, label: nm(x.air_group.handle), far: farFrom(airPlace(x)) }; }).sort(byNear);
@@ -6769,7 +6777,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
       var b = M.bases.filter(function (y) { return String(num(y.base.handle)) === c[0]; })[0]; return { h: b.base.handle, label: c[1], far: farFrom(b.place) };
     }).sort(byNear);
     items.forEach(function (it) {
-      if (it.hex === undefined) { var whose = /^task_force/.test(it.h) ? find(M.forces, 'task_force', it.h) : /^land_unit/.test(it.h) ? find(M.units, 'land_unit', it.h) : /^base/.test(it.h) ? find(M.bases, 'base', it.h) : /^submarine/.test(it.h) ? find(M.boats || [], 'submarine', it.h) : /^air_group/.test(it.h) ? find(M.air, 'air_group', it.h) : null; it.hex = whose ? itemHex(/^air_group/.test(it.h) ? airPlace(whose) : whose.place) : null; }
+      if (it.hex === undefined) { var whose = /^task_force/.test(it.h) ? find(M.forces, 'task_force', it.h) : /^land_unit/.test(it.h) ? find(M.units, 'land_unit', it.h) : /^base/.test(it.h) ? find(M.bases, 'base', it.h) : /^submarine/.test(it.h) ? find(M.boats || [], 'submarine', it.h) : /^air_group/.test(it.h) ? find(M.air, 'air_group', it.h) : null; it.hex = whose ? itemHex(/^air_group/.test(it.h) ? airPlace(whose) : whose.place) || (/^land_unit/.test(it.h) ? aboardHex(whose) : null) : null; }
       var x, e, sh = key === 'wait_for' ? (/^task_force/.test(it.h) ? 'ships' : 'land_units') : shape;
       if (key === 'protected') { it.facts = it.of ? [it.of] : []; return; }
       if (sh === 'ships') {
@@ -7103,7 +7111,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   // A line that names units is answered on the chart as from the list. The paper is drawn back and the slip lies along the top; what the line offers is ringed on the
   // chart, what is named is drawn whole, a touch names or takes off, and DONE brings the paper back. The draft is changed through the line's `set` and so through
   // draftSet, quietly: the staff is asked once, when the pick ends.
-  var pickLine = null, pickDone = [], pickAt = null, pickDid = false;
+  var pickLine = null, pickDone = [], pickAt = null, pickDid = false, slipBase = 0;
   // The places a line offers, from the items the list draws: for each hex that holds an item with a `hex`, how many lie there and how many of them are named.
   function litPlaces(items, has) {
     var out = [], at = {};
@@ -7189,25 +7197,42 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     litPlaces(L.items(), L.has).forEach(function (pl) { var s = screenOf(pl.q, pl.r); if (s && inView(s[0], s[1], box)) pl.items.forEach(function (it) { if (!L.has(it.h)) hs.push(it.h); }); });
     if (hs.length) pickChange(hs, function () { return true; });
   }
-  // A touch while units are chosen: the hex nearest it, and the place the line offers there.
-  function pickUnits(p) {
-    var L = listLine[pickLine], hh = L && nearestHex(p), at; if (!L || !hh) return;
-    pickAt = { q: hh[0], r: hh[1] };
-    at = litPlaces(L.items(), L.has).filter(function (x) { return x.q === hh[0] && x.r === hh[1]; })[0];
+  // Which lit place a touch means (decision 0252, stage 5a, K9): the place of the piece or base's tile under it, if lit; else the hex nearest the point, if lit; else the lit
+  // place one hex from that, the first in the list's order where there are several; else none. `lit` is litPlaces' answer.
+  function pickHex(tile, hex, lit) {
+    var is = function (h) { return !!h && lit.some(function (l) { return l.q === h.q && l.r === h.r; }); }, near;
+    if (tile && is(tile)) return { q: tile.q, r: tile.r };
+    if (hex && is(hex)) return { q: hex.q, r: hex.r };
+    if (!hex) return null;
+    near = lit.filter(function (l) { return hexDist(l, hex) === 1; })[0]; return near ? { q: near.q, r: near.r } : null;
+  }
+  function tileHex(t) { return !t ? null : itemHex(t.kind === 'force' ? t.force.place : t.kind === 'base' ? t.base.place : t.kind === 'boat' ? t.boat.place : t.kind === 'unit' ? t.place : null); }
+  // A touch while units are chosen: the piece or tile under it, else the hex nearest it, else a lit place one hex off; and the place the line offers there.
+  function pickUnits(p, at) {
+    var L = listLine[pickLine], hh = L && nearestHex(p), lit, tile, hit; if (!L || !hh) return;
+    lit = litPlaces(L.items(), L.has); tile = at ? tileHex(tileAt(at.clientX, at.clientY)) : null;
+    hit = pickHex(tile, { q: hh[0], r: hh[1] }, lit); pickAt = hit || { q: hh[0], r: hh[1] };
+    at = hit && lit.filter(function (x) { return x.q === hit.q && x.r === hit.r; })[0];
     if (at && at.n === 1) pickName([at.items[0].h], !L.has(at.items[0].h)); else slipSync();
+  }
+  // Where no lit place is in view as the pick begins, the table is turned to the one nearest the order's place, as ON CHART turns it.
+  function turnToLit() {
+    var L = listLine[pickLine], lit = L ? litPlaces(L.items(), L.has) : [], box = pickBox(), here = draftPlace();
+    if (!lit.length || lit.some(function (pl) { var s = screenOf(pl.q, pl.r); return s && inView(s[0], s[1], box); })) return;
+    lit.sort(function (a, b) { return hexDist(a, here) - hexDist(b, here); }); turnTo(lit[0]);
   }
   function startPick(id) {
     var L = listLine[id]; if (!paper || !L) return;
     if (picking) { picking = false; showPrompt('', ''); }
     picking = 'units'; pickLine = id; pickDone = []; pickAt = null; pickDid = false;
-    canvas.classList.add('picking'); $('paper').classList.add('slipped'); $('slip').hidden = false;
-    slipBuild(); slipSync(); fadePieces(); if (g) drawMarks();
+    canvas.classList.add('picking'); $('paper').classList.add('slipped'); document.body.classList.add('slipping'); setDrawer(false); $('slip').hidden = false;
+    slipBuild(); slipSync(); slipBase = $('slip').offsetHeight; fadePieces(); turnToLit(); if (g) drawMarks();
     $('slip-done').focus({ preventScroll: true });
   }
   // The pick undone, with nothing drawn again: the classes off, the slip hidden and emptied, the pieces as they were.
   function leavePick() {
     picking = false; pickLine = null; pickDone = []; pickAt = null; pickDid = false;
-    canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); $('slip').hidden = true; $('slip').textContent = ''; unfadePieces();
+    canvas.classList.remove('picking'); $('paper').classList.remove('slipped'); document.body.classList.remove('slipping'); slipBase = 0; $('slip').hidden = true; $('slip').textContent = ''; unfadePieces();
   }
   // The pick ended, as DONE and Escape end it: what was named stays named, the paper is back at the line, and the staff is asked once where anything was done.
   function endPick() {
@@ -7585,7 +7610,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   });
   function up(e) {
     delete ptrs[e.pointerId]; if (!Object.keys(ptrs).length) canvas.classList.remove('dragging'); pinch0 = 0;
-    if (picking && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var p = onTable(e.clientX, e.clientY); if (p && Math.abs(p.x) <= TW / 2 && Math.abs(p.z) <= TD / 2) ({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p); }
+    if (picking && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var p = onTable(e.clientX, e.clientY); if (p && Math.abs(p.x) <= TW / 2 && Math.abs(p.z) <= TD / 2) ({ route: pickRoute, station: pickStation, area: pickArea, units: pickUnits }[picking] || pickMarch)(p, e); }
     else if (!picking && !paper && !playing && downAt && e.type === 'pointerup' && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) { var q = onTable(e.clientX, e.clientY); var hit = tileAt(e.clientX, e.clientY), ord = hit ? null : orderAt(q); if (hit) touch(hit); else if (ord != null) readPlan(ord); else if (q && Math.abs(q.x) <= TW / 2 && Math.abs(q.z) <= TD / 2) look(q); }
     downAt = null;
   }
@@ -7662,7 +7687,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
   function coverLeft() { return window.innerWidth >= 1100 && !$('stop').hidden ? $('stop').offsetWidth : 0; }
   function coverRight() { var r = 0; ['card', 'paper'].forEach(function (id) { var n = $(id); if (!n.hidden && !(id === 'paper' && n.classList.contains('slipped'))) r = Math.max(r, 16 + (id === 'paper' ? Math.min(n.offsetWidth, 400) : n.offsetWidth)); }); return r; }
   // The slip that stands along the top while units are chosen on the chart (decision 0252, stage 5a, K6): its height where it is shown, else none.
-  function coverTop() { var s = $('slip'); return s && !s.hidden ? s.offsetHeight : 0; }
+  function coverTop() { return picking === 'units' ? slipBase : 0; }
   function easeView() {
     var w = window.innerWidth, want = w / 2 - (coverLeft() + (w - coverRight())) / 2, wantY = -coverTop() / 2, moved = false;
     if (viewX === null) { viewX = want; viewY = wantY; applyView(); return; }
