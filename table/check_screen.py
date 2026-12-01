@@ -3688,6 +3688,11 @@ def an_order_in_force_reads_as_its_paper():
          (`said[i.number]`) that is said, as now. Nothing else of `sayIntent` changes, and `destroyOrderWords` does not. So YOUR
          ORDERS, THE ORDERS, SIGNED where it says an order through `sayIntent`, and this paper's heading say a deny as its draft's
          heading said it, with the distance; row 88 of `docs/rules/differences.md` is ended in the same pull request.
+         (Amended Dec 1, 2026, by the architect on reading the build of stage 7a: a patrol is said by the chart's measure too. `sayIntent` said "Patrol the
+         waters within 2 hexes of Lunga Roads with submarines" whatever the chart showed, so this paper's heading said hexes over
+         a row of THE ORDER that said miles. For {kind: 'patrol', hex: [3, 4], distance: 2} it is "Patrol the waters within 80
+         miles of Lunga Roads with submarines" on a chart of 40 miles to the hex, and the words it had where the hexes are
+         shown. One line of the page, by the architect.)
     IF4. The strip is the order's place as a link (`placeLink`), then the pieces of `stripWords`, the link and each piece joined
          by " · ". The place is the order's own: its base's, its target's or its hex (`taskHex(top)`). For a base of ours
          the pieces are those of {kind: 'own', men, supply_t, dos}, read as Q5 reads them for a draft (the men ashore of the
@@ -3733,6 +3738,10 @@ def an_order_in_force_reads_as_its_paper():
          patrol: {forces: [submarines], limits: []};
          operate_carriers: {forces: [], limits: [risk, targets]}; stand_at: {forces: [], limits: [risk]};
          destroy_force: {forces: [ships, air_groups], limits: [risk]}.
+         (Amended Dec 1, 2026, by the architect on reading the build of stage 7a: decision 0248 reached main while this stage was built and gives a supply
+         order the three waits (`offersWaits`), so keep_supplied is {forces: [ships, source], limits: [risk, area, protected,
+         not_before, wait_for, after]}: the rows its plan's paper had before this stage, by `lineOffered` as main has it.
+         Knowledge is a landing's alone. No other kind's rows move.)
          A row is what it was, element for element: `<div class="limrow" id="plim-KEY">` with its `data-key`, its `data-group`,
          its role and label; `<span class="limsaid">` with the words it had ("Ships and forces: Task Force 17, from where they
          lie", "Air groups: None", "Land units: Left to the staff", "Supplied from: None named", "Supplied from: Saltmere, our
@@ -3888,8 +3897,8 @@ async function main() {
     # IF3
     check(r["if3"][:3] == ["Deny the waters round Lunga Roads, within 80 miles", "Deny the waters round Lunga Roads", "Deny the sea"],
           f"IF3: sayIntent says a deny with its distance, none where there is none, and the staff's statement where it is given ({r['if3'][:3]})")
-    check(r["if3"][3:] == ["Patrol the waters within 2 hexes of Lunga Roads with submarines", "Keep Lunga supplied", "Station Night force B at Lunga Roads"],
-          f"IF3: nothing else of sayIntent changes, and a station order's force is said without \"Placeholder\" ({r['if3'][3:]})")
+    check(r["if3"][3:] == ["Patrol the waters within 80 miles of Lunga Roads with submarines", "Keep Lunga supplied", "Station Night force B at Lunga Roads"],
+          f"IF3: a patrol says its distance in miles where the hexes are not shown, nothing else of sayIntent changes, and a station order's force is said without \"Placeholder\" ({r['if3'][3:]})")
     hx = run_in_node("".join(cut_function(text, f"  function {h}(") + "\n" for h in ("cleanName", "nameText", "sayIntent")) + cut_function(text, "  function round(").replace("showHexes ?", "true ?") + "\n" + word
                      + "\nlet hexRaw = false; const config = { islands: [] }; function destroyOrderWords() { return ''; }\nfunction main() { M.hexNames['3,4'] = 'Lunga Roads'; return sayIntent({ kind: 'deny', hex: [3, 4], distance: 2, number: 1 }, {}); }", None)
     check(hx == "Deny the waters round Lunga Roads, 2 hexes round", f"IF3: where the hexes are shown the deny says them ({hx!r})")
@@ -3911,7 +3920,7 @@ async function main() {
     odd = cut_function(text, "  function orderRows(") + cut_function(text, "  function orderPart(")
     check(not any(w in odd for w in ("openLimitPaper", "act(", "api(", "button", "<a", "orderLink", "placeLink")), "IF5: orderRows and the function that draws its rows name no openLimitPaper, act( or api(, and make no button or link")
     # IF6
-    want = {"hold": (["ships", "air_groups", "land_units", "source"], ["risk", "targets"]), "keep_supplied": (["ships", "source"], ["risk", "area", "protected"]), "cover": (["air_groups"], ["risk"]),
+    want = {"hold": (["ships", "air_groups", "land_units", "source"], ["risk", "targets"]), "keep_supplied": (["ships", "source"], ["risk", "area", "protected", "not_before", "wait_for", "after"]), "cover": (["air_groups"], ["risk"]),
             "take_place": (["ships", "air_groups", "land_units", "source"], ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge"]), "control_island": (["ships", "air_groups", "land_units", "source"], ["risk", "area", "targets", "not_before", "wait_for", "after", "knowledge"]),
             "neutralise": (["ships", "air_groups"], ["risk", "targets"]), "deny": (["ships", "air_groups"], ["risk", "targets"]), "patrol": (["submarines"], []), "operate_carriers": ([], ["risk", "targets"]), "stand_at": ([], ["risk"]), "destroy_force": (["ships", "air_groups"], ["risk"])}
     check(all(r["if6"].get(k) == {"forces": v[0], "limits": v[1]} for k, v in want.items()), f"IF6: planKeys divides each kind's lines into FORCES and LIMITS, the risk first ({ {k: r['if6'].get(k) for k, v in want.items() if r['if6'].get(k) != {'forces': v[0], 'limits': v[1]}} })")
@@ -4659,8 +4668,8 @@ def the_submarines():
           and "if (k === 'station')" in text and "case 'station': text('take station at ')" in text and "patrol: 'PATROL WITH SUBMARINES'" in text and "'Patrol the waters within '" in text,
           "a patrol signed is in the plan's paper as the tree shows any task, each boat under it with her station, in YOUR ORDERS and SIGNED and on the chart as an order")
     check('<label class="fl" for="o-dist">Patrol these waters,</label><input type="number" id="o-dist"' in text
-          and "' hex' : ' hexes') + ' of ' + where + ' with submarines'" in text,
-          "the patrol paper labels its distance as the deny order's choices are labelled (\"these waters\"), and the signed line says it: within 2 hexes of <place>, 1 hex for 1")
+          and "(showHexes ? i.distance + (+i.distance === 1 ? ' hex' : ' hexes') : i.distance * hexMiles() + ' miles') + ' of ' + where + ' with submarines'" in text,
+          "the patrol paper labels its distance as the deny order's choices are labelled (\"these waters\"), and the signed line says it by the chart's measure: within 80 miles of <place>, and where the hexes are shown within 2 hexes, 1 hex for 1 (the architect, Dec 1, 2026, with IF3's note)")
     # A link to a boat, a force, a base, a contact, a hex or any other `#see=` kind goes through see(); at a narrow width the stop
     # paper is a drawer over the chart, and a card opened from a link in it lay under the drawer, so the first click seemed to do nothing.
     check("function see(h) {" in text and "if (document.body.classList.contains('drawer-open')) setDrawer(false);\n    if (paper)" in text

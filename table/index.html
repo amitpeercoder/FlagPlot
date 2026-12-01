@@ -361,6 +361,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .card .lmore[open] summary { border-bottom: 1px dotted rgba(90,85,72,0.35); }
 .card .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
 .card .kv span:nth-child(odd) { color: var(--paper-dim); font-size: 12px; padding-top: 2px; }
+.sheet .doc .follow .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.sheet .doc .follow .kv > span:nth-child(odd) { color: var(--paper-dim); font-size: 12px; padding-top: 2px; }
 .card .ohere .row { gap: 6px; margin-top: 4px; }
 .card .ohere button { min-height: 32px; padding: 0 10px; font-size: 13px; letter-spacing: 0.04em; text-align: left; }
 .card .ohere button.main { min-height: 38px; padding: 0 14px; font-size: 14px; font-weight: 700; border-width: 2px; }
@@ -3924,7 +3926,7 @@ body:has(#sheet:not([hidden])) #paper:not(.abovesheet) { visibility: hidden; }
     if (where && i.kind === 'keep_supplied') return 'Keep ' + where + ' supplied';
     if (where && i.kind === 'cover') return 'Cover ' + where + ' from the air';
     if (where && i.kind === 'deny') return 'Deny the waters round ' + where + (i.distance != null ? ', ' + round(i.distance) : '');
-    if (where && i.kind === 'patrol') return i.distance ? 'Patrol the waters within ' + i.distance + (+i.distance === 1 ? ' hex' : ' hexes') + ' of ' + where + ' with submarines' : 'Patrol the waters round ' + where + ' with submarines';
+    if (where && i.kind === 'patrol') return i.distance ? 'Patrol the waters within ' + (showHexes ? i.distance + (+i.distance === 1 ? ' hex' : ' hexes') : i.distance * hexMiles() + ' miles') + ' of ' + where + ' with submarines' : 'Patrol the waters round ' + where + ' with submarines';
     var tfn = i.task_force != null && ((M.forces.filter(function (f) { return num(f.task_force.handle) === Number(i.task_force.handle ? num(i.task_force.handle) : i.task_force); })[0] || {}).task_force || {}).name;
     if (where && i.kind === 'operate_carriers') return 'Operate ' + (tfn ? cleanName(tfn) : 'the carrier force') + ' from ' + where;
     if (where && i.kind === 'strike_ships') return 'Strike ships from ' + where;
