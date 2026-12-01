@@ -4291,12 +4291,12 @@ async function main() {
           "YP7: the style of a row of YOUR PLAN, its head and its lines is inside .sheet .doc, and a row marked focus has the page's outline")
     # YP12: what does not change
     hs = cut_function(text, "  function hisLine(i, entries, can) {")
-    check("i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || i.in_force === false" in hs and "var held = giveBackQueued(i.number, entries);" in hs and "return { mark: whoseLine(i), rows: hisLineRows(i, entries, can), giveBack: !!can && !held, held: held };" in hs
+    check("i.maker !== 'commander' || i.parent == null || i.kind !== 'take_place' || !i.hex || (i.in_force === false && !held)" in hs and "var held = giveBackQueued(i && i.number, entries);" in hs and "return { mark: whoseLine(i), rows: hisLineRows(i, entries, can), giveBack: !!can && !held, held: held };" in hs
           and "e.command.kind === 'withdraw_intent' && e.command.intent === n" in cut_function(text, "  function giveBackQueued(n, entries) {") and "t.maker === 'commander' ? 'YOURS'" in cut_function(text, "  function whoseLine(t) {")
           and "LANDING_LINES.forEach(function (key) {" in cut_function(text, "  function hisLineRows(i, entries, can) {") and "free = !!can && !giveBackQueued(i.number, entries)" in cut_function(text, "  function hisLineRows(i, entries, can) {")
           and "function openGiveBack(i) {" in text and "function signGiveBack() {" in text and "api('preview', { command: 'withdraw_intent', intent: g_.number })" in text and "function openLimitPaper(root, key, back) {" in text
           and "{ ships: 'forces_from'" in text and "written_landing: ['ships', 'land_units', 'source', 'landing', 'risk']" in text,
-          "YP12: hisLine, giveBackQueued and what makes a line his (the field maker), the paper that gives a landing back, the change of a landing's limit, LIMITS_OFFERED and SIGNED's words for a landing are as they were; no tool is asked anything new")
+          "YP12: hisLine (but for YP14: a landing out of force whose give-back is queued), giveBackQueued and what makes a line his (the field maker), the paper that gives a landing back, the change of a landing's limit, LIMITS_OFFERED and SIGNED's words for a landing are as they were; no tool is asked anything new")
 
 
 def the_readings_mends():
