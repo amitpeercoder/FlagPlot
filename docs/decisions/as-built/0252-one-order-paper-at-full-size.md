@@ -790,3 +790,56 @@ What is settled for it:
 - **THE ORDERS opened from the plan's paper** takes the sheet; whether it gives a way back to the plan is not known and is on the list above.
 - **LEAVE TO THE STAFF on a narrowing limit of an order in force,** against CLEAR IT on a draft, as said above.
 - **SIGNED's "Operate the carrier force" with no force named** and **the card's lower buttons under the chart's controls at 400 px** are still held in open work, from the rulings on the tester's finds.
+
+## Stage 7a, as built (Dec 1, 2026)
+
+Built by a developer on `claude/order-paper-stage-7`, in `table/index.html` and `table/check_screen.py` and nowhere else among the code; no crate. Pictures are in `/Users/amitpeer/.claude/projects/-Users-amitpeer-Documents-FlagPilot/da53f573-e6f3-44fc-becb-79cce211facf/tool-results/`, each named below by its file name after `mcp-Claude_Browser-blob-`.
+
+### What the first job found, on the branch as cut, before any code
+
+1. **Five touches straight after a base's card closes, on a force's tile at sea: 5 of 5 landed on what was aimed at** (Transports, Guadalcanal, the 39 days, 1160 px; the base card of Espiritu Santo closed, the touch made 200 ms later at the tile's settled place, pointer events sent from a script, on an idle machine). The chart moves for about 255 ms after the card closes (224 px of it in the case tried) and the tile was within 2 px of its settled place at 200 ms. Not tried: a person's hand, or a machine under load. Pictures: `1796121133002-hcjgpt.jpg` (the chart, the tiles), `1796121178054-yzp4ce.jpg`.
+2. **At 400 px, a touch on a port with several things (Espiritu Santo, seven forces): the ring did not move.** The slip grew from 106 to about 365 px and the place's ring stayed where the finger was (5 px of a 1600 px picture, 2.5 px). Pictures: `1796121194228-0hkaxy.jpg` (before), `1796121198913-hvrmwc.jpg` (after).
+3. **A station order signed for Night force B on the 39 days: YOUR ORDERS says "Station Night force B at 13°09′S 163°24′E" and "Placeholder" is nowhere on the page.** SIGNED, before the day is ended, says "Order: Station the force at 13°09′S 163°24′E (4, 2)" with no force named (the held item of the tester's finds, item 6; it is `signedLine`'s). Pictures: `1796121231456-cw97ma.jpg`, `1796121251762-0raqx7.jpg`.
+4. **A station order's paper, as the branch had it**: at 1160 `1796121256729-5898wr.jpg`, at 760 `1796121260063-whsfdn.jpg`, at 400 `1796121260329-bqsizs.jpg`; its draft at 1160 `1796121224306-6npwd3.jpg`. Nothing cut off at any width.
+5. **DESTROY THIS FORCE and SHADOW IT with the reading open**, on the table's copy of scenario 133 (the game of `a_force_followed_through_a_bridge`): at 1160 `1796121321050-ts82va.jpg` and `1796121343777-ygi2l5.jpg`, at 760 `1796121324357-dyvss3.jpg` and `1796121341439-0t58cb.jpg`. The reading is shown under THE STAFF'S READING after the ships and air groups are left to the staff; nothing cut off at either width.
+
+No fault was found by the first job beyond item 3's SIGNED line, which was already held.
+
+### What was built
+
+IF1 to IF12, as stated. `readPlan` puts, in this order: the line; the heading `h3.ptitle#plan-title` (`sayIntent(top, {})`); the strip `#plan-strip` (`planStrip`) or `followPaper`'s box; THE ORDER `#plan-the` (`orderPart`, from the pure `orderRows`); FORCES `#plan-forces` and LIMITS `#plan-limits` (`planLimits`, which now returns `{ forces, limits }`, each a part made by `planPart`, or null where it has no row; its rows are made by `planLimitRow`, the old loop's body, then `pursuitRow` and `rankRow`; the division is the pure `planKeys`); THE STAFF'S PLAN `#plan-staff`; then the folds, WITHDRAW THIS ORDER and the foot as before. The pure `rankSaid` says the rank's words. `sayIntent` says a deny with `round(i.distance)`. `.sheet .doc .pp`, `.pl`, `h3.ptitle` and `#plan-strip` are the style. The strip's measure is kept in `planNmKept` by the pair of base and place and is drawn only while the sheet still shows that order.
+
+### The older checks restated, each in what it cut or quoted
+
+`limits_in_force` (the quote of `doc.appendChild(planLimits(top))`, now `doc.appendChild(lims.limits)`; the quote of `'Pursuit'` in RISK AND TIMING, now `id = 'plim-pursuit'`); `every_limit_is_the_commanders` (E9's two quotes of `planLimits`, now of `planLimitRow`; E11's harness, which reads the two parts of what `planLimits` returns and now defines `WATCH`, `readOrders`, `act` and `readPlan`, and cuts `planLimitRow`, `planPart`, `pursuitRow` and `rankRow`); `the_stop_paper` (its quote of `doc.appendChild(first)` and `doc.appendChild(shown)`, now of `staff.`); `every_order_has_a_paper` (V4's count of "Round the force", which is now said twice on the page, once as the draft's label and once as THE ORDER's row: it counts the label's markup); the check of the watched seat's paper (its quote of `var following = followPaper(top);`, now of `var following = followPaper(top),`). `NODE_PRELUDE` gained `round`, which `sayIntent` now calls: ten harnesses cut `sayIntent` and none of them defined it. `reason_limits_as_links`, W5, V13's body and the quote near `planLimits` at the head of this page's checks needed nothing beyond their notes of Dec 1 and hold as written.
+
+### What was found by eye on this build, 1440, 1160, 760 and 400 px
+
+- **The plan's paper reads like the order paper to a player who knows it**: the heading in the table's words, the place and what the side holds of it under it, THE ORDER, FORCES, LIMITS with the risk first and the rank last, then the staff's part. Rung 2's supply order in force at 1440 `1796122089055-umyxtc.jpg` ("Thornwick (5, 0) · 1,000 men · 20 t of supply · 4 days at 5 t a day · 200 miles by sea from Saltmere", "Never below 5 days of supply", "Each run brings 10 days more", the ships and the source with CHANGE and LEAVE TO THE STAFF, the risk, "Rank: Not ranked", THE STAFF'S PLAN), at 400 `1796122094153-ay700u.jpg` and `1796122097852-r1z9fu.jpg`, at 760 `1796122100339-bqcn61.jpg`, at 1160 `1796122102430-cfzk1f.jpg`. The draft of the same order was not drawn beside it; each row stands in the part the draft has it in.
+- **The 39 days at 1440**: an island order with its plan waiting, APPROVE PLAN and CANCEL PLAN in THE STAFF'S PLAN, a landing of his still under its line, WRITE IT, no strip and no THE ORDER `1796121811649-140997.jpg`, `1796121816090-5kcd0u.jpg`; a hold, a cover, a deny (heading "Deny the waters round 13°44′S 165°07′E, within 80 miles", YOUR ORDERS and SIGNED the same) `1796121848423-7ii5qn.jpg`; a patrol, a carrier's and a station order with "The force: ..." (read as text; the station order `1796121496489-s6tc2m.jpg`). An order against a force at 1160, in the strip's place the box of what is followed, "Round the force: within 80 miles" `1796122254546-cche96.jpg`. At 400: a deny `1796122122252-2r7w7q.jpg` (the heading wraps to three lines), a patrol `1796122329995-zgz9sb.jpg`, a carrier's order `1796122338430-t1pjth.jpg`; nothing cut off at 400 on any of them (the sheet's scroll width equals its width).
+- **The rank**: "Rank: first" on one order, "Rank: second" on another `1796121899541-6ht2q7.jpg`. THE ORDERS from the row opens at that order's line (4), which is marked for about two seconds and has the focus; the list's ← BACK returns to the plan's paper of that order `1796121855816-oyle9k.jpg`.
+- **Pursuit** is a row of LIMITS; GO AND REPORT pressed and the paper read again with it pressed `1796121910331-wez3ce.jpg`.
+- **CHANGE and LEAVE TO THE STAFF**, from a LIMITS row (the risk to press: the change paper over the plan `1796121932511-q310qw.jpg`, signed, the plan read again "Risk: press" `1796121943623-2etdd9.jpg`) and from a FORCES row (Air groups to None, signed, "Air groups: None" with CHANGE and LEAVE TO THE STAFF, LEAVE TO THE STAFF signed, "Left to the staff" `1796121952596-hxqkpr.jpg`, `1796122004632-r91j2v.jpg`).
+- **The two kinds of link**: "From your order: Risk: press" under a task of an order in force brings the risk's row into view, marks it and puts the focus on its CHANGE `1796122044627-l25hh6.jpg`; "the base it is supplied from" in a task's WHY brings the row Supplied from into view, marked, with the focus on its CHANGE.
+- **A plan paged to the next and back** (5 and 4 of 7); **SHOW ON CHART** closes the sheet and marks the order ON CHART under YOUR ORDERS `1796122141130-rx68p7.jpg`.
+
+### What was not drawn or not tried
+
+- The 760 and 1160 pictures of the 39 days' orders other than the station order and the supply order (they are one column, as the supply order shows).
+- **An order that is ended, and a game that is watched, were not seen in a browser.** A watched game was begun and given two orders from the agent's door, but its stop paper has no YOUR ORDERS list to open the paper from; IF8 and IF9 hold the watched paper in node (no CHANGE, no pursuit, the rank said with no button), and an ended order has no row of rank and no buttons there too.
+- A person's touch after a card closes (item 1), a slow machine.
+
+### Where the page and a statement disagreed, or a choice was made
+
+1. None disagreed. The statements were built as written.
+2. `planRow` is a function of the page already (a landing's row of YOUR PLAN); the new row is `planLimitRow`. `planLimits` returns `{ forces, limits }`, so its callers (the paper, E9's and E11's harnesses) read two parts.
+3. IF4 says the source is "the order's own, or the one the staff chose": the page reads `limFromState(top.limits).source`, then `supplied_from.base`; with neither the strip has no miles (a hold with no source: "Espiritu Santo · (7, 6) · 2,120 t of supply"). For a place that is neither a base of ours nor waters, the facts are those of an enemy place (`M.estimates`); a take or a neutralise of a place the side holds nothing of has the link and the miles only.
+4. The heading is not capitalised again: `sayIntent` begins every kind it says with a capital.
+
+### Seen, older than this stage, and not mended
+
+- **The box `followPaper` makes is run together in the sheet**: "Reported2 shipsTaken forcruiserWhere12°00′S 165°27′E (8, 0)AgeReport 1 pulse old" (`1796122254546-cche96.jpg`). `kv`'s grid is styled for `.card .kv` only. It was so before the stage; a rule `.sheet .doc .follow .kv` like the card's would end it.
+- **A patrol's heading says hexes, its THE ORDER row miles**: "Patrol the waters within 2 hexes of 12°00′S 162°03′E with submarines" over "Patrol these waters, within 80 miles" (`1796122329995-zgz9sb.jpg`). This is the item found on reading, now seen on one paper.
+- SIGNED says "Station the force at ..." with no force named, before the day ends.
+
+`python3.12 table/check_screen.py --port 8853`, on the final files: "all held (2254 checks)" (2205 before: 49 more, the checks of `an_order_in_force_reads_as_its_paper` less the one that failed). `grep "^def " table/check_screen.py | sort | uniq -d` prints nothing; `cargo fmt --all -- --check` passes. `cargo test --workspace` was not run, as the brief says.
