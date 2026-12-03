@@ -649,8 +649,8 @@ fn told_in_list_contacts_beside_the_reports_and_the_suspected_waters() {
     assert_eq!(beside["submarine_estimate"], answer["submarine_estimate"]);
     let estimate = estimate_of(&world_after(&with_waters, 1), Side::Allied);
     assert_eq!(rows(&estimate), four_areas(1));
-    // The tool's answer is valid as the schema has it, and says version 61 (decision 0248's first build raised it from 60, decision 0243 from 59, a ship's cargo capacity from 58, decision 0232 from 57, and before that from 56 and 55).
-    assert_eq!(answer["version"], 61);
+    // The tool's answer is valid as the schema has it, and says version 62 (decision 0252's stage 8a raised it from 61, decision 0248's first build from 60, decision 0243 from 59, a ship's cargo capacity from 58, decision 0232 from 57, and before that from 56 and 55).
+    assert_eq!(answer["version"], 62);
 }
 
 #[test]
