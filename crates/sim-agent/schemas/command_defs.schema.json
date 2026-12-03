@@ -83,6 +83,79 @@
         }
       }
     },
+    "stock_by_day": {
+      "description": "Decision 0252, rule 6 and stage 8a: the staff's readings of the stock at a base, day by day from the day the orders are for to 30 days after it (31 days), as its planning of a supply order ends with them, the draft's own runs landed in them. Null where the staff has no proposal for the intent or its planning has no readings.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "hex",
+            "floor_days",
+            "days"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hex": {
+              "type": "object",
+              "required": [
+                "q",
+                "r"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "q": {
+                  "type": "integer"
+                },
+                "r": {
+                  "type": "integer"
+                }
+              }
+            },
+            "floor_days": {
+              "type": "integer"
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "day",
+                  "stock_t",
+                  "use_t",
+                  "days",
+                  "landing_t",
+                  "below_floor"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "day": {
+                    "type": "integer"
+                  },
+                  "stock_t": {
+                    "$ref": "defs.schema.json#/$defs/dec"
+                  },
+                  "use_t": {
+                    "$ref": "defs.schema.json#/$defs/dec"
+                  },
+                  "days": {
+                    "$ref": "defs.schema.json#/$defs/dec_or_null"
+                  },
+                  "landing_t": {
+                    "$ref": "defs.schema.json#/$defs/dec"
+                  },
+                  "below_floor": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "projection": {
       "type": "object",
       "required": [

@@ -3511,6 +3511,26 @@ fn decisions_for(decisions: &StaffDecisions, intent: Option<IntentId>) -> StaffD
     }
 }
 
+/// The staff's readings by day (decision 0252, stage 8a), or null.
+fn stock_by_day_json(proposal: Option<&Proposal>) -> Value {
+    proposal
+        .and_then(|p| p.stock_by_day.as_ref())
+        .map_or(Value::Null, |s| {
+            json!({
+                "hex": {"q": s.hex.q, "r": s.hex.r},
+                "floor_days": s.floor_days,
+                "days": s.days.iter().map(|d| json!({
+                    "day": d.day,
+                    "stock_t": dec(d.stock_t),
+                    "use_t": dec(d.use_t),
+                    "days": d.days.map(dec),
+                    "landing_t": dec(d.landing_t),
+                    "below_floor": d.below_floor,
+                })).collect::<Vec<_>>(),
+            })
+        })
+}
+
 fn binds_json(n: &Names<'_>, proposal: &Proposal) -> Value {
     proposal.shortfall.as_ref().map_or(Value::Null, |s| {
         json!({
@@ -3576,6 +3596,7 @@ fn staff_side_json(
             .as_ref()
             .and_then(|p| p.projection.as_ref())
             .and_then(|p| p.first_day_below),
+        "stock_by_day": stock_by_day_json(proposal.as_ref()),
         "binds": proposal.as_ref().map_or(Value::Null, |p| binds_json(n, p)),
     });
     if let Some(stations) = stations_json(n, proposal.as_ref()) {

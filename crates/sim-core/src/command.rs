@@ -4411,6 +4411,31 @@ pub struct SupplyProjection {
     pub first_day_below: Option<u32>,
 }
 
+/// One day of the staff's reading of the stock at a base, as its planning of a
+/// supply order ends with it (decision 0252, rule 6 and stage 8a): the stock
+/// at the start of `day`, that day's planned use, the stock over the use (none
+/// where the use is 0), the tons the staff counts as landed that day, and
+/// whether the figure is below the floor. Like `Shortfall`, it is not state:
+/// it is worked from a side's view when asked, not hashed and not saved.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct StockDay {
+    pub day: u32,
+    pub stock_t: Fixed,
+    pub use_t: Fixed,
+    pub days: Option<Fixed>,
+    pub landing_t: Fixed,
+    pub below_floor: bool,
+}
+
+/// The staff's readings of the stock at a base, by day, from the day the
+/// orders are for (decision 0252, stage 8a). Not state: not hashed, not saved.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct StockByDay {
+    pub hex: Hex,
+    pub floor_days: u32,
+    pub days: Vec<StockDay>,
+}
+
 /// A run the staff proposes: its ships, its load in tons of supply, its
 /// four days and why.
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -4474,6 +4499,11 @@ pub struct Proposal {
     pub plan: PlanId,
     pub plan_state: PlanState,
     pub projection: Option<SupplyProjection>,
+    /// The staff's readings the planning of a supply order ends with, the
+    /// draft's own runs landed in them (decision 0252, stage 8a): `None`
+    /// for any other order, or where the planning has no readings. Not
+    /// state, not hashed and not saved, as the rest of a proposal.
+    pub stock_by_day: Option<StockByDay>,
     pub decisions: StaffDecisions,
     pub runs: Vec<ProposedRun>,
     pub shortfall: Option<Shortfall>,

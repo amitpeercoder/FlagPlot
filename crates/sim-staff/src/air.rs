@@ -523,6 +523,7 @@ pub(crate) fn propose(view: &SideView<'_>, intent: IntentId) -> Option<Proposal>
         plan: plan.id,
         plan_state: plan.state,
         projection: None,
+        stock_by_day: None,
         decisions,
         runs: Vec::new(),
         shortfall: None,

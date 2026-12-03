@@ -21,7 +21,9 @@
 //!
 //! Everything is whole numbers of tons and days in `Fixed`.
 
-use sim_core::command::{CommandState, IntentKind, ProjectedReading, SupplyProjection};
+use sim_core::command::{
+    CommandState, IntentKind, ProjectedReading, StockByDay, StockDay, SupplyProjection,
+};
 use sim_core::fixed::Fixed;
 use sim_core::hex::Hex;
 use sim_core::state::AirGroupLocation;
@@ -236,6 +238,33 @@ impl Readings {
     /// is no figure or the day is out of reach.
     pub(crate) fn below_floor(&self, day: u32, floor_days: u32) -> Option<bool> {
         self.days(day).map(|days| days < whole(floor_days))
+    }
+
+    /// The readings by day in the form the proposal carries for a supply
+    /// order (decision 0252, stage 8a): `horizon_days` + 1 days from today,
+    /// each with its stock, use, the figure as `projection` works it, what is
+    /// counted as landed that day and whether the figure is below the floor
+    /// as `below_floor` works it.
+    pub(crate) fn stock_by_day(&self, hex: Hex, floor_days: u32, horizon_days: u32) -> StockByDay {
+        let count = (horizon_days as usize + 1).min(self.use_t.len());
+        let days = (0..count)
+            .map(|i| {
+                let day = self.today + u32::try_from(i).unwrap_or(0);
+                StockDay {
+                    day,
+                    stock_t: self.stocks[i],
+                    use_t: self.use_t[i],
+                    days: (!self.use_t[i].is_zero()).then(|| over(self.stocks[i], self.use_t[i])),
+                    landing_t: self.landing_t[i],
+                    below_floor: self.below_floor(day, floor_days).unwrap_or(false),
+                }
+            })
+            .collect();
+        StockByDay {
+            hex,
+            floor_days,
+            days,
+        }
     }
 
     /// The readings in the form the proposal carries.

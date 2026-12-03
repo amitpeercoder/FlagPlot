@@ -948,3 +948,73 @@ Read at the manager's merge of `main`: the developer's commits against YP1 to YP
 Not seen by anyone: a landing refused as a whole; YOUR PLAN on the plan's paper at 1160 and 760; a YOUR LIMITS link to a landing's row; a watched game; an ended order; the pick from the landing's own paper after ruling 5.
 
 `python3.12 table/check_screen.py --port 8870`, on the tip with `main` as the manager merged it and every ruling in, the release `sim-cli` built there: "all held (2298 checks)".
+
+## Stage 8: the stock by day in the staff's reading, as planned, in two parts (Dec 1, 2026)
+
+Written by the architect before any code, on the record's rule 6 and "Stage 8", the first review's finding 1 and the designer's answer to question 1 ((a): the facts stand on the paper for every game). Read for it: `crates/sim-staff/src/proposal.rs` and `projection.rs`, `Proposal` and `SupplyProjection` in `crates/sim-core/src/command.rs`, the side of a preview in `crates/sim-agent/src/staffing.rs`, and the four pages of `docs/engineering/` on determinism, traceability, truth and belief, and layout. It is two pull requests: the crates first, with the test that states the figures, then the table. The table's part reads a key the crates' part adds, and a pull request that touches `sim-core` is read best with nothing of the page in it.
+
+**The hash, said plainly.** `Proposal` is not state. It is worked from a side's view when a proposal is asked for and is stored nowhere (decision 0107, 5; its own doc comment). It is not a field of the world or of the command state, `hash.rs` does not name it, and no save holds it. So decision 0057's rule (a new field of the state goes into `hash::hash_world`, the hash version is raised and the golden files remade) does not apply: no field of the state is added, the hash version is not raised and no hash moves. If the build finds that it must add anything to the world, the command state or a save, it stops and the stage is class 3.
+
+**Truth and belief.** The readings are built from the side's own `SideView` and from nothing else, as the projection beside them is: the side's own base, its own planned use, its own supply lines and its own ships' runs. Nothing of the enemy is in them, and no method is added to `SideView`.
+
+### Stage 8a, the crates: class 2, on terms
+
+**What is built.**
+
+- `sim-core`, `command.rs`: two plain structures and one field. `StockDay { day, stock_t, use_t, days: Option<Fixed>, landing_t, below_floor }`, `StockByDay { hex, floor_days, days: Vec<StockDay> }`, and `Proposal.stock_by_day: Option<StockByDay>`, with a doc comment that says, as `Shortfall`'s does, that it is not state, not hashed and not saved. Every place that makes a `Proposal` sets it; all but the supply doctrine's set `None`.
+- `sim-staff`: `Readings` gains one method that gives its readings in that form for a number of days (the stock, the use and the landing of each day, the days of supply as `projection` works them, and `below_floor` as `below_floor` works it); `propose` keeps the loop's readings when the loop ends and fills the field with the first 31 days of them (`PROPOSAL_DAYS` and today). Where the order is not ready to be planned, or the readings cannot be built, the field is `None`. Nothing else of the file moves: no line of the loop, no call's place, no figure.
+- `sim-agent`: the function that builds a side of a `preview` gives `stock_by_day` (null, or `{hex, floor_days, days: [{day, stock_t, use_t, days, landing_t, below_floor}]}`), beside `first_day_below`; `preview.schema.json` has it as a required key of both sides, its shape defined once (in `command_defs.schema.json` or `defs.schema.json`, wherever the shared shapes of a preview are); the interface's version goes from 61 to 62 with its line in the version's history. `propose`'s own answer is not changed.
+- The test: `crates/sim-agent/tests/stock_by_day.rs`, listed in `tests/integration.rs`. Its doc comment has the statements S1 to S5 and the hand calculation, on scenario 36 on the frozen step 1 figures, and nothing else in the repository has them. The file is committed with one test that fails, for the developer to replace.
+- The browser's module (`web/`) gives `preview` through the same code and needs nothing of its own; `web/check.mjs`'s statements 7, 17, 18 and 19 compare each preview with the native door's and hold the new key as written.
+
+**The terms. If one fails, the build stops and is reported; the stage is then class 3.**
+
+1. Every pinned hash as it is: `tests/golden/pinned_hashes.txt` does not change, and the run baselines do not.
+2. Every decision of the staff as it is in every recorded game: `replay --check-staff` on each, and `sh scripts/regenerate.sh --check` reporting that the only files that differ are transcripts.
+3. Each remade transcript's change is the version's number and the new key alone, in the pull request's last commit (decision 0233, C). A transcript in which anything else moves is a stop.
+4. No change to `rng.rs`, `events.rs`, `side_events.rs`, `hash.rs`, `view.rs` or any file of the state; no new draw, event, order or tool; no `Cargo.toml` changed.
+5. `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` clean; CI's `cargo test --workspace` is the check of record (it is not run on this machine); the new test and scenario 36's are run by name.
+
+**What the architect is shown:** the diff of the three crates, whole; the test's body against S1 to S5; the two tables of the hand calculation asserted cell for cell; the list of files `regenerate.sh` remade and one transcript's diff; the terms, each answered.
+
+### Stage 8b, the table: class 2
+
+The statements are SD1 to SD9 in `the_reading_by_day` in `table/check_screen.py`, written on a branch of their own, `claude/order-paper-stage-8b`, cut from this one, so that 8a's pull request carries no check that fails for the page. In `table/index.html`, with the check, `table/README.md`, `docs/manual.md`, the two directives and decision 0237's as-built page.
+
+What is settled:
+
+1. **A cell says the day, the stock at its start and what lands that day.** The stock is at the start of the day, before the night's meal, which is how the staff holds it and how the card's days of supply are read. The record's words are these; "after each night's meal" would be a figure the staff does not hold.
+2. **A day below the floor is the staff's own reading of it.** On scenario 36 the staff's readings have one day under the floor each time a run is due, because it counts a run's load ashore on the day after she arrives, where the game lands part of it the afternoon she comes. The strip shows that day in the warning ink. It is the staff's count and is shown as it is; whether the staff should count a run ashore sooner is a matter of its doctrine and of a record of its own, and is told to the designer.
+3. **The label is "STOCK BY DAY", with one line under it that says what the figures are.** It is a key to a figure and explains no rule.
+4. **Nothing is drawn where there is nothing to draw,** and no word stands in its place.
+5. **The whole of the 31 days is drawn,** in cells that wrap; nothing scrolls sideways at any width.
+6. **The directives' two sentences** that asked for a count by hand ask for a reading, in the words of SD9; rung 1's asks for none. The designer agreed to the rewording with question 1; the words are the architect's.
+7. **Not in it:** the strip on the plan's paper of an order in force, which would need `propose` to give the readings; a ship's hours on her row. Both are the record that follows, "what can serve an order".
+
+### What is judged by eye in stage 8b, at 1440, 1160, 760 and 400 px, with pictures saved as files
+
+- **First, before any code:** CHOOSE ON THE CHART from a line of FORCES and from Wait for on a landing's own paper (stage 7b's ruling 5): the slip opens, the table turns to a lit place where none is in view, and the console has no error.
+- **Rung 1's supply order,** drafted as its directive says: the strip under the head sentence, the days below the floor, the landing days; the two numbers changed and the strip following; whether a new player reads it without help.
+- **Rung 2's two orders,** each with its ship: whether the strip shows the night Dunmarrow goes short with the slow ship named, and that it does not with the fast one. This is the count the directive asked for by hand.
+- **Rung 3's supply order told to wait,** and the 39 days: a supply order for Lunga, and a hold, a cover and an island's order with no strip.
+- **The paper with the floor not yet given, a reading refused and a reading awaited:** no strip and no gap where it would be.
+- **At 400 px:** the strip's rows, a cell of four figures ("1,250"), the label's line.
+- **The two directives** read on the page as a player meets them.
+
+## Stage 8a, as built, and the architect's reading (Dec 1, 2026)
+
+Built by a developer against S1 to S5 and the hand calculation in `crates/sim-agent/tests/stock_by_day.rs`, in two commits: the code, the schemas, the version and the test's body; then the five recorded transcripts remade, alone. The developer wrote no account in this file; this section is both.
+
+**What was built.** `sim-core`, `command.rs`: `StockDay`, `StockByDay` and `Proposal.stock_by_day`, each with its words that it is not state, not hashed and not saved. `sim-staff`: `Readings::stock_by_day(hex, floor_days, horizon_days)` in `projection.rs`, the days of supply as `projection` works them and `below_floor` as `below_floor` works it; in `proposal.rs` the loop's readings are kept when the loop ends (`kept`) and the field is filled from them for `PROPOSAL_DAYS`; the air doctrine's proposal sets `None`. `sim-agent`: `stock_by_day_json` and the key in the one function that builds a side of a `preview`; the shape once, in `command_defs.schema.json`; the key required of both sides in `preview.schema.json`; `VERSION` 62 with its line, and the number in every schema and test that pins it (the root `tests/` crate's four by the architect, ruling 7). The test: both lists of runs, both tables cell for cell over 31 days, S3's sum over every pair of days, each run counted ashore on the day after its arrival, the state's hash unchanged by the preview, and a hold's preview with the key null.
+
+**The architect's reading:** the whole diff of the three crates, the test's body against S1 to S5 and the two tables, the schemas, the transcripts' change, and each term.
+
+1. **Nothing of the state is added.** The three crates' change adds two plain structures and a field to a value that is worked when asked. `hash.rs`, `rng.rs`, `events.rs`, `side_events.rs`, `view.rs`, every file of the state and every `Cargo.toml` are untouched. Every quantity is a `Fixed`; there is no float, no hash collection, no draw and no clock. The readings are built from the side's own view as the projection beside them is, and say nothing of the enemy.
+2. **The loop is as it was but for keeping what it ends with:** a variable before it and an assignment after the `while`. No call moved and no figure is worked that was not.
+3. **Every figure of the hand calculation is met as written,** and the test asserts each cell; no expected number was changed. The two lists of runs are the ones the figures rest on.
+4. **The terms hold, so the stage stays class 2.** No pinned hash, run baseline, golden file or save changed. The five transcripts remade differ from what they were in the version's number and nothing else: 124 lines each way, the same line for line once the number is set aside (none of the five holds a preview, so the key is in none). `replay --check-staff` held on the five games it can check. No stop condition was met.
+5. **One pin of the version was the table's and the architect's to move:** L11 of the screen check held the answer of a real `trial` to version 61. It reads 62, with a dated note. No other pin of the number is under `table/` or `web/`.
+6. **Sound to merge** once CI's whole suite reports success on the pushed commit. Run here by name: the new test, and the table's screen check, whose result is in the line below. **Only CI will have run:** `cargo test --workspace` whole, with the root `tests/` crate and its pinned hashes, and `web/check.mjs` on the built module.
+7. **The literals of the interface's version in the root `tests/` crate are mechanical and the architect changed them, 61 to 62** (Dec 3, 2026): scenario 97, whose test is now `the_interface_is_version_62`, scenario 134 and scenario 137b (two tests), with the doc comments that state the number; CI found them, as ruling 6 said only it would. None is a statement of a rule. As decision 0248's ruling 29 did for 60 to 61.
+
+`cargo test -p sim-agent --test integration stock_by_day`: 2 passed. `python3.12 table/check_screen.py --port 8870`, on the tip with `main` as the manager merged it, the pin of L11 moved and the release `sim-cli` built there: "all held (2298 checks)".

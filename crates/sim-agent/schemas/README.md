@@ -199,6 +199,16 @@ with the sub-intent withdrawn on the coming morning. The withdrawal of an order 
 `under` given with a withdrawal, are errors of the call; `trial` of such a preview is an error of the call. `approve` and
 `take_back` are as they were. Every other answer differs only in the version.
 
+Version 62 (decision 0252, stage 8a) adds `stock_by_day` to each side of a `preview`, `as_things_stand` and
+`with_change`, a required key: the staff's readings of the stock at the base the order keeps supplied, as its planning
+ends with them, the draft's own runs landed in them. It is null where the staff has no proposal for the intent or its
+planning has no readings (the order is not a supply order, the place is not a base of the side's, or the order is not
+ready to be planned); otherwise `{hex, floor_days, days}`, `days` a list of 31 entries, the day the orders are for and 30
+after, each `{day, stock_t, use_t, days, landing_t, below_floor}`: the stock at the start of the day, that day's planned
+use, the stock over the use (null where the use is 0), the tons counted as landed that day and whether the figure is
+below the floor. Tons and days are decimal strings. `propose`'s answer is not changed. Every other answer differs only in
+the version.
+
 Version 61 (decision 0248, step 2) adds the intent kind `operation` (`set_intent` with `intent_kind` "operation" and a
 `name` of 1 to 24 letters, digits and spaces, no space at either end; a bad name, or a `name` on another kind, is refused
 as "Bad name"), the intent's `name` in `command_state` (given for an operation, left out for every other kind), the top-level
